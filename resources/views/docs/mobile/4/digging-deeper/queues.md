@@ -112,5 +112,9 @@ NativePHP manages the worker lifecycle natively on both platforms.
 
 - The queue worker requires ZTS (Thread-Safe) PHP, which NativePHP includes by default.
 - Only the `database` queue connection is supported. This uses the same SQLite database as your app.
+- A job on Laravel's `background` connection runs as an [async task](async-tasks#laravels-concurrency-facade) instead of
+  in the worker. It is tried once, and it is lost when the app closes before it ran.
+- `Concurrency::run()` can't be called in a job. Use `Concurrency::driver('sync')->run()` there, which runs the closures
+  one after another.
 - Jobs are persisted to the database, so they survive app restarts.
 - If a job fails, Laravel's standard retry and failure handling applies.
