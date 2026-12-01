@@ -842,7 +842,7 @@ the callbacks run on your UI thread, in your component.
 - An assignment to `$this` in the work changes the copy. Return the value, and assign it in `finished()`.
 - Results round-trip as JSON — return scalars and arrays; pass large data by file path or cache key.
 - Tasks run once, with no automatic retry.
-- `wait()` holds your screen until the whole group is done, so keep it for short work.
+- `wait()` and `Concurrency::run()` hold your screen until everything is done, so keep them for short work.
 - Scoped callbacks are dropped if the user navigates away from the screen that started the work;
   use `shared()` when the result matters regardless of what screen the user moves to.
 - Async tasks don't survive the app being killed. For durable background work, use [Queues](queues).
