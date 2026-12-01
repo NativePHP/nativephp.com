@@ -332,6 +332,72 @@ A task that passes its deadline fails the group. The deadline counts from the st
 task waits for its turn is part of it. By default, two tasks run at the same time. You may raise that to at most four
 with the `NATIVEPHP_ASYNC_MAX_SLOTS` environment variable, which takes effect the next time you build your app.
 
+### Waiting for the results
+
+Sometimes a handler needs the results before it can go on. The `wait()` method starts the group, holds your handler
+until every task is done, and gives you the results under their keys:
+
+```php
+public function refresh(): void
+{
+    $counts = AsyncTask::all([
+        'users' => static fn () => User::count(),
+        'unpaid' => static fn () => Order::where('paid', false)->count(),
+    ])->wait();
+
+    $this->summary = "{$counts['users']} users, {$counts['unpaid']} unpaid orders";
+}
+```
+
+While your handler waits, your screen waits with it. It doesn't render, so a spinner that you switch on right before
+`wait()` never shows. Taps and other events are kept and handled once your handler returns, and polls wait too. So
+`wait()` is for short work that is done sooner side by side than one piece after another. For anything longer, you
+should let `finished()` take the results.
+
+You may also start the group first, do some other work in your handler, and collect the results after that:
+
+```php
+$group = AsyncTask::all([
+    'users' => static fn () => User::count(),
+    'unpaid' => static fn () => Order::where('paid', false)->count(),
+]);
+
+$group->start();
+
+$this->totals = Totals::load();
+
+$counts = $group->wait();
+```
+
+When a task fails or passes its deadline, `wait()` throws its `AsyncTaskException`:
+
+```php
+try {
+    $this->news = AsyncTask::all([
+        'local' => static fn () => Http::get('https://api.example.com/news/local')->json(),
+        'world' => static fn () => Http::get('https://api.example.com/news/world')->json(),
+    ])->timeout(5)->wait();
+} catch (AsyncTaskException $e) {
+    $this->error = $e->getMessage();
+}
+```
+
+If the group has a `failed()` callback, that is called instead and `wait()` returns `null`. A `finished()` callback
+runs before `wait()` returns. With a timeout of `0`, `wait()` has no deadline either, so a task that never ends holds
+your screen for good.
+
+You may only wait in a native screen, such as in a handler, in `mount()`, in a `#[Poll]` method or in an `#[On]` method.
+In a job, in the work of another task and in a web view, `wait()` starts no task and fails with the reason.
+
+A single `dispatch()` has no `wait()` method. To wait for one task, you may pass `all()` a single closure.
+
+<aside>
+
+A hot reload during a wait, or the app closing, makes `wait()` throw an `AsyncTaskWaitStoppedException`. It ends your
+handler without an error screen and without a report.
+
+</aside>
+
 ## Task classes
 
 For anything you'd rather not write inline, extend `AsyncTask` and put the work in `handle()`:
@@ -410,6 +476,7 @@ the callbacks run on your UI thread, in your component.
 - The work closure must be `static` and everything it captures must be serializable.
 - Results round-trip as JSON — return scalars and arrays; pass large data by file path or cache key.
 - Tasks run once, with no automatic retry.
+- `wait()` holds your screen until the whole group is done, so keep it for short work.
 - Scoped callbacks are dropped if the user navigates away from the screen that started the work;
   use `shared()` when the result matters regardless of what screen the user moves to.
 - Async tasks don't survive the app being killed. For durable background work, use [Queues](queues).
