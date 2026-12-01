@@ -41,33 +41,59 @@ use [Queues](queues) instead.
 
 </aside>
 
-## The work closure must be static
+## The work closure
 
-The work runs in a **different PHP thread** with its own memory. It cannot see `$this`, your component's
-properties, or anything else from the dispatching thread — so the closure must be declared `static`:
+The work runs in a **different PHP runtime** of your app, on a thread of its own and with its own memory. Your closure
+is sent there along with everything it needs, and all of that arrives as a **copy**. Once the work is done, its result
+comes back to the runtime of your screens, where `finished()` and `failed()` run.
 
-```php
-// ✅ Static — nothing captured from the component
-AsyncTask::dispatch(static fn () => Report::build());
+### Passing data to the work
 
-// ❌ Throws InvalidArgumentException at dispatch time
-AsyncTask::dispatch(fn () => Report::build($this->month));
-```
-
-A non-static closure throws immediately, in your handler, where you can see it — not silently in a background
-log.
-
-Pass data in by capturing plain serializable values with `use` or a shorthand closure:
+The work may use any variable that your closure captures, with `use` or as an arrow function:
 
 ```php
 $month = $this->month;
 
-AsyncTask::dispatch(static fn () => Report::build($month));
+AsyncTask::dispatch(fn () => Report::build($month));
 ```
 
-Everything the closure captures must be serializable. An open file, a database connection or a generator can't
-cross the thread boundary, so a task that captures one never starts. Its `failed()` callback receives the reason
-right away. Without a `failed()` callback, the reason only shows in the log.
+Arrays, enums, dates and collections arrive as they were. A captured model or Eloquent collection is loaded from the
+database again when the work starts, so you should save your changes before you dispatch the task. A model that was
+never saved can't be found then, and the task fails with a `ModelNotFoundException`.
+
+### Using `$this`
+
+The work may also use `$this`, to read the properties of your screen and to call its methods, the protected and private
+ones included:
+
+```php
+use Native\Mobile\Edge\NativeComponent;
+
+class ReportScreen extends NativeComponent
+{
+    public int $month = 11;
+
+    public array $report = [];
+
+    public function generateReport(): void
+    {
+        $this->async(fn () => $this->buildReport())
+            ->finished(fn (array $report) => $this->report = $report);
+    }
+
+    protected function buildReport(): array
+    {
+        return Report::forMonth($this->month)->toArray();
+    }
+}
+```
+
+In a screen, `$this->async()` is a shorter way to write `AsyncTask::dispatch()`. Both of them accept a method as well,
+such as `$this->async($this->buildReport(...))`.
+
+You may use `$this` in a [nested component](../the-basics/nested-components), a service or an action class too. The
+work then takes a copy of that object along. The callbacks that you write in a nested component still run on that
+component, and in any other class they are bound to your screen.
 
 ## Handling results
 
