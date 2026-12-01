@@ -682,7 +682,9 @@ the callbacks run on your UI thread, in your component.
 
 ## Remember!
 
-- The work closure must be `static` and everything it captures must be serializable.
+- The work runs in another PHP runtime of your app. Everything it takes along is copied there and must be serializable,
+  your screen included if the work uses `$this`.
+- An assignment to `$this` in the work changes the copy. Return the value, and assign it in `finished()`.
 - Results round-trip as JSON — return scalars and arrays; pass large data by file path or cache key.
 - Tasks run once, with no automatic retry.
 - `wait()` holds your screen until the whole group is done, so keep it for short work.
