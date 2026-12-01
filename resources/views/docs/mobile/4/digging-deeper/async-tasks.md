@@ -65,8 +65,9 @@ $month = $this->month;
 AsyncTask::dispatch(static fn () => Report::build($month));
 ```
 
-Everything the closure captures must be serializable. Resources, PDO handles, and open file pointers can't
-cross the thread boundary and will throw.
+Everything the closure captures must be serializable. An open file, a database connection or a generator can't
+cross the thread boundary, so a task that captures one never starts. Its `failed()` callback receives the reason
+right away. Without a `failed()` callback, the reason only shows in the log.
 
 ## Handling results
 
