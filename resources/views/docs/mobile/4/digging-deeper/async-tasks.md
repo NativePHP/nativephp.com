@@ -95,6 +95,157 @@ You may use `$this` in a [nested component](../the-basics/nested-components), a 
 work then takes a copy of that object along. The callbacks that you write in a nested component still run on that
 component, and in any other class they are bound to your screen.
 
+### The work runs on a copy
+
+Your screen can't leave the runtime it lives in, so in the work `$this` is a copy of it. When the work assigns a
+property, it changes the copy, and the copy is gone once the task is done:
+
+```php
+// The work runs on a copy of the screen, so your screen never sees this total.
+$this->async(function () {
+    $this->total = Order::sum('amount');
+});
+```
+
+Return the value from the work instead, and assign it in `finished()`, which runs on your screen:
+
+```php
+$this->async(fn () => (int) Order::sum('amount'))
+    ->finished(fn (int $total) => $this->total = $total);
+```
+
+The same is true for the objects that your screen holds. When the work calls `$this->cart->add($product)`, it adds the
+product to a copy of the cart.
+
+| Code | Where it runs | What `$this` is |
+| --- | --- | --- |
+| The work, and any closure inside it | In the background | A copy of your screen |
+| `finished()` and `failed()` | On the UI thread | Your screen |
+| An `#[On]` method that hears an event from the task | On the UI thread | The live screen |
+
+The copy doesn't follow your screen either. It is made when the task starts, at the end of the statement that
+dispatches it, and a later change to your screen doesn't reach the work:
+
+```php
+public function generateReport(): void
+{
+    $this->async(fn () => $this->buildReport())
+        ->finished(fn (array $report) => $this->report = $report);
+
+    $this->month = 12;   // the task still builds the report of month 11
+}
+```
+
+If your user may pick another month while the task runs, you may return the month along with the result, and check it
+in `finished()`:
+
+```php
+$this->async(fn () => ['month' => $this->month, 'rows' => $this->buildReport()])
+    ->finished(function (array $result) {
+        if ($result['month'] !== $this->month) {
+            return;   // the user is looking at another month
+        }
+
+        $this->report = $result['rows'];
+    });
+```
+
+### What the copy has
+
+The copy has everything that your own classes keep on the screen:
+
+- every property, public, protected or private, with the value it has when the task starts. The properties of your
+  parent classes and your traits are included;
+- the route params, the navigation data and the query, so `param()`, `data()` and `query()` work;
+- every method. A `#[Computed]` property is computed again on the copy.
+
+A model that your screen holds in a property travels as it is, with the changes that are not saved yet. Only a model
+that the closure captures in a variable is loaded again.
+
+A closure inside the work, such as one that you pass to `DB::transaction()` or to a collection, runs on the same copy.
+Two tasks never share one: each closure of [`AsyncTask::all()`](#grouping-tasks) has a copy of its own.
+
+What NativePHP keeps on the screen stays behind: the other screens, the parent and the children of a nested component,
+the event listeners and the validation errors. The copy isn't constructed or mounted, so the constructor and `mount()`
+don't run for it.
+
+### What the copy can't do
+
+The copy isn't on the screen, so nothing it does is rendered. The methods that would have to reach a screen throw a
+`LogicException` in the work, which fails the task: `navigate()`, `replace()`, `back()`, `exitToWeb()`, `dispatch()`,
+`emit()`, `setNavBar()` and `setTabBar()`. You may call them in `finished()`:
+
+```php
+$this->async(fn () => $this->placeOrder())
+    ->finished(fn (int $orderId) => $this->navigate("/orders/{$orderId}"));
+```
+
+A URL outside your app takes no screen, so `navigate('https://nativephp.com')` still opens the browser.
+
+The `finished()` and `failed()` callbacks of a task stay in the runtime that dispatches it. So if the work calls
+`$this->async()` itself, the callbacks of that task never run. To run one task after another, start the next one in
+`finished()`:
+
+```php
+$this->async(fn () => $this->downloadInvoices())
+    ->finished(function (array $paths) {
+        $this->async(fn () => $this->mergeInvoices($paths))
+            ->finished(fn (string $path) => $this->invoicePath = $path);
+    });
+```
+
+When `validate()` fails in the work, the task fails with a `ValidationException` and your screen shows no errors. You
+should validate before you dispatch the task. To tell your screen something while the work still runs, you may
+[send an event](#sending-events-while-a-task-runs).
+
+### What can't be sent
+
+Everything the work takes along must be serializable. A task never starts when it takes along one of these, in a
+captured variable or, if the work uses `$this`, in a property of your screen:
+
+- an open file or another resource, or a database connection;
+- a generator, or an object of an anonymous class;
+- a closure in a property with the type `Closure`;
+- Laravel's container, or a service that holds it.
+
+The `failed()` callback receives the reason right away. For a screen that keeps an open file, for example:
+
+```text
+The async work could not be serialized: $this holds a resource, such as an open file or a connection. Work
+that uses $this takes the whole object along. Copy what it needs into variables first.
+```
+
+Without a `failed()` callback, the reason only shows in the log. If you call `start()` yourself at the end of the chain,
+it throws the reason as an `InvalidArgumentException` in your handler.
+
+Often the best answer is to capture what the work needs, and to open the file or resolve the service in the work:
+
+```php
+// This screen keeps a service that holds Laravel's container, so a copy of the screen can't be sent.
+$this->async(fn () => $this->reports->forMonth($this->month));
+
+// This only takes the month along, and resolves the service in the work.
+$month = $this->month;
+
+$this->async(fn () => app(ReportService::class)->forMonth($month));
+```
+
+### Static closures
+
+A closure that doesn't mention `$this` leaves your screen behind. You may also declare it `static`, so it has no `$this`
+to begin with and can only use the variables you give it:
+
+```php
+$month = $this->month;
+
+AsyncTask::dispatch(static fn () => Report::build($month));
+```
+
+This is a good choice when the work needs a few values. Nothing of your screen travels, so a long list in one of its
+properties costs nothing, and there is no copy to assign to by mistake. If `$this` slips in anyway, the task fails with
+"Using $this when not in object context". When the work needs several properties or calls the methods of your screen,
+using `$this` keeps your code simpler.
+
 ## Handling results
 
 ### `finished()`
