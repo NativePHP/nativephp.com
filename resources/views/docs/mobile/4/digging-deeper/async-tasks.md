@@ -798,6 +798,30 @@ it('counts the users and the unpaid orders', function () {
 Under the fake, every task of a group runs, also the ones after a task that failed. Without the fake no task runs in a
 test, so `wait()` fails there with a message that tells you to call `AsyncTask::fake()`.
 
+In a test, the [`Concurrency` facade](#laravels-concurrency-facade) uses the driver of your configuration. To test a
+screen that calls `Concurrency::run()`, you may choose the `async-task` driver in your `phpunit.xml` file:
+
+```xml
+<env name="CONCURRENCY_DRIVER" value="async-task"/>
+```
+
+Then call `AsyncTask::fake()` in your test. The closures run one after another, and each is recorded as a dispatch:
+
+```php
+it('counts the users and the unpaid orders', function () {
+    $fake = AsyncTask::fake();
+
+    User::factory()->count(3)->create();
+
+    Native::test(Dashboard::class)
+        ->call('refresh')
+        ->assertSet('users', 3)
+        ->assertSet('unpaid', 0);
+
+    $fake->assertDispatchedTimes(2);
+});
+```
+
 ## How It Works
 
 When you dispatch a task, the work closure is serialized and handed to a background PHP context — a full PHP
