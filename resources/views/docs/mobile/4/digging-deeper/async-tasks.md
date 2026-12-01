@@ -120,8 +120,8 @@ product to a copy of the cart.
 | Code | Where it runs | What `$this` is |
 | --- | --- | --- |
 | The work, and any closure inside it | In the background | A copy of your screen |
-| `finished()` and `failed()` | On the UI thread | Your screen |
-| An `#[On]` method that hears an event from the task | On the UI thread | The live screen |
+| `finished()` and `failed()` | In the runtime of your screens | Your screen |
+| An `#[On]` method that hears an event from the task | In the runtime of your screens | The live screen |
 
 The copy doesn't follow your screen either. It is made when the task starts, at the end of the statement that
 dispatches it, and a later change to your screen doesn't reach the work:
