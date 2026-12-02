@@ -59,7 +59,7 @@ The rest of your app is the Laravel you know: models, migrations, jobs, the sche
 
 ## Mac only, and under active development
 
-SuperNative Desktop runs on macOS, on Macs with Apple silicon. Windows and Linux are coming. The package is under active development, so names and behavior may still change before the stable release. [Beta Status](../getting-started/beta-status) lists what works and what is coming.
+SuperNative Desktop runs on macOS, on Macs with Apple silicon. Windows and Linux are coming. It is under active development, so names and behavior may still change before the stable release. [Beta Status](../getting-started/beta-status) lists what works and what is coming.
 
 <aside>
 
@@ -71,7 +71,7 @@ SuperNative Desktop is built by a small team. If you would like it to reach a st
 
 ## Where to start
 
-If you are new, [install the package](../getting-started/installation) and then build [your first app](../getting-started/your-first-app). It takes you through a window, a screen, a menu bar item, a notification, an async task and a setting in a few short steps.
+If you are new, [install the package](../getting-started/installation) and then build [your first app](../getting-started/your-first-app): a window, a screen, a menu bar item, a notification, an async task and a setting, in a few short steps.
 
 If you are coming from NativePHP for Desktop v2, read the [Upgrade Guide](../getting-started/upgrade-guide) first.
 
@@ -94,3 +94,4 @@ If you are coming from NativePHP for Desktop v2, read the [Upgrade Guide](../get
 | Store data and preferences | [Databases](../data/databases), [Settings](../data/settings), [Files](../data/files) |
 | Test my app | [Testing](../testing/introduction) |
 | Share code with a phone app | [Sharing an App with Mobile](../digging-deeper/sharing-with-mobile) |
+| Build my app for my users | [Publishing](../publishing/publishing) |

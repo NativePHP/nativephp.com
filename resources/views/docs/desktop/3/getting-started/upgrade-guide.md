@@ -142,7 +142,7 @@ See [Opening Windows](../windows/opening-windows).
 
 ### Events reach screens with #[On]
 
-v2 broadcast its events on a `nativephp` channel, where JavaScript and Livewire listened with a `native:` prefix. v3 has no channel. A screen hears an event with core's `#[On]` attribute, and a Laravel listener hears it as usual:
+v2 broadcast its events on a `nativephp` channel, where JavaScript and Livewire listened with a `native:` prefix. v3 has no channel. A screen hears an event with the `#[On]` attribute, and a Laravel listener hears it as usual:
 
 ```php
 // v2, a Livewire component

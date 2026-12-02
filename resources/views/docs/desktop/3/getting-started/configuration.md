@@ -11,7 +11,7 @@ Your app's settings live in `config/native/desktop.php`. The package brings its 
 php artisan vendor:publish --tag=native-desktop-config
 ```
 
-You read the values as any other config: `config('native.desktop.version')`.
+You may read the values as you would any other config: `config('native.desktop.version')`.
 
 ## The app
 

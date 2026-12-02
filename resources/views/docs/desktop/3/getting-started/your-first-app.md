@@ -7,7 +7,7 @@ order: 3
 
 In this guide you will build Uptime, a small app that checks whether a website is up. It has a window with a screen, a field and a button, does its checking in the background, shows a notification when the site is down, keeps its status in the menu bar and remembers the address you typed.
 
-Each step adds a few lines. If you have not installed SuperNative Desktop yet, follow the [Installation](../getting-started/installation) guide first.
+If you have not installed SuperNative Desktop yet, follow the [Installation](../getting-started/installation) guide first.
 
 ## A window and its screen
 
@@ -57,6 +57,8 @@ Route::window('main', function () {
 The installer's provider opened the welcome screen by name. Open the main window instead, in `app/Providers/NativeAppServiceProvider.php`:
 
 ```php
+use SuperNative\Desktop\Facades\Window;
+
 public function boot(): void
 {
     Window::open();
@@ -267,4 +269,4 @@ class Uptime extends NativeComponent
 
 ## Next steps
 
-You have used most of what a desktop app is made of. From here, you may give your app [a menu](../desktop-features/menus), check the site on a [schedule](../background-work/scheduling), open [more windows](../windows/opening-windows), or read how your app [works under the hood](../the-basics/how-it-works).
+From here, you may give your app [a menu](../desktop-features/menus), check the site on a [schedule](../background-work/scheduling), open [more windows](../windows/opening-windows), [test it](../testing/introduction), or read how your app [works under the hood](../the-basics/how-it-works).
