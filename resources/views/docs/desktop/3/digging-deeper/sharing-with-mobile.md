@@ -66,6 +66,7 @@ A screen is a window's contents on a desktop and a page of the stack on a phone.
 
 Your Blade views and their elements are shared. To show part of a view on one kind of platform only, wrap it in `@desktop` or `@mobile`:
 
+@verbatim
 ```blade
 <native:column class="flex-1">
     @desktop
@@ -77,12 +78,15 @@ Your Blade views and their elements are shared. To show part of a view on one ki
     @endmobile
 </native:column>
 ```
+@endverbatim
 
-`@macos`, `@ios` and `@android` narrow it to one platform, and each has an `@else`. A class may carry a platform too, as `macos:`, `ios:` or `android:`:
+`@macos`, `@ios` and `@android` narrow it to one platform, and each has an `@@else`. A class may carry a platform too, as `macos:`, `ios:` or `android:`:
 
+@verbatim
 ```blade
 <native:text class="text-base macos:text-sm">{{ $message->subject }}</native:text>
 ```
+@endverbatim
 
 ## PHP
 
