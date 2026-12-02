@@ -76,7 +76,7 @@ public function unmount(): void
 
 A screen does not hear its own window's `WindowClosed` event, as it is unmounted before the window closes. Clean up in `unmount()`.
 
-During development, a reload after you save a file unmounts every open screen and mounts it again.
+During development, a hot reload of your app's PHP unmounts every open screen and mounts it again.
 
 ## Loading slowly
 

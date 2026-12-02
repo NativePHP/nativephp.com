@@ -62,9 +62,9 @@ When a window shows a screen's path, SuperNative Desktop makes an instance of th
 2. The method the view names runs, or the bound property is set.
 3. The view renders again, and the window updates what changed.
 
-The instance stays in memory for as long as its window shows it. Its properties keep their values between clicks without being stored anywhere, so a property may hold any PHP value: a string, an array, an Eloquent model or a collection.
+The instance stays in memory for as long as its window shows it, so its properties keep their values between clicks. See [State](state).
 
-Each window shows one screen at a time, and each window has its own instance. The screens of every window run in your app's PHP, one interaction at a time. A method that takes a long time holds up every window until it returns, so move slow work to an [async task](../background-work/async-tasks).
+Each window shows one screen at a time, with its own instance. The screens of every window run in your app's PHP, one interaction at a time, so a slow method holds up every window. Move slow work to an [async task](../background-work/async-tasks).
 
 ## Where things go
 
@@ -88,4 +88,4 @@ Each window shows one screen at a time, and each window has its own instance. Th
 - [Events](events): reacting to what happens elsewhere in your app.
 - [Validation](validation) and [Lifecycle Hooks](lifecycle-hooks).
 
-To show a screen in a window of its own, see [Opening Windows](../windows/opening-windows). For every element you can put in a view, see [Edge Components](../edge-components/layout).
+To show a screen in a window of its own, see [Opening Windows](../windows/opening-windows). For every element you can put in a view, see [Elements](../edge-components/layout).

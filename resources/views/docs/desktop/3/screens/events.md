@@ -22,13 +22,13 @@ class Imports extends NativeComponent
 }
 ```
 
-This page is about events in a screen. [Responding to Events](../the-basics/responding-to-events) covers every way your app can respond, including Laravel's listeners.
+[Responding to Events](../the-basics/responding-to-events) covers the other ways your app can respond, including Laravel's listeners.
 
 ## Your own events
 
 An event class of your own reaches screens when it implements `BroadcastsGlobally`. You may generate one:
 
-```bash
+```shell
 php artisan native:make-event ImportFinished
 ```
 
@@ -75,8 +75,6 @@ public function nothingImported(): void
     $this->status = 'Nothing to import';
 }
 ```
-
-The rules of a filter:
 
 - Values are compared strictly, as the event holds them, so `1` does not match `'1'`. Numbers are the exception: `1` matches `1.0`.
 - A dotted key reads a nested value, as in `when: ['sender.id' => 7]`.

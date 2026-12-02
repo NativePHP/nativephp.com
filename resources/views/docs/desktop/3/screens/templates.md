@@ -54,7 +54,7 @@ Every element tag starts with `native:`. In a screen's view you may leave the pr
 
 The short form only applies to views a screen renders, so a `<button>` in a web page stays HTML. A [nested component](nested-components) always needs the prefix: write `<native:invoice-row>`, never `<invoice-row>`.
 
-A tag that looks like an element, such as one with a hyphen in its name, but that no element claims is reported. With `app.debug` on, the view fails to compile and the error screen names the tag. With it off, the tag is logged and the screen renders without it.
+A tag that looks like an element, such as one with a hyphen in its name, but that no element claims is reported. With `APP_DEBUG` on, the view fails to compile and the error screen names the tag. With it off, the tag is logged and the screen renders without it.
 
 ## Attributes
 
@@ -70,7 +70,7 @@ An element takes its options as attributes. A plain attribute is a string. Prefi
 ```
 @endverbatim
 
-Attributes that start with `@` call your screen: `@press="refresh"` runs the `refresh()` method on a click. [Actions](actions) covers those, and [Data Binding](data-binding) covers `native:model`. The attributes of each element are on its page under [Edge Components](../edge-components/layout).
+Attributes that start with `@` call your screen: `@press="refresh"` runs the `refresh()` method on a click. [Actions](actions) covers those, and [Data Binding](data-binding) covers `native:model`. The attributes of each element are on its page under [Elements](../edge-components/layout).
 
 ## Partials
 

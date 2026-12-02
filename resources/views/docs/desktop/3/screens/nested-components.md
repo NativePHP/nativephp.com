@@ -120,7 +120,7 @@ A component's view calls that component. `@press="toggle"` runs the component's 
 
 A component may call `$this->navigate()`, `back()` and `replace()`. They act on the screen it is mounted in, so it needs no knowledge of where that is.
 
-Events from elsewhere in your app, such as a window event or a marked event of your own, reach the screen and not the components in it. Listen on the screen and pass what a component needs down as a prop.
+Events from elsewhere in your app, such as a window event or an event of your own that implements `BroadcastsGlobally`, reach the screen and not the components in it. Listen on the screen and pass what a component needs down as a prop.
 
 ## Lifecycle
 
@@ -142,7 +142,7 @@ class TaskRow extends NativeComponent
 }
 ```
 
-A memoised component renders again when one of its public properties changes, one of its `@` bindings changes, or a component nested in it changes. Only use it when the view reads nothing else: a component whose view shows the time, reads config or queries the database would keep showing what it showed last.
+A memoized component renders again when one of its public properties changes, one of its `@` bindings changes, or a component nested in it changes. Only use it when the view reads nothing else: a component whose view shows the time, reads config or queries the database would keep showing what it showed last.
 
 ## No slots
 

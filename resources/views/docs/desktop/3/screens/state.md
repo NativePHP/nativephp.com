@@ -129,4 +129,4 @@ A poll that only starts work in the background changes nothing the view shows. M
 
 ## When state is lost
 
-State lives in the instance, so it ends with it. Going back to a screen mounts it again with its route parameters and the data it was opened with, and the rest of its state starts over. Keep anything that must outlive the screen in the [database](../data/databases) or in [Settings](../data/settings).
+State lives in the instance, so it ends with it, and going back to a screen mounts it again. Keep anything that must outlive the screen in the [database](../data/databases) or in [Settings](../data/settings). See [Lifecycle Hooks](lifecycle-hooks#going-back).

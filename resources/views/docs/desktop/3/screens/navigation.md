@@ -12,6 +12,8 @@ public function open(int $id): void
 }
 ```
 
+To build the path of a [named screen](routing#named-screens), use `$this->route('invoices.show', $invoice)`.
+
 ## Passing data
 
 The second argument of `navigate()` is data for the next screen, which reads it with `$this->data()`. Like `param()`, it takes a default:
@@ -157,14 +159,6 @@ Window::navigate('/invoices/42', focus: false);
 ```
 
 A path no window owns goes to the window whose screen is handling the current event, or to the main window. [Opening Windows](../windows/opening-windows#navigating-from-anywhere) has more.
-
-## Named screens
-
-Build the path of a [named screen](routing#named-screens) with `$this->route()`:
-
-```php
-$this->navigate($this->route('invoices.show', $invoice));
-```
 
 ## Web addresses
 

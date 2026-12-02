@@ -51,8 +51,6 @@ class NewContact extends NativeComponent
 ```
 @endverbatim
 
-If you have validated a Livewire component, this will look familiar.
-
 ## Showing errors
 
 An element bound with `native:model` shows the first error of its property in red, in place of its description. That works for `input`, `textarea` and the other text inputs, `checkbox`, `radio-group`, `select` and `date-picker`. When the field has another name than the property, name it with `error-for`:

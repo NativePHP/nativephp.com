@@ -102,11 +102,11 @@ public function picked(string $field, string $value): void
 }
 ```
 
-The events of each element are on its page under [Edge Components](../edge-components/layout). To keep a property in step with an input, use [`native:model`](data-binding) instead of an `@change` method.
+The events of each element are on its page under [Elements](../edge-components/layout). To keep a property in step with an input, use [`native:model`](data-binding) instead of an `@change` method.
 
 ## Which methods a view may call
 
-A view may call any public method of your screen, except the ones that belong to the framework: `mount()`, `render()`, the `updating` and `updated` hooks, and the methods of `NativeComponent` itself. Make a method `protected` or `private` to keep it from the view. With `app.debug` on, a view that names a method which does not exist, or which it may not call, shows the error screen when the user clicks.
+A view may call any public method of your screen, except the ones that belong to the framework: `mount()`, `render()`, the `updating` and `updated` hooks, and the methods of `NativeComponent` itself. Make a method `protected` or `private` to keep it from the view. With `APP_DEBUG` on, a view that names a method which does not exist, or which it may not call, shows the error screen when the user clicks.
 
 ## Skipping the render
 
@@ -142,7 +142,7 @@ public function save(): void
 }
 ```
 
-With `app.debug` on, a method that keeps rendering a frame identical to the one on screen is named once in your log, so you can find the methods that would benefit from the attribute.
+With `APP_DEBUG` on, a method that keeps rendering a frame identical to the one on screen is named once in your log, so you can find the methods that would benefit from the attribute.
 
 ## Slow work
 

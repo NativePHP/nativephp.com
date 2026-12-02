@@ -62,20 +62,7 @@ An update that is still waiting goes out before the user's next action in that w
 
 ## Reacting to a change
 
-When the user changes a bound property, the screen calls its `updated` hook, named after the property, with the new value. That is the place to [validate](validation) the field or to load what depends on it:
-
-```php
-public string $search = '';
-
-public array $results = [];
-
-public function updatedSearch(string $value): void
-{
-    $this->results = Contact::search($value)->take(20)->get()->all();
-}
-```
-
-[Lifecycle Hooks](lifecycle-hooks#updating-and-updated) lists the other hooks a change runs.
+When the user changes a bound property, the screen calls its `updated` hook, named after the property, with the new value: `$search` calls `updatedSearch()`. That is the place to [validate](validation) the field or to load what depends on it. [Lifecycle Hooks](lifecycle-hooks#updating-and-updated) shows the hooks a change runs.
 
 An element may also have an `@change` method beside `native:model`. The property is set first, then the method is called with the same value:
 
