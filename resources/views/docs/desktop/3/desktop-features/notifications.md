@@ -36,9 +36,7 @@ class RetryBuild
 }
 ```
 
-## Using it
-
-### The text
+## The text
 
 `title()` sets the bold line, and `config('app.name')` stands in when you leave it out. `subtitle()` adds a second line, and `message()` the text below:
 
@@ -62,7 +60,7 @@ if ($this->withLink) {
 $notification->show();
 ```
 
-### Buttons and a reply
+## Buttons and a reply
 
 Each `action()` adds a button. `reply()` adds a field the user types an answer into:
 
@@ -77,7 +75,7 @@ Notification::title('New message from Ada')
 
 A `key` tells buttons apart for a listener. `foreground: true` brings the app to the front on a press. `reply()` also takes the `label` of its button and the label of its `send` button. In banner style, macOS puts the buttons behind an "Options" menu, so do not count on a button being visible.
 
-### Opening a screen
+## Opening a screen
 
 `url()` opens a path of your app when the user clicks the body of the notification. It opens in the window that owns the path, or in the main window:
 
@@ -85,7 +83,7 @@ A `key` tells buttons apart for a listener. `foreground: true` brings the app to
 Notification::title('Build failed')->url("/builds/{$build->id}");
 ```
 
-### Ids and updates
+## Ids and updates
 
 `id()` names a notification, and every event of it carries the id. A notification shown under the id of one that is still on screen, or in Notification Center, takes its place. That is how you update one:
 
@@ -98,11 +96,11 @@ Notification::title('Import')->id('import')->message('Done');
 
 `Notification::remove('import')` takes notifications away by id, and `Notification::removeAll()` takes away every notification of the app.
 
-### Data
+## Data
 
 `data()` gives a notification small values that every event of it carries, even after a relaunch: strings, numbers, booleans, `null` and arrays of those, two levels deep. Pass a model's id, and look the model up when the click comes, as it may be gone by then.
 
-### Sound
+## Sound
 
 Without `sound()` the default sound plays. `sound()` takes the name of a sound, or a path to a file, and `silent()` plays none:
 
@@ -112,7 +110,7 @@ Notification::title('Timer done')->sound(resource_path('sounds/chime.aiff'));
 Notification::title('Saved')->silent();
 ```
 
-### When the app is in front
+## When the app is in front
 
 `whenActive()` skips the notification while your app is in front. Its callback runs instead, so you may show the same text in the app:
 
@@ -123,7 +121,7 @@ Notification::title('Build failed')
     ->whenActive(fn (PendingNotification $notification) => $this->toast('Build failed'));
 ```
 
-### Permission
+## Permission
 
 The first notification asks the user whether your app may show notifications. Notifications sent while macOS asks wait, and show once the user allows them. To ask at a moment of your choosing, such as on a welcome screen, call `requestPermission()`:
 
@@ -152,7 +150,7 @@ Each callback method takes a class, and runs it for one kind of answer:
 | `closed($callback)` | A close by the user while the app runs |
 | `on($eventClass, $callback)` | The event class given: `NotificationClicked`, `NotificationActionClicked`, `NotificationReply` or `NotificationClosed` |
 
-A callback class has a `handle()` method that receives the event. The container builds it, so its constructor may ask for services. An event class is built from the values its constructor names and dispatched. Mark it `BroadcastsGlobally`, as `native:make-event` does, and your screens hear it too:
+An event class is built from the values its constructor names and dispatched. Mark it `BroadcastsGlobally`, as `native:make-event` does, and your screens hear it too:
 
 ```shell
 php artisan native:make-event BuildLogRequested --for=NotificationActionClicked

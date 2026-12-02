@@ -14,9 +14,7 @@ $area = Display::active()->workArea;
 Window::open('settings')->position($area->x + 40, $area->y + 40);
 ```
 
-## Using it
-
-### Finding a display
+## Finding a display
 
 ```php
 Display::all();            // every display in use
@@ -28,7 +26,7 @@ Display::center();         // a Point in the middle of the active display
 
 `all()` returns a plain array. When the cursor sits in a gap between two displays, `active()` returns the nearest one. With no display at all, `all()` returns an empty array, and `primary()`, `active()` and `center()` return `null`.
 
-### A display
+## A display
 
 Each display is a `SuperNative\Desktop\Display\Display` with read-only properties:
 
@@ -53,7 +51,7 @@ $display->primary;           // true
 
 Every number is in points, from the top left corner of the primary display, with `y` growing downwards. A display to the left of or above the primary one has negative numbers. Windows measure their position the same way, so a display's numbers go to a window unchanged. `id` stays the same while the display stays connected.
 
-### Typing a display
+## Typing a display
 
 The facade and the object share the name `Display`. To type a display where the facade is imported, import the object under another name:
 
@@ -64,7 +62,7 @@ use SuperNative\Desktop\Facades\Display;
 $wide = array_filter(Display::all(), fn (DisplayInfo $display) => $display->bounds->width >= 2560);
 ```
 
-### From a job, a task or a child process
+## From a job, a task or a child process
 
 Each call is answered by the system directly, so `Display` works the same from a job, an async task and a child process.
 

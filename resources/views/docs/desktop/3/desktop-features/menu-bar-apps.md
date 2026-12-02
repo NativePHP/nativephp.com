@@ -39,9 +39,7 @@ public function boot(): void
 
 A left click on the icon shows `/tasks` in a panel under it. A right click opens `TasksMenu`.
 
-## Using it
-
-### A panel
+## A panel
 
 The panel is a borderless window under the icon. Its key is the item's key, and it owns the paths its group declares, as a `Route::window()` group does. Its screen mounts when the item is created, so the first click shows a panel that is already drawn, and its state survives a hide.
 
@@ -62,7 +60,7 @@ MenuBar::create('tasks')->url('/tasks');
 MenuBar::create('tasks')->route('tasks.index');
 ```
 
-### A menu
+## A menu
 
 An item without a panel may open a menu on a left click:
 
@@ -72,7 +70,7 @@ MenuBar::create('builds')->icon('hammer')->menu(BuildsMenu::class);
 
 `menu()` and `contextMenu()` take what every menu takes: a menu class name, a closure, a `MenuBuilder` or a list of items. See [Menus](menus). An item with only one of the two opens it on both clicks.
 
-### A callback
+## A callback
 
 An item may also run your code on a left click, such as a switch:
 
@@ -85,7 +83,7 @@ MenuBar::create('awake')
 
 An item has one left-click action at most: a panel, `clicked()` or `menu()`. A second one throws an `InvalidArgumentException`. To switch, take the first away with `null`: `->menu(null)->clicked(ToggleKeepAwake::class)`.
 
-### Changing an item
+## Changing an item
 
 `MenuBar::create()` and `MenuBar::get()` return the item's handle. Each call on it takes effect at once:
 
@@ -104,9 +102,9 @@ MenuBar::remove('tasks');
 
 `label('')` and `tooltip('')` take the text away. `show()`, `hide()` and `resize()` act on the panel, and `openMenu()` opens the item's menu from code. `MenuBar::get()` throws a `MenuBarItemNotPresentException` for a key that is not in the menu bar.
 
-### Icons
+## Icons
 
-`icon()` reads its string by one rule:
+`icon()` reads its string this way:
 
 - A path that starts with `/` or `~` is that file.
 - A relative path that ends in an image extension, such as `png` or `pdf`, is that file in `public/`.
@@ -114,9 +112,9 @@ MenuBar::remove('tasks');
 
 A file whose name ends in `Template`, such as `tasksTemplate.png`, is colored by macOS to suit a light or dark menu bar. A `@2x` file beside it is used on a Retina display. An item with no `icon()` shows `public/IconTemplate.png` when your app has one.
 
-### Without a Dock icon
+## Without a Dock icon
 
-An app that lives in the menu bar usually has no Dock icon. Set the `dock` key in `config/native/desktop.php` to `never`, and see [Dock](dock) for the other modes. An app without a Dock icon has no menu bar of its own either, so give one of the item's menus a Quit item:
+An app that lives in the menu bar usually has no Dock icon. Set the `dock` option in `config/native/desktop.php` to `never`, and see [Dock](dock) for the other modes. An app without a Dock icon has no menu bar of its own either, so give one of the item's menus a Quit item:
 
 ```php
 $this->role(MenuRole::Quit);

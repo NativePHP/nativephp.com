@@ -30,9 +30,7 @@ class OpenQuickEntry
 }
 ```
 
-## Using it
-
-### Combos
+## Combos
 
 A combo is modifiers and one key, joined with `+`. Letter case and order do not matter:
 
@@ -47,7 +45,7 @@ The keys are `A` to `Z`, `0` to `9`, signs such as `,` or `/`, `F1` to `F20`, `S
 
 Media keys, `PrintScreen`, `Numlock`, `Scrolllock`, `F21` to `F24` and `AltGr` cannot be registered on a Mac.
 
-### Registering
+## Registering
 
 `register()` answers `true` once your app holds the shortcut. It answers `false`, and writes the reason to Laravel's log, when it could not: for example when another app holds the combo, when the combo cannot be read, or when your app holds it under another name:
 
@@ -59,7 +57,7 @@ GlobalShortcut::register() could not register [Alt+Space] as [quick-entry]: Anot
 
 macOS keeps the combos it uses itself, such as Command-Space for Spotlight. Registering one succeeds, and a press then reaches both your app and Spotlight.
 
-### Names
+## Names
 
 The name is optional. It lets your app find the shortcut again and move it to another combo without knowing the combo it has:
 
@@ -75,7 +73,7 @@ The new combo is taken first, and the old one is let go of only once that worked
 GlobalShortcut::get('quick-entry')?->key;   // 'Alt+Space'
 ```
 
-### Letting go
+## Letting go
 
 `unregister()` lets go of a shortcut by its name, or by its combo in any spelling:
 
@@ -123,7 +121,7 @@ A listener works as for any Laravel event:
 Event::listen(OpenQuickEntry::class, fn () => AppShell::focus());
 ```
 
-An event class marked `BroadcastsGlobally` reaches each screen once, through the marker. `event()` also takes a plain string, such as `'quick-entry'`, which `Event::listen('quick-entry', ...)` hears and screens do not. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
+An event class that implements `BroadcastsGlobally` reaches each screen once. `event()` also takes a plain string, such as `'quick-entry'`, which `Event::listen('quick-entry', ...)` hears and screens do not. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
 
 ### From a job, a task or a child process
 

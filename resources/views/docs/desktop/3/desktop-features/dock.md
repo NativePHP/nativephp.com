@@ -15,9 +15,7 @@ Dock::bounce();
 Dock::badge('1');
 ```
 
-## Using it
-
-### Badges
+## Badges
 
 `badge()` puts a short label on the icon. `null` or an empty string clears it:
 
@@ -29,7 +27,7 @@ Dock::badge(null);
 
 A badge needs no permission from the user.
 
-### Bouncing
+## Bouncing
 
 `bounce()` asks for the user's attention by bouncing the icon. An informational bounce lasts one second. A critical one lasts until the user comes back to the app:
 
@@ -49,7 +47,7 @@ Dock::cancelBounce();
 
 Any type other than `informational` or `critical` throws an `InvalidArgumentException`.
 
-### Changing the icon
+## Changing the icon
 
 `icon()` replaces the image on the Dock tile until you call `resetIcon()` or the app quits. It takes a full path, or a relative path to an image, which is read from `public/`:
 
@@ -62,7 +60,7 @@ Dock::resetIcon();
 
 The file may be any image macOS reads, such as PNG, JPEG, TIFF or ICNS. A file that is missing or holds no image changes nothing, and the reason goes to Laravel's log as a warning. A string that is no path to an image, such as `'bolt'`, throws an `InvalidArgumentException`.
 
-### Showing progress
+## Showing progress
 
 `ProgressBar` draws a bar under the app's icon while long work runs. Give it the number of steps, and move it on as the work goes:
 
@@ -82,7 +80,7 @@ $bar->finish();
 
 `advance($step = 1)` moves the bar on, and `setProgress($step)` moves it to a step. Both send at most one update every tenth of a second, so a loop may call them on every pass. `finish()` takes the bar away. The app has one Dock icon, so it has one bar, and the badge keeps showing beside it.
 
-### Hiding the icon
+## Hiding the icon
 
 `hide()` takes the app out of the Dock while it runs, and `show()` puts it back:
 
@@ -96,9 +94,9 @@ After `hide()`, the windows stay on screen and the app can still be used, but it
 
 Without a Dock icon, the user cannot click the Dock to bring a closed window back. Give such an app a [menu bar item](menu-bar-apps), or keep a window open.
 
-### Dock modes
+## Dock modes
 
-The `dock` key in `config/native/desktop.php` says when the app has a Dock icon at all:
+The `dock` option in `config/native/desktop.php` says when the app has a Dock icon at all:
 
 ```php
 'dock' => 'always',   // 'always', 'never' or 'with-windows'
@@ -112,7 +110,7 @@ The `dock` key in `config/native/desktop.php` says when the app has a Dock icon 
 
 The mode is written into the app when it is built, so run `php artisan native:run` again after you change it. With `never`, the icon does not flash up at launch, as it would with `Dock::hide()` in `boot()`. `Dock::show()` and `Dock::hide()` still work on top of each mode.
 
-### The Dock menu
+## The Dock menu
 
 `menu()` sets the menu the icon shows on a right click, above the items macOS adds itself. It takes a menu class name, a closure, a `MenuBuilder` or a list of items, and `refreshMenu()` builds a class name or a closure again:
 
@@ -124,7 +122,7 @@ Dock::refreshMenu();
 
 See [Menus](menus) for building the menu.
 
-### Conditions
+## Conditions
 
 `Dock` is `Conditionable`, so `when()` and `unless()` work:
 

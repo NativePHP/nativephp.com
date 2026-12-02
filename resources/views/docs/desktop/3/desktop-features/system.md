@@ -13,9 +13,7 @@ if (System::isOnBatteryPower() || System::thermalState()->isHot()) {
 }
 ```
 
-## Using it
-
-### The platform
+## The platform
 
 ```php
 System::platform();   // 'macos'
@@ -26,7 +24,7 @@ System::arch();       // 'arm64' or 'x64'
 
 `isWindows()` and `isLinux()` check for the other platforms. Outside the app, as under `php artisan` in your terminal, `platform()` answers `null` and `isDesktop()` answers `false`. In a test, they answer what `NATIVEPHP_PLATFORM` in your `phpunit.xml` says, see [Testing](../testing/introduction#setting-up).
 
-### Locale and timezone
+## Locale and timezone
 
 These read what the user set up in System Settings:
 
@@ -51,7 +49,7 @@ public function boot(): void
 }
 ```
 
-### Light and dark
+## Light and dark
 
 ```php
 System::appearance();   // 'light' or 'dark'
@@ -61,7 +59,7 @@ System::isLightMode();
 
 These answer what the system shows, whatever look your app is held to. To hold the app to one look, see [The Application](the-application#theme). A screen that styles itself with `dark:` classes follows the look on its own.
 
-### Idle time
+## Idle time
 
 `idleTime()` answers the whole seconds since the user last pressed a key, clicked, scrolled or moved the mouse. `idleState()` compares that with a threshold:
 
@@ -75,7 +73,7 @@ if (System::idleState(300) === SystemIdleState::Idle) {
 
 It answers `Locked` while the screen is locked or the screen saver runs, `Idle` once the threshold has passed, and `Active` before that.
 
-### Heat and power
+## Heat and power
 
 `thermalState()` answers a `SuperNative\Core\ThermalState`: `Normal`, `Warm`, `Hot` or `Critical`. The enum has `isWarm()`, `isHot()`, `isCritical()`, `isWarmerThan()`, `isCoolerThan()` and `severity()`. `isOnBatteryPower()` answers `true` while the battery powers the computer.
 

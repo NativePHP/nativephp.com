@@ -14,9 +14,7 @@ Browser::open('https://nativephp.com/docs');
 AppShell::showInFolder(storage_path('exports/report.pdf'));
 ```
 
-## Using it
-
-### Opening a link
+## Opening a link
 
 `Browser::open()` hands a URL to the app the user has set as the default for its scheme: a browser for `https://`, a mail app for `mailto:`, Slack for `slack://`. `AppShell::openExternal()` is the same call under another name:
 
@@ -28,7 +26,7 @@ AppShell::openExternal('slack://open');
 
 A link can reach any app on the computer. Check a URL that came from outside, such as the user's input or a server's response, against the schemes and hosts you expect before you open it.
 
-### Files
+## Files
 
 ```php
 AppShell::showInFolder(storage_path('exports/report.pdf'));   // reveals it in Finder
@@ -38,7 +36,7 @@ AppShell::trashFile(storage_path('exports/old.csv'));         // moves it to the
 
 Each path must be absolute, so build it with `storage_path()` or `base_path()`. Opening a file does not add it to the app's recent documents. Call `AppShell::addRecentDocument()` as well when you want it there.
 
-### When a call fails
+## When a call fails
 
 Every call above answers `true` when it worked and `false` when the system refused. A refusal never throws: the reason goes to Laravel's log as a warning, so the call can sit in a button's handler without a `try`:
 
@@ -54,7 +52,7 @@ local.WARNING: AppShell::trashFile() could not act on /Users/me/app/storage/expo
 
 A mistake in your own code throws an `InvalidArgumentException` before anything happens: a URL without a scheme, such as `'nativephp.com'`, or a path that is relative or starts with `~`. `Browser::open()` answers `false` for a `file:` URL, and points you to `openFile()`.
 
-### Opening files and links with your app
+## Opening files and links with your app
 
 Your app may open its own link scheme, such as `atlas://projects/7`, and its own file types. Name them in `config/native/desktop.php`:
 
@@ -64,7 +62,7 @@ Your app may open its own link scheme, such as `atlas://projects/7`, and its own
 'document_types' => ['atlas', 'public.json'],
 ```
 
-`document_types` takes file extensions, with or without the dot, and type identifiers such as `public.json`. Both keys are written into the app when it is built, so run `php artisan native:run` again after you change them.
+`document_types` takes file extensions, with or without the dot, and type identifiers such as `public.json`. Both options are written into the app when it is built, so run `php artisan native:run` again after you change them.
 
 A link with your scheme fires `OpenedFromURL`, and a file opened from Finder or dropped on the Dock icon fires `OpenFile`. A file or a link that starts the app waits until the app has finished starting, so it arrives after `ApplicationBooted`.
 

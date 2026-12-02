@@ -13,9 +13,7 @@ AppShell::focus();
 AppShell::theme('dark');
 ```
 
-## Using it
-
-### Quitting and relaunching
+## Quitting and relaunching
 
 ```php
 AppShell::quit();
@@ -24,7 +22,7 @@ AppShell::relaunch();
 
 `quit()` ends the app the way Command-Q does. Called from a screen's handler, it lets that handler finish first. `relaunch()` quits and starts the app again as a new process.
 
-### Bringing the app forward
+## Bringing the app forward
 
 `focus()` brings the app to the front with its windows, even while the user works in another app. `hide()` hides every window, as Command-H does, and `show()` brings them back:
 
@@ -39,7 +37,7 @@ AppShell::isHidden();
 
 Use `show()` after your own `hide()`, and `focus()` everywhere else. An app that is behind another app is not hidden, so `show()` leaves it there, where `focus()` brings it forward.
 
-### The version and the process
+## The version and the process
 
 ```php
 AppShell::version();   // '1.4.0'
@@ -49,7 +47,7 @@ AppShell::uptime();    // 312.4, the seconds since the app started
 
 `version()` answers the `version` from `config/native/desktop.php` that the app was built with, followed by `-dev` in a development build. `pid()` and `uptime()` answer `null` outside the app, as in a test.
 
-### Recent documents
+## Recent documents
 
 macOS keeps a list of the documents a user opened in your app:
 
@@ -63,7 +61,7 @@ AppShell::clearRecentDocuments();
 
 A file your app opens is not added on its own. Call `addRecentDocument()` from your `OpenFile` listener when you want it there. See [Files and Links](files-and-links).
 
-### Opening at login
+## Opening at login
 
 ```php
 AppShell::openAtLogin(true);
@@ -73,7 +71,7 @@ $opens = AppShell::openAtLogin();
 
 The getter asks the system each time, as the user may switch it off in System Settings, under General, Login Items. The setter answers what the system says afterwards. That is `false` while macOS waits for the user to approve the item.
 
-### Theme
+## Theme
 
 `theme()` sets the look your app is drawn in: `system` follows the computer, and `light` or `dark` hold the app to one look. It applies at once to every window, and to the title bars, menus and controls macOS draws:
 
@@ -90,7 +88,7 @@ The choice is kept, and the app starts in it at the next launch, so a settings s
 
 An app that is always dark calls `theme('dark')` in `boot()`, so its first window and the controls macOS draws are dark too.
 
-### The app's menu
+## The app's menu
 
 `AppShell::menu()` sets the menu the menu bar shows while the key window has no menu of its own, and `AppShell::refreshMenu()` builds it again:
 
@@ -114,7 +112,7 @@ Event::listen(ApplicationBooted::class, fn () => SyncProjects::dispatch());
 
 ### From a job, a task or a child process
 
-`version()`, `pid()`, `uptime()` and the calls for files and links work from a job, an async task and a child process. `pid()` and `uptime()` answer for the app, not for the child. `menu()` and `refreshMenu()` run in the app's PHP, where the menu's callbacks live.
+`version()`, `pid()`, `uptime()` and the calls for files and links work from a job, an async task and a child process. `pid()` and `uptime()` answer for the app, also from a child. `menu()` and `refreshMenu()` run in the app's PHP, where the menu's callbacks live.
 
 ## Recipe: an "open at login" switch
 

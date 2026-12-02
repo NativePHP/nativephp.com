@@ -189,7 +189,7 @@ A dialog asked for outside a screen, as in `boot()` or a listener, has no owner.
 
 ### From a job, a task or a child process
 
-A dialog asked for in a job, an async task or a child process is shown by the app, with no owner. Its callbacks run in the app's PHP when the user answers, even when the job has long finished. A class name travels as it is and the app builds it fresh, so give such a dialog a callback class or an event class:
+A dialog asked for in a job, an async task or a child process is shown by the app, with no owner. Its callbacks run in the app's PHP when the user answers, even when the job has long finished. A class name crosses as it is and the app builds it fresh, so give such a dialog a callback class or an event class:
 
 ```php
 use App\Callbacks\ConfirmImport;
@@ -213,7 +213,7 @@ class ImportRows implements ShouldQueue
 }
 ```
 
-A closure travels as a copy, so assigning to `$this` inside it changes the copy, which nobody sees. A sheet needs a window key there: `asSheet('editor')`.
+A closure crosses as a copy, so assigning to `$this` inside it changes the copy, which nobody sees. A sheet needs a window key there: `asSheet('editor')`.
 
 ## Recipe: choosing an export folder
 
