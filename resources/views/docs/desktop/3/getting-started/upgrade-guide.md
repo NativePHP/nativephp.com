@@ -65,7 +65,7 @@ use SuperNative\Desktop\Window\Events\WindowClosed;
 | `Windows\Window` | `Window\Window` |
 | `ProgressBar` | `ProgressBar\ProgressBar` |
 | `Menu\MenuBuilder`, the class behind the `Menu` facade | `Menu\MenuFactory` |
-| `MenuBar\PendingCreateMenuBar` | `MenuBar\MenuBarItem`, the handle `MenuBar::create()` returns |
+| `MenuBar\MenuBar`, `MenuBar\PendingCreateMenuBar` | `MenuBar\MenuBarItem`, the handle `MenuBar::create()` returns |
 | `Notification`, the class behind the facade | `Notification\PendingNotification` |
 
 The facades keep their names. Enum cases are written in the same style as everywhere else in v3: `Theme::Dark` where v2 had `SystemThemesEnum::DARK`. Exceptions end in `Exception`.
@@ -96,7 +96,7 @@ A route in `routes/web.php` does not reach a window, and JavaScript, Livewire an
 
 If you would like to keep a page of your web app while you move, the [Web View](../edge-components/web-view) element shows it inside a screen.
 
-There is no request to fail. An exception a screen throws shows the [error screen](../getting-started/development#the-error-screen) in its window and goes to Laravel's exception handler, and the other windows keep working.
+An exception a screen throws shows the [error screen](../getting-started/development#the-error-screen) in its window, where v2 showed an error page, and goes to Laravel's exception handler. The other windows keep working.
 
 ### The provider
 
