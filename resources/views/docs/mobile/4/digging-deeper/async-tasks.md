@@ -157,23 +157,16 @@ captured variable or, if the work uses `$this`, in a property of your screen:
 - a closure in a property with the type `Closure`;
 - Laravel's container, or a service that holds it.
 
-The `failed()` callback receives the reason right away. For a screen that keeps an open file, for example:
+The `failed()` callback receives the reason right away, and without one the reason only shows in the log. If you call
+`start()` yourself at the end of the chain, it throws the reason as an `InvalidArgumentException` in your handler.
 
-```text
-The async work could not be serialized: $this holds a resource, such as an open file or a connection. Work
-that uses $this takes the whole object along. Copy what it needs into variables first.
-```
-
-Without a `failed()` callback, the reason only shows in the log. If you call `start()` yourself at the end of the chain,
-it throws the reason as an `InvalidArgumentException` in your handler.
-
-Often the best answer is to capture what the work needs, and to open the file or resolve the service in the work:
+Capture what the work needs instead, and open the file or resolve the service in the work:
 
 ```php
-// This screen keeps a service that holds Laravel's container, so a copy of the screen can't be sent.
+// ❌ The screen keeps a service that holds Laravel's container, so its copy can't be sent
 $this->async(fn () => $this->reports->forMonth($this->month));
 
-// This only takes the month along, and resolves the service in the work.
+// ✅ Only the month travels, and the service is resolved in the work
 $month = $this->month;
 
 $this->async(fn () => app(ReportService::class)->forMonth($month));
@@ -182,18 +175,10 @@ $this->async(fn () => app(ReportService::class)->forMonth($month));
 ### Static closures
 
 A closure that doesn't mention `$this` leaves your screen behind. You may also declare it `static`, so it has no `$this`
-to begin with and can only use the variables you give it:
-
-```php
-$month = $this->month;
-
-AsyncTask::dispatch(static fn () => Report::build($month));
-```
-
-This is a good choice when the work needs a few values. Nothing of your screen travels, so a long list in one of its
-properties costs nothing, and there is no copy to assign to by mistake. If `$this` slips in anyway, the task fails with
-"Using $this when not in object context". When the work needs several properties or calls the methods of your screen,
-using `$this` keeps your code simpler.
+to begin with and can only use the variables you give it. This is a good choice when the work needs a few values:
+nothing of your screen travels, so a long list in one of its properties costs nothing, and there is no copy to assign
+to by mistake. If `$this` slips in anyway, the task fails with "Using $this when not in object context". When the work
+needs several properties or calls the methods of your screen, using `$this` keeps your code simpler.
 
 ## Handling results
 
