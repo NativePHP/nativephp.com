@@ -3,7 +3,7 @@ title: Overview
 order: 100
 ---
 
-Your app's PHP draws every window. While a handler runs, no window draws a frame or takes a click, so a handler that takes two seconds freezes the whole app for two seconds. Slow work belongs somewhere else, and SuperNative Desktop gives you a few places to put it.
+Your app's PHP draws every window. While a handler runs, no window draws a frame or takes a click, so a handler that takes two seconds freezes the whole app for two seconds. Slow work belongs in one of the places below.
 
 ## Which one do I need?
 

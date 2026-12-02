@@ -135,7 +135,7 @@ The deadline tells your screen, and the work runs on until it returns. Its late 
 
 ## Responding
 
-Each way below is kept short. [Responding to Events](../the-basics/responding-to-events) has the whole story.
+[Responding to Events](../the-basics/responding-to-events) has the whole story of each way below.
 
 ### Callbacks
 

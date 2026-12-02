@@ -7,7 +7,7 @@ Laravel's [jobs](https://laravel.com/docs/queues) run inside your app, on worker
 
 You write and dispatch jobs the way Laravel documents:
 
-```bash
+```shell
 php artisan make:job SyncProjects
 ```
 
@@ -23,7 +23,7 @@ Workers are opt-in, so an app that never dispatches a job spends no memory on th
 
 Publish the config file, if your app does not have `config/native/desktop.php` yet:
 
-```bash
+```shell
 php artisan vendor:publish --tag=native-desktop-config
 ```
 
@@ -40,7 +40,7 @@ Then uncomment the `default` worker under `queue_workers`:
 ],
 ```
 
-That is all. The workers start by themselves once your first window has drawn, and stop when the app quits. There is no command to run and nothing to supervise.
+The workers start by themselves once your first window has drawn, and stop when the app quits. There is no command to run and nothing to supervise.
 
 ## Configuring workers
 
