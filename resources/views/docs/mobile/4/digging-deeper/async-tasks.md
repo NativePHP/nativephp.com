@@ -453,8 +453,8 @@ rethrow it there to let your handler end quietly.
 ## Laravel's Concurrency facade
 
 Inside your app, each closure that you pass to Laravel's [`Concurrency` facade](https://laravel.com/docs/concurrency)
-runs as an async task. So `Concurrency::run()` and `Concurrency::defer()` work in a screen, and the code you know from
-Laravel works as it is:
+runs as an async task, so `Concurrency::run()` and `Concurrency::defer()` work in a screen as you know them from
+Laravel:
 
 ```php
 use Illuminate\Support\Facades\Concurrency;
@@ -477,8 +477,8 @@ keep their PHP types, such as models and collections. It suits short work, and c
 website. For anything longer, use `AsyncTask::all()` with `finished()`.
 
 You may only call `run()` in a native screen. In a job, in the work of an async task and in a web view, it throws a
-`RuntimeException` and starts nothing. There you may use Laravel's `sync` driver, which runs the closures one after
-another, with `Concurrency::driver('sync')->run()`. You may call `defer()` in a job as well.
+`RuntimeException` and starts nothing. There you may use Laravel's `sync` driver, `Concurrency::driver('sync')->run()`,
+which runs the closures one after another. You may call `defer()` in a job as well.
 
 ## Task classes
 
