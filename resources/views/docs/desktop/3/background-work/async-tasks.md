@@ -244,7 +244,7 @@ it('builds the report', function () {
 });
 ```
 
-The fake has `assertDispatched()`, which takes an optional closure to filter by, `assertNotDispatched()`, `assertDispatchedTimes()` and `assertShared()`. The result goes through the same JSON round trip, and the fake refuses what a real dispatch refuses. `AsyncTask::clearFake()` lets tasks run for real again. See [Testing Background Work](../testing/background-work).
+The fake has `assertDispatched()`, which takes an optional closure to filter by, `assertNotDispatched()`, `assertDispatchedTimes()` and `assertShared()`. It stays in place, also into the next test, until `AsyncTask::clearFake()`. See [Testing Background Work](../testing/background-work).
 
 ## Reference
 

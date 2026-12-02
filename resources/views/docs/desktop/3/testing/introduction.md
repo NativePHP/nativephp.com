@@ -90,17 +90,9 @@ There is no helper yet that mounts a screen in a test, presses its buttons or fo
 
 ## Faking the facades
 
-`AppShell`, `Browser`, `ChildProcess`, `Clipboard`, `Dialog`, `GlobalShortcut`, `Notification`, `Settings`, `System` and `Window` each have a `fake()` method. It swaps the facade for its fake and returns the fake. Async tasks have `AsyncTask::fake()`.
+`AppShell`, `Browser`, `ChildProcess`, `Clipboard`, `Dialog`, `GlobalShortcut`, `Notification`, `Settings`, `System` and `Window` each have a `fake()` method. It swaps the facade for its fake and returns the fake. Laravel swaps the facades back after each test, so every test starts with the real ones. [Fakes](fakes) lists what each fake records and the assertions it has, and what to do for `Dock`, `MenuBar`, `Menu` and `Display`, which have none yet.
 
-Laravel swaps the facades back after each test, so every test starts with the real ones. [Fakes](fakes) lists what each fake records and the assertions it has.
-
-`Dock`, `MenuBar`, `Menu` and `Display` have no fake yet. Like any Laravel facade, they take `shouldReceive()`:
-
-```php
-use SuperNative\Desktop\Facades\Dock;
-
-Dock::shouldReceive('badge')->once()->with('3');
-```
+Async tasks have `AsyncTask::fake()`. It is no facade, so it stays in place until `AsyncTask::clearFake()`. See [Background Work](background-work#async-tasks).
 
 ## Events
 
@@ -121,7 +113,7 @@ To test what a screen does when it hears an event, call its `#[On]` method yours
 
 ```php
 $screen = new Imports;
-$screen->finished($import, rows: 120);
+$screen->finished(rows: 120);
 
 expect($screen->status)->toBe('Imported 120 rows');
 ```

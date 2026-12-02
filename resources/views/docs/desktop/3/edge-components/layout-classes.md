@@ -106,32 +106,15 @@ An element with rounded corners clips its children to them. Desktop draws one bo
 
 ## Showing and hiding
 
-`hidden` takes an element out of the layout, and `flex`, `block` or `grid` puts it back. With the `dark:` prefix you may swap two elements by the appearance, which is how you show a logo for each:
-
-@verbatim
-```blade
-<native:image class="dark:hidden" src="img/logo-black.png" />
-<native:image class="hidden dark:flex" src="img/logo-white.png" />
-```
-@endverbatim
-
-An element with the `hidden` attribute stays hidden in either appearance.
+`hidden` takes an element out of the layout, and `flex`, `block` or `grid` puts it back. An element with the `hidden` attribute stays hidden in either appearance.
 
 ## The dark appearance
 
-The `dark:` prefix applies a class when the app is in the dark appearance, and the element follows the appearance as it changes. It works on the background, text and border colors and on the classes for showing and hiding.
+The `dark:` prefix applies a class in the dark appearance. It works on the background, text and border colors and on the classes for showing and hiding. [Styling](../screens/styling#dark-mode) shows how to use it.
 
 ## Platform prefixes
 
-A view that a phone and a desktop share may set a class for one platform: `macos:` applies on macOS, and `ios:` and `android:` apply on those platforms only. A desktop skips a class for another platform without logging it.
-
-@verbatim
-```blade
-<native:column class="p-4 macos:p-6">
-    ...
-</native:column>
-```
-@endverbatim
+`macos:`, `ios:` and `android:` apply a class on that platform only. See [Sharing an App with Mobile](../digging-deeper/sharing-with-mobile#blade).
 
 ## Under a hidden title bar
 

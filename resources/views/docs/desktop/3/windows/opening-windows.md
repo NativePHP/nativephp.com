@@ -152,17 +152,7 @@ Window::assertNavigated('main', '/invoices/42');
 Window::assertNotOpened('reports');
 ```
 
-The fake answers as the real layer would: `false` for a key that is not open, and the same exceptions. `Window::navigate()` follows your `Route::window()` groups. Call `handling('settings')` on the fake to act as if that window's screen handled the event, and `focusedOn('settings')` to set what `isFocused()` answers.
-
-| Assertion | Passes when |
-|---|---|
-| `assertOpened($key, $path = null)`, `assertNotOpened($key)`, `assertNothingOpened()` | A window was, or was not, opened |
-| `assertNavigated($key, $path)`, `assertNotNavigated($key, $path = null)` | A window was, or was not, sent a path |
-| `assertClosed($key)`, `assertNotClosed($key)` | A window was, or was not, closed |
-| `assertHidden($key)`, `assertShown($key)` | A window was hidden or shown |
-| `assertFocused($key)`, `assertNotFocused($key)` | A window was, or was not, focused |
-| `assertApplied($key, $property, $params = null)`, `assertNotApplied($key, $property)` | A setting was, or was not, applied |
-| `assertMenuDeclared($window)`, `assertMenuRefreshed($window)` | A window's [menu](../desktop-features/menus) was declared or refreshed |
+The fake answers as the real layer would: `false` for a key that is not open, and the same exceptions. `Window::navigate()` follows your `Route::window()` groups. Call `handling('settings')` on the fake to act as if that window's screen handled the event, and `focusedOn('settings')` to set what `isFocused()` answers. [Fakes](../testing/fakes#the-assertions) lists every assertion.
 
 ## Reference
 

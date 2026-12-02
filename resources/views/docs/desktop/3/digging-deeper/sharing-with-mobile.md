@@ -88,6 +88,8 @@ Your Blade views and their elements are shared. To show part of a view on one ki
 ```
 @endverbatim
 
+A class for another platform is skipped, without a line in the log. Platform prefixes combine with `dark:`, as in `macos:dark:bg-zinc-900`.
+
 ## PHP
 
 In PHP, `SuperNative\Core\Platform` tells you which platform the code runs on:

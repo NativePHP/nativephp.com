@@ -77,7 +77,7 @@ use SuperNative\Desktop\Facades\AppShell;
 AppShell::theme(Theme::Dark);
 ```
 
-The `dark:` classes then follow your app's theme. See [The Application](../desktop-features/the-application) for the theme and for the `AppearanceChanged` event.
+The `dark:` classes then follow your app's theme. See [The Application](../desktop-features/the-application#theme) for the theme, and [System](../desktop-features/system#light-and-dark) for the look of the computer and its `AppearanceChanged` event.
 
 ## Showing and hiding
 
@@ -94,17 +94,7 @@ To leave an element out based on your screen's state, use Blade's `@@if` around 
 
 ## A view shared with a phone
 
-If your app also runs on a phone, a class may name the platform it applies to. `macos:` applies on the Mac, and `ios:` and `android:` apply on a phone. A class for another platform is ignored, so one view serves all of them:
-
-@verbatim
-```blade
-<native:column class="p-4 macos:p-6 gap-3">
-    ...
-</native:column>
-```
-@endverbatim
-
-Platform prefixes combine with `dark:`, as in `macos:dark:bg-zinc-900`. See [Sharing an App with Mobile](../digging-deeper/sharing-with-mobile).
+If your app also runs on a phone, a class may name the platform it applies to, as in `macos:p-6`. See [Sharing an App with Mobile](../digging-deeper/sharing-with-mobile#blade).
 
 ## Under a hidden title bar
 

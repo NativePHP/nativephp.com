@@ -256,6 +256,6 @@ $fake->pressButton('delete');
 expect($screen->deleted)->toBeTrue();
 ```
 
-`pressButton()` takes a key, a label or an index. `select($paths)` confirms a panel with those paths, and `cancel()` cancels a dialog. Without an id, each answers the dialog of its kind that has waited longest. The callbacks run as in the app and the answer goes through Laravel's dispatcher, so `Event::fake()` records it. `#[On]` handlers do not run, as the fake has no screens.
+`pressButton()` takes a key, a label or an index. `select($paths)` confirms a panel with those paths, and `cancel()` cancels a dialog. [Fakes](../testing/fakes#answering-for-the-user) explains how an answer runs.
 
 The assertions are `assertShown()`, `assertAlerted()`, `assertPickedFiles()`, `assertPickedFolders()`, `assertSavePanelShown()`, `assertShownAsSheet()`, `assertShownTimes()` and `assertNothingShown()`. See [Fakes](../testing/fakes).

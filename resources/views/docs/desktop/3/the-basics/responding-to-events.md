@@ -151,7 +151,7 @@ public function buildClicked(): void
 }
 ```
 
-`#[On]` hears your events that implement `BroadcastsGlobally`, and the events of the desktop: window events, child process events, system events, notification events, dialog answers, menu clicks, and the files and links your app is opened with. A window event reaches the screen of that window, unless `when` names another window. A handler runs after the code that fired the event has returned, and a burst of events renders each window once.
+`#[On]` hears your events that implement `BroadcastsGlobally`, and the events of the desktop: window events, child process events, system events, notification events, dialog answers, menu clicks, and the files and links your app is opened with. A window event reaches the screen of that window, unless `when` names another window. [Events](../screens/events) has the rules of `when` and of how a handler is called.
 
 ## A Laravel listener
 

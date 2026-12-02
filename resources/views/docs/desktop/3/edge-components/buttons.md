@@ -146,15 +146,7 @@ The method runs on the screen of the window that was clicked. See [Actions](../s
 
 ## Testing
 
-A test runs on no platform, and the controls, such as a button, an input or a list, are there on a desktop alone. So a view with a control throws an exception that names it in a test, until your `phpunit.xml` says the tests are for macOS:
-
-```xml
-<php>
-    <env name="NATIVEPHP_PLATFORM" value="macos"/>
-</php>
-```
-
-See [Testing](../testing/introduction) for testing a screen.
+A view with a button throws in a test until your `phpunit.xml` names the platform. See [Setting up](../testing/introduction#setting-up) in Testing.
 
 ## Reference
 

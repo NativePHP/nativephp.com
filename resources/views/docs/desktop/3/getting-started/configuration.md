@@ -36,15 +36,7 @@ A size you declare on a window in `routes/desktop.php` wins over these. See [Dec
 
 ## The Dock
 
-The `dock` option decides when your app has an icon in the Dock:
-
-| Value | The Dock icon |
-|---|---|
-| `always` | Always there. This is the default |
-| `never` | Never there, for an app that lives in the [menu bar](../desktop-features/menu-bar-apps) |
-| `with-windows` | There while one of your windows is open |
-
-The value is written into your app when it is built, so run `native:run` again after you change it. `Dock::show()` and `Dock::hide()` work in every mode. See [Dock](../desktop-features/dock).
+The `dock` option decides when your app has an icon in the Dock: `always`, the default, `never` or `with-windows`. It is written into your app when it is built, so run `native:run` again after you change it. See [Dock](../desktop-features/dock#dock-modes).
 
 ## Links and files
 
@@ -57,24 +49,11 @@ Both are written into your app when it is built. See [Files and Links](../deskto
 
 ## Jobs
 
-No job worker runs by default, so a job you dispatch waits in the jobs table until you add one. Uncomment the `default` worker to run the jobs dispatched without `onQueue()`:
-
-```php
-'queue_workers' => [
-    'default' => [
-        'queues' => ['default'],
-        'memory_limit' => 128,
-        'timeout' => 60,
-        'sleep' => 3,
-    ],
-],
-```
-
-Each worker runs inside your app and starts by itself when your app boots. See [Jobs](../background-work/jobs) for every option.
+No job worker runs by default, so a job you dispatch waits in the jobs table until you add one under `queue_workers`. [Jobs](../background-work/jobs#turning-workers-on) shows how, and every option.
 
 ## Settings
 
-`settings.max_row_bytes`, 1 MiB by default, is the size above which the [settings](../data/settings) under one top-level key log a warning. They are still saved.
+`settings.max_row_bytes`, 1 MiB by default, is the size above which the [settings](../data/settings) under one top-level key are noted in `/tmp/nphp-stderr.log`. They are still saved.
 
 ## Hot reload
 

@@ -33,13 +33,13 @@ Laravel's `defer()` runs at the end of the click, event or timer that called it,
 
 A [job](../background-work/jobs) runs on a job worker, a [scheduled task](../background-work/scheduling) on a thread of the scheduler, and the work of an [async task](../background-work/async-tasks) on a task worker. Each runs inside your app, with a PHP of its own, so none of them holds up your windows.
 
-A job and a scheduled task may dispatch async tasks of their own. Dispatching never blocks, and the job or the run waits for its tasks as it ends, so their callbacks still run. An async task may not start tasks of its own: its `failed()` callback runs at once.
+A job and a scheduled task may dispatch async tasks of their own, and an async task may not. See [Async Tasks](../background-work/async-tasks#from-jobs-scheduled-tasks-and-child-processes).
 
 The work of an async task is a `static` closure, or a class with a `handle()` method, as it runs in another PHP and cannot share `$this` with your screen.
 
 ## Child processes
 
-A [child process](../background-work/child-processes) is a process of its own, started with `ChildProcess::start()` for any program, or with `ChildProcess::php()` and `ChildProcess::artisan()` for PHP. A PHP child runs the PHP inside your app and opens your app's database. It may dispatch async tasks, and it waits for them before it exits.
+A [child process](../background-work/child-processes) is a process of its own, started with `ChildProcess::start()` for any program, or with `ChildProcess::php()` and `ChildProcess::artisan()` for PHP. A PHP child runs the PHP inside your app and opens your app's database. It may dispatch async tasks too.
 
 ## Calls that run in the app's PHP
 

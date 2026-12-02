@@ -173,7 +173,7 @@ public function openLog(array $data): void
 }
 ```
 
-A closure throws an `InvalidArgumentException`, because it could not survive a relaunch. Keep callback classes out of `app/Listeners`, where Laravel would register them as listeners for every notification. `native:make-callback` writes them to `app/Callbacks`.
+A closure throws an `InvalidArgumentException`, because it could not survive a relaunch.
 
 After your class, the notification's own event fires for Laravel's listeners and for the screen of every open window that listens. These events live in `SuperNative\Desktop\Notification\Events`:
 
@@ -260,6 +260,4 @@ $fake->pressAction('Retry');
 expect($build->fresh()->status)->toBe('retrying');
 ```
 
-`click()`, `pressAction($action)`, `reply($text)` and `close()` answer the oldest notification, or the one whose id you pass. Your callback classes run first, then the event goes through Laravel's dispatcher, so `Event::fake()` records it. `#[On]` handlers do not run, as the fake has no screens.
-
-`denied()` makes `show()` throw `PermissionDeniedException`, `withPermission()` sets what `checkPermission()` answers, and `active()` puts the app in front for `whenActive()`. The assertions are `assertShown()`, `assertShownTimes()`, `assertNothingShown()`, `assertRemoved()`, `assertRemovedAll()` and `assertPermissionRequested()`. See [Fakes](../testing/fakes).
+`click()`, `pressAction($action)`, `reply($text)` and `close()` answer for the user, and `denied()`, `withPermission()` and `active()` set the scene. [Fakes](../testing/fakes#answering-for-the-user) explains how an answer runs. The assertions are `assertShown()`, `assertShownTimes()`, `assertNothingShown()`, `assertRemoved()`, `assertRemovedAll()` and `assertPermissionRequested()`. See [Fakes](../testing/fakes).

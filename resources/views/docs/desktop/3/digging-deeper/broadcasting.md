@@ -105,33 +105,7 @@ class RunImport implements ShouldQueue
 }
 ```
 
-This is how an async task reports its progress. The app hears the events of one task in the order the task fired them, and all of them before that task's `finished()`:
-
-```php
-use App\Events\ImportProgress;
-use App\Models\Import;
-use SuperNative\Core\AsyncTask;
-
-AsyncTask::dispatch(static function () use ($id) {
-    foreach (Import::find($id)->chunks() as $done => $chunk) {
-        $chunk->run();
-
-        ImportProgress::dispatch($id, $done + 1);
-    }
-})->finished(fn () => $this->done = true);
-```
-
-Every open window hears the progress of every task, so a screen picks out its own by a value in the event, such as the import's id:
-
-```php
-#[On(ImportProgress::class)]
-public function progress(int $id, int $done): void
-{
-    if ($id === $this->import->id) {
-        $this->done = $done;
-    }
-}
-```
+This is how an async task reports its progress. The app hears the events of one task in the order the task fired them, and all of them before that task's `finished()`. See [Async Tasks](../background-work/async-tasks#progress).
 
 An event that cannot be sent to the app stays where it was fired. Its listeners run there, and the log gets one warning for its class and the reason.
 
