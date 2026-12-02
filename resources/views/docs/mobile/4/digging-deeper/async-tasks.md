@@ -330,7 +330,8 @@ AsyncTask::all([
 
 A task that passes its deadline fails the group. The deadline counts from the start of the group, so the time that a
 task waits for its turn is part of it. By default, two tasks run at the same time. You may raise that to at most four
-with the `NATIVEPHP_ASYNC_MAX_SLOTS` environment variable, which takes effect the next time you build your app.
+with the `async.max_slots` option in `config/nativephp.php`, or the `NATIVEPHP_ASYNC_MAX_SLOTS` environment variable
+it reads. The change takes effect the next time you build your app.
 
 ### Waiting for the results
 
@@ -394,7 +395,8 @@ A single `dispatch()` has no `wait()` method. To wait for one task, you may pass
 <aside>
 
 A hot reload during a wait, or the app closing, makes `wait()` throw an `AsyncTaskWaitStoppedException`. It ends your
-handler without an error screen and without a report.
+handler without an error screen and without a report. It extends `AsyncTaskException`, so a `catch` for that catches it
+too. Rethrow it there if you would like your handler to end quietly.
 
 </aside>
 
