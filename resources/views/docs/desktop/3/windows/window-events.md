@@ -104,7 +104,7 @@ $state = Window::get('settings')->state();
 //  'fullscreen' => false, 'alwaysOnTop' => false]
 ```
 
-Positions are in points from the top left of the main display, and the size is the size of the content. For a single answer, `Window::isOpen($key)` and `Window::isFocused($key)` are shorter, and `Window::all()` lists the open windows.
+Positions are in points from the top left of the primary display, and the size is the size of the content. For a single answer, `Window::isOpen($key)` and `Window::isFocused($key)` are shorter, and `Window::all()` lists the open windows.
 
 ## Recipe: pausing a poll while the window is in the background
 

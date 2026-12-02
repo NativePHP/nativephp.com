@@ -39,7 +39,7 @@ To resize an open window, call `Window::resize($width, $height, $key)`.
 
 ## Position
 
-`position($x, $y)` places the window's top-left corner, in points from the top left of the main display. To move an open window, call `Window::position($x, $y, $animated, $key)`.
+`position($x, $y)` places the window's top-left corner, in points from the top left of the primary display. To move an open window, call `Window::position($x, $y, $animated, $key)`.
 
 `rememberState()` saves the window's size and position when the user moves it, under its key. The next time the window opens, also after a relaunch, it opens where the user left it.
 

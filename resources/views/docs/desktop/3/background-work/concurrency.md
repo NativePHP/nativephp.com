@@ -114,7 +114,7 @@ The closures take turns with your other async tasks. From your screens, up to fo
 
 ## Where it cannot run
 
-`run()` and `defer()` throw a `RuntimeException`, before any closure runs, inside the work of an async task, in the output middleware of a child process and in a [page of your app in a web view](../digging-deeper/php). The message says to run the closures one after another there.
+`run()` and `defer()` throw a `RuntimeException`, before any closure runs, inside the work of an async task, in the output middleware of a child process and in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app). The message says to run the closures one after another there.
 
 Outside your app, as under `php artisan` in your terminal, they throw as well, since async tasks only run inside the app. To run your code there, you may set `CONCURRENCY_DRIVER=sync` in your `.env`. Inside the app the driver stays SuperNative Desktop's.
 

@@ -79,7 +79,7 @@ When the user opens a file your app handles, or a link with your app's URL schem
 
 ## Quitting
 
-Your app quits when the user presses Cmd+Q or picks Quit from its menu, and when your code calls `AppShell::quit()`. `AppShell::relaunch()` quits and opens your app again.
+Your app quits when the user presses Command-Q or picks Quit from its menu, and when your code calls `AppShell::quit()`. `AppShell::relaunch()` quits and opens your app again.
 
 A quit stops your child processes, and cuts short the jobs and async tasks that are still running. A job that a quit cuts short runs again on a later start, when its tries allow it, so work that has to finish belongs in a job.
 

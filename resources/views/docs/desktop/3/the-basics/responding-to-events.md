@@ -68,7 +68,7 @@ Notification::title('Build failed')
     ->action('Retry', RetryBuild::class);
 ```
 
-A class name is the one callback that lasts through a restart, and the one that travels from a job, a task or a child process without being copied. The class is built fresh when the answer arrives.
+A class name is the one callback that lasts through a restart, and the one that crosses from a job, a task or a child process without being copied. The class is built fresh when the answer arrives.
 
 <aside>
 

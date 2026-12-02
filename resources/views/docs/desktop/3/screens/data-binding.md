@@ -34,10 +34,8 @@ Declare the property with the type of the value its element sends:
 | `radio-group`, `select` | The chosen value, as a string |
 | `button-group`, `tab-row` | The index of the chosen option, as an integer |
 | `input`, `textarea` and the other text inputs | A string |
-| `slider` | A float |
+| `slider` | A float. See [Sliders](../edge-components/values-and-dates#sliders) for its rounding |
 | `date-picker` | A string |
-
-A slider's value reaches PHP as a 32-bit float, so `0.7` arrives as `0.699999988`. Round it if you show it or store it.
 
 ## When the property is updated
 

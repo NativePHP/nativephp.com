@@ -121,7 +121,7 @@ The window that [declares the path](declaring-windows) shows it, and opens if it
 
 Closing the main window, from PHP or with its close button, leaves your app running, as macOS apps do. The window comes back with `Window::open()`, with `Window::navigate()` to a path it owns, and when the user clicks your app in the Dock while none of its windows shows. It comes back with a new instance of its screen.
 
-`AppShell::quit()` quits the app, and so do Cmd+Q and the Quit item of the app menu.
+`AppShell::quit()` quits the app, and so do Command-Q and the Quit item of the app menu.
 
 ## Bringing a window forward
 
@@ -163,7 +163,7 @@ The fake answers as the real layer would: `false` for a key that is not open, an
 | `get($key)`, `all()`, `current()` | The handle of one window, of every open window, or of the current one |
 | `close($key = null)`, `hide($key = null)`, `show($key = null)`, `focus($key = null)` | Closes, hides, shows or focuses a window |
 | `resize($width, $height, $key = null)` | Sets the size of the window's content, in points |
-| `position($x, $y, $animated = false, $key = null)` | Moves the window's top-left corner, measured from the top left of the main display |
+| `position($x, $y, $animated = false, $key = null)` | Moves the window's top-left corner, measured from the top left of the primary display |
 | `maximize($key = null)`, `unmaximize($key = null)`, `minimize($key = null)` | Zooms, unzooms or minimizes a window |
 | `fullscreen($fullscreen = true, $key = null)`, `alwaysOnTop($alwaysOnTop = true, $key = null)` | Turns full screen, or floating above other windows, on or off |
 | `reload($key = null)` | Draws the window again from scratch. Its screen keeps its state |
