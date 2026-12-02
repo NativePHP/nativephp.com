@@ -1,0 +1,213 @@
+---
+title: Responding to Events
+order: 4
+---
+
+## Introduction
+
+Much of a desktop app is waiting for the user: a click on a menu item, a press of an alert's button, a reply to a notification. SuperNative Desktop gives you the same ways to respond to all of them. This page explains each way once. The feature pages show which ways their feature takes.
+
+| Way | Best for |
+|---|---|
+| [A closure](#a-closure) | Changing the state of the screen that asked |
+| [A callback class](#a-callback-class) | Work with a name of its own, and answers that may come after a restart |
+| [An event class](#an-event-class) | Letting every window, and your listeners, know |
+| [`#[On]` on a screen](#on-a-screen) | Updating a screen when something happens anywhere in your app |
+| [A Laravel listener](#a-laravel-listener) | Reacting across your whole app, whoever asked |
+
+## A closure
+
+Dialogs, menu items, menu bar items and async tasks take a closure. Written in a screen's method, the closure has that screen as `$this`, so it may change the screen's state, and the screen renders again afterwards:
+
+```php
+use SupaNative\Desktop\Facades\Dialog;
+
+public function confirmDelete(): void
+{
+    Dialog::alert('Delete project?', 'This cannot be undone.')
+        ->action('Delete', fn () => $this->delete(), style: 'destructive')
+        ->action('Cancel', style: 'cancel', primary: true);
+}
+```
+
+The closure lives in the memory of your app's PHP. If the screen that asked goes away before the user answers, the dialog closes and nothing runs. Notifications take no closures, as a click on one may come after your app has quit and started again. Give them a class.
+
+## A callback class
+
+A callback class has a public `handle()` method, which is called with the answer. The container builds it, so its constructor may ask for services. You may generate one with `native:make-callback`, and `--for` types `handle()` with the answer you name:
+
+```shell
+php artisan native:make-callback RetryBuild --for=NotificationActionClicked
+```
+
+The command writes `app/Callbacks/RetryBuild.php`:
+
+```php
+namespace App\Callbacks;
+
+use App\Models\Build;
+use SupaNative\Desktop\Notification\Events\NotificationActionClicked;
+
+class RetryBuild
+{
+    public function handle(NotificationActionClicked $event): void
+    {
+        Build::find($event->data['build'])?->retry();
+    }
+}
+```
+
+Pass the name of the class wherever a callback is taken:
+
+```php
+use App\Callbacks\RetryBuild;
+use SupaNative\Desktop\Facades\Notification;
+
+Notification::title('Build failed')
+    ->data(['build' => $build->id])
+    ->action('Retry', RetryBuild::class);
+```
+
+A class name is the one callback that lasts through a restart, and the one that travels from a job, a task or a child process without being copied. The class is built fresh when the answer arrives.
+
+<aside>
+
+#### Keep callback classes out of app/Listeners
+
+Laravel's event discovery registers each class in `app/Listeners` as a listener of the event its `handle()` takes. A callback class there would also run for every answer of that kind, from every notification or dialog. `native:make-callback` writes to `app/Callbacks` for that reason.
+
+</aside>
+
+## An event class
+
+Pass an event class in place of a callback class, and it is built from the values of the answer and dispatched. You may generate one with `native:make-event`. With `--for`, its constructor takes every value of that answer:
+
+```shell
+php artisan native:make-event RetryClicked --for=NotificationActionClicked
+```
+
+The command writes `app/Events/RetryClicked.php`:
+
+```php
+namespace App\Events;
+
+use Illuminate\Foundation\Events\Dispatchable;
+use SupaNative\Core\Contracts\BroadcastsGlobally;
+
+class RetryClicked implements BroadcastsGlobally
+{
+    use Dispatchable;
+
+    public function __construct(
+        public string $id,
+        public int $index,
+        public string $label,
+        public ?string $key = null,
+        public array $data = [],
+    ) {}
+}
+```
+
+You may remove the values you do not need. The class implements `BroadcastsGlobally`, so Laravel's listeners hear it, and so does the screen of every open window. Pass `--plain` to leave the marker out, for an event that only your listeners should hear.
+
+You may fire such an event from your own code too, as any Laravel event:
+
+```php
+ImportFinished::dispatch($import->id, $rows);
+```
+
+An event without `BroadcastsGlobally` reaches Laravel's listeners only, and never a screen.
+
+## On a screen
+
+A screen hears an event with the `#[On]` attribute. The method takes the event's public properties it names, by name:
+
+```php
+use App\Events\ImportFinished;
+use SupaNative\Core\Attributes\On;
+use SupaNative\Core\Edge\NativeComponent;
+
+class Imports extends NativeComponent
+{
+    public string $status = '';
+
+    #[On(ImportFinished::class)]
+    public function finished(int $rows): void
+    {
+        $this->status = "Imported {$rows} rows";
+    }
+}
+```
+
+`when` narrows a handler to certain values. The method runs when every key of the filter is in the event with the same value, and a dotted key reads a nested one:
+
+```php
+use SupaNative\Desktop\Notification\Events\NotificationClicked;
+
+#[On(NotificationClicked::class, when: ['data.build' => 42])]
+public function buildClicked(): void
+{
+    $this->navigate('/builds/42');
+}
+```
+
+`#[On]` hears your events that implement `BroadcastsGlobally`, and the events of the desktop: window events, child process events, system events, notification events, dialog answers, menu clicks, and the files and links your app is opened with. A window event reaches the screen of that window, unless `when` names another window. A handler runs after the code that fired the event has returned, and a burst of events renders each window once.
+
+## A Laravel listener
+
+A listener hears every event of its class, from every window, dialog or notification. Register it as you would in any Laravel app:
+
+```php
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
+use SupaNative\Desktop\Dialog\Events\ButtonPressed;
+
+Event::listen(ButtonPressed::class, function (ButtonPressed $event) {
+    Log::info("Alert {$event->id}: {$event->label}");
+});
+```
+
+A listener for an event of the desktop, such as a click or an answer, runs with no window current. A window call in it names the window by its key.
+
+## From a job, a task or a child process
+
+A job, an async task and a child process each run in a PHP of their own, apart from your windows. You respond there in the same ways, with these differences:
+
+- A dialog or a menu asked for there is shown by the app's PHP, and its callbacks run there. A closure crosses as a copy, so prefer a callback class or an event class.
+- A notification shown there takes classes, as everywhere. Its clicks arrive in the app's PHP, also after the job has ended.
+- An event that implements `BroadcastsGlobally` is sent to the app. Its listeners run there, and every open window hears it. Your job carries on at once.
+
+```php
+use App\Events\ImportFinished;
+use App\Models\Import;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+
+class RunImport implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(public int $importId) {}
+
+    public function handle(): void
+    {
+        $rows = Import::find($this->importId)->run();
+
+        ImportFinished::dispatch($this->importId, $rows);
+    }
+}
+```
+
+See [Where Your Code Runs](../the-basics/where-your-code-runs).
+
+## What runs first
+
+When the user answers, your code runs in this order: the callback you gave the dialog, notification or menu item, then Laravel's listeners, then the screens that listen with `#[On]`. A callback that throws is reported, and the rest still runs.
+
+| Way | Runs in | The current window |
+|---|---|---|
+| A closure or callback class of a screen's dialog | The app's PHP | The window of the screen that asked |
+| A callback of your app's menu, the Dock menu or a menu bar item's menu | The app's PHP | The key window, if any |
+| A callback class or event class of a notification | The app's PHP | None |
+| A Laravel listener | The app's PHP | None |
+| `#[On]` on a screen | The app's PHP | The window of that screen |
