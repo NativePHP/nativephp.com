@@ -44,8 +44,7 @@ use [Queues](queues) instead.
 ## The work closure
 
 The work runs in a **different PHP runtime** of your app, on a thread of its own with its own memory. Your closure and
-everything it needs arrive there as a **copy**, and the result comes back to the runtime of your screens, where
-`finished()` and `failed()` run.
+everything it needs arrive there as a **copy**, and the result comes back to the runtime of your screens.
 
 ### Passing data to the work
 
@@ -111,17 +110,17 @@ $this->async(fn () => (int) Order::sum('amount'))
 ```
 
 The same goes for the objects that your screen holds: when the work calls `$this->cart->add($product)`, it adds the
-product to a copy of the cart. Only the work, and any closure inside it, runs on the copy. `finished()` and `failed()`
-run on your screen, and an `#[On]` method that hears an event from the task runs on the live screen.
+product to a copy of the cart. `finished()` and `failed()` run on your screen, and an `#[On]` method that hears an
+event from the task runs on the live screen.
 
 The copy is made when the task starts, at the end of the statement that dispatches it, so a later change to your screen
-doesn't reach the work. The copy has every property of your screen, public, protected or private, with the value it has
-at that moment, those of your parent classes and traits included. `param()`, `data()` and `query()` work, and a
-`#[Computed]` property is computed again. A model in a property travels as it is, with its unsaved changes. Only a
-model that the closure captures in a variable is loaded again.
+doesn't reach the work. A closure inside the work, such as one that you pass to `DB::transaction()` or to a collection,
+runs on the same copy. Each closure of [`AsyncTask::all()`](#grouping-tasks) has a copy of its own.
 
-A closure inside the work, such as one that you pass to `DB::transaction()` or to a collection, runs on the same copy.
-Each closure of [`AsyncTask::all()`](#grouping-tasks) has a copy of its own.
+The copy has every property of your screen, public, protected or private, with the value it has when the task starts,
+those of your parent classes and traits included. `param()`, `data()` and `query()` work, and a `#[Computed]` property
+is computed again. A model in a property travels as it is, with its unsaved changes. Only a model that the closure
+captures in a variable is loaded again.
 
 What NativePHP keeps on the screen stays behind: the other screens, the parent and the children of a nested component,
 the event listeners and the validation errors. The copy isn't constructed or mounted, so the constructor and `mount()`
