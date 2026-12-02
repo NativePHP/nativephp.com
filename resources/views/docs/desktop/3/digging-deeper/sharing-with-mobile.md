@@ -132,9 +132,9 @@ use Native\Mobile\AsyncTask as MobileAsyncTask;
 use SuperNative\Core\AsyncTask;
 use SuperNative\Core\Platform;
 
-$tasks = Platform::isDesktop() ? AsyncTask::class : MobileAsyncTask::class;
+$asyncTask = Platform::isDesktop() ? AsyncTask::class : MobileAsyncTask::class;
 
-$tasks::dispatch(static fn () => Report::forMonth($month)->toArray())
+$asyncTask::dispatch(static fn () => Report::forMonth($month)->toArray())
     ->finished(fn (array $report) => $this->report = $report);
 ```
 
