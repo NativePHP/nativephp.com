@@ -1,0 +1,108 @@
+---
+title: Templates
+order: 2
+---
+
+A screen's view is a Blade template made of elements: `<native:column>`, `<native:text>`, `<native:button>` and the rest. Blade works as it does in a web page, so you may echo values, loop, branch and include partials. SuperNative Desktop turns the elements into native controls.
+
+@verbatim
+```blade
+<native:column class="p-6 gap-3">
+    <native:text class="text-xl font-semibold">Invoices</native:text>
+
+    @foreach ($invoices as $invoice)
+        <native:text>{{ $invoice->number }}: {{ $invoice->total }}</native:text>
+    @endforeach
+</native:column>
+```
+@endverbatim
+
+## Choosing the view
+
+A screen without a `render()` method renders the view named after its class in kebab case, in `resources/views/native`. `InvoiceList` renders `resources/views/native/invoice-list.blade.php`. Only the class name counts, so a class in a subfolder of `app/NativeComponents` still renders a view from `resources/views/native` itself.
+
+To render another view, or to give the view extra data, return it from `render()`:
+
+```php
+use Illuminate\View\View;
+
+public function render(): View
+{
+    return view('native.invoices.index', [
+        'overdue' => $this->invoices->where('overdue', true)->count(),
+    ]);
+}
+```
+
+## What the view can read
+
+Every public property of the screen is a variable in its view. `public array $invoices` is `$invoices`. The view is also bound to the screen, so `$this` is the screen instance: you may call its methods and read its [computed properties](state#computed-properties) with `$this->total`. Data you pass to `view()` is added to the properties.
+
+## Writing the tags
+
+Every element tag starts with `native:`. In a screen's view you may leave the prefix out, so `<button>` is the same tag as `<native:button>`:
+
+@verbatim
+```blade
+<column class="p-6 gap-3">
+    <text class="text-xl font-semibold">Invoices</text>
+
+    <button @press="refresh">Refresh</button>
+</column>
+```
+@endverbatim
+
+The short form only applies to views a screen renders, so a `<button>` in a web page stays HTML. A [nested component](nested-components) always needs the prefix: write `<native:invoice-row>`, never `<invoice-row>`.
+
+A tag that no element claims is reported. With `app.debug` on, the view fails to compile and the error screen names the tag. With it off, the tag is logged and the screen renders without it.
+
+## Attributes
+
+An element takes its options as attributes. A plain attribute is a string. Prefix it with a colon to pass a PHP expression, as you would on a Blade component:
+
+@verbatim
+```blade
+<native:progress-bar :value="$progress" />
+<native:select native:model="status" :options="['Draft', 'Sent', 'Paid']" />
+<native:text class="text-sm {{ $invoice->overdue ? 'text-red-600' : 'text-gray-500' }}">
+    Due {{ $invoice->due_at->diffForHumans() }}
+</native:text>
+```
+@endverbatim
+
+Attributes that start with `@` call your screen: `@press="refresh"` runs the `refresh()` method on a click. [Actions](actions) covers those, and [Data Binding](data-binding) covers `native:model`. The attributes of each element are on its page under [Edge Components](../edge-components/layout).
+
+## Partials
+
+Blade's `@@include` works in a screen's view, and the partial may use the same tags:
+
+@verbatim
+```blade
+@foreach ($invoices as $invoice)
+    @include('native.partials.invoice-row', ['invoice' => $invoice])
+@endforeach
+```
+@endverbatim
+
+A partial shares the screen it is included in, so its `@press` calls that screen. When a part of a view needs state or methods of its own, make it a [nested component](nested-components) instead.
+
+## Building elements in PHP
+
+`render()` may also return elements you build in PHP. Each tag has a class with a static `make()` method, and each attribute is a method on it:
+
+```php
+use SupaNative\Core\Edge\Element;
+use SupaNative\Core\Edge\Elements\Column;
+use SupaNative\Core\Edge\Elements\Text;
+use SupaNative\Core\UI\Elements\Button;
+
+public function render(): Element
+{
+    return Column::make(
+        Text::make("{$this->count} invoices")->class('text-xl font-semibold'),
+        Button::make('Refresh')->onPress('refresh'),
+    )->class('p-6 gap-3');
+}
+```
+
+The layout elements, `text` and `image` are in `SupaNative\Core\Edge\Elements`, and the controls are in `SupaNative\Core\UI\Elements`. An event attribute becomes a method that starts with `on`, so `@press` is `onPress()`.
