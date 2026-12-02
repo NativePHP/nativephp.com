@@ -31,7 +31,7 @@ There is nothing to add to `config/filesystems.php`. The disks are there as soon
 
 Each disk is a `local` disk with `throw` off, so a read or a write that fails returns `null` or `false`. A listing leaves symbolic links out.
 
-These nine names are reserved. A disk your `config/filesystems.php` defines under one of them is replaced inside the app, so give your own disks other names.
+These names are reserved. A disk your `config/filesystems.php` defines under one of them is replaced inside the app, so give your own disks other names.
 
 ## Your app's own files
 

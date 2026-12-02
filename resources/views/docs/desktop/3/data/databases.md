@@ -17,7 +17,7 @@ Inside your app, the default connection is `sqlite`, and it points at a file in 
 ~/Library/Application Support/<bundle id>/database/database.sqlite
 ```
 
-This holds whatever your `.env` says, since a desktop app has no database server to reach. The app creates the file when it is missing. Your project's own database, the one your `.env` names, is never touched by the app.
+This is so whatever your `.env` says, since a desktop app has no database server to reach. The app creates the file when it is missing. Your project's own database, the one your `.env` names, is never touched by the app.
 
 Every PHP of your app opens this same file: your screens, [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes). A row one of them writes, the others read.
 
@@ -31,7 +31,7 @@ A migration that fails is logged, and the app starts without it. It is tried aga
 
 `php artisan native:db` runs Laravel's database commands on the database of your development build, from your terminal:
 
-```bash
+```shell
 php artisan native:db migrate            # migrate
 php artisan native:db fresh              # drop every table, then migrate
 php artisan native:db seed               # db:seed
@@ -83,7 +83,6 @@ Next to the database, SQLite keeps a `database.sqlite-wal` and a `database.sqlit
 
 - **Settings live in the same database.** `migrate:fresh` and `native:db fresh` drop the [settings](settings) table along with your own.
 - **The jobs tables come with the package.** `jobs`, `job_batches` and `failed_jobs` are created at launch, when your app has none. See [Jobs](../background-work/jobs#the-jobs-tables).
-- **SQLite only.** Inside your app, the connection is SQLite, whatever driver your `.env` names.
 
 ## Testing
 
