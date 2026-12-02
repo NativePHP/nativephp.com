@@ -24,7 +24,7 @@ System::isDesktop();  // true
 System::arch();       // 'arm64' or 'x64'
 ```
 
-`isWindows()` and `isLinux()` check for the other platforms. Outside the app, as in a test run, `platform()` answers `null` and `isDesktop()` answers `false`.
+`isWindows()` and `isLinux()` check for the other platforms. Outside the app, as under `php artisan` in your terminal, `platform()` answers `null` and `isDesktop()` answers `false`. In a test, they answer what `NATIVEPHP_PLATFORM` in your `phpunit.xml` says, see [Testing](../testing/introduction#setting-up).
 
 ### Locale and timezone
 

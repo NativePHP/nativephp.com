@@ -74,7 +74,7 @@ DB::transaction(function () use ($width, $height) {
 });
 ```
 
-Settings are preferences, not data. A value that grows with use, such as a history or a log, belongs in a table or a file of its own. A setting larger than one megabyte is still written, and the app's debug output notes it with its key. You may change that size with `settings.max_row_bytes` in `config/native/desktop.php`.
+Settings are preferences, not data. A value that grows with use, such as a history or a log, belongs in a table or a file of its own. A setting larger than one megabyte is still written, and a line in `/tmp/nphp-stderr.log` names its key. You may change that size with `settings.max_row_bytes` in `config/native/desktop.php`.
 
 ## Responding to changes
 

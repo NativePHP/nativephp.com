@@ -85,7 +85,7 @@ expect($build->fresh()->status)->toBe('retrying');
 
 Each answer works as it does in the app:
 
-- With no id, it answers the dialog or the notification that has waited longest.
+- With no id, it answers the one of its kind that has waited longest: `pressButton()` an alert, `select()` a file panel, and `cancel()` a dialog of either kind.
 - Your callbacks run first, in the app's order. Then the answer's own event goes through Laravel's dispatcher, so your listeners run and `Event::fake()` records it.
 - An answer is given once. A second answer, or a button that is not there, fails the test.
 - The first exception a callback or a listener throws reaches your test. Later ones are reported.
