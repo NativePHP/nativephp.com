@@ -278,8 +278,8 @@ a test doesn't show this.
 
 The first task that fails settles the group: `failed()` is called once with its `AsyncTaskException`, and `finished()`
 is not called. Tasks that have not started by then never run. A task that is already running can't be stopped, so it
-runs to its end and its result is dropped, and a change it writes may still be saved after `failed()` was called.
-Without a `failed()` callback, the failure only leaves a line in the debug log, while `APP_DEBUG` is on.
+runs to its end and its result is dropped. A change it writes may still be saved after `failed()` was called. Without
+a `failed()` callback, the failure only leaves a line in the debug log, while `APP_DEBUG` is on.
 
 Each task may take 60 seconds. You may set another deadline in seconds with `timeout()`, or `0` for none. A task that
 passes its deadline fails the group, and the time it waits for a free slot counts toward it:
