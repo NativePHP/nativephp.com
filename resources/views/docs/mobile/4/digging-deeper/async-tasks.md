@@ -65,24 +65,15 @@ can't be found then, and the task fails with a `ModelNotFoundException`.
 The work may also read the properties of your screen and call its methods, the protected and private ones included:
 
 ```php
-use Native\Mobile\Edge\NativeComponent;
-
-class ReportScreen extends NativeComponent
+public function generateReport(): void
 {
-    public int $month = 11;
+    $this->async(fn () => $this->buildReport())
+        ->finished(fn (array $report) => $this->report = $report);
+}
 
-    public array $report = [];
-
-    public function generateReport(): void
-    {
-        $this->async(fn () => $this->buildReport())
-            ->finished(fn (array $report) => $this->report = $report);
-    }
-
-    protected function buildReport(): array
-    {
-        return Report::forMonth($this->month)->toArray();
-    }
+protected function buildReport(): array
+{
+    return Report::forMonth($this->month)->toArray();
 }
 ```
 
