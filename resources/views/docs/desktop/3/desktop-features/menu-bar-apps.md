@@ -161,7 +161,7 @@ A listener hears the events of every item, so it checks the key:
 ```php
 use SuperNative\Desktop\MenuBar\Events\MenuBarDroppedFiles;
 
-Event::listen(MenuBarDroppedFiles::class, function (MenuBarDroppedFiles $event) {
+Event::listen(function (MenuBarDroppedFiles $event) {
     if ($event->key === 'uploads') {
         UploadFiles::dispatch($event->files);
     }

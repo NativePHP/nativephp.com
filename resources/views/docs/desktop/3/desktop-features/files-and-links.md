@@ -105,7 +105,7 @@ use SuperNative\Desktop\AppShell\Events\OpenFile;
 use SuperNative\Desktop\Facades\AppShell;
 use SuperNative\Desktop\Facades\Window;
 
-Event::listen(OpenFile::class, function (OpenFile $event) {
+Event::listen(function (OpenFile $event) {
     $project = Project::firstOrCreate(['path' => $event->path]);
 
     AppShell::addRecentDocument($event->path);
