@@ -601,6 +601,9 @@ There is nothing to configure. On a device and in a [Jump](../the-basics/jump) s
 the facade, whatever your `concurrency` configuration says, and the `process` and `fork` drivers give you the same one.
 When you deploy your Laravel app as a website, it has Laravel's own drivers there. You need Laravel 11.24 or newer.
 
+This section covers what is different inside your app. For the facade itself, read Laravel's
+[Concurrency documentation](https://laravel.com/docs/concurrency).
+
 As in a [group](#grouping-tasks), you should write each closure on a line of its own.
 
 ### Concurrency results
