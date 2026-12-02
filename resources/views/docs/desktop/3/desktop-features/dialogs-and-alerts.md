@@ -109,7 +109,7 @@ Dialog::alert('Delete project?', 'This cannot be undone.')
     ->action('Cancel', style: 'cancel');
 ```
 
-Data takes strings, numbers, booleans, `null` and arrays of those, two levels deep. Pass a model's id rather than the model.
+Data takes strings, numbers, booleans, `null` and arrays of those, two levels deep. Pass a model's id, and look the model up when the answer arrives.
 
 ## Showing it yourself
 

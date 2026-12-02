@@ -100,7 +100,7 @@ Notification::title('Import')->id('import')->message('Done');
 
 ### Data
 
-`data()` gives a notification small values that every event of it carries, even after a relaunch: strings, numbers, booleans, `null` and arrays of those, two levels deep. Pass a model's id rather than the model, as the model may be gone when the click comes.
+`data()` gives a notification small values that every event of it carries, even after a relaunch: strings, numbers, booleans, `null` and arrays of those, two levels deep. Pass a model's id, and look the model up when the click comes, as it may be gone by then.
 
 ### Sound
 
@@ -150,7 +150,7 @@ Each callback method takes a class, and runs it for one kind of answer:
 | `clicked($callback)` | A click on the body |
 | `actionClicked($callback)` | A press of any button |
 | `closed($callback)` | A close by the user while the app runs |
-| `on($eventClass, $callback)` | Any of the four events below |
+| `on($eventClass, $callback)` | The event class given: `NotificationClicked`, `NotificationActionClicked`, `NotificationReply` or `NotificationClosed` |
 
 A callback class has a `handle()` method that receives the event. The container builds it, so its constructor may ask for services. An event class is built from the values its constructor names and dispatched. Mark it `BroadcastsGlobally`, as `native:make-event` does, and your screens hear it too:
 
