@@ -452,137 +452,33 @@ rethrow it there to let your handler end quietly.
 
 ## Laravel's Concurrency facade
 
-Laravel's [`Concurrency` facade](https://laravel.com/docs/concurrency) runs several closures at the same time and gives
-you their results. On a server, Laravel starts a PHP process for each closure. A phone can't do that, so inside your app
-each closure runs as an async task instead, and the code you know from Laravel works in a screen as it is:
+Inside your app, each closure that you pass to Laravel's [`Concurrency` facade](https://laravel.com/docs/concurrency)
+runs as an async task. So `Concurrency::run()` and `Concurrency::defer()` work in a screen, and the code you know from
+Laravel works as it is:
 
 ```php
-use App\Models\Order;
-use App\Models\User;
 use Illuminate\Support\Facades\Concurrency;
 
-public function refresh(): void
-{
-    [$this->users, $this->unpaid] = Concurrency::run([
-        fn () => User::count(),
-        fn () => Order::where('paid', false)->count(),
-    ]);
-}
+[$this->users, $this->unpaid] = Concurrency::run([
+    fn () => User::count(),
+    fn () => Order::where('paid', false)->count(),
+]);
 ```
 
 There is nothing to configure. On a device and in a [Jump](../the-basics/jump) session, this is the default driver of
 the facade, whatever your `concurrency` configuration says, and the `process` and `fork` drivers give you the same one.
 When you deploy your Laravel app as a website, it has Laravel's own drivers there. You need Laravel 11.24 or newer.
 
-This section covers what is different inside your app. For the facade itself, read Laravel's
-[Concurrency documentation](https://laravel.com/docs/concurrency).
+The closures follow the rules of [the work closure](#the-work-closure), and as in a group, each should be written on a
+line of its own.
 
-As in a [group](#grouping-tasks), you should write each closure on a line of its own.
-
-### Concurrency results
-
-The results come back under the keys of your array, with their PHP types. So a closure may return a model, a collection,
-an enum, a date or anything else that can be serialized. You may type-hint the services that a closure needs:
-
-```php
-use App\Services\Ledger;
-
-$totals = Concurrency::run([
-    'month' => fn (Ledger $ledger) => $ledger->totalOfMonth(),
-    'year' => fn (Ledger $ledger) => $ledger->totalOfYear(),
-]);
-```
-
-When a closure throws an exception, it is reported where the closure runs, and `run()` throws it again once every
-closure is done. You may catch it by its own class. If several closures throw, you get the first one in the order of
-your array:
-
-```php
-use App\Exceptions\OutOfStock;
-
-$sku = $this->sku;
-
-try {
-    [$price, $delivery] = Concurrency::run([
-        fn () => Shop::priceOf($sku),
-        fn () => Shop::deliveryOf($sku),
-    ]);
-} catch (OutOfStock $e) {
-    $this->error = "{$e->sku} is out of stock.";
-}
-```
-
-An exception is built again from its message, or from the public properties that are named like the arguments of its
-constructor. If that can't be done, `run()` throws an `AsyncTaskException`, and its `originalClass()` gives you the name
-of the class.
-
-### The screen waits
-
-The `run()` method holds your handler until every closure is done, as [`wait()`](#waiting-for-the-results) does for a
-group. Your screen doesn't render in the meantime, and taps and other events are handled once your handler returns.
+`run()` holds your handler and your screen until every closure is done, as `wait()` does for a group, and its results
+keep their PHP types, such as models and collections. It suits short work, and code that your app shares with a
+website. For anything longer, use `AsyncTask::all()` with `finished()`.
 
 You may only call `run()` in a native screen. In a job, in the work of an async task and in a web view, it throws a
 `RuntimeException` and starts nothing. There you may use Laravel's `sync` driver, which runs the closures one after
-another:
-
-```php
-$totals = Concurrency::driver('sync')->run($closures);
-```
-
-### Timeouts for closures
-
-Each closure may take 60 seconds. You may pass another number of seconds, or a `CarbonInterval`, as the second argument.
-A `0` means no deadline:
-
-```php
-$totals = Concurrency::run($closures, 10);
-```
-
-When a closure passes its deadline, `run()` throws an `AsyncTaskException`. The closure itself can't be stopped, so it
-runs to its end.
-
-### Using `$this` in concurrent closures
-
-Your closures follow the same rules as [the work of a task](#the-work-closure). A closure that uses `$this` runs on a
-copy of your screen, so you should return the value and assign it once `run()` has returned:
-
-```php
-// The closure runs on a copy of the screen, so your screen never sees this report.
-Concurrency::run(fn () => $this->report = $this->buildReport());
-
-// Return the report instead.
-[$this->report] = Concurrency::run(fn () => $this->buildReport());
-```
-
-When a closure takes along what [can't be sent](#what-cant-be-sent), `run()` throws an `InvalidArgumentException` before
-any closure starts.
-
-### Deferring work
-
-If you don't need the results, you may use the `defer()` method. It starts each closure as a task of its own and returns
-right away:
-
-```php
-Concurrency::defer([
-    fn () => Metrics::report('users'),
-    fn () => Metrics::report('orders'),
-]);
-```
-
-The closures have no deadline, and an exception that one of them throws is reported. You may call `defer()` in a job as
-well. If a task can't be started, `defer()` throws a `RuntimeException`.
-
-### Choosing between `all()` and `run()`
-
-| | `AsyncTask::all()` | `Concurrency::run()` |
-| --- | --- | --- |
-| Your handler | Returns at once, unless you call `wait()` | Waits for the results |
-| Your screen | Stays responsive, unless you call `wait()` | Waits for the results |
-| Results | Scalars and arrays, as JSON | PHP types, such as models and collections |
-| A closure that throws | `failed()` gets the first failure, and the tasks not started yet never run | Thrown in its own class, once every closure is done |
-
-Use `Concurrency::run()` for short work of which your handler needs the results, and for code that your app shares with
-a website. For work that takes longer than a moment, use `AsyncTask::all()` with `finished()`.
+another, with `Concurrency::driver('sync')->run()`. You may call `defer()` in a job as well.
 
 ## Task classes
 
