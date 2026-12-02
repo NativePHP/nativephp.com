@@ -63,13 +63,28 @@ Route::window('main', function () {
 The installer's provider opened the welcome screen by name. Open the main window instead, in `app/Providers/NativeAppServiceProvider.php`:
 
 ```php
+namespace App\Providers;
+
 use SuperNative\Desktop\Facades\Window;
 
-public function boot(): void
+class NativeAppServiceProvider
 {
-    Window::open();
+    public function boot(): void
+    {
+        Window::open();
+    }
 }
 ```
+
+<aside>
+
+#### A provider of its own
+
+`NativeAppServiceProvider` is not a Laravel service provider, and Laravel never registers it. Its `boot()` runs once, when your app starts and its native side is up.
+
+Desktop facades do not belong in a regular service provider, such as `AppServiceProvider`. Laravel boots those in every artisan command and in every PHP your app starts, such as an async task, a job or a child process. Outside your app, a desktop facade call throws `Error: Call to undefined function nativephp_call()`.
+
+</aside>
 
 You may delete `app/NativeComponents/Welcome.php` and `resources/views/native/welcome.blade.php`. Then run your app with hot reload, so the changes you make from here show while it runs:
 
@@ -165,19 +180,24 @@ Read more: [Notifications](../desktop-features/notifications).
 
 ## A menu bar item
 
-A menu bar item keeps the status in view when the window is closed. Create it in your provider, and let a click bring the window back:
+A menu bar item keeps the status in view when the window is closed. Create it in `app/Providers/NativeAppServiceProvider.php`, and let a click bring the window back:
 
 ```php
+namespace App\Providers;
+
 use SuperNative\Desktop\Facades\MenuBar;
 use SuperNative\Desktop\Facades\Window;
 
-public function boot(): void
+class NativeAppServiceProvider
 {
-    Window::open();
+    public function boot(): void
+    {
+        Window::open();
 
-    MenuBar::create('uptime')
-        ->label('Uptime')
-        ->clicked(fn () => Window::open());
+        MenuBar::create('uptime')
+            ->label('Uptime')
+            ->clicked(fn () => Window::open());
+    }
 }
 ```
 

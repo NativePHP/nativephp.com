@@ -37,7 +37,17 @@ class NativeAppServiceProvider
 
 `Window::open()` with no arguments opens the main window on the screen that the `default_window` option names, `/` by default. Anything a screen can do, `boot()` can do too: open several windows, set your app's menu, create a menu bar item or start a child process.
 
-The provider is a plain class, and Laravel never registers it. The package builds it through the container, so its constructor may ask for anything your app binds. If you would like it to live elsewhere, point the `provider` option of your [configuration](../getting-started/configuration) at another class.
+The package builds the provider through the container, so its constructor may ask for anything your app binds. If you would like it to live elsewhere, point the `provider` option of your [configuration](../getting-started/configuration) at another class.
+
+<aside>
+
+#### A provider of its own
+
+`NativeAppServiceProvider` is not a Laravel service provider, and Laravel never registers it. Its `boot()` runs once, when your app starts and its native side is up.
+
+Desktop facades do not belong in a regular service provider, such as `AppServiceProvider`. Laravel boots those in every artisan command and in every PHP your app starts, such as an async task, a job or a child process. Outside your app, a desktop facade call throws `Error: Call to undefined function nativephp_call()`.
+
+</aside>
 
 `ApplicationBooted` fires right after `boot()`, so a listener for it runs once per start as well:
 
@@ -53,15 +63,20 @@ Event::listen(ApplicationBooted::class, function () {
 
 ## Starting without a window
 
-An app that lives in the menu bar opens no window. It creates its menu bar item in `boot()`:
+An app that lives in the menu bar opens no window. It creates its menu bar item in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`:
 
 ```php
+namespace App\Providers;
+
 use App\Menus\StatusMenu;
 use SuperNative\Desktop\Facades\MenuBar;
 
-public function boot(): void
+class NativeAppServiceProvider
 {
-    MenuBar::create('status')->icon('bolt')->menu(StatusMenu::class);
+    public function boot(): void
+    {
+        MenuBar::create('status')->icon('bolt')->menu(StatusMenu::class);
+    }
 }
 ```
 
