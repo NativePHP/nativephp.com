@@ -43,9 +43,9 @@ use [Queues](queues) instead.
 
 ## The work closure
 
-The work runs in a **different PHP runtime** of your app, on a thread of its own and with its own memory. Your closure
-is sent there along with everything it needs, and all of that arrives as a **copy**. Once the work is done, its result
-comes back to the runtime of your screens, where `finished()` and `failed()` run.
+The work runs in a **different PHP runtime** of your app, on a thread of its own with its own memory. Your closure and
+everything it needs arrive there as a **copy**, and the result comes back to the runtime of your screens, where
+`finished()` and `failed()` run.
 
 ### Passing data to the work
 
@@ -58,13 +58,12 @@ AsyncTask::dispatch(fn () => Report::build($month));
 ```
 
 Arrays, enums, dates and collections arrive as they were. A captured model or Eloquent collection is loaded from the
-database again when the work starts, so you should save your changes before you dispatch the task. A model that was
-never saved can't be found then, and the task fails with a `ModelNotFoundException`.
+database again when the work starts, so save your changes before you dispatch the task. A model that was never saved
+can't be found then, and the task fails with a `ModelNotFoundException`.
 
 ### Using `$this`
 
-The work may also use `$this`, to read the properties of your screen and to call its methods, the protected and private
-ones included:
+The work may also read the properties of your screen and call its methods, the protected and private ones included:
 
 ```php
 use Native\Mobile\Edge\NativeComponent;
@@ -88,12 +87,12 @@ class ReportScreen extends NativeComponent
 }
 ```
 
-In a screen, `$this->async()` is a shorter way to write `AsyncTask::dispatch()`. Both of them accept a method as well,
-such as `$this->async($this->buildReport(...))`.
+In a screen, `$this->async()` is short for `AsyncTask::dispatch()`. Both also accept a method, such as
+`$this->async($this->buildReport(...))`.
 
-You may use `$this` in a [nested component](../the-basics/nested-components), a service or an action class too. The
-work then takes a copy of that object along. The callbacks that you write in a nested component still run on that
-component, and in any other class they are bound to your screen.
+You may use `$this` in a [nested component](../the-basics/nested-components), a service or an action class too, and the
+work takes a copy of that object along. Callbacks written in a nested component run on that component, and in any other
+class they are bound to your screen.
 
 ### The work runs on a copy
 
