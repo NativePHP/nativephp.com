@@ -175,5 +175,5 @@ Event::fake();
 
 RunImport::dispatchSync($import);
 
-Event::assertDispatched(ImportFinished::class, fn ($event) => $event->rows === 120);
+Event::assertDispatched(ImportFinished::class, fn (ImportFinished $event) => $event->rows === 120);
 ```
