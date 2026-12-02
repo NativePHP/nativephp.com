@@ -28,7 +28,7 @@ it('tells the user when a build fails', function () {
 
 ## Setting up
 
-There is nothing to install beyond your test runner. New Laravel apps ship with PHPUnit. To use Pest, as these pages do:
+New Laravel apps ship with PHPUnit. To use Pest, as these pages do:
 
 ```shell
 composer require pestphp/pest --dev --with-all-dependencies

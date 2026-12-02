@@ -3,11 +3,11 @@ title: Background Work
 order: 300
 ---
 
-In the app, async tasks, jobs, scheduled tasks and child processes each run in a PHP of their own. In a test nothing runs in the background. Each of them runs in the test's own PHP, one step after another, so the [fakes](fakes) you set catch their facade calls too.
+In a test nothing runs in the background. Async tasks, jobs, scheduled tasks and child processes all run in the test's own PHP, one step after another, so the [fakes](fakes) you set catch their facade calls too.
 
 ## Async tasks
 
-`AsyncTask::fake()` runs every task inline, right where it is dispatched, and records it. Take a screen that builds a report off the thread that draws:
+`AsyncTask::fake()` runs every task inline, right where it is dispatched, and records it. Take a screen that builds a report in an async task:
 
 ```php
 use App\Reports\Report;
