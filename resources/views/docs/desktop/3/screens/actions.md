@@ -63,7 +63,7 @@ public function archive(Invoice $invoice, InvoiceArchiver $archiver): void
 }
 ```
 
-The view passes the id, so `archive({{ $invoice->id }})` calls `archive()` with the invoice and the archiver.
+The view passes the id, so `archive(@{{ $invoice->id }})` calls `archive()` with the invoice and the archiver.
 
 ## Setting a property without a method
 
