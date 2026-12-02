@@ -1,0 +1,41 @@
+---
+title: Beta Status
+order: 7
+---
+
+## Where things stand
+
+SuperNative Desktop is in beta. It runs on macOS, on Macs with Apple silicon, and it is under active development. You may build real apps with it, but class names, method names and behaviour may still change before the stable release, and so may the package name, which is `supanative/desktop` for now.
+
+<aside>
+
+#### Sponsor the project
+
+Sponsors help us reach the stable release, and Windows and Linux, sooner. If SuperNative Desktop is useful to you, please [sponsor the project](/sponsor).
+
+</aside>
+
+## What works
+
+| Area | What you can use |
+|---|---|
+| Screens | Components with state and actions, Blade views, the Tailwind classes the Mac draws, routing, navigation and transitions, validation, polling and nested components |
+| Elements | Layout, text and images, buttons, text inputs, choices, sliders and dates, lists, sheets and popovers, disclosure and paging, web views, shapes and canvas |
+| Windows | Several windows at once, each declared with its screens, its size and its title bar, and window events |
+| The desktop | Menus, menu bar apps, the Dock and its progress bar, dialogs and alerts, notifications, the clipboard, global shortcuts, displays, system information and power events, deep links and the files your app opens |
+| Background work | Async tasks, Laravel's `Concurrency`, jobs, the scheduler and child processes |
+| Data | Your app's own SQLite database, settings, encrypted settings and the user's folders as disks |
+| Events | One way to respond to a click or an answer, and events that reach every window from any part of your app |
+| Testing | A fake for most facades, and for async tasks |
+
+## What is coming
+
+- **Windows and Linux.** The facades and screens are written for every desktop platform.
+- **Intel Macs.** The PHP inside your app is built for Apple silicon only.
+- **Distribution.** Building your app for your users, with signing, notarizing, your app's icon and updates. Until then, `native:run` makes development builds. See [Publishing](../publishing/publishing).
+- **Testing screens.** A way to test a screen from your test suite in an app that runs on the desktop only.
+- **A make command for screens.**
+
+## Reporting a problem
+
+If something does not work as these pages describe, or you miss a feature, please tell us on [Discord](/discord). Include what you ran, what you expected, and what `php artisan native:debug` prints.
