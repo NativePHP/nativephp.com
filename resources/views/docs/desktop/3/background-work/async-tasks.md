@@ -13,8 +13,11 @@ use SuperNative\Core\Exceptions\AsyncTaskException;
 class Reports extends NativeComponent
 {
     public int $month = 1;
+
     public bool $generating = false;
+
     public array $report = [];
+
     public string $error = '';
 
     public function generate(): void
