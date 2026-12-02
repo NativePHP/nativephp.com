@@ -96,6 +96,8 @@ A route in `routes/web.php` does not reach a window, and JavaScript, Livewire an
 
 If you would like to keep a page of your web app while you move, the [Web View](../edge-components/web-view) element shows it inside a screen.
 
+There is no request to fail. An exception a screen throws shows the [error screen](../getting-started/development#the-error-screen) in its window and goes to Laravel's exception handler, and the other windows keep working.
+
 ### The provider
 
 `NativeAppServiceProvider` stays where it is, and `boot()` still opens your first windows. The `ProvidesPhpIni` contract is gone, so a provider that still implements it does not load. Remove the `implements` clause and its import, and keep your `phpIni()` method:
