@@ -33,7 +33,7 @@ Route::window('about', ['/about'])
     ->resizable(false);
 ```
 
-The `window` options in `config/native/desktop.php` hold the defaults. `width` and `height`, empty by default, give every window a starting size. `min_width` and `min_height`, 760 by 560 points by default, are the smallest size of any window that sets no minimum of its own. A window that should be smaller sets its own `minWidth()` and `minHeight()`, as above.
+The `window` options of your [configuration](../getting-started/configuration#screens-and-windows) hold the defaults, including a smallest size of 760 by 560 points for any window that sets no minimum of its own. A window that should be smaller sets its own `minWidth()` and `minHeight()`, as above.
 
 To resize an open window, call `Window::resize($width, $height, $key)`.
 
@@ -45,7 +45,7 @@ To resize an open window, call `Window::resize($width, $height, $key)`.
 
 ## Title bar
 
-`title()` sets the title. The title bar takes one of three styles besides the default:
+`title()` sets the title, and these settings change the style of the title bar:
 
 | Setting | The title bar |
 |---|---|

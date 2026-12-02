@@ -106,9 +106,7 @@ $state = Window::get('settings')->state();
 
 Positions are in points from the top left of the main display, and the size is the size of the content. For a single answer, `Window::isOpen($key)` and `Window::isFocused($key)` are shorter, and `Window::all()` lists the open windows.
 
-## Recipes
-
-### Pause a poll while the window is in the background
+## Recipe: pausing a poll while the window is in the background
 
 A dashboard that polls a server need not do so while the user works elsewhere. [`skipRender()`](../screens/actions#skipping-the-render) keeps the window as it is on a poll that does nothing:
 
@@ -143,18 +141,6 @@ public function refresh(): void
     }
 
     $this->stats = Stats::latest();
-}
-```
-
-### Refresh a list when another window closes
-
-When a compose window closes, the main window's list of drafts may have changed. Name the window in the filter:
-
-```php
-#[On(WindowClosed::class, when: ['id' => 'compose'])]
-public function composeClosed(): void
-{
-    $this->drafts = Draft::latest()->get()->all();
 }
 ```
 
