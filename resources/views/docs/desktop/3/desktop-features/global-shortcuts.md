@@ -129,17 +129,27 @@ An event class that implements `BroadcastsGlobally` reaches each screen once. `e
 
 ## Recipe: a shortcut the user picks
 
-Keep the combo in [Settings](../data/settings) and register it under a name at boot:
+Keep the combo in [Settings](../data/settings) and register it under a name in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`, which [runs once as your app starts](../the-basics/app-lifecycle#the-provider):
 
 ```php
-public function boot(): void
-{
-    GlobalShortcut::name('quick-entry')
-        ->key(Settings::get('shortcuts.quick-entry', 'CmdOrCtrl+Shift+Space'))
-        ->event(OpenQuickEntry::class)
-        ->register();
+namespace App\Providers;
 
-    Window::open();
+use App\Events\OpenQuickEntry;
+use SuperNative\Desktop\Facades\GlobalShortcut;
+use SuperNative\Desktop\Facades\Settings;
+use SuperNative\Desktop\Facades\Window;
+
+class NativeAppServiceProvider
+{
+    public function boot(): void
+    {
+        GlobalShortcut::name('quick-entry')
+            ->key(Settings::get('shortcuts.quick-entry', 'CmdOrCtrl+Shift+Space'))
+            ->event(OpenQuickEntry::class)
+            ->register();
+
+        Window::open();
+    }
 }
 ```
 

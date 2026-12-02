@@ -30,18 +30,23 @@ class AppMenu extends MenuBuilder
 }
 ```
 
-Set it as the app's menu in the `boot()` method of your `NativeAppServiceProvider`:
+Set it as the app's menu in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`, which [runs once as your app starts](../the-basics/app-lifecycle#the-provider):
 
 ```php
+namespace App\Providers;
+
 use App\Menus\AppMenu;
 use SuperNative\Desktop\Facades\AppShell;
 use SuperNative\Desktop\Facades\Window;
 
-public function boot(): void
+class NativeAppServiceProvider
 {
-    AppShell::menu(AppMenu::class);
+    public function boot(): void
+    {
+        AppShell::menu(AppMenu::class);
 
-    Window::open();
+        Window::open();
+    }
 }
 ```
 

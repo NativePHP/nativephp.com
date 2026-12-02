@@ -35,17 +35,25 @@ System::region();     // 'NL', or '' when the locale has no region
 System::timezone();   // 'Europe/Amsterdam'
 ```
 
-They leave your app's own locale and timezone alone. If you would like the app to follow the user, set them in the `boot()` method of your `NativeAppServiceProvider`:
+They leave your app's own locale and timezone alone. If you would like the app to follow the user, set them in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`, which [runs once as your app starts](../the-basics/app-lifecycle#the-provider):
 
 ```php
-public function boot(): void
+namespace App\Providers;
+
+use SuperNative\Desktop\Facades\System;
+use SuperNative\Desktop\Facades\Window;
+
+class NativeAppServiceProvider
 {
-    app()->setLocale(System::language());
+    public function boot(): void
+    {
+        app()->setLocale(System::language());
 
-    config(['app.timezone' => System::timezone()]);
-    date_default_timezone_set(System::timezone());
+        config(['app.timezone' => System::timezone()]);
+        date_default_timezone_set(System::timezone());
 
-    Window::open();
+        Window::open();
+    }
 }
 ```
 

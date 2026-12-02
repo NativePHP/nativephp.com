@@ -26,14 +26,19 @@ Route::menuBar('tasks', function () {
     ->vibrancy('popover');
 ```
 
-Then put it in the menu bar in the `boot()` method of your `NativeAppServiceProvider`:
+Then put it in the menu bar in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`, which [runs once as your app starts](../the-basics/app-lifecycle#the-provider):
 
 ```php
+namespace App\Providers;
+
 use SuperNative\Desktop\Facades\MenuBar;
 
-public function boot(): void
+class NativeAppServiceProvider
 {
-    MenuBar::create('tasks');
+    public function boot(): void
+    {
+        MenuBar::create('tasks');
+    }
 }
 ```
 
