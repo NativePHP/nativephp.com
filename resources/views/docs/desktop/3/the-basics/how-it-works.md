@@ -17,7 +17,7 @@ Your screens never run in a browser. The [Web View](../edge-components/web-view)
 
 All of your windows are run by one PHP, the app's own. It handles one thing at a time: a click in one window, a timer in another, an answer to a dialog. A screen's method that takes a second holds every window for that second.
 
-So slow work belongs elsewhere. Your app has more PHP to give it to:
+Slow work belongs elsewhere, and your app has more PHP to give it to:
 
 - An [async task](../background-work/async-tasks) runs a closure in the background and hands its result back to the screen that asked.
 - A [job](../background-work/jobs) runs on a job worker inside your app.
@@ -38,4 +38,4 @@ Your code responds to what the user does with callbacks, Laravel's listeners and
 
 ## Your app's data
 
-A running app keeps its data in its own folder, `~/Library/Application Support/<bundle id>`: Laravel's storage, its logs and an SQLite database. Each time a new version of your app starts for the first time, it runs your migrations. A development build runs them on every start. See [Databases](../data/databases).
+A running app keeps its data in its own folder, `~/Library/Application Support/<bundle id>`: Laravel's storage, its logs and an SQLite database. See [Databases](../data/databases).

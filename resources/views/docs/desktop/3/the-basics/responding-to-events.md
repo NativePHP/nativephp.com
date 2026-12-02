@@ -5,7 +5,7 @@ order: 4
 
 ## Introduction
 
-Much of a desktop app is waiting for the user: a click on a menu item, a press of an alert's button, a reply to a notification. SuperNative Desktop gives you the same ways to respond to all of them. This page explains each way once. The feature pages show which ways their feature takes.
+Much of a desktop app is waiting for the user: a click on a menu item, a press of an alert's button, a reply to a notification. SuperNative Desktop gives you the same ways to respond to all of them. This page explains each one, and each feature page shows which ways its feature takes.
 
 | Way | Best for |
 |---|---|

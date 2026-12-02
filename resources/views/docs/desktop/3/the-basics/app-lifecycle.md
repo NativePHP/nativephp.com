@@ -12,7 +12,7 @@ When the user opens your app, these steps run in order:
 3. `boot()` of your `NativeAppServiceProvider` runs, once. It opens the windows your app starts with.
 4. `ApplicationBooted` fires, once the starting windows are open.
 
-Your job workers start once the first window shows, or a few seconds later in an app that opens none. Each entry of your schedule runs when it is due.
+Your job workers start once the first window shows, or a few seconds later in an app that opens none. Your scheduled tasks run when they are due.
 
 ## The provider
 
@@ -87,4 +87,4 @@ When the Mac shuts down or the user logs out, the `Shutdown` event fires first. 
 
 ## During development
 
-A hot reload replaces your app's PHP and keeps your windows open. It does not run `boot()` again, and `ApplicationBooted` does not fire. Menus and menu bar items come back on their own, so run `native:run` again when you change `boot()`. See [Development](../getting-started/development).
+A hot reload replaces your app's PHP and keeps your windows open. Menus and menu bar items come back on their own, but `boot()` does not run again and `ApplicationBooted` does not fire, so run `native:run` again when you change `boot()`. See [Development](../getting-started/development).
