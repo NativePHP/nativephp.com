@@ -222,6 +222,10 @@ Each callback fires as its own task completes — there's no ordering guarantee 
 dispatched than the pool has slots for, the extras queue up and run as slots free up. This helps to limit
 overall memory consumption.
 
+By default, two tasks run at the same time. You may raise that to at most four with the `async.max_slots` option in
+`config/nativephp.php`, or the `NATIVEPHP_ASYNC_MAX_SLOTS` environment variable it reads. The change takes effect the
+next time you build your app.
+
 ## Grouping tasks
 
 When a screen needs the results of several tasks together, you may pass the closures to `AsyncTask::all()`. Each
@@ -270,41 +274,23 @@ a test doesn't show this.
 
 </aside>
 
-### When a task fails
+### Failures and timeouts
 
-The first task that fails settles the group. Your `failed()` callback is called once, with the `AsyncTaskException`
-of that task, and `finished()` is not called.
+The first task that fails settles the group: `failed()` is called once with its `AsyncTaskException`, and `finished()`
+is not called. Tasks that have not started by then never run. A task that is already running can't be stopped, so it
+runs to its end and its result is dropped, and a change it writes may still be saved after `failed()` was called.
+Without a `failed()` callback, the failure only leaves a line in the debug log, while `APP_DEBUG` is on.
 
-The tasks that have not started by then never run. A task that is already running can't be stopped, so it runs to its
-end and its result is dropped. Keep this in mind when your tasks write something: a change may still be saved after
-`failed()` was called.
-
-If the group has no `failed()` callback, its failure only leaves a line in the debug log, while `APP_DEBUG` is on.
-
-### Timeouts
-
-Each task of a group may take 60 seconds. You may choose another deadline with the `timeout()` method, or pass `0` for
-no deadline at all:
+Each task may take 60 seconds. You may set another deadline in seconds with `timeout()`, or `0` for none. A task that
+passes its deadline fails the group, and the time it waits for a free slot counts toward it:
 
 ```php
-AsyncTask::all([
-    'stats' => static fn () => Http::get('https://api.example.com/stats')->json(),
-    'news' => static fn () => Http::get('https://api.example.com/news')->json(),
-])
+AsyncTask::all($requests)
     ->timeout(10)
-    ->finished(function (array $results) {
-        $this->stats = $results['stats'];
-        $this->news = $results['news'];
-    })
     ->failed(function (AsyncTaskException $e) {
         $this->error = $e->getMessage();   // The async task did not complete within 10 seconds.
     });
 ```
-
-A task that passes its deadline fails the group. The deadline counts from the start of the group, so the time that a
-task waits for its turn is part of it. By default, two tasks run at the same time. You may raise that to at most four
-with the `async.max_slots` option in `config/nativephp.php`, or the `NATIVEPHP_ASYNC_MAX_SLOTS` environment variable
-it reads. The change takes effect the next time you build your app.
 
 ### Waiting for the results
 
