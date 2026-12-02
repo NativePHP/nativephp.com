@@ -6,9 +6,9 @@ order: 4
 SuperNative Desktop fires an event when a window opens, takes focus, changes size or closes. A screen hears the events of its own window with `#[On]`, and code anywhere in your app hears all of them with Laravel's `Event::listen()`:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Desktop\Window\Events\WindowFocused;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Desktop\Window\Events\WindowFocused;
 
 class Inbox extends NativeComponent
 {
@@ -26,7 +26,7 @@ class Inbox extends NativeComponent
 
 ## The events
 
-The events are in `SupaNative\Desktop\Window\Events`. Each carries `$id`, the key of the window it is about, and `$surface`, the number `Window::id($key)` returns for that window.
+The events are in `SuperNative\Desktop\Window\Events`. Each carries `$id`, the key of the window it is about, and `$surface`, the number `Window::id($key)` returns for that window.
 
 | Event | Fired when the window | Also carries |
 |---|---|---|
@@ -77,7 +77,7 @@ Only a window whose handler ran renders again, so switching between windows cost
 
 ```php
 use Illuminate\Support\Facades\Event;
-use SupaNative\Desktop\Window\Events\WindowClosed;
+use SuperNative\Desktop\Window\Events\WindowClosed;
 
 Event::listen(function (WindowClosed $event) {
     if (str_starts_with($event->id, 'invoice:') && ! $event->reloading) {
@@ -113,10 +113,10 @@ Positions are in points from the top left of the main display, and the size is t
 A dashboard that polls a server need not do so while the user works elsewhere. [`skipRender()`](../screens/actions#skipping-the-render) keeps the window as it is on a poll that does nothing:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Core\Attributes\Poll;
-use SupaNative\Desktop\Window\Events\WindowBlurred;
-use SupaNative\Desktop\Window\Events\WindowFocused;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\Poll;
+use SuperNative\Desktop\Window\Events\WindowBlurred;
+use SuperNative\Desktop\Window\Events\WindowFocused;
 
 public bool $active = true;
 
@@ -163,7 +163,7 @@ public function composeClosed(): void
 Window events are Laravel events, so a test may dispatch one to run your listeners:
 
 ```php
-use SupaNative\Desktop\Window\Events\WindowClosed;
+use SuperNative\Desktop\Window\Events\WindowClosed;
 
 WindowClosed::dispatch('invoice:42');
 

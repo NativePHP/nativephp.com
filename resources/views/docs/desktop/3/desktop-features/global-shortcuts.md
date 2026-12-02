@@ -7,7 +7,7 @@ A global shortcut is a key combination your app hears while another app is in fr
 
 ```php
 use App\Events\OpenQuickEntry;
-use SupaNative\Desktop\Facades\GlobalShortcut;
+use SuperNative\Desktop\Facades\GlobalShortcut;
 
 GlobalShortcut::name('quick-entry')
     ->key('CmdOrCtrl+Shift+Space')
@@ -107,8 +107,8 @@ A press dispatches your event to Laravel's listeners first. Then the screen of e
 
 ```php
 use App\Events\OpenQuickEntry;
-use SupaNative\Core\Attributes\On;
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\Facades\Window;
 
 #[On(OpenQuickEntry::class)]
 public function quickEntry(string $key): void
@@ -148,7 +148,7 @@ public function boot(): void
 When the user saves a new combo in a settings screen, register it under the same name. If it fails, the old combo keeps working and the screen shows why:
 
 ```php
-use SupaNative\Desktop\GlobalShortcut\Exceptions\ShortcutNotRegisteredException;
+use SuperNative\Desktop\GlobalShortcut\Exceptions\ShortcutNotRegisteredException;
 
 public function save(): void
 {
@@ -170,7 +170,7 @@ public function save(): void
 
 ```php
 use App\Events\OpenQuickEntry;
-use SupaNative\Desktop\Facades\GlobalShortcut;
+use SuperNative\Desktop\Facades\GlobalShortcut;
 
 GlobalShortcut::fake()->taken('Alt+Space');
 

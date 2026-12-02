@@ -6,7 +6,7 @@ order: 200
 The `Settings` facade keeps your app's preferences, such as a theme, a window size or a sign-in token, in your app's own [database](databases):
 
 ```php
-use SupaNative\Desktop\Facades\Settings;
+use SuperNative\Desktop\Facades\Settings;
 
 Settings::set('theme', 'dark');
 
@@ -82,7 +82,7 @@ Settings are preferences, not data. A value that grows with use, such as a histo
 
 ```php
 use Illuminate\Support\Facades\Event;
-use SupaNative\Desktop\Settings\Events\SettingChanged;
+use SuperNative\Desktop\Settings\Events\SettingChanged;
 
 Event::listen(function (SettingChanged $event) {
     $event->key;      // 'window', the top-level key
@@ -123,7 +123,7 @@ Since the table lives beside your own, `migrate:fresh` and `php artisan native:d
 `Settings::fake()` keeps settings in memory, by the same rules as the real store. No table is needed:
 
 ```php
-use SupaNative\Desktop\Facades\Settings;
+use SuperNative\Desktop\Facades\Settings;
 
 it('remembers the theme', function () {
     Settings::fake();
@@ -136,4 +136,4 @@ it('remembers the theme', function () {
 
 The fake has `assertSet()`, which takes a key and an optional value, `assertForgotten()` and `assertEncrypted()`.
 
-If your tests use the real store with `RefreshDatabase`, call `Settings::fake()` or `SupaNative\Desktop\Settings\Settings::reset()` in your setup. Settings keep what they read in memory, and that would survive the rollback between tests. See [Fakes](../testing/fakes).
+If your tests use the real store with `RefreshDatabase`, call `Settings::fake()` or `SuperNative\Desktop\Settings\Settings::reset()` in your setup. Settings keep what they read in memory, and that would survive the rollback between tests. See [Fakes](../testing/fakes).

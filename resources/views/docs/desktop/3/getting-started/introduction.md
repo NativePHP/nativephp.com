@@ -13,8 +13,8 @@ A screen is a PHP class with a Blade view, much like a Livewire component. Publi
 namespace App\NativeComponents;
 
 use Illuminate\View\View;
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Desktop\Facades\Notification;
 
 class Inbox extends NativeComponent
 {

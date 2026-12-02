@@ -10,7 +10,7 @@ namespace App\NativeComponents;
 
 use App\Models\Invoice;
 use Illuminate\Support\Collection;
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\NativeComponent;
 
 class Invoices extends NativeComponent
 {
@@ -34,7 +34,7 @@ Only public properties reach the view, and only public properties can be bound t
 A view may set a public property: an input bound with [`native:model`](data-binding) writes to it, and so does `@press="$invoiceId = 5"`. For a property that must only change in your own code, such as an id, add `#[Locked]`:
 
 ```php
-use SupaNative\Core\Attributes\Locked;
+use SuperNative\Core\Attributes\Locked;
 
 #[Locked]
 public int $invoiceId;
@@ -47,7 +47,7 @@ A change from the view then throws a `LockedPropertyException`. Your methods may
 A computed property is a method whose result you read as a property. Mark it `#[Computed]` and read it as `$this->total`, without parentheses, in PHP and in the view:
 
 ```php
-use SupaNative\Core\Attributes\Computed;
+use SuperNative\Core\Attributes\Computed;
 
 #[Computed]
 public function total(): float
@@ -94,7 +94,7 @@ public function yearlyReport(): array
 `#[Poll]` runs a method on an interval and renders the screen after it. Give the interval in milliseconds. The default is 2000:
 
 ```php
-use SupaNative\Core\Attributes\Poll;
+use SuperNative\Core\Attributes\Poll;
 
 #[Poll(10000)]
 public function refresh(): void

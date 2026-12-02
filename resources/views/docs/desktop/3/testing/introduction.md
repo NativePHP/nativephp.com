@@ -10,7 +10,7 @@ Since no app is there to answer, you swap each facade your code calls for its fa
 ```php
 use App\Models\Build;
 use App\NativeComponents\Builds;
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Desktop\Facades\Notification;
 
 it('tells the user when a build fails', function () {
     Notification::fake();
@@ -53,8 +53,8 @@ namespace App\NativeComponents;
 use App\Callbacks\RetryBuild;
 use App\Models\Build;
 use Illuminate\View\View;
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Desktop\Facades\Notification;
 
 class Builds extends NativeComponent
 {
@@ -97,7 +97,7 @@ Laravel swaps the facades back after each test, so every test starts with the re
 `Dock`, `MenuBar`, `Menu` and `Display` have no fake yet. Like any Laravel facade, they take `shouldReceive()`:
 
 ```php
-use SupaNative\Desktop\Facades\Dock;
+use SuperNative\Desktop\Facades\Dock;
 
 Dock::shouldReceive('badge')->once()->with('3');
 ```
@@ -132,7 +132,7 @@ A callback class is a plain class with a `handle()` method, so a test may call i
 
 ```php
 use App\Callbacks\ToggleKeepAwake;
-use SupaNative\Desktop\MenuBar\Events\MenuBarClicked;
+use SuperNative\Desktop\MenuBar\Events\MenuBarClicked;
 
 (new ToggleKeepAwake)->handle(new MenuBarClicked('awake'));
 ```

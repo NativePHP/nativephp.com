@@ -8,7 +8,7 @@ A screen may mount other components inside its view. A nested component is a cla
 ```php
 namespace App\NativeComponents;
 
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\NativeComponent;
 
 class TaskRow extends NativeComponent
 {
@@ -54,7 +54,7 @@ Every class in `app/NativeComponents` can be mounted as a tag named after the cl
 
 ```php
 use App\Support\Cards\ContactCard;
-use SupaNative\Core\Edge\ComponentRegistry;
+use SuperNative\Core\Edge\ComponentRegistry;
 
 ComponentRegistry::components([
     'contact-card' => ContactCard::class,
@@ -96,7 +96,7 @@ A component calls `$this->emit()` to tell its parents something happened. The ev
 @endverbatim
 
 ```php
-use SupaNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\On;
 
 // Called by the tag: 'inbox', then the emitted title and done.
 public function taskToggled(string $list, string $title, bool $done): void
@@ -133,7 +133,7 @@ A component renders as part of its screen, so it has no timers of its own: `#[Po
 A parent renders every component in its view each time it renders. In a long list, mark the component `#[Memo]` to skip the ones whose props and state have not changed:
 
 ```php
-use SupaNative\Core\Attributes\Memo;
+use SuperNative\Core\Attributes\Memo;
 
 #[Memo]
 class TaskRow extends NativeComponent

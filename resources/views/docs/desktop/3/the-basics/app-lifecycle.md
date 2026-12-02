@@ -21,8 +21,8 @@ Your job workers start once the first window shows, or a few seconds later in an
 ```php
 namespace App\Providers;
 
-use SupaNative\Desktop\Facades\System;
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\System;
+use SuperNative\Desktop\Facades\Window;
 
 class NativeAppServiceProvider
 {
@@ -44,7 +44,7 @@ The provider is a plain class, and Laravel never registers it. The package build
 ```php
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
-use SupaNative\Desktop\AppShell\Events\ApplicationBooted;
+use SuperNative\Desktop\AppShell\Events\ApplicationBooted;
 
 Event::listen(ApplicationBooted::class, function () {
     Log::info('Uptime started');
@@ -57,7 +57,7 @@ An app that lives in the menu bar opens no window. It creates its menu bar item 
 
 ```php
 use App\Menus\StatusMenu;
-use SupaNative\Desktop\Facades\MenuBar;
+use SuperNative\Desktop\Facades\MenuBar;
 
 public function boot(): void
 {

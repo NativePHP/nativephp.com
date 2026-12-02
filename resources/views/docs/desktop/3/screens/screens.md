@@ -7,12 +7,12 @@ A screen is what a window shows. It is a PHP class with a Blade view: the class 
 
 ## Your first screen
 
-A screen extends `SupaNative\Core\Edge\NativeComponent`. By convention its class lives in `app/NativeComponents`:
+A screen extends `SuperNative\Core\Edge\NativeComponent`. By convention its class lives in `app/NativeComponents`:
 
 ```php
 namespace App\NativeComponents;
 
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\NativeComponent;
 
 class Counter extends NativeComponent
 {

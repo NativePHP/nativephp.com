@@ -20,7 +20,7 @@ Your app's PHP draws every window. While a handler runs, no window draws a frame
 An async task runs a closure in a separate PHP inside your app and hands the result back to the screen that asked. It starts at once, and your screen stays responsive while it runs:
 
 ```php
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 AsyncTask::dispatch(static fn () => Report::forMonth($month)->toArray())
     ->finished(fn (array $report) => $this->report = $report);

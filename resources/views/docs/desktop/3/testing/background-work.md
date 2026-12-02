@@ -11,7 +11,7 @@ In the app, async tasks, jobs, scheduled tasks and child processes each run in a
 
 ```php
 use App\Reports\Report;
-use SupaNative\Core\Exceptions\AsyncTaskException;
+use SuperNative\Core\Exceptions\AsyncTaskException;
 
 public function build(): void
 {
@@ -27,7 +27,7 @@ Under the fake, the work runs and `finished()` sets the property before `build()
 
 ```php
 use App\NativeComponents\Reports;
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 afterEach(fn () => AsyncTask::clearFake());
 
@@ -81,7 +81,7 @@ Under `AsyncTask::fake()`, Laravel's `Concurrency::run()` and `Concurrency::defe
 
 ```php
 use Illuminate\Support\Facades\Concurrency;
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 $fake = AsyncTask::fake();
 
@@ -101,7 +101,7 @@ A job is a Laravel job, so Laravel's own [testing helpers](https://laravel.com/d
 
 ```php
 use App\Jobs\SyncProjects;
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Desktop\Facades\Notification;
 
 it('tells the user when the sync is done', function () {
     Notification::fake();
@@ -133,7 +133,7 @@ it('sends the morning report', function () {
 `ChildProcess::fake()` records each process your code starts and starts none of them. Take a screen that starts a long-running Artisan command:
 
 ```php
-use SupaNative\Desktop\Facades\ChildProcess;
+use SuperNative\Desktop\Facades\ChildProcess;
 
 public function startSync(): void
 {
@@ -143,7 +143,7 @@ public function startSync(): void
 
 ```php
 use App\NativeComponents\Projects;
-use SupaNative\Desktop\Facades\ChildProcess;
+use SuperNative\Desktop\Facades\ChildProcess;
 
 it('starts the sync command', function () {
     ChildProcess::fake();

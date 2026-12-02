@@ -9,8 +9,8 @@ Menus fill the menu bar at the top of the screen, a window's own menu, the Dock 
 namespace App\Menus;
 
 use App\Callbacks\CreateProject;
-use SupaNative\Desktop\Menu\Enums\MenuRole;
-use SupaNative\Desktop\Menu\MenuBuilder;
+use SuperNative\Desktop\Menu\Enums\MenuRole;
+use SuperNative\Desktop\Menu\MenuBuilder;
 
 class AppMenu extends MenuBuilder
 {
@@ -34,8 +34,8 @@ Set it as the app's menu in the `boot()` method of your `NativeAppServiceProvide
 
 ```php
 use App\Menus\AppMenu;
-use SupaNative\Desktop\Facades\AppShell;
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\AppShell;
+use SuperNative\Desktop\Facades\Window;
 
 public function boot(): void
 {
@@ -56,7 +56,7 @@ php artisan native:make-callback CreateProject --for=MenuItemClicked
 A menu is a `MenuBuilder`. Each call adds an item and returns it, so you chain the item's options onto it. Write one item per line, as you write the columns of a migration:
 
 ```php
-use SupaNative\Desktop\Menu\MenuBuilder;
+use SuperNative\Desktop\Menu\MenuBuilder;
 
 $menu = MenuBuilder::new();
 
@@ -106,7 +106,7 @@ Pass a menu class by its name and the container builds it, so its constructor ma
 Every place takes a closure that returns a menu as well. A window's closure is handed the window:
 
 ```php
-use SupaNative\Desktop\Window\Window;
+use SuperNative\Desktop\Window\Window;
 
 AppShell::menu(fn () => new PinnedMenu(Project::where('pinned', true)->get()));
 
@@ -160,7 +160,7 @@ A `<native:pressable>` takes a `:menu` that opens on a left click and a `:contex
 @verbatim
 ```blade
 @use('App\Menus\ProjectMenu')
-@use('SupaNative\Desktop\Facades\Menu')
+@use('SuperNative\Desktop\Facades\Menu')
 
 @foreach ($projects as $project)
     <native:pressable
@@ -196,7 +196,7 @@ A `MenuBuilder` object you passed is sent again as it was, so give a menu that c
 `clicked()` gives an item the code a click runs. It takes every form a callback can have:
 
 ```php
-use SupaNative\Desktop\Menu\Events\MenuItemClicked;
+use SuperNative\Desktop\Menu\Events\MenuItemClicked;
 
 $menu->item('Sync')->clicked(fn (MenuItemClicked $click) => Projects::sync());  // a closure
 $menu->item('Sync')->clicked([Projects::class, 'sync']);                        // a static method
@@ -214,8 +214,8 @@ php artisan native:make-event ProjectsSynced --for=MenuItemClicked
 After the callback, `MenuItemClicked` fires for Laravel's listeners and for the screen of the key window. The event carries the item's `id`, `label`, `checked` and `data`, so a screen picks its item with `when`:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Desktop\Menu\Events\MenuItemClicked;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\Menu\Events\MenuItemClicked;
 
 #[On(MenuItemClicked::class, when: ['id' => 'autosave'])]
 public function autosave(bool $checked): void
@@ -279,7 +279,7 @@ Event::listen(ProjectOpened::class, fn () => AppShell::refreshMenu());
 `Window::fake()` records the menus set on windows, and sends nothing:
 
 ```php
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\Window;
 
 Window::fake();
 

@@ -84,7 +84,7 @@ A key is the name of a setting. A value is a string, a number or a bool, and `tr
 A [child process](../background-work/child-processes) started with `ChildProcess::php()` or `ChildProcess::artisan()` gets your `phpIni()` settings too, and you may add settings for that one process with `iniSettings`:
 
 ```php
-use SupaNative\Desktop\Facades\ChildProcess;
+use SuperNative\Desktop\Facades\ChildProcess;
 
 ChildProcess::php([base_path('scripts/import.php'), '--since=yesterday'], 'import', iniSettings: [
     'memory_limit' => '2G',
@@ -118,7 +118,7 @@ The path is fixed when the app is built, so the file has to be there on every ma
 Since the app has no `php` program, code that starts one fails on your users' machines. That includes `exec('php ...')`, `Process::run('php artisan ...')` and Symfony's `PhpProcess`. Start PHP through `ChildProcess` instead:
 
 ```php
-use SupaNative\Desktop\Facades\ChildProcess;
+use SuperNative\Desktop\Facades\ChildProcess;
 
 ChildProcess::artisan('projects:import', 'import');
 ```

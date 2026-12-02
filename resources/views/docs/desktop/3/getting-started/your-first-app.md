@@ -17,7 +17,7 @@ A screen is a class that extends `NativeComponent`, with a Blade view. Create `a
 namespace App\NativeComponents;
 
 use Illuminate\View\View;
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\NativeComponent;
 
 class Uptime extends NativeComponent
 {
@@ -107,7 +107,7 @@ A request to a website can take seconds, and while your screen's code runs, ever
 
 ```php
 use Illuminate\Support\Facades\Http;
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 use Throwable;
 
 public bool $checking = false;
@@ -144,7 +144,7 @@ Read more: [Async Tasks](../background-work/async-tasks).
 Tell the user when the site is down, in `checked()`:
 
 ```php
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Desktop\Facades\Notification;
 
 if (! $up) {
     Notification::title("{$this->url} is down")->message($detail);
@@ -160,8 +160,8 @@ Read more: [Notifications](../desktop-features/notifications).
 A menu bar item keeps the status in view when the window is closed. Create it in your provider, and let a click bring the window back:
 
 ```php
-use SupaNative\Desktop\Facades\MenuBar;
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\MenuBar;
+use SuperNative\Desktop\Facades\Window;
 
 public function boot(): void
 {
@@ -188,7 +188,7 @@ Read more: [Menu Bar Apps](../desktop-features/menu-bar-apps), [App Lifecycle](.
 Finally, remember the address between launches. Read it when the screen mounts, and save it when the user checks:
 
 ```php
-use SupaNative\Desktop\Facades\Settings;
+use SuperNative\Desktop\Facades\Settings;
 
 public function mount(): void
 {
@@ -214,11 +214,11 @@ namespace App\NativeComponents;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
-use SupaNative\Core\AsyncTask;
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Desktop\Facades\MenuBar;
-use SupaNative\Desktop\Facades\Notification;
-use SupaNative\Desktop\Facades\Settings;
+use SuperNative\Core\AsyncTask;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Desktop\Facades\MenuBar;
+use SuperNative\Desktop\Facades\Notification;
+use SuperNative\Desktop\Facades\Settings;
 use Throwable;
 
 class Uptime extends NativeComponent

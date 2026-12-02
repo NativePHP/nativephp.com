@@ -97,7 +97,7 @@ Modifiers choose the other actions:
 When a window changes screen, the new screen fades in. To use another transition everywhere, set `transition` in `config/native/desktop.php`. To use one for a single navigation, chain `transition()` or add a modifier to `@navigate`:
 
 ```php
-use SupaNative\Core\Edge\Transition;
+use SuperNative\Core\Edge\Transition;
 
 $this->navigate('/invoices/42')->transition(Transition::SlideFromRight);
 ```
@@ -148,7 +148,7 @@ $this->navigate('/settings/privacy')->here();
 A listener, a menu item or a notification has no screen to call `navigate()` on. Use `Window::navigate()`, which shows the path in the window that owns it:
 
 ```php
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\Window;
 
 Window::navigate('/invoices/42');
 
@@ -171,7 +171,7 @@ $this->navigate($this->route('invoices.show', $invoice));
 `navigate()` takes the path of a screen. To open a web page in the user's browser, call `Browser::open()`:
 
 ```php
-use SupaNative\Desktop\Facades\Browser;
+use SuperNative\Desktop\Facades\Browser;
 
 Browser::open('https://nativephp.com/docs');
 ```

@@ -32,7 +32,7 @@ A build made with `native:run` carries your `.env` as it stands, and the SQLite 
 Your app's database, its settings and its logs are files in the user's account, and anyone with access to that account can read them. Encrypt what would hurt if it leaked, such as an access token or an API key the user gave you:
 
 ```php
-use SupaNative\Desktop\Facades\Settings;
+use SuperNative\Desktop\Facades\Settings;
 
 Settings::set('auth.token', $token)->encrypt();
 ```
@@ -65,8 +65,8 @@ Treat anything that reaches your app from outside as untrusted, as you treat a w
 - What the clipboard holds, the output of a child process, and the answer of any server.
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Desktop\AppShell\Events\OpenedFromURL;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\AppShell\Events\OpenedFromURL;
 
 #[On(OpenedFromURL::class)]
 public function openLink(string $url): void
@@ -88,7 +88,7 @@ Never pass such input to `unserialize()`. It can build any class your app has an
 `Browser::open()` hands a link to whichever app handles its scheme, and that can be any app on the machine. Before you open a URL that came from outside, check it against the schemes and hosts you expect:
 
 ```php
-use SupaNative\Desktop\Facades\Browser;
+use SuperNative\Desktop\Facades\Browser;
 
 $host = parse_url($url, PHP_URL_HOST);
 
@@ -104,7 +104,7 @@ if (str_starts_with($url, 'https://') && in_array($host, ['example.com', 'docs.e
 Pass a [child process](../background-work/child-processes) its command as an array, one argument per element. Each element reaches the program as it is, so a file name with a space or a `;` in it stays one argument:
 
 ```php
-use SupaNative\Desktop\Facades\ChildProcess;
+use SuperNative\Desktop\Facades\ChildProcess;
 
 ChildProcess::start(['ffmpeg', '-i', $path, $output], 'encode');
 ```

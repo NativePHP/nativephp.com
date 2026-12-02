@@ -6,7 +6,7 @@ order: 600
 The `Clipboard` facade reads and writes the system clipboard: plain text, HTML and images.
 
 ```php
-use SupaNative\Desktop\Facades\Clipboard;
+use SuperNative\Desktop\Facades\Clipboard;
 
 Clipboard::text('https://example.com/invite/abc');
 
@@ -44,7 +44,7 @@ Clipboard::image('data:image/png;base64,iVBORw0...');
 A relative path, a missing file or a file that holds no image throws a `ClipboardImageException`, and nothing is copied. Use `storage_path()`, `resource_path()` or `public_path()` to build a full path:
 
 ```php
-use SupaNative\Desktop\Clipboard\Exceptions\ClipboardImageException;
+use SuperNative\Desktop\Clipboard\Exceptions\ClipboardImageException;
 
 try {
     Clipboard::image($path);
@@ -78,7 +78,7 @@ A paste button stores the image on the clipboard as an attachment of the open no
 ```php
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use SupaNative\Desktop\Facades\Clipboard;
+use SuperNative\Desktop\Facades\Clipboard;
 
 public function pasteImage(): void
 {
@@ -103,7 +103,7 @@ public function pasteImage(): void
 `Clipboard::fake()` swaps the clipboard for one held in memory, so a test never touches the clipboard of your Mac:
 
 ```php
-use SupaNative\Desktop\Facades\Clipboard;
+use SuperNative\Desktop\Facades\Clipboard;
 
 it('copies the invite link', function () {
     $clipboard = Clipboard::fake();

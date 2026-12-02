@@ -6,7 +6,7 @@ order: 900
 The `System` facade answers questions about the computer and its user: the platform, the locale and timezone, the light or dark look, how long the user has been away, how hot the machine runs and where its power comes from. Its events tell your app when those change.
 
 ```php
-use SupaNative\Desktop\Facades\System;
+use SuperNative\Desktop\Facades\System;
 
 if (System::isOnBatteryPower() || System::thermalState()->isHot()) {
     $this->syncLess();
@@ -66,7 +66,7 @@ These answer what the system shows, whatever look your app is held to. To hold t
 `idleTime()` answers the whole seconds since the user last pressed a key, clicked, scrolled or moved the mouse. `idleState()` compares that with a threshold:
 
 ```php
-use SupaNative\Desktop\System\Enums\SystemIdleState;
+use SuperNative\Desktop\System\Enums\SystemIdleState;
 
 if (System::idleState(300) === SystemIdleState::Idle) {
     // Nobody has touched the computer for five minutes.
@@ -77,11 +77,11 @@ It answers `Locked` while the screen is locked or the screen saver runs, `Idle` 
 
 ### Heat and power
 
-`thermalState()` answers a `SupaNative\Core\ThermalState`: `Normal`, `Warm`, `Hot` or `Critical`. The enum has `isWarm()`, `isHot()`, `isCritical()`, `isWarmerThan()`, `isCoolerThan()` and `severity()`. `isOnBatteryPower()` answers `true` while the battery powers the computer.
+`thermalState()` answers a `SuperNative\Core\ThermalState`: `Normal`, `Warm`, `Hot` or `Critical`. The enum has `isWarm()`, `isHot()`, `isCritical()`, `isWarmerThan()`, `isCoolerThan()` and `severity()`. `isOnBatteryPower()` answers `true` while the battery powers the computer.
 
 ## Responding
 
-The system's events fire for Laravel's listeners first, then for the screen of every open window that listens. They live in `SupaNative\Desktop\System\Events`:
+The system's events fire for Laravel's listeners first, then for the screen of every open window that listens. They live in `SuperNative\Desktop\System\Events`:
 
 | Event | Properties | Fires when |
 |---|---|---|
@@ -96,11 +96,11 @@ The system's events fire for Laravel's listeners first, then for the screen of e
 A handler may type a property with its enum, or as a `string` to get its value. A `when` filter compares the value:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Core\ThermalState;
-use SupaNative\Desktop\System\Events\PowerStateChanged;
-use SupaNative\Desktop\System\Events\ScreenLocked;
-use SupaNative\Desktop\System\Events\ThermalStateChanged;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Core\ThermalState;
+use SuperNative\Desktop\System\Events\PowerStateChanged;
+use SuperNative\Desktop\System\Events\ScreenLocked;
+use SuperNative\Desktop\System\Events\ThermalStateChanged;
 
 #[On(PowerStateChanged::class, when: ['state' => 'on-battery'])]
 public function unplugged(): void
@@ -138,11 +138,11 @@ The methods work the same from a job, an async task and a child process. The eve
 A sync screen pauses while the computer runs on its battery, and picks up again on the charger:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Desktop\Facades\System;
-use SupaNative\Desktop\System\Enums\PowerState;
-use SupaNative\Desktop\System\Events\PowerStateChanged;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Desktop\Facades\System;
+use SuperNative\Desktop\System\Enums\PowerState;
+use SuperNative\Desktop\System\Events\PowerStateChanged;
 
 class SyncStatus extends NativeComponent
 {
@@ -166,7 +166,7 @@ class SyncStatus extends NativeComponent
 `System::fake()` counts each idle and power call, and answers `Unknown` for the idle state, `0` for the idle time, `Normal` for the thermal state and `false` for the battery:
 
 ```php
-use SupaNative\Desktop\Facades\System;
+use SuperNative\Desktop\Facades\System;
 
 it('checks for an idle user', function () {
     $system = System::fake();

@@ -5,7 +5,7 @@ order: 7
 
 ## Where things stand
 
-SuperNative Desktop is in beta. It runs on macOS, on Macs with Apple silicon, and it is under active development. You may build real apps with it, but class names, method names and behaviour may still change before the stable release, and so may the package name, which is `supanative/desktop` for now.
+SuperNative Desktop is in beta. It runs on macOS, on Macs with Apple silicon, and it is under active development. You may build real apps with it, but class names, method names and behaviour may still change before the stable release, and so may the package name, which is `supernative/desktop` for now.
 
 <aside>
 

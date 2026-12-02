@@ -7,8 +7,8 @@ A screen reacts to things that happen outside its own view with `#[On]`: an impo
 
 ```php
 use App\Events\ImportFinished;
-use SupaNative\Core\Attributes\On;
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Core\Edge\NativeComponent;
 
 class Imports extends NativeComponent
 {
@@ -38,7 +38,7 @@ This writes `app/Events/ImportFinished.php` with the interface in place. Give it
 namespace App\Events;
 
 use Illuminate\Foundation\Events\Dispatchable;
-use SupaNative\Core\Contracts\BroadcastsGlobally;
+use SuperNative\Core\Contracts\BroadcastsGlobally;
 
 class ImportFinished implements BroadcastsGlobally
 {
@@ -102,15 +102,15 @@ SuperNative Desktop fires events of its own, and a screen hears them the same wa
 
 | Events | Namespace | See |
 |---|---|---|
-| `WindowFocused`, `WindowResized`, `WindowClosed` and the other window events | `SupaNative\Desktop\Window\Events` | [Window Events](../windows/window-events) |
-| `NotificationClicked`, `NotificationActionClicked`, `NotificationReply` and others | `SupaNative\Desktop\Notification\Events` | [Notifications](../desktop-features/notifications) |
-| `MessageReceived`, `ProcessExited` and the other child process events | `SupaNative\Desktop\ChildProcess\Events` | [Child Processes](../background-work/child-processes) |
-| `AppearanceChanged`, `PowerStateChanged`, `ScreenLocked` and others | `SupaNative\Desktop\System\Events` | [System](../desktop-features/system) |
+| `WindowFocused`, `WindowResized`, `WindowClosed` and the other window events | `SuperNative\Desktop\Window\Events` | [Window Events](../windows/window-events) |
+| `NotificationClicked`, `NotificationActionClicked`, `NotificationReply` and others | `SuperNative\Desktop\Notification\Events` | [Notifications](../desktop-features/notifications) |
+| `MessageReceived`, `ProcessExited` and the other child process events | `SuperNative\Desktop\ChildProcess\Events` | [Child Processes](../background-work/child-processes) |
+| `AppearanceChanged`, `PowerStateChanged`, `ScreenLocked` and others | `SuperNative\Desktop\System\Events` | [System](../desktop-features/system) |
 
 A window event reaches only the screen of the window it is about, unless the filter names another window:
 
 ```php
-use SupaNative\Desktop\Window\Events\WindowFocused;
+use SuperNative\Desktop\Window\Events\WindowFocused;
 
 // This screen's own window took focus.
 #[On(WindowFocused::class)]
@@ -134,7 +134,7 @@ These events reach the screen, and not the components nested in it. A screen han
 Components on a screen talk to each other with events of their own, named with a string. A component sends one with `emit()` or `dispatch()`, and a method hears it with a string `#[On]`:
 
 ```php
-use SupaNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\On;
 
 #[On('task-archived')]
 public function taskArchived(int $id): void

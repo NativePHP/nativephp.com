@@ -6,7 +6,7 @@ order: 1
 A window shows one [screen](../screens/screens) at a time. You open one with `Window::open()`, which shows the screen at a path and hands back the window, so you may change it at once:
 
 ```php
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\Window;
 
 Window::open('settings')->title('Settings');
 ```
@@ -20,7 +20,7 @@ Nothing opens a window until you open one. The windows your app starts with are 
 ```php
 namespace App\Providers;
 
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\Window;
 
 class NativeAppServiceProvider
 {
@@ -62,7 +62,7 @@ So `Window::open('settings')` from a menu item opens the settings window the fir
 
 ## The window handle
 
-`open()` returns a `SupaNative\Desktop\Window\Window`. Each setter on it applies to the window straight away, so you may change a window that has been open for an hour:
+`open()` returns a `SuperNative\Desktop\Window\Window`. Each setter on it applies to the window straight away, so you may change a window that has been open for an hour:
 
 ```php
 $window = Window::open('settings');
@@ -138,7 +138,7 @@ The `Window` facade works from a [job](../background-work/jobs), an [async task]
 `Window::fake()` replaces the window layer with a recorder. Nothing opens, and you assert on what your code asked for:
 
 ```php
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\Window;
 
 Window::fake();
 

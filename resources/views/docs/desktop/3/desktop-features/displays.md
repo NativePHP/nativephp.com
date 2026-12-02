@@ -6,8 +6,8 @@ order: 800
 The `Display` facade tells you which displays the user has, where the cursor is, and where a window can go.
 
 ```php
-use SupaNative\Desktop\Facades\Display;
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\Display;
+use SuperNative\Desktop\Facades\Window;
 
 $area = Display::active()->workArea;
 
@@ -30,7 +30,7 @@ Display::center();         // a Point in the middle of the active display
 
 ### A display
 
-Each display is a `SupaNative\Desktop\Display\Display` with read-only properties:
+Each display is a `SuperNative\Desktop\Display\Display` with read-only properties:
 
 ```php
 $display = Display::primary();
@@ -58,8 +58,8 @@ Every number is in points, from the top left corner of the primary display, with
 The facade and the object share the name `Display`. To type a display where the facade is imported, import the object under another name:
 
 ```php
-use SupaNative\Desktop\Display\Display as DisplayInfo;
-use SupaNative\Desktop\Facades\Display;
+use SuperNative\Desktop\Display\Display as DisplayInfo;
+use SuperNative\Desktop\Facades\Display;
 
 $wide = array_filter(Display::all(), fn (DisplayInfo $display) => $display->bounds->width >= 2560);
 ```
@@ -73,8 +73,8 @@ Each call is answered by the system directly, so `Display` works the same from a
 A small timer window opens in the top right corner of the display the user is looking at:
 
 ```php
-use SupaNative\Desktop\Facades\Display;
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\Display;
+use SuperNative\Desktop\Facades\Window;
 
 $area = Display::active()->workArea;
 
@@ -91,8 +91,8 @@ See [Opening Windows](../windows/opening-windows) for the window's other setting
 `Display` has no fake. `Display::shouldReceive()` works, as on any Laravel facade, and the objects are plain classes you may build yourself:
 
 ```php
-use SupaNative\Desktop\Display\Display as DisplayInfo;
-use SupaNative\Desktop\Display\Rect;
+use SuperNative\Desktop\Display\Display as DisplayInfo;
+use SuperNative\Desktop\Display\Rect;
 
 Display::shouldReceive('active')->andReturn(new DisplayInfo(
     id: 1,

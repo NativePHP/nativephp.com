@@ -9,7 +9,7 @@ An action is a public method on your screen that the view calls when the user do
 namespace App\NativeComponents;
 
 use App\Models\Invoice;
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\NativeComponent;
 
 class Invoices extends NativeComponent
 {
@@ -113,8 +113,8 @@ A view may call any public method of your screen, except the ones that belong to
 Every action renders the screen when it returns. For an action that changes nothing the view shows, mark it `#[Renderless]` and the window keeps the frame it has:
 
 ```php
-use SupaNative\Core\Attributes\Poll;
-use SupaNative\Core\Attributes\Renderless;
+use SuperNative\Core\Attributes\Poll;
+use SuperNative\Core\Attributes\Renderless;
 
 #[Poll(5000)]
 #[Renderless]

@@ -20,7 +20,7 @@ An input is the text field of macOS, and a textarea is one with more lines. Bind
 @endverbatim
 
 ```php
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\NativeComponent;
 
 class EditContact extends NativeComponent
 {
@@ -117,8 +117,8 @@ An update that is still waiting is sent ahead of whatever the user does next in 
 A screen that uses the `ValidatesInput` trait shows the first error of a field with the input bound to it. The error replaces the `description`, in red:
 
 ```php
-use SupaNative\Core\Edge\Concerns\ValidatesInput;
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\Concerns\ValidatesInput;
+use SuperNative\Core\Edge\NativeComponent;
 
 class Signup extends NativeComponent
 {
@@ -160,7 +160,7 @@ An input keeps its text and the focus when a class changes its look, unless the 
 
 ## Selection and the caret
 
-`@selectionChange` calls your method with the text and where the selection starts and ends, as `method(string $text, int $start, int $end)`. A textarea also takes `@caretChange`, which hands your method a `SupaNative\Core\UI\Caret` with the place the caret is drawn at.
+`@selectionChange` calls your method with the text and where the selection starts and ends, as `method(string $text, int $start, int $end)`. A textarea also takes `@caretChange`, which hands your method a `SuperNative\Core\UI\Caret` with the place the caret is drawn at.
 
 To place the caret when your code changes the text, bind `:selection` to an offset, or to a start and an end:
 

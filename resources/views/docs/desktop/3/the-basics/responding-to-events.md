@@ -20,7 +20,7 @@ Much of a desktop app is waiting for the user: a click on a menu item, a press o
 Dialogs, menu items, menu bar items and async tasks take a closure. Written in a screen's method, the closure has that screen as `$this`, so it may change the screen's state, and the screen renders again afterwards:
 
 ```php
-use SupaNative\Desktop\Facades\Dialog;
+use SuperNative\Desktop\Facades\Dialog;
 
 public function confirmDelete(): void
 {
@@ -46,7 +46,7 @@ The command writes `app/Callbacks/RetryBuild.php`:
 namespace App\Callbacks;
 
 use App\Models\Build;
-use SupaNative\Desktop\Notification\Events\NotificationActionClicked;
+use SuperNative\Desktop\Notification\Events\NotificationActionClicked;
 
 class RetryBuild
 {
@@ -61,7 +61,7 @@ Pass the name of the class wherever a callback is taken:
 
 ```php
 use App\Callbacks\RetryBuild;
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Desktop\Facades\Notification;
 
 Notification::title('Build failed')
     ->data(['build' => $build->id])
@@ -92,7 +92,7 @@ The command writes `app/Events/RetryClicked.php`:
 namespace App\Events;
 
 use Illuminate\Foundation\Events\Dispatchable;
-use SupaNative\Core\Contracts\BroadcastsGlobally;
+use SuperNative\Core\Contracts\BroadcastsGlobally;
 
 class RetryClicked implements BroadcastsGlobally
 {
@@ -124,8 +124,8 @@ A screen hears an event with the `#[On]` attribute. The method takes the event's
 
 ```php
 use App\Events\ImportFinished;
-use SupaNative\Core\Attributes\On;
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Core\Edge\NativeComponent;
 
 class Imports extends NativeComponent
 {
@@ -142,7 +142,7 @@ class Imports extends NativeComponent
 `when` narrows a handler to certain values. The method runs when every key of the filter is in the event with the same value, and a dotted key reads a nested one:
 
 ```php
-use SupaNative\Desktop\Notification\Events\NotificationClicked;
+use SuperNative\Desktop\Notification\Events\NotificationClicked;
 
 #[On(NotificationClicked::class, when: ['data.build' => 42])]
 public function buildClicked(): void
@@ -160,7 +160,7 @@ A listener hears every event of its class, from every window, dialog or notifica
 ```php
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
-use SupaNative\Desktop\Dialog\Events\ButtonPressed;
+use SuperNative\Desktop\Dialog\Events\ButtonPressed;
 
 Event::listen(ButtonPressed::class, function (ButtonPressed $event) {
     Log::info("Alert {$event->id}: {$event->label}");

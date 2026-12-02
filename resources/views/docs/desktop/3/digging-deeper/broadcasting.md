@@ -11,7 +11,7 @@ namespace App\Events;
 use App\Models\Import;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
-use SupaNative\Core\Contracts\BroadcastsGlobally;
+use SuperNative\Core\Contracts\BroadcastsGlobally;
 
 class ImportFinished implements BroadcastsGlobally
 {
@@ -30,7 +30,7 @@ ImportFinished::dispatch($import, $rows);
 ```php
 use App\Events\ImportFinished;
 use App\Models\Import;
-use SupaNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\On;
 
 #[On(ImportFinished::class)]
 public function finished(Import $import, int $rows): void
@@ -56,7 +56,7 @@ Each window has its own screen. A marked event fired in one of them reaches the 
 ```php
 // In the Settings screen
 use App\Events\SyncIntervalChanged;
-use SupaNative\Desktop\Facades\Settings;
+use SuperNative\Desktop\Facades\Settings;
 
 public function save(): void
 {
@@ -69,7 +69,7 @@ public function save(): void
 ```php
 // In the Dashboard screen, in the main window
 use App\Events\SyncIntervalChanged;
-use SupaNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\On;
 
 #[On(SyncIntervalChanged::class)]
 public function intervalChanged(int $interval): void
@@ -110,7 +110,7 @@ This is how an async task reports its progress. The app hears the events of one 
 ```php
 use App\Events\ImportProgress;
 use App\Models\Import;
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 AsyncTask::dispatch(static function () use ($id) {
     foreach (Import::find($id)->chunks() as $done => $chunk) {
@@ -150,7 +150,7 @@ An event that cannot be sent to the app stays where it was fired. Its listeners 
 An event fired in the app never goes to a child process, with the marker or without it. To tell a running child something, write to its standard input:
 
 ```php
-use SupaNative\Desktop\Facades\ChildProcess;
+use SuperNative\Desktop\Facades\ChildProcess;
 
 ChildProcess::message("reload\n", 'worker');
 ```

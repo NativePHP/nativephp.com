@@ -6,8 +6,8 @@ order: 400
 An alert asks the user a question with buttons. A file panel lets them pick files or folders, or a place to save one. Both return at once and run your callback when the user answers, so every window keeps working while the dialog shows.
 
 ```php
-use SupaNative\Desktop\Dialog\Events\PathsSelected;
-use SupaNative\Desktop\Facades\Dialog;
+use SuperNative\Desktop\Dialog\Events\PathsSelected;
+use SuperNative\Desktop\Facades\Dialog;
 
 Dialog::alert('Delete project?', 'This cannot be undone.')
     ->action('Delete', fn () => $this->delete(), key: 'delete', style: 'destructive')
@@ -25,7 +25,7 @@ A dialog shows at the end of its statement. Written in a screen's method, `$this
 `Dialog::alert($title, $message)` shows a message with buttons. Each `action()` adds a button:
 
 ```php
-use SupaNative\Desktop\Dialog\Enums\AlertType;
+use SuperNative\Desktop\Dialog\Enums\AlertType;
 
 Dialog::alert('Unsaved changes', 'Save before closing?')
     ->type(AlertType::Warning)
@@ -134,7 +134,7 @@ Every place that takes a callback takes a closure, an invokable object, a callab
 ```php
 use App\Callbacks\ConfirmImport;
 use App\Events\ImportPostponed;
-use SupaNative\Desktop\Dialog\Events\ButtonPressed;
+use SuperNative\Desktop\Dialog\Events\ButtonPressed;
 
 Dialog::alert('Import 2,000 rows?', 'This replaces the current list.')
     ->data(['import' => $import->id])
@@ -154,9 +154,9 @@ php artisan native:make-event ImportPostponed --for=ButtonPressed
 Then the answer fires as an event, for Laravel's listeners and then for the screen that asked:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Desktop\Dialog\Events\ButtonPressed;
-use SupaNative\Desktop\Dialog\Events\Cancelled;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\Dialog\Events\ButtonPressed;
+use SuperNative\Desktop\Dialog\Events\Cancelled;
 
 #[On(ButtonPressed::class, when: ['key' => 'delete'])]
 public function deleteConfirmed(array $data): void
@@ -195,7 +195,7 @@ A dialog asked for in a job, an async task or a child process is shown by the ap
 use App\Callbacks\ConfirmImport;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use SupaNative\Desktop\Facades\Dialog;
+use SuperNative\Desktop\Facades\Dialog;
 
 class ImportRows implements ShouldQueue
 {
@@ -220,9 +220,9 @@ A closure travels as a copy, so assigning to `$this` inside it changes the copy,
 A settings screen lets the user pick the folder exports go to, and remembers it in [Settings](../data/settings):
 
 ```php
-use SupaNative\Desktop\Dialog\Events\PathsSelected;
-use SupaNative\Desktop\Facades\Dialog;
-use SupaNative\Desktop\Facades\Settings;
+use SuperNative\Desktop\Dialog\Events\PathsSelected;
+use SuperNative\Desktop\Facades\Dialog;
+use SuperNative\Desktop\Facades\Settings;
 
 public function chooseExportFolder(): void
 {
@@ -243,7 +243,7 @@ public function chooseExportFolder(): void
 `Dialog::fake()` records each dialog and lets your test answer it:
 
 ```php
-use SupaNative\Desktop\Facades\Dialog;
+use SuperNative\Desktop\Facades\Dialog;
 
 $fake = Dialog::fake();
 

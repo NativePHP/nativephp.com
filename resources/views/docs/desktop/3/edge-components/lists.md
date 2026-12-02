@@ -207,8 +207,8 @@ A virtual list asks for the rows it needs, so your screen loads only those. The 
 @endverbatim
 
 ```php
-use SupaNative\Core\Edge\Concerns\HasVirtualListWindow;
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\Concerns\HasVirtualListWindow;
+use SuperNative\Core\Edge\NativeComponent;
 
 class Contacts extends NativeComponent
 {

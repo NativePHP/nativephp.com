@@ -8,7 +8,7 @@ order: 300
 The Dock icon is where your app asks for the user's attention and shows its state: a badge, a bounce, another image or a progress bar. On a platform without a Dock, these calls do nothing.
 
 ```php
-use SupaNative\Desktop\Facades\Dock;
+use SuperNative\Desktop\Facades\Dock;
 
 // An export finished while the user works in another app.
 Dock::bounce();
@@ -34,7 +34,7 @@ A badge needs no permission from the user.
 `bounce()` asks for the user's attention by bouncing the icon. An informational bounce lasts one second. A critical one lasts until the user comes back to the app:
 
 ```php
-use SupaNative\Desktop\Dock\Enums\DockBounce;
+use SuperNative\Desktop\Dock\Enums\DockBounce;
 
 Dock::bounce();
 Dock::bounce('critical');
@@ -67,7 +67,7 @@ The file may be any image macOS reads, such as PNG, JPEG, TIFF or ICNS. A file t
 `ProgressBar` draws a bar under the app's icon while long work runs. Give it the number of steps, and move it on as the work goes:
 
 ```php
-use SupaNative\Desktop\ProgressBar\ProgressBar;
+use SuperNative\Desktop\ProgressBar\ProgressBar;
 
 $bar = ProgressBar::create(count($files));
 $bar->start();
@@ -137,7 +137,7 @@ Dock::when($recording, fn ($dock) => $dock->icon('icons/recording.png'));
 A click on an item of the Dock menu runs the item's callback, then fires `MenuItemClicked` for Laravel's listeners and for the screen of the key window, as a click in the menu bar does:
 
 ```php
-use SupaNative\Desktop\Menu\MenuBuilder;
+use SuperNative\Desktop\Menu\MenuBuilder;
 
 class DockMenu extends MenuBuilder
 {
@@ -161,7 +161,7 @@ A job exports a report. When it finishes, the icon bounces and shows a badge unt
 ```php
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use SupaNative\Desktop\Facades\Dock;
+use SuperNative\Desktop\Facades\Dock;
 
 class ExportReport implements ShouldQueue
 {
@@ -178,9 +178,9 @@ class ExportReport implements ShouldQueue
 ```
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Desktop\Facades\Dock;
-use SupaNative\Desktop\Window\Events\WindowFocused;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\Facades\Dock;
+use SuperNative\Desktop\Window\Events\WindowFocused;
 
 #[On(WindowFocused::class)]
 public function focused(): void

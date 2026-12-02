@@ -6,7 +6,7 @@ order: 200
 A fake stands in for a facade during a test. It records each call, answers the way the app would, and gives you assertions on what it recorded. Call `fake()` on the facade to swap it in. The method returns the fake, so you may script it and read its records:
 
 ```php
-use SupaNative\Desktop\Facades\Clipboard;
+use SuperNative\Desktop\Facades\Clipboard;
 
 it('copies the invite link', function () {
     $clipboard = Clipboard::fake();
@@ -27,7 +27,7 @@ A dialog or a notification waits for the user, and its callbacks run when they a
 
 ```php
 use App\Models\Project;
-use SupaNative\Desktop\Facades\Dialog;
+use SuperNative\Desktop\Facades\Dialog;
 
 public function confirmDelete(Project $project): void
 {
@@ -42,7 +42,7 @@ The test shows the alert, checks it, and presses the button:
 ```php
 use App\Models\Project;
 use App\NativeComponents\Projects;
-use SupaNative\Desktop\Facades\Dialog;
+use SuperNative\Desktop\Facades\Dialog;
 
 it('deletes the project once the user confirms', function () {
     $fake = Dialog::fake();
@@ -62,7 +62,7 @@ it('deletes the project once the user confirms', function () {
 A notification is answered the same way:
 
 ```php
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Desktop\Facades\Notification;
 
 $fake = Notification::fake();
 
@@ -144,7 +144,7 @@ Window::assertApplied('settings', 'title', ['title' => 'Preferences']);
 
 ### Settings
 
-The settings live in memory, with no table, and read back by the rules of the real store. `assertSet()` with a value compares it strictly. If your tests use the real store with `RefreshDatabase`, call `Settings::fake()` or `SupaNative\Desktop\Settings\Settings::reset()` in your setup, so no test reads the values of the one before.
+The settings live in memory, with no table, and read back by the rules of the real store. `assertSet()` with a value compares it strictly. If your tests use the real store with `RefreshDatabase`, call `Settings::fake()` or `SuperNative\Desktop\Settings\Settings::reset()` in your setup, so no test reads the values of the one before.
 
 ### System
 

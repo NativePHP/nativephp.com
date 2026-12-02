@@ -96,7 +96,7 @@ A plugin may bring an element type of its own, or draw a type such as `chip` or 
 
 ```php
 use Acme\Chips\Chip;
-use SupaNative\Core\Edge\ElementRegistry;
+use SuperNative\Core\Edge\ElementRegistry;
 
 public function boot(): void
 {
@@ -144,7 +144,7 @@ In a job, an async task or a child process, a facade call runs in that PHP. When
 
 ```php
 use Illuminate\Support\Facades\Facade;
-use SupaNative\Desktop\Forwarding\Concerns\ForwardsToApp;
+use SuperNative\Desktop\Forwarding\Concerns\ForwardsToApp;
 
 class Library extends Facade
 {
@@ -158,7 +158,7 @@ class Library extends Facade
 ```
 
 ```php
-use SupaNative\Desktop\Forwarding\Attributes\RunsInApp;
+use SuperNative\Desktop\Forwarding\Attributes\RunsInApp;
 
 class LibraryManager
 {

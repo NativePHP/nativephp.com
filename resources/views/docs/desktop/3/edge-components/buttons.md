@@ -14,7 +14,7 @@ A button is the push button of macOS. When the user clicks it, presses it with t
 @endverbatim
 
 ```php
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\NativeComponent;
 
 class EditInvoice extends NativeComponent
 {
@@ -82,7 +82,7 @@ A button with a `:menu` is a pull-down button: a click opens the menu, and `@pre
 
 @verbatim
 ```blade
-@use('SupaNative\Desktop\Facades\Menu')
+@use('SuperNative\Desktop\Facades\Menu')
 
 <native:button variant="secondary" :menu="[
     Menu::item('Export as PDF')->clicked(fn () => $this->export('pdf')),

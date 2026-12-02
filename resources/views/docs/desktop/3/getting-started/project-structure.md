@@ -12,7 +12,7 @@ A SuperNative Desktop app is a Laravel app with a few files of its own. This pag
 | Path | What it holds |
 |---|---|
 | `routes/desktop.php` | Your screens and the windows they open in, with `Route::native()` and `Route::window()`. The package loads this file for you. See [Declaring Windows](../windows/declaring-windows) |
-| `app/NativeComponents/` | Your screens. Each is a class that extends `SupaNative\Core\Edge\NativeComponent`. See [Screens](../screens/screens) |
+| `app/NativeComponents/` | Your screens. Each is a class that extends `SuperNative\Core\Edge\NativeComponent`. See [Screens](../screens/screens) |
 | `resources/views/native/` | The Blade views of your screens |
 | `app/Providers/NativeAppServiceProvider.php` | `boot()`, which opens your first windows, and `phpIni()`, which sets PHP's ini settings. See [App Lifecycle](../the-basics/app-lifecycle) |
 | `config/native/desktop.php` | Your app's settings, once you publish the file. See [Configuration](../getting-started/configuration) |

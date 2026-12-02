@@ -151,11 +151,11 @@ A column, a row, a stack, a scroll view, a pressable and a canvas take transform
 A screen's `render()` may return elements built in PHP in place of a view. Each attribute is a method of the element's class, and each event a method that starts with `on`:
 
 ```php
-use SupaNative\Core\Edge\Element;
-use SupaNative\Core\Edge\Elements\Column;
-use SupaNative\Core\Edge\Elements\Text;
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Core\UI\Elements\Button;
+use SuperNative\Core\Edge\Element;
+use SuperNative\Core\Edge\Elements\Column;
+use SuperNative\Core\Edge\Elements\Text;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Core\UI\Elements\Button;
 
 class Counter extends NativeComponent
 {
@@ -176,4 +176,4 @@ class Counter extends NativeComponent
 }
 ```
 
-The containers and the text are in `SupaNative\Core\Edge\Elements`, and the controls in `SupaNative\Core\UI\Elements`. See [Templates](../screens/templates) for the other ways a screen renders.
+The containers and the text are in `SuperNative\Core\Edge\Elements`, and the controls in `SuperNative\Core\UI\Elements`. See [Templates](../screens/templates) for the other ways a screen renders.

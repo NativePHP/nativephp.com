@@ -6,7 +6,7 @@ order: 600
 A child process runs another program beside your app, such as a dev server, a log tail or a PHP script of your own. Your app starts it under an alias, reads its output line by line, hands each line to you as an event, and stops it when your app quits:
 
 ```php
-use SupaNative\Desktop\Facades\ChildProcess;
+use SuperNative\Desktop\Facades\ChildProcess;
 
 ChildProcess::start(['tail', '-n', '0', '-f', storage_path('logs/laravel.log')], 'log');
 ```
@@ -72,7 +72,7 @@ When your app quits, it stops every child and waits for them, up to twelve secon
 
 ## Responding
 
-A child process fires these events, all in `SupaNative\Desktop\ChildProcess\Events`:
+A child process fires these events, all in `SuperNative\Desktop\ChildProcess\Events`:
 
 | Event | Properties | When |
 |---|---|---|
@@ -86,7 +86,7 @@ Each line arrives with its newline. A line without one, such as a prompt, arrive
 
 ```php
 use Illuminate\Support\Facades\Event;
-use SupaNative\Desktop\ChildProcess\Events\ProcessExited;
+use SuperNative\Desktop\ChildProcess\Events\ProcessExited;
 
 Event::listen(function (ProcessExited $event) {
     if ($event->alias === 'import' && $event->code !== 0) {
@@ -98,9 +98,9 @@ Event::listen(function (ProcessExited $event) {
 A screen in any open window hears them with `#[On]`. Give it a `when` filter to hear one alias only:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Desktop\ChildProcess\Events\MessageReceived;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Desktop\ChildProcess\Events\MessageReceived;
 
 class LogViewer extends NativeComponent
 {
@@ -155,7 +155,7 @@ A PHP child may dispatch [async tasks](async-tasks), and call [`Concurrency::run
 A child that runs an endless loop never exits, so call `wait()` in the loop, once a round of work is done:
 
 ```php
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 while (true) {
     $tasks = [];
@@ -182,7 +182,7 @@ When a task fails with no `failed()` callback, or a callback throws, the child r
 `ChildProcess::fake()` records every call, and starts nothing:
 
 ```php
-use SupaNative\Desktop\Facades\ChildProcess;
+use SuperNative\Desktop\Facades\ChildProcess;
 
 it('starts the dev server', function () {
     ChildProcess::fake();

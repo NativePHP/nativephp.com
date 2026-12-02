@@ -19,7 +19,7 @@ Toggles, checkboxes, chips, radio buttons, selects, button groups and tab rows l
 @endverbatim
 
 ```php
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\NativeComponent;
 
 class Preferences extends NativeComponent
 {

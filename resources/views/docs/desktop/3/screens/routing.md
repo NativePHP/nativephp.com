@@ -54,7 +54,7 @@ A typed public property with the parameter's name is filled the same way, before
 
 ```php
 use App\Models\Invoice;
-use SupaNative\Core\Attributes\Locked;
+use SuperNative\Core\Attributes\Locked;
 
 #[Locked]
 public Invoice $invoice;

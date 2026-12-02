@@ -29,7 +29,7 @@ Route::menuBar('tasks', function () {
 Then put it in the menu bar in the `boot()` method of your `NativeAppServiceProvider`:
 
 ```php
-use SupaNative\Desktop\Facades\MenuBar;
+use SuperNative\Desktop\Facades\MenuBar;
 
 public function boot(): void
 {
@@ -137,14 +137,14 @@ A left click fires `MenuBarClicked`, a right click fires `MenuBarRightClicked`, 
 `clicked()` takes a closure, a callable array, a callback class or an event class, and is handed the `MenuBarClicked` event. You may generate a callback class with Artisan:
 
 ```shell
-php artisan native:make-callback ToggleKeepAwake --for='SupaNative\Desktop\MenuBar\Events\MenuBarClicked'
+php artisan native:make-callback ToggleKeepAwake --for='SuperNative\Desktop\MenuBar\Events\MenuBarClicked'
 ```
 
 After the callback, Laravel's listeners hear the event, and then the item's own panel screen. No other screen hears it:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Desktop\MenuBar\Events\MenuBarClicked;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\MenuBar\Events\MenuBarClicked;
 
 #[On(MenuBarClicked::class)]
 public function clicked(array $combo): void
@@ -156,7 +156,7 @@ public function clicked(array $combo): void
 A listener hears the events of every item, so it checks the key:
 
 ```php
-use SupaNative\Desktop\MenuBar\Events\MenuBarDroppedFiles;
+use SuperNative\Desktop\MenuBar\Events\MenuBarDroppedFiles;
 
 Event::listen(MenuBarDroppedFiles::class, function (MenuBarDroppedFiles $event) {
     if ($event->key === 'uploads') {
@@ -189,10 +189,10 @@ Route::menuBar('timer', function () {
 
 ```php
 use Illuminate\View\View;
-use SupaNative\Core\Attributes\Poll;
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Desktop\Facades\MenuBar;
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Core\Attributes\Poll;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Desktop\Facades\MenuBar;
+use SuperNative\Desktop\Facades\Notification;
 
 class FocusTimer extends NativeComponent
 {

@@ -98,8 +98,8 @@ A `pager-header` is drawn above the tabs and the pages, and a `pager-overlay` on
 A feed that has no end sends the pages near the one in view, two on either side, and fetches more as the user moves on. The `HasPagerWindow` trait keeps track of the page in view and of what has been fetched. Your handler hands it each page the pager settles on, and asks it whether to fetch more:
 
 ```php
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Core\UI\Concerns\HasPagerWindow;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Core\UI\Concerns\HasPagerWindow;
 
 class Stories extends NativeComponent
 {

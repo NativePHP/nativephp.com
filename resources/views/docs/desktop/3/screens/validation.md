@@ -9,8 +9,8 @@ A screen validates its own state with Laravel's validator. Add the `ValidatesInp
 namespace App\NativeComponents;
 
 use App\Models\Contact;
-use SupaNative\Core\Edge\Concerns\ValidatesInput;
-use SupaNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Edge\Concerns\ValidatesInput;
+use SuperNative\Core\Edge\NativeComponent;
 
 class NewContact extends NativeComponent
 {

@@ -6,7 +6,7 @@ order: 1000
 The `AppShell` facade controls your app as a whole: quitting and relaunching it, bringing it to the front, its version, its recent documents, opening at login and its light or dark look.
 
 ```php
-use SupaNative\Desktop\Facades\AppShell;
+use SuperNative\Desktop\Facades\AppShell;
 
 AppShell::focus();
 
@@ -78,7 +78,7 @@ The getter asks the system each time, as the user may switch it off in System Se
 `theme()` sets the look your app is drawn in: `system` follows the computer, and `light` or `dark` hold the app to one look. It applies at once to every window, and to the title bars, menus and controls macOS draws:
 
 ```php
-use SupaNative\Desktop\AppShell\Enums\Theme;
+use SuperNative\Desktop\AppShell\Enums\Theme;
 
 AppShell::theme('dark');
 AppShell::theme(Theme::System);
@@ -105,7 +105,7 @@ See [Menus](menus).
 `ApplicationBooted` fires once when the app starts, after `boot()` has run and the starting windows are open. A hot reload during development does not fire it again:
 
 ```php
-use SupaNative\Desktop\AppShell\Events\ApplicationBooted;
+use SuperNative\Desktop\AppShell\Events\ApplicationBooted;
 
 Event::listen(ApplicationBooted::class, fn () => SyncProjects::dispatch());
 ```
@@ -119,8 +119,8 @@ Event::listen(ApplicationBooted::class, fn () => SyncProjects::dispatch());
 ## Recipe: an "open at login" switch
 
 ```php
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Desktop\Facades\AppShell;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Desktop\Facades\AppShell;
 
 class GeneralSettings extends NativeComponent
 {

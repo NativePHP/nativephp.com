@@ -18,7 +18,7 @@ Route::window('settings', function () {
 Then open it anywhere in your app:
 
 ```php
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\Facades\Window;
 
 Window::open('settings');
 ```

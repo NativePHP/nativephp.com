@@ -23,7 +23,7 @@ There is nothing to configure. Inside your app, SuperNative Desktop makes its ow
 So in a screen, prefer `AsyncTask::all()` with `finished()`. It runs the same closures side by side, and your windows go on while they run:
 
 ```php
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 AsyncTask::all([
     'users' => static fn () => User::count(),
@@ -84,7 +84,7 @@ use Illuminate\Contracts\Config\Repository;
 ]);
 ```
 
-When a closure throws, `run()` waits for the others and then throws an exception of the same class, with the same message. When more than one threw, the first in your array is thrown. An exception that cannot be built again is thrown as a `SupaNative\Core\Exceptions\AsyncTaskException`, whose `originalClass()` names the class.
+When a closure throws, `run()` waits for the others and then throws an exception of the same class, with the same message. When more than one threw, the first in your array is thrown. An exception that cannot be built again is thrown as a `SuperNative\Core\Exceptions\AsyncTaskException`, whose `originalClass()` names the class.
 
 ## Timeouts
 
@@ -125,7 +125,7 @@ Laravel's `background` job connection uses `Concurrency::defer()` behind the sce
 Call `AsyncTask::fake()` in a test that reaches `Concurrency`. The closures then run in your test, one after another, and the fake records a task for each. Results and exceptions behave as in the app:
 
 ```php
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 it('builds the monthly report', function () {
     AsyncTask::fake();

@@ -6,9 +6,9 @@ order: 200
 An async task runs slow work in a separate PHP inside your app, and hands the result back to the screen that asked for it. Your windows keep drawing and taking clicks while the task runs:
 
 ```php
-use SupaNative\Core\AsyncTask;
-use SupaNative\Core\Edge\NativeComponent;
-use SupaNative\Core\Exceptions\AsyncTaskException;
+use SuperNative\Core\AsyncTask;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Core\Exceptions\AsyncTaskException;
 
 class Reports extends NativeComponent
 {
@@ -67,7 +67,7 @@ For work that deserves a name, you may extend `AsyncTask` and give it a `handle(
 ```php
 namespace App\Tasks;
 
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 class BuildReport extends AsyncTask
 {
@@ -139,7 +139,7 @@ Each way below is kept short. [Responding to Events](../the-basics/responding-to
 
 ### Callbacks
 
-`finished()` gets the result, and `failed()` gets a `SupaNative\Core\Exceptions\AsyncTaskException`. Its `getMessage()` is the message of what the work threw, or the reason the task failed, such as its deadline. `originalClass()` names the class the work threw, and `originalTrace()` gives its trace as text.
+`finished()` gets the result, and `failed()` gets a `SuperNative\Core\Exceptions\AsyncTaskException`. Its `getMessage()` is the message of what the work threw, or the reason the task failed, such as its deadline. `originalClass()` names the class the work threw, and `originalTrace()` gives its trace as text.
 
 The callbacks belong to the screen that dispatched, in its window. When the window has closed, or the screen was replaced by a navigation, the result is dropped. A callback written in a nested component sets that component's state, for as long as it is mounted.
 
@@ -154,7 +154,7 @@ AsyncTask::dispatch(static fn () => Sync::run())
 ```
 
 ```php
-use SupaNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\On;
 
 #[On('sync-complete')]
 public function synced(mixed $result = null, string $status = 'finished'): void
@@ -171,7 +171,7 @@ To tell a screen something while the work runs, fire an event that implements `B
 
 ```php
 use Illuminate\Foundation\Events\Dispatchable;
-use SupaNative\Core\Contracts\BroadcastsGlobally;
+use SuperNative\Core\Contracts\BroadcastsGlobally;
 
 class ImportProgressed implements BroadcastsGlobally
 {
@@ -196,7 +196,7 @@ AsyncTask::dispatch(static function () use ($id) {
 ```
 
 ```php
-use SupaNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\On;
 
 #[On(ImportProgressed::class)]
 public function progressed(int $import, int $done, int $total): void
@@ -233,7 +233,7 @@ A task cannot dispatch tasks of its own.
 `AsyncTask::fake()` runs every task inline, in your test, and records it. Your `finished()` and `failed()` callbacks run during the test:
 
 ```php
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 it('builds the report', function () {
     $fake = AsyncTask::fake();

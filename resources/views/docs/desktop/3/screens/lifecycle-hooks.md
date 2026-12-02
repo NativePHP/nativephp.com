@@ -84,8 +84,8 @@ When `mount()` takes a while, mark the class `#[Lazy]`. The window then shows a 
 
 ```php
 use Illuminate\View\View;
-use SupaNative\Core\Attributes\Lazy;
-use SupaNative\Core\Edge\Element;
+use SuperNative\Core\Attributes\Lazy;
+use SuperNative\Core\Edge\Element;
 
 #[Lazy]
 class Dashboard extends NativeComponent

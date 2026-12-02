@@ -3,10 +3,10 @@ title: Sharing with Mobile
 order: 500
 ---
 
-SuperNative Desktop and NativePHP for Mobile are built on one shared layer, `supanative/core`. Screens, elements, `Route::native()`, `#[On]` and the events between them come from that layer, so one Laravel app may have both packages and show the same screens on a phone and on a desktop.
+SuperNative Desktop and NativePHP for Mobile are built on one shared layer, `supernative/core`. Screens, elements, `Route::native()`, `#[On]` and the events between them come from that layer, so one Laravel app may have both packages and show the same screens on a phone and on a desktop.
 
 ```shell
-composer require nativephp/mobile supanative/desktop
+composer require nativephp/mobile supernative/desktop
 ```
 
 Each platform keeps what only it has. The windows, the menu bar and the Dock belong to the desktop, and the top bar, the bottom navigation and the hardware back button to the phone.
@@ -58,7 +58,7 @@ Route::window('message', ['/messages/{message}'])->width(640)->height(720);
 
 ## Screens
 
-A screen that only a desktop shows extends `SupaNative\Core\Edge\NativeComponent`. A screen that a phone shows as well may extend mobile's `Native\Mobile\Edge\NativeComponent`, which builds on core's class and adds what a phone needs. The same screen opens in a desktop window.
+A screen that only a desktop shows extends `SuperNative\Core\Edge\NativeComponent`. A screen that a phone shows as well may extend mobile's `Native\Mobile\Edge\NativeComponent`, which builds on core's class and adds what a phone needs. The same screen opens in a desktop window.
 
 A screen is a window's contents on a desktop and a page of the stack on a phone. `navigate()` moves to another screen on both. On a desktop, a path that another window claims opens in that window.
 
@@ -86,11 +86,11 @@ Your Blade views and their elements are shared. To show part of a view on one ki
 
 ## PHP
 
-In PHP, `SupaNative\Core\Platform` tells you which platform the code runs on:
+In PHP, `SuperNative\Core\Platform` tells you which platform the code runs on:
 
 ```php
-use SupaNative\Core\Platform;
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Core\Platform;
+use SuperNative\Desktop\Facades\Window;
 
 public function open(int $id): void
 {
@@ -119,12 +119,12 @@ See [Broadcasting](broadcasting).
 
 ## Async tasks
 
-Async tasks have a class on each platform. A phone runs `Native\Mobile\AsyncTask`, and a desktop runs `SupaNative\Core\AsyncTask`. Neither runs on the other platform, so code that runs on both picks the class by platform:
+Async tasks have a class on each platform. A phone runs `Native\Mobile\AsyncTask`, and a desktop runs `SuperNative\Core\AsyncTask`. Neither runs on the other platform, so code that runs on both picks the class by platform:
 
 ```php
 use Native\Mobile\AsyncTask as MobileAsyncTask;
-use SupaNative\Core\AsyncTask;
-use SupaNative\Core\Platform;
+use SuperNative\Core\AsyncTask;
+use SuperNative\Core\Platform;
 
 $tasks = Platform::isDesktop() ? AsyncTask::class : MobileAsyncTask::class;
 

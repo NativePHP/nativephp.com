@@ -29,7 +29,7 @@ So a `daily()` entry, which runs at midnight, may never run on a laptop that sle
 
 ```php
 use App\Jobs\BackUpNotes;
-use SupaNative\Desktop\Facades\Settings;
+use SuperNative\Desktop\Facades\Settings;
 
 Schedule::job(new BackUpNotes)->hourly()->when(
     fn () => Settings::get('backups.last', 0) < now()->subDay()->timestamp
@@ -43,7 +43,7 @@ When the computer wakes, the app starts a run at the next minute, which works ou
 The app reads your schedule once, as it boots. An entry inside an `if` in `routes/console.php` is only there when that boot ran the `if`. So register every entry, always, and let Laravel's filters decide when each one runs. They run when the entry is due:
 
 ```php
-use SupaNative\Desktop\Facades\Settings;
+use SuperNative\Desktop\Facades\Settings;
 
 Schedule::command('backup:run')->daily()->skip(fn () => ! Settings::get('backups.enabled'));
 ```
@@ -53,7 +53,7 @@ Schedule::command('backup:run')->daily()->skip(fn () => ! Settings::get('backups
 If your app shares `routes/console.php` with a server deployment, every entry runs in the app too. You may skip the ones meant for the server:
 
 ```php
-use SupaNative\Core\Platform;
+use SuperNative\Core\Platform;
 
 Schedule::command('telescope:prune')->daily()->skip(fn () => Platform::isDesktop());
 ```

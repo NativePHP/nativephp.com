@@ -40,7 +40,7 @@ cd my-app
 Then require the package with Composer:
 
 ```shell
-composer require supanative/desktop
+composer require supernative/desktop
 ```
 
 ## Run the installer

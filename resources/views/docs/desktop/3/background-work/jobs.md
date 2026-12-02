@@ -108,7 +108,7 @@ class SyncProjects implements ShouldQueue
 
 ```php
 use App\Events\ProjectsSynced;
-use SupaNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\On;
 
 #[On(ProjectsSynced::class)]
 public function synced(int $count): void
@@ -129,7 +129,7 @@ You may dispatch [async tasks](async-tasks) from a job, and call [`Concurrency::
 
 ```php
 use Illuminate\Support\Facades\Log;
-use SupaNative\Core\AsyncTask;
+use SuperNative\Core\AsyncTask;
 
 public function handle(): void
 {

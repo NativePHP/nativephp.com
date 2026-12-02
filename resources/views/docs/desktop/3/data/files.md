@@ -48,8 +48,8 @@ It sits inside your app's storage folder, the one `storage_path()` returns, besi
 The first time your app reads or writes in Desktop, Documents or Downloads, the system asks the user for permission. The user may say no, and calls on that disk then fail until they allow your app in System Settings, under Privacy & Security. Keep your app's own files in `user_data`, and you may let the user pick where an export goes with a save panel:
 
 ```php
-use SupaNative\Desktop\Dialog\Events\PathsSelected;
-use SupaNative\Desktop\Facades\Dialog;
+use SuperNative\Desktop\Dialog\Events\PathsSelected;
+use SuperNative\Desktop\Facades\Dialog;
 
 Dialog::saveFile()
     ->title('Export the invoices')

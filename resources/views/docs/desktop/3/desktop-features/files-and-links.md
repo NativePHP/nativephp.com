@@ -6,8 +6,8 @@ order: 1100
 Your app may open links in the user's other apps, open and reveal files, and move files to the Trash. It may also be the app that opens a file type or a link scheme of its own.
 
 ```php
-use SupaNative\Desktop\Facades\AppShell;
-use SupaNative\Desktop\Facades\Browser;
+use SuperNative\Desktop\Facades\AppShell;
+use SuperNative\Desktop\Facades\Browser;
 
 Browser::open('https://nativephp.com/docs');
 
@@ -73,9 +73,9 @@ A link with your scheme fires `OpenedFromURL`, and a file opened from Finder or 
 `OpenFile` and `OpenedFromURL` go to Laravel's listeners first, then to the screen of every open window that listens:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Desktop\AppShell\Events\OpenedFromURL;
-use SupaNative\Desktop\AppShell\Events\OpenFile;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\AppShell\Events\OpenedFromURL;
+use SuperNative\Desktop\AppShell\Events\OpenFile;
 
 #[On(OpenFile::class)]
 public function openFile(string $path): void
@@ -103,9 +103,9 @@ A project file double-clicked in Finder opens in the editor window, and joins th
 ```php
 use App\Models\Project;
 use Illuminate\Support\Facades\Event;
-use SupaNative\Desktop\AppShell\Events\OpenFile;
-use SupaNative\Desktop\Facades\AppShell;
-use SupaNative\Desktop\Facades\Window;
+use SuperNative\Desktop\AppShell\Events\OpenFile;
+use SuperNative\Desktop\Facades\AppShell;
+use SuperNative\Desktop\Facades\Window;
 
 Event::listen(OpenFile::class, function (OpenFile $event) {
     $project = Project::firstOrCreate(['path' => $event->path]);
@@ -121,8 +121,8 @@ Event::listen(OpenFile::class, function (OpenFile $event) {
 `Browser::fake()` and `AppShell::fake()` record each call, answer `true`, and reach nothing on your computer. A mistake in your code still throws on the fakes:
 
 ```php
-use SupaNative\Desktop\Facades\AppShell;
-use SupaNative\Desktop\Facades\Browser;
+use SuperNative\Desktop\Facades\AppShell;
+use SuperNative\Desktop\Facades\Browser;
 
 it('opens the docs', function () {
     Browser::fake();

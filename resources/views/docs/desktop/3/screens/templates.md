@@ -91,10 +91,10 @@ A partial shares the screen it is included in, so its `@press` calls that screen
 `render()` may also return elements you build in PHP. Each tag has a class with a static `make()` method, and each attribute is a method on it:
 
 ```php
-use SupaNative\Core\Edge\Element;
-use SupaNative\Core\Edge\Elements\Column;
-use SupaNative\Core\Edge\Elements\Text;
-use SupaNative\Core\UI\Elements\Button;
+use SuperNative\Core\Edge\Element;
+use SuperNative\Core\Edge\Elements\Column;
+use SuperNative\Core\Edge\Elements\Text;
+use SuperNative\Core\UI\Elements\Button;
 
 public function render(): Element
 {
@@ -105,4 +105,4 @@ public function render(): Element
 }
 ```
 
-The layout elements, `text` and `image` are in `SupaNative\Core\Edge\Elements`, and the controls are in `SupaNative\Core\UI\Elements`. An event attribute becomes a method that starts with `on`, so `@press` is `onPress()`.
+The layout elements, `text` and `image` are in `SuperNative\Core\Edge\Elements`, and the controls are in `SuperNative\Core\UI\Elements`. An event attribute becomes a method that starts with `on`, so `@press` is `onPress()`.

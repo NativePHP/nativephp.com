@@ -7,7 +7,7 @@ A notification shows a title, a message and buttons, and macOS keeps it in Notif
 
 ```php
 use App\Callbacks\RetryBuild;
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Desktop\Facades\Notification;
 
 Notification::title('Build failed')
     ->message('main: 2 tests failed')
@@ -25,7 +25,7 @@ php artisan native:make-callback RetryBuild --for=NotificationActionClicked
 namespace App\Callbacks;
 
 use App\Models\Build;
-use SupaNative\Desktop\Notification\Events\NotificationActionClicked;
+use SuperNative\Desktop\Notification\Events\NotificationActionClicked;
 
 class RetryBuild
 {
@@ -117,7 +117,7 @@ Notification::title('Saved')->silent();
 `whenActive()` skips the notification while your app is in front. Its callback runs instead, so you may show the same text in the app:
 
 ```php
-use SupaNative\Desktop\Notification\PendingNotification;
+use SuperNative\Desktop\Notification\PendingNotification;
 
 Notification::title('Build failed')
     ->whenActive(fn (PendingNotification $notification) => $this->toast('Build failed'));
@@ -128,7 +128,7 @@ Notification::title('Build failed')
 The first notification asks the user whether your app may show notifications. Notifications sent while macOS asks wait, and show once the user allows them. To ask at a moment of your choosing, such as on a welcome screen, call `requestPermission()`:
 
 ```php
-use SupaNative\Desktop\Notification\Enums\NotificationPermission;
+use SuperNative\Desktop\Notification\Enums\NotificationPermission;
 
 Notification::requestPermission();
 
@@ -160,7 +160,7 @@ php artisan native:make-event BuildLogRequested --for=NotificationActionClicked
 
 ```php
 use App\Events\BuildLogRequested;
-use SupaNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\On;
 
 Notification::title('Build failed')
     ->data(['build' => $build->id])
@@ -175,7 +175,7 @@ public function openLog(array $data): void
 
 A closure throws an `InvalidArgumentException`, because it could not survive a relaunch. Keep callback classes out of `app/Listeners`, where Laravel would register them as listeners for every notification. `native:make-callback` writes them to `app/Callbacks`.
 
-After your class, the notification's own event fires for Laravel's listeners and for the screen of every open window that listens. These events live in `SupaNative\Desktop\Notification\Events`:
+After your class, the notification's own event fires for Laravel's listeners and for the screen of every open window that listens. These events live in `SuperNative\Desktop\Notification\Events`:
 
 | Event | Properties |
 |---|---|
@@ -188,9 +188,9 @@ After your class, the notification's own event fires for Laravel's listeners and
 `when` picks a button or a value of the data:
 
 ```php
-use SupaNative\Core\Attributes\On;
-use SupaNative\Desktop\Notification\Events\NotificationActionClicked;
-use SupaNative\Desktop\Notification\Events\NotificationClicked;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\Notification\Events\NotificationActionClicked;
+use SuperNative\Desktop\Notification\Events\NotificationClicked;
 
 #[On(NotificationActionClicked::class, when: ['key' => 'open'])]
 public function openMessage(array $data): void
@@ -227,7 +227,7 @@ Notification::title("New message from {$message->author->name}")
 namespace App\Callbacks;
 
 use App\Models\Message;
-use SupaNative\Desktop\Notification\Events\NotificationReply;
+use SuperNative\Desktop\Notification\Events\NotificationReply;
 
 class SaveReply
 {
@@ -247,7 +247,7 @@ macOS sends no empty reply, so `$event->reply` always holds text.
 `Notification::fake()` records each notification, and lets your test click it:
 
 ```php
-use SupaNative\Desktop\Facades\Notification;
+use SuperNative\Desktop\Facades\Notification;
 
 $fake = Notification::fake();
 

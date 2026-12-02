@@ -29,24 +29,24 @@ Some data does not carry over by itself, so check these while your app still run
 
 ### The package and its namespace
 
-Replace `nativephp/desktop` with `supanative/desktop` in your `composer.json` and run `composer update`. Then rewrite the namespace in your code. Without `--apply`, the command only lists what it would change:
+Replace `nativephp/desktop` with `supernative/desktop` in your `composer.json` and run `composer update`. Then rewrite the namespace in your code. Without `--apply`, the command only lists what it would change:
 
 ```shell
 php artisan supanative:migrate
 php artisan supanative:migrate --apply
 ```
 
-The command swaps the `Native\Desktop` prefix for `SupaNative\Desktop`, and nothing more. Every class sits in the namespace of its feature, so many `use` lines need a further change by hand:
+The command swaps the `Native\Desktop` prefix for `SuperNative\Desktop`, and nothing more. Every class sits in the namespace of its feature, so many `use` lines need a further change by hand:
 
 ```php
 // v2
 use Native\Desktop\Events\Windows\WindowClosed;
 
 // v3
-use SupaNative\Desktop\Window\Events\WindowClosed;
+use SuperNative\Desktop\Window\Events\WindowClosed;
 ```
 
-| v2 (`Native\Desktop\`) | v3 (`SupaNative\Desktop\`) |
+| v2 (`Native\Desktop\`) | v3 (`SuperNative\Desktop\`) |
 |---|---|
 | `Events\Windows\*` | `Window\Events\*` |
 | `Events\App\*` | `AppShell\Events\*` |
@@ -61,7 +61,7 @@ use SupaNative\Desktop\Window\Events\WindowClosed;
 | `Enums\RolesEnum` | `Menu\Enums\MenuRole` |
 | `Enums\SystemThemesEnum` | `AppShell\Enums\Theme` |
 | `Enums\PowerStatesEnum`, `SystemIdleStatesEnum` | `System\Enums\PowerState`, `SystemIdleState` |
-| `Enums\ThermalStatesEnum` | `SupaNative\Core\ThermalState` |
+| `Enums\ThermalStatesEnum` | `SuperNative\Core\ThermalState` |
 | `Windows\Window` | `Window\Window` |
 
 Enum cases are written in the same style as everywhere else in v3: `Theme::Dark` where v2 had `SystemThemesEnum::DARK`. Exceptions end in `Exception`.
@@ -78,7 +78,7 @@ A key you miss does not fail. It reads as `null`, so search your code for `nativ
 
 ### Screens replace web pages
 
-A v2 window loaded a web page, so your UI was Livewire, Inertia or Blade. A v3 window shows a screen: a component that extends `SupaNative\Core\Edge\NativeComponent`, with a Blade view of native elements. Screens are declared in `routes/desktop.php`:
+A v2 window loaded a web page, so your UI was Livewire, Inertia or Blade. A v3 window shows a screen: a component that extends `SuperNative\Core\Edge\NativeComponent`, with a Blade view of native elements. Screens are declared in `routes/desktop.php`:
 
 ```php
 // v2, routes/web.php
@@ -142,12 +142,12 @@ v2 broadcast its events on a `nativephp` channel, where JavaScript and Livewire 
 #[On('native:'.WindowFocused::class)]
 
 // v3, a screen
-use SupaNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\On;
 
 #[On(WindowFocused::class)]
 ```
 
-An event of your own that named `nativephp` in `broadcastOn()` implements `SupaNative\Core\Contracts\BroadcastsGlobally` instead. Every open window then hears it, wherever it was fired. See [Responding to Events](../the-basics/responding-to-events).
+An event of your own that named `nativephp` in `broadcastOn()` implements `SuperNative\Core\Contracts\BroadcastsGlobally` instead. Every open window then hears it, wherever it was fired. See [Responding to Events](../the-basics/responding-to-events).
 
 ### Dialogs and alerts answer in callbacks
 
