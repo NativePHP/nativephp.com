@@ -3,8 +3,6 @@ title: Shapes and Canvas
 order: 120
 ---
 
-## Introduction
-
 A rect, a circle and a line are simple shapes, and a canvas is an area in which you place them by coordinates. Together they draw small graphics such as a chart, a gauge or a status dot:
 
 @verbatim

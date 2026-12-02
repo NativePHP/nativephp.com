@@ -3,8 +3,6 @@ title: Values and Dates
 order: 70
 ---
 
-## Introduction
-
 A slider picks a number and a date picker a date or a time. A progress bar and an activity indicator show that work is going on:
 
 @verbatim

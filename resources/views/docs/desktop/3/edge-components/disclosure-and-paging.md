@@ -3,8 +3,6 @@ title: Disclosure and Paging
 order: 100
 ---
 
-## Introduction
-
 An accordion shows or hides a part of your screen, a carousel scrolls a strip of items sideways, and a pager shows one page at a time:
 
 @verbatim

@@ -3,8 +3,6 @@ title: Text and Images
 order: 30
 ---
 
-## Introduction
-
 Text, images, icons and badges show content and take no input of their own. Each of them may answer a click with `@press`, as any element does:
 
 @verbatim

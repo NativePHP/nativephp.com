@@ -3,8 +3,6 @@ title: Text Inputs
 order: 50
 ---
 
-## Introduction
-
 An input is the text field of macOS, and a textarea is one with more lines. Bind either to a property of your screen with `native:model`, and the property holds what the user types:
 
 @verbatim
@@ -102,40 +100,11 @@ Return adds a line in a textarea, so give its form a button.
 
 ## When your property is updated
 
-By default your property is updated with each keystroke. A modifier of `native:model` changes when:
-
-| Modifier | Your property is updated |
-|---|---|
-| `native:model` or `native:model.live` | On each keystroke |
-| `native:model.blur` or `native:model.lazy` | When the input loses the focus |
-| `native:model.debounce.300ms` | When the user pauses for that long |
-
-An update that is still waiting is sent ahead of whatever the user does next in the window, such as a click on a button or a choice in a menu. So a click on Save finds the text that was typed last. See [Data Binding](../screens/data-binding) for how binding works.
+By default your property is updated with each keystroke. `native:model.blur` updates it when the input loses the focus, and `native:model.debounce.300ms` when the user pauses for that long. A click on Save still finds the text that was typed last. See [Data Binding](../screens/data-binding#when-the-property-is-updated).
 
 ## Showing errors
 
-A screen that uses the `ValidatesInput` trait shows the first error of a field with the input bound to it. The error replaces the `description`, in red:
-
-```php
-use SuperNative\Core\Edge\Concerns\ValidatesInput;
-use SuperNative\Core\Edge\NativeComponent;
-
-class Signup extends NativeComponent
-{
-    use ValidatesInput;
-
-    public string $email = '';
-
-    public function signUp(): void
-    {
-        $this->validate(['email' => 'required|email']);
-
-        // ...
-    }
-}
-```
-
-If the field has another name than the property, name it with `error-for`. You may also set the state yourself with `invalid`, which gives the input a red border where it has a border. See [Validation](../screens/validation).
+A screen that uses the `ValidatesInput` trait shows the first error of a field with the input bound to it. The error replaces the `description`, in red. If the field has another name than the property, name it with `error-for`. You may also set the state yourself with `invalid`, which gives the input a red border where it has a border. See [Validation](../screens/validation).
 
 ## The box of an input
 

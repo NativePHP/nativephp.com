@@ -3,8 +3,6 @@ title: Buttons
 order: 40
 ---
 
-## Introduction
-
 A button is the push button of macOS. When the user clicks it, presses it with the keyboard or activates it with VoiceOver, it calls the method of your screen that `@press` names:
 
 @verbatim
@@ -127,22 +125,7 @@ To go to another screen when a pressable is clicked, see [Navigation](../screens
 
 ## Responding to a press
 
-`@press` names a public method of your screen. Values you write in the call are handed to the method:
-
-@verbatim
-```blade
-<native:button @press="archive({{ $project->id }})">Archive</native:button>
-```
-@endverbatim
-
-```php
-public function archive(int $id): void
-{
-    Project::findOrFail($id)->archive();
-}
-```
-
-The method runs on the screen of the window that was clicked. See [Actions](../screens/actions) for what a method may do, and [Gestures](gestures) for the other events a pressable takes, such as `@longPress` and `@hold`.
+`@press` names a public method of your screen, which runs on the screen of the window that was clicked. [Actions](../screens/actions) shows how to pass it values and what it may do, and [Gestures](gestures) lists the other events a pressable takes, such as `@longPress` and `@hold`.
 
 ## Testing
 

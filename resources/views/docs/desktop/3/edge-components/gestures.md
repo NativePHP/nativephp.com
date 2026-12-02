@@ -3,8 +3,6 @@ title: Gestures
 order: 130
 ---
 
-## Introduction
-
 Any element may answer the mouse. An event attribute names a public method of your screen, which runs when the user clicks, double clicks or holds the element:
 
 @verbatim
@@ -69,10 +67,6 @@ public function saveQuantity(): void
 A hold ends when the user lets go, drags the pointer off the element, or the element goes away, and `@release` is called once for every hold that started. `@pressUp` is likewise called once after every `@pressDown`.
 
 From the keyboard, Space or Return on a focused pressable sends what one click sends: its `@press`, or a down, a hold at the first speed, an up and a release.
-
-## Context menus
-
-A pressable takes a `:context-menu` that opens on a right click or a Control-click, beside a `:menu` that opens on a click. See [Menus](../desktop-features/menus).
 
 ## Gesture area
 

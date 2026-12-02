@@ -3,8 +3,6 @@ title: Layout Classes
 order: 10
 ---
 
-## Introduction
-
 You lay out and style elements with Tailwind classes in their `class` attribute, as you would on the web. SuperNative Desktop reads the classes when your screen renders and draws them with native views:
 
 @verbatim

@@ -3,8 +3,6 @@ title: Web View
 order: 110
 ---
 
-## Introduction
-
 A web view shows a web page inside your screen. It may show an address, HTML that you write in the tag, or a page of your own app:
 
 @verbatim
@@ -88,7 +86,7 @@ A download is saved in the user's Downloads folder, and the page stays where it 
 A page runs in a PHP of its own, apart from the PHP that runs your screens. These do not work in a page:
 
 - `Window` and the other calls that need your screens' PHP, such as `MenuBar` and the menus of `Dock` and `AppShell`. In a page they throw a `SuperNative\Desktop\Forwarding\Exceptions\CalledFromPageException` that says so. A `Dialog`, an async task and `Concurrency` refuse as well.
-- Native events in a page, `window.Native`, and an event marked `BroadcastsGlobally` that a page sends to your screens.
+- Native events in a page, `window.Native`, and sending your screens an event that implements `BroadcastsGlobally` from a page.
 - A page in a window of its own, `window.open()`, and a link with `target="_blank"` to a page of your app.
 - Vite's dev server, a page that reloads after you save a file, and the web inspector and console.
 - A streamed response, such as `wire:stream` or server-sent events. The page gets the whole response at once.

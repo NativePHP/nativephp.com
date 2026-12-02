@@ -3,8 +3,6 @@ title: Sheets and Popovers
 order: 90
 ---
 
-## Introduction
-
 A modal and a bottom sheet show content in a sheet of the window, and a popover shows it in a bubble that points at an element. Each shows for as long as its `visible` attribute is true:
 
 @verbatim
@@ -49,7 +47,7 @@ A modal, a bottom sheet, a popover and an emoji picker take no room where you de
 
 ## Modals and bottom sheets
 
-On desktop, a modal and a bottom sheet are both a sheet of their window. A sheet is as large as its content, up to the height of the window less 40 points, and scrolls the rest. A list, a pager, a web view or an `h-full` text input in it gets all of that height. `w-*` and `h-*` classes give a sheet a size, and other classes do nothing on it.
+On desktop, a modal and a bottom sheet are both a sheet of their window. A sheet is as large as its content, up to the height of the window less 40 points, and scrolls the rest. A list, a pager, a web view or an `h-full` text input in it gets all of that height. `w-*` and `h-*` classes give a sheet a size.
 
 Escape closes a sheet, and so does its close button. A modal has one over the top right corner of its content, so leave it some room there. A bottom sheet has one when it has a `title`:
 

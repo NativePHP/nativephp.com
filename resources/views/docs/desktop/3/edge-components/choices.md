@@ -3,8 +3,6 @@ title: Choices
 order: 60
 ---
 
-## Introduction
-
 Toggles, checkboxes, chips, radio buttons, selects, button groups and tab rows let the user choose. Each is a control of macOS, and `native:model` binds it to a property of your screen:
 
 @verbatim
@@ -31,7 +29,7 @@ class Preferences extends NativeComponent
 }
 ```
 
-A choice is sent to your screen as the user makes it.
+A choice is sent to your screen as the user makes it. The control shows it at once, and once your screen has handled it, the control shows the value of your property, so a choice your code refuses goes back.
 
 ## Toggles and checkboxes
 
@@ -99,18 +97,6 @@ A button group and a tab row are segmented controls. Both are bound to the index
 </native:tab-row>
 ```
 @endverbatim
-
-A tab of a tab row may have an icon beside its label.
-
-## What the property holds
-
-| Element | The property is |
-|---|---|
-| `toggle`, `checkbox`, `chip` | A boolean |
-| `radio-group`, `select` | The value that is chosen, as a string |
-| `button-group`, `tab-row` | The index that is chosen, as an integer |
-
-The control shows the user's choice at once. Once your screen has handled it, the control shows the value of your property, so a choice your code refuses goes back.
 
 ## Responding to a choice
 

@@ -3,8 +3,6 @@ title: Lists
 order: 80
 ---
 
-## Introduction
-
 A list scrolls its rows, and a `list-item` looks like a row of a list in macOS:
 
 @verbatim
@@ -153,7 +151,7 @@ public function showRange(int $first, int $last): void
 | Element | Use it for |
 |---|---|
 | `list` | Rows with lines, sections, actions or menus |
-| `lazy-stack` | A feed that changes often. A row added above the view moves nothing the user looks at |
+| `lazy-stack` | A feed that changes often |
 | `lazy-grid` | Cells in columns |
 | `virtual-list` | Any number of rows, of which you send the ones near the view alone |
 
@@ -227,7 +225,7 @@ class Contacts extends NativeComponent
 
 ## Refreshable
 
-A refreshable is a view that a phone refreshes with a pull. Desktop has no pull to refresh, so on desktop it scrolls its content and never calls `on-refresh`. Give the screen a button that refreshes it.
+A refreshable is a view that a phone refreshes with a pull. On desktop it scrolls its content and never calls `on-refresh`, so give the screen a button that refreshes it.
 
 ## What desktop ignores
 

@@ -3,8 +3,6 @@ title: Layout
 order: 20
 ---
 
-## Introduction
-
 A screen is built from containers that place their children: a column, a row, a stack and a scroll view. You size and space them with [layout classes](layout-classes):
 
 @verbatim
@@ -23,8 +21,6 @@ A screen is built from containers that place their children: a column, a row, a 
 </native:column>
 ```
 @endverbatim
-
-You may leave the `native:` prefix out in a view of a screen, so `<column>` is the same tag as `<native:column>`.
 
 ## Column
 
@@ -148,32 +144,4 @@ A column, a row, a stack, a scroll view, a pressable and a canvas take transform
 
 ## Building a layout in PHP
 
-A screen's `render()` may return elements built in PHP in place of a view. Each attribute is a method of the element's class, and each event a method that starts with `on`:
-
-```php
-use SuperNative\Core\Edge\Element;
-use SuperNative\Core\Edge\Elements\Column;
-use SuperNative\Core\Edge\Elements\Text;
-use SuperNative\Core\Edge\NativeComponent;
-use SuperNative\Core\UI\Elements\Button;
-
-class Counter extends NativeComponent
-{
-    public int $count = 0;
-
-    public function increment(): void
-    {
-        $this->count++;
-    }
-
-    public function render(): Element
-    {
-        return Column::make(
-            Text::make("Clicked {$this->count} times"),
-            Button::make('Add one')->onPress('increment'),
-        )->class('p-6 gap-4');
-    }
-}
-```
-
-The containers and the text are in `SuperNative\Core\Edge\Elements`, and the controls in `SuperNative\Core\UI\Elements`. See [Templates](../screens/templates) for the other ways a screen renders.
+A screen's `render()` may return elements built in PHP in place of a view. See [Building elements in PHP](../screens/templates#building-elements-in-php).
