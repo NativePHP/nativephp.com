@@ -294,8 +294,8 @@ AsyncTask::all($requests)
 
 ### Waiting for the results
 
-Sometimes a handler needs the results before it can go on. The `wait()` method starts the group, holds your handler
-until every task is done, and gives you the results under their keys:
+When a handler can't go on without the results, you may call `wait()`. It starts the group, holds your handler until
+every task is done, and returns the results under their keys:
 
 ```php
 public function refresh(): void
@@ -309,53 +309,33 @@ public function refresh(): void
 }
 ```
 
-While your handler waits, your screen waits with it. It doesn't render, so a spinner that you switch on right before
-`wait()` never shows. Taps and other events are kept and handled once your handler returns, and polls wait too. So
-`wait()` is for short work that is done sooner side by side than one piece after another. For anything longer, you
-should let `finished()` take the results.
-
-You may also start the group first, do some other work in your handler, and collect the results after that:
-
-```php
-$group = AsyncTask::all([
-    'users' => static fn () => User::count(),
-    'unpaid' => static fn () => Order::where('paid', false)->count(),
-]);
-
-$group->start();
-
-$this->totals = Totals::load();
-
-$counts = $group->wait();
-```
+While your handler waits, your screen doesn't render, so a spinner that you switch on right before `wait()` never
+shows. Taps, other events and polls wait until your handler returns. Keep `wait()` for short work that is done sooner
+side by side than one piece after another, and let `finished()` take the results of anything longer. You may also
+`start()` the group first, do other work in your handler, and call `wait()` after that.
 
 When a task fails or passes its deadline, `wait()` throws its `AsyncTaskException`:
 
 ```php
 try {
-    $this->news = AsyncTask::all([
-        'local' => static fn () => Http::get('https://api.example.com/news/local')->json(),
-        'world' => static fn () => Http::get('https://api.example.com/news/world')->json(),
-    ])->timeout(5)->wait();
+    $this->news = AsyncTask::all($requests)->timeout(5)->wait();
 } catch (AsyncTaskException $e) {
     $this->error = $e->getMessage();
 }
 ```
 
 If the group has a `failed()` callback, that is called instead and `wait()` returns `null`. A `finished()` callback
-runs before `wait()` returns. With a timeout of `0`, `wait()` has no deadline either, so a task that never ends holds
-your screen for good.
+runs before `wait()` returns. With `timeout(0)`, a task that never ends holds your screen for good.
 
-You may only wait in a native screen, such as in a handler, in `mount()`, in a `#[Poll]` method or in an `#[On]` method.
-In a job, in the work of another task and in a web view, `wait()` starts no task and fails with the reason.
-
-A single `dispatch()` has no `wait()` method. To wait for one task, you may pass `all()` a single closure.
+You may only wait in a native screen, such as in a handler, in `mount()`, or in a `#[Poll]` or `#[On]` method. In a
+job, in the work of another task and in a web view, `wait()` starts no task and fails with the reason. A single
+`dispatch()` has no `wait()` method, so to wait for one task, pass `all()` a single closure.
 
 <aside>
 
-A hot reload during a wait, or the app closing, makes `wait()` throw an `AsyncTaskWaitStoppedException`. It ends your
-handler without an error screen and without a report. It extends `AsyncTaskException`, so a `catch` for that catches it
-too. Rethrow it there if you would like your handler to end quietly.
+A hot reload or the app closing during a wait makes `wait()` throw an `AsyncTaskWaitStoppedException`, which ends your
+handler without an error screen or a report. It extends `AsyncTaskException`, so a `catch` for that catches it too:
+rethrow it there to let your handler end quietly.
 
 </aside>
 
