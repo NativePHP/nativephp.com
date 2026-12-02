@@ -402,30 +402,9 @@ Available assertions: `assertDispatched()` (optionally with a filter closure), `
 The work passes the same checks as in your app before it runs, so a closure that captures an open file is refused in
 your test as well.
 
-A [group](#grouping-tasks) runs its tasks inline too, in the order of your array, and each of them is recorded as a
-dispatch. `wait()` gives you the results at once:
-
-```php
-use App\Models\User;
-use App\NativeComponents\Dashboard;
-use Native\Mobile\AsyncTask;
-use Native\Mobile\Testing\Native;
-
-it('counts the users and the unpaid orders', function () {
-    $fake = AsyncTask::fake();
-
-    User::factory()->count(3)->create();
-
-    Native::test(Dashboard::class)
-        ->tap('Refresh')
-        ->assertSee('3 users, 0 unpaid orders');
-
-    $fake->assertDispatchedTimes(2);
-});
-```
-
-Under the fake, every task of a group runs, also the ones after a task that failed. Without the fake no task runs in a
-test, so `wait()` fails there with a message that tells you to call `AsyncTask::fake()`.
+A [group](#grouping-tasks) runs its tasks inline too, in the order of your array, each recorded as a dispatch, and
+`wait()` returns the results at once. Every task runs, also the ones after a task that failed. Without the fake no task
+runs in a test, so `wait()` fails there with a message that tells you to call `AsyncTask::fake()`.
 
 ## How It Works
 
