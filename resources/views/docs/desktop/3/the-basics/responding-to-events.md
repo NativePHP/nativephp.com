@@ -25,7 +25,7 @@ use SuperNative\Desktop\Facades\Dialog;
 public function confirmDelete(): void
 {
     Dialog::alert('Delete project?', 'This cannot be undone.')
-        ->action('Delete', fn () => $this->delete(), style: 'destructive')
+        ->action('Delete', fn () => $this->delete(), style: 'destructive') // [tl! focus]
         ->action('Cancel', style: 'cancel', primary: true);
 }
 ```
@@ -193,7 +193,7 @@ class RunImport implements ShouldQueue
     {
         $rows = Import::find($this->importId)->run();
 
-        ImportFinished::dispatch($this->importId, $rows);
+        ImportFinished::dispatch($this->importId, $rows); // [tl! focus]
     }
 }
 ```
