@@ -15,7 +15,7 @@ nativephp/mac/build/Build/Products/Debug/Invoicer.app
 
 Each build carries what `config/native/desktop.php` says about your app:
 
-| What | Config key | From `.env` |
+| What | Option | From `.env` |
 |---|---|---|
 | The bundle identifier, such as `com.example.invoicer` | `app_id` | `NATIVEPHP_APP_ID` |
 | The version macOS shows, such as `1.2.0` | `version` | `NATIVEPHP_APP_VERSION` |
