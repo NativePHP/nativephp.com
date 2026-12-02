@@ -137,7 +137,7 @@ if (Notification::checkPermission() === NotificationPermission::Denied) {
 }
 ```
 
-macOS asks once. After a no, a notification throws a `PermissionDeniedException` from `show()`, and only the user can change their answer. `Notification::openSettings()` opens your app's page in System Settings, so a button can take them there. The answer arrives as `NotificationPermissionChanged`.
+macOS asks once. After a no, a notification throws a `PermissionDeniedException` from `show()`, and only the user can change their answer. When macOS refuses a notification for another reason, `show()` throws a `NotificationNotShownException` with macOS's reason. A development build asks for permission apart from your released app. `Notification::openSettings()` opens your app's page in System Settings, so a button can take them there. The answer arrives as `NotificationPermissionChanged`.
 
 ## Responding
 

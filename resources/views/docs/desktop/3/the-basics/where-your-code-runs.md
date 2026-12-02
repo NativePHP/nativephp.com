@@ -27,6 +27,8 @@ A screen's methods, its `mount()`, its `#[On]` handlers and its render all run i
 
 Inside a screen's code, `Window::current()` is the window that screen is in, so a window call without a key acts on it.
 
+Laravel's `defer()` runs at the end of the click, event or timer that called it, as no response ever ends in your app.
+
 ## Jobs, scheduled tasks and async tasks
 
 A [job](../background-work/jobs) runs on a job worker, a [scheduled task](../background-work/scheduling) on a thread of the scheduler, and the work of an [async task](../background-work/async-tasks) on a task worker. Each runs inside your app, with a PHP of its own, so none of them holds up your windows.

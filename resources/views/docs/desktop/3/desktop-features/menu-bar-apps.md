@@ -11,8 +11,8 @@ Declare an item with a panel in `routes/desktop.php`, beside your windows:
 
 ```php
 use App\Menus\TasksMenu;
-use App\Screens\TaskDetail;
-use App\Screens\TaskList;
+use App\NativeComponents\TaskDetail;
+use App\NativeComponents\TaskList;
 
 Route::menuBar('tasks', function () {
     Route::native('/tasks', TaskList::class);
@@ -53,7 +53,7 @@ The panel hides when it loses focus, unless it is `alwaysOnTop()`. A visit to a 
 Window::navigate('/tasks/42');
 ```
 
-In the panel's screens, `Window::current()` is the panel, and `WindowShown`, `WindowHidden`, `WindowFocused` and `WindowBlurred` fire for it. See [Window Events](../windows/window-events).
+In the panel's screens, `Window::current()` is the panel, and `WindowShown`, `WindowHidden`, `WindowFocused` and `WindowBlurred` fire for it. See [Window Events](../windows/window-events). `Window::all()` lists the panel, and `isPanel()` on its handle answers `true`. `Window::close()` refuses a panel: `MenuBar::remove()` takes it away with its item.
 
 If you would rather not declare the panel, give the item a path or a route name when you create it:
 

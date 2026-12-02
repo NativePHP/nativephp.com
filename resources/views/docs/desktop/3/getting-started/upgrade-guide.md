@@ -63,8 +63,12 @@ use SuperNative\Desktop\Window\Events\WindowClosed;
 | `Enums\PowerStatesEnum`, `SystemIdleStatesEnum` | `System\Enums\PowerState`, `SystemIdleState` |
 | `Enums\ThermalStatesEnum` | `SuperNative\Core\ThermalState` |
 | `Windows\Window` | `Window\Window` |
+| `ProgressBar` | `ProgressBar\ProgressBar` |
+| `Menu\MenuBuilder`, the class behind the `Menu` facade | `Menu\MenuFactory` |
+| `MenuBar\PendingCreateMenuBar` | `MenuBar\MenuBarItem`, the handle `MenuBar::create()` returns |
+| `Notification`, the class behind the facade | `Notification\PendingNotification` |
 
-Enum cases are written in the same style as everywhere else in v3: `Theme::Dark` where v2 had `SystemThemesEnum::DARK`. Exceptions end in `Exception`.
+The facades keep their names. Enum cases are written in the same style as everywhere else in v3: `Theme::Dark` where v2 had `SystemThemesEnum::DARK`. Exceptions end in `Exception`.
 
 ### The config file
 
@@ -128,6 +132,7 @@ Window::open('settings');
 - `url()` and `route()` take a path or a route name of a screen. A web address does not load.
 - `Window::all()` returns the open windows keyed by their key.
 - `reload()` renders the window's screen again.
+- `open()` throws a `SurfaceLimitExceededException` when 256 windows, panels and popovers are open at once.
 - The web page methods, such as `showDevTools()`, `webPreferences()` and `zoomFactor()`, throw `WebViewMethodRemovedException`.
 - Window events keep their names. `$id` is the window key, and `WindowClosed` adds `$reloading`.
 
@@ -215,7 +220,9 @@ Every call site of a v2 dialog changes. See [Dialogs and Alerts](../desktop-feat
 - `Menu::link()` and `Menu::route()` take the label first.
 - `Menu::default()` returns v2's menus without setting them.
 - `Menu::reload()` and `Menu::devTools()` are gone, as no window has a web page to reload.
-- `Native.contextMenu()` becomes the `:menu` and `:context-menu` attributes of an element.
+- `Menu::label()` still works, and is deprecated. Use `Menu::item()`, with `hotkey()` for the shortcut.
+- A link without `openInBrowser()` opens a path of your app. A web address needs `openInBrowser()`.
+- `Native.contextMenu()` and the `ContextMenu` facade become the `:menu` and `:context-menu` attributes of an element.
 
 ```php
 // v2
@@ -231,7 +238,7 @@ See [Menus](../desktop-features/menus).
 
 - `MenuBar::create()` makes the item at once and returns its handle. It takes a key, so your app may have several items: `MenuBar::create('tasks')`.
 - `create()` leaves the Dock icon alone, and `showDockIcon()` is gone. Set the `dock` option to `never` for an app that lives in the menu bar.
-- An item has a panel only when you give it `url()`, `route()` or a `Route::menuBar()` declaration. Call one of them before the panel's settings, such as `width()`.
+- An item has a panel only when you give it `url()`, `route()` or a `Route::menuBar()` declaration. Call one of them before the panel's settings, such as `width()`. The path needs a screen, and a web address throws a `ScreenNotFoundException`.
 - `withContextMenu()` is `contextMenu()`, and `showContextMenu()` is `openMenu()`. `onlyShowContextMenu()`, `position()`, `windowPosition()` and `webPreferences()` are gone.
 - `MenuBarShown` and `MenuBarHidden` are `WindowShown` and `WindowHidden`, with the item's key as `$id`. `MenuBarCreated` and `MenuBarDoubleClicked` are gone.
 
@@ -282,12 +289,14 @@ See [Notifications](../desktop-features/notifications).
 
 ### Settings
 
-`get()`, `set()`, `forget()` and `clear()` keep their signatures. `set()` writes at the end of its statement, so you may chain `->encrypt()` on it. `SettingChanged` carries the top-level key and its value.
+`get()`, `set()`, `forget()` and `clear()` keep their signatures. `set()` writes at the end of its statement, so you may chain `->encrypt()` on it. `SettingChanged` carries the top-level key and its value, and a screen's `#[On]` does not hear it. See [Settings](../data/settings#responding-to-changes).
 
 ### Child processes
 
 - `ChildProcess::node()` is gone. Start `node` with `start()`.
+- A program you `start()` no longer gets the variables of your `.env`. Pass the ones it needs in `env`.
 - The script you give `php()` must be inside your app. PHP options such as `-r` throw, and ini settings go in `iniSettings`.
+- `php()` and `artisan()` run the PHP inside your app, so `NATIVEPHP_PHP_BINARY_PATH` is not read, and a script cannot start `php` itself.
 - Output arrives one line per event.
 - `restart()` also starts a process that has exited.
 - A screen may listen for one process: `#[On(MessageReceived::class, when: ['alias' => 'encode'])]`.
@@ -300,12 +309,15 @@ See [Child Processes](../background-work/child-processes).
 - `QueueWorker::up()`, `down()` and `fake()` are gone.
 - A `dispatchSync()` in a screen holds every window until the job ends. Dispatch slow jobs to a worker.
 - The schedule runs inside your app, in the Mac's time zone unless you set `app.schedule_timezone`. `schedule:work` is not needed.
+- Laravel's `Concurrency` runs each closure as an async task inside your app. See [Concurrency](../background-work/concurrency).
 
 See [Jobs](../background-work/jobs) and [Scheduling](../background-work/scheduling).
 
-### Database commands
+### The database
 
-`native:migrate`, `native:migrate:fresh`, `native:seed` and `native:db:wipe` are `native:db migrate`, `fresh`, `seed` and `wipe`. The old names still work. The development database lives in your development build's storage folder, where v2 kept it in `database/nativephp.sqlite`.
+Your app's database is the default `sqlite` connection, and v2's `nativephp` connection is gone. See [Databases](../data/databases).
+
+`native:migrate`, `native:migrate:fresh`, `native:seed` and `native:db:wipe` are `native:db migrate`, `fresh`, `seed` and `wipe`. The old names still work. Options that pointed a command elsewhere, such as `--database` and `--path`, are gone. The development database lives in your development build's storage folder, where v2 kept it in `database/nativephp.sqlite`.
 
 ### Files
 

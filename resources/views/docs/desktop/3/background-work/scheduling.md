@@ -103,7 +103,7 @@ public function pauseSchedule(): void
 }
 ```
 
-A pause takes effect at the next minute. Run from your terminal, `schedule:pause`, `schedule:run` and `schedule:work` act on your project's database and cache, and leave the app alone.
+A pause takes effect at the next minute. `schedule:interrupt` does nothing to the app's runs. Run from your terminal, `schedule:pause`, `schedule:run` and `schedule:work` act on your project's database and cache, and leave the app alone.
 
 ## Responding
 
