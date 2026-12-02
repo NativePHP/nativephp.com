@@ -55,7 +55,6 @@ With `php`, the web view asks your app's own Laravel for the route in `src`. The
 
 ```php
 // routes/web.php
-
 Route::get('/reports', fn () => view('reports'))->middleware('auth');
 ```
 

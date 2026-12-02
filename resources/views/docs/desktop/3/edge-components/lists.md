@@ -142,7 +142,8 @@ public int $last = 30;
 
 public function showRange(int $first, int $last): void
 {
-    [$this->first, $this->last] = [$first, $last];
+    $this->first = $first;
+    $this->last = $last;
 }
 ```
 
