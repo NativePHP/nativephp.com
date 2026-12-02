@@ -94,7 +94,7 @@ Window::close('settings');
 
 Each returns a boolean. A key that is not open answers `false` and does nothing, so closing a window the user has already closed is harmless.
 
-With no key, the method acts on the current window: the window whose screen is handling the click, the event or the poll that runs. `Window::current()` returns its handle. Outside such a handler there is no current window, and a call without a key throws a `NoCurrentWindowException`:
+With no key, the method acts on the current window: the window whose screen is handling the current click or event. `Window::current()` returns its handle. Outside such a handler there is no current window, and a call without a key throws a `NoCurrentWindowException`:
 
 ```php
 public function done(): void
