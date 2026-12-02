@@ -222,17 +222,12 @@ Each callback fires as its own task completes — there's no ordering guarantee 
 dispatched than the pool has slots for, the extras queue up and run as slots free up. This helps to limit
 overall memory consumption.
 
-If you need the results of several tasks together, you may [group them](#grouping-tasks) instead.
-
 ## Grouping tasks
 
-Often a screen has nothing to show until several tasks are done. Instead of keeping count in each `finished()`
-callback, you may pass your closures to `AsyncTask::all()`. It runs each closure as a task of its own, side by side,
-and reports back once:
+When a screen needs the results of several tasks together, you may pass the closures to `AsyncTask::all()`. Each
+closure runs as a task of its own, and the group reports back once:
 
 ```php
-use App\Models\Order;
-use App\Models\User;
 use Native\Mobile\AsyncTask;
 use Native\Mobile\Exceptions\AsyncTaskException;
 
@@ -255,47 +250,25 @@ public function loadDashboard(): void
 }
 ```
 
-Just like `dispatch()`, `all()` returns straight away, and the tasks start at the end of the statement. When the group
-is done, your screen re-renders once, however many tasks it has.
+`all()` returns straight away, and its tasks start at the end of the statement. When the whole group is done, your
+screen re-renders once. `finished()` receives the results under the keys and in the order of your array, whichever task
+was done first, or as a plain list if your array has no keys. As with a single task, return
+[scalars and arrays](#handling-results).
 
-The `finished()` callback receives the results under the keys of your array and in the order of your array, whichever
-task was done first. If your array has no keys, you get a plain list. The results travel back as JSON, so the closures
-should return [scalars and arrays](#handling-results), like those of a single task.
-
-The callbacks of a group are [scoped to the screen](#callbacks-are-scoped-to-the-screen) that started it. A group has
+The callbacks are [scoped to the screen](#callbacks-are-scoped-to-the-screen) that started the group, and a group has
 no `shared()` method.
+
+`all()` only takes closures, and anything else throws an `InvalidArgumentException` before any task starts. To run a
+[task class](#task-classes) in a group, call its `handle()` method in a closure, such as
+`static fn () => app(BuildReport::class)->handle($month)`.
 
 <aside>
 
-Write each closure on a line of its own. Laravel looks up the code of a closure by its line, so when two closures of
-the same shape share a line, both tasks run the first one. A test doesn't show this, since `AsyncTask::fake()` runs your
-closures as they are written.
+Write each closure on a line of its own. Laravel finds the code of a closure by its line, so when two closures of the
+same shape share a line, both tasks run the first one. `AsyncTask::fake()` runs your closures as they are written, so
+a test doesn't show this.
 
 </aside>
-
-### Task classes in a group
-
-Every value you pass to `all()` must be a closure, and anything else throws an `InvalidArgumentException` before any
-task starts. To run a [task class](#task-classes) as part of a group, you may call its `handle()` method in a closure:
-
-```php
-use App\Async\BuildReport;
-use App\Models\Order;
-use Native\Mobile\AsyncTask;
-
-public function loadMonth(): void
-{
-    $month = $this->month;
-
-    AsyncTask::all([
-        'report' => static fn () => app(BuildReport::class)->handle($month),
-        'unpaid' => static fn () => Order::where('paid', false)->count(),
-    ])->finished(function (array $results) {
-        $this->report = $results['report'];
-        $this->unpaid = $results['unpaid'];
-    });
-}
-```
 
 ### When a task fails
 
