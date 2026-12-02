@@ -43,7 +43,7 @@ class NativeAppServiceProvider
 {
     public function boot(): void
     {
-        AppShell::menu(AppMenu::class);
+        AppShell::menu(AppMenu::class); // [tl! focus]
 
         Window::open();
     }
@@ -276,7 +276,20 @@ class AppMenu extends MenuBuilder
 When a project opens, a listener in your `AppServiceProvider` builds the menu again:
 
 ```php
-Event::listen(ProjectOpened::class, fn () => AppShell::refreshMenu());
+namespace App\Providers;
+
+use App\Events\ProjectOpened;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\ServiceProvider;
+use SuperNative\Desktop\Facades\AppShell;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        Event::listen(ProjectOpened::class, fn () => AppShell::refreshMenu()); // [tl! focus]
+    }
+}
 ```
 
 ## Testing

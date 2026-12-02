@@ -207,7 +207,7 @@ class ImportRows implements ShouldQueue
     {
         Dialog::alert('Import 2,000 rows?', 'This replaces the current list.')
             ->data(['import' => $this->importId])
-            ->action('Import', ConfirmImport::class, primary: true)
+            ->action('Import', ConfirmImport::class, primary: true) // [tl! focus]
             ->action('Cancel', style: 'cancel');
     }
 }

@@ -47,10 +47,10 @@ class NativeAppServiceProvider
 {
     public function boot(): void
     {
-        app()->setLocale(System::language());
+        app()->setLocale(System::language()); // [tl! focus:start]
 
         config(['app.timezone' => System::timezone()]);
-        date_default_timezone_set(System::timezone());
+        date_default_timezone_set(System::timezone()); // [tl! focus:end]
 
         Window::open();
     }

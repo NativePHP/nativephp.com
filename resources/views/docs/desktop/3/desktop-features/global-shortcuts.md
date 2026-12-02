@@ -143,10 +143,10 @@ class NativeAppServiceProvider
 {
     public function boot(): void
     {
-        GlobalShortcut::name('quick-entry')
+        GlobalShortcut::name('quick-entry') // [tl! focus:start]
             ->key(Settings::get('shortcuts.quick-entry', 'CmdOrCtrl+Shift+Space'))
             ->event(OpenQuickEntry::class)
-            ->register();
+            ->register(); // [tl! focus:end]
 
         Window::open();
     }
