@@ -56,9 +56,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use SuperNative\Desktop\AppShell\Events\ApplicationBooted;
 
-Event::listen(ApplicationBooted::class, function () {
-    Log::info('Uptime started');
-});
+Event::listen(ApplicationBooted::class, fn () => Log::info('Uptime started'));
 ```
 
 ## Starting without a window

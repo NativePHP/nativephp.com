@@ -162,7 +162,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use SuperNative\Desktop\Dialog\Events\ButtonPressed;
 
-Event::listen(ButtonPressed::class, function (ButtonPressed $event) {
+Event::listen(function (ButtonPressed $event) {
     Log::info("Alert {$event->id}: {$event->label}");
 });
 ```
