@@ -39,11 +39,8 @@ php artisan supanative:migrate --apply
 The command swaps the `Native\Desktop` prefix for `SuperNative\Desktop`, and nothing more. Every class sits in the namespace of its feature, so many `use` lines need a further change by hand:
 
 ```php
-// v2
-use Native\Desktop\Events\Windows\WindowClosed;
-
-// v3
-use SuperNative\Desktop\Window\Events\WindowClosed;
+use Native\Desktop\Events\Windows\WindowClosed; // [tl! remove]
+use SuperNative\Desktop\Window\Events\WindowClosed; // [tl! add]
 ```
 
 | v2 (`Native\Desktop\`) | v3 (`SuperNative\Desktop\`) |
@@ -103,11 +100,8 @@ An exception a screen throws shows the [error screen](../getting-started/develop
 `NativeAppServiceProvider` stays where it is, and `boot()` still opens your first windows. The `ProvidesPhpIni` contract is gone, so a provider that still implements it does not load. Remove the `implements` clause and its import, and keep your `phpIni()` method:
 
 ```php
-// v2
-class NativeAppServiceProvider implements ProvidesPhpIni
-
-// v3
-class NativeAppServiceProvider
+class NativeAppServiceProvider implements ProvidesPhpIni // [tl! remove]
+class NativeAppServiceProvider // [tl! add]
 ```
 
 `phpIni()` is read when your app is built, so a change needs a new `native:run`.
@@ -161,13 +155,10 @@ An event of your own that named `nativephp` in `broadcastOn()` implements `Super
 In v2, `Dialog::new()->open()` and `Alert::new()->show()` waited for the user and returned the answer. In v3 one PHP runs every window, so a call that waited would freeze them all. A dialog returns at once, and the answer runs your callback:
 
 ```php
-// v2
-$path = Dialog::new()->title('Pick a report')->open();
-
-// v3
-Dialog::pickFiles()
+$path = Dialog::new()->title('Pick a report')->open(); // [tl! remove]
+Dialog::pickFiles() // [tl! add:start]
     ->title('Pick a report')
-    ->pathsSelected(fn (PathsSelected $event) => $this->import($event->path()));
+    ->pathsSelected(fn (PathsSelected $event) => $this->import($event->path())); // [tl! add:end]
 ```
 
 Every call site of a v2 dialog changes. See [Dialogs and Alerts](../desktop-features/dialogs-and-alerts).
@@ -227,11 +218,8 @@ Every call site of a v2 dialog changes. See [Dialogs and Alerts](../desktop-feat
 - `Native.contextMenu()` and the `ContextMenu` facade become the `:menu` and `:context-menu` attributes of an element.
 
 ```php
-// v2
-Menu::create(Menu::app(), Menu::make(Menu::link('/help', 'Help')));
-
-// v3
-AppShell::menu(Menu::make(Menu::app(), Menu::make(Menu::link('Help', '/help'))));
+Menu::create(Menu::app(), Menu::make(Menu::link('/help', 'Help'))); // [tl! remove]
+AppShell::menu(Menu::make(Menu::app(), Menu::make(Menu::link('Help', '/help')))); // [tl! add]
 ```
 
 See [Menus](../desktop-features/menus).
@@ -259,11 +247,8 @@ See [Menu Bar Apps](../desktop-features/menu-bar-apps).
 The old method names throw, and the message names the new one:
 
 ```php
-// v2
-Notification::title('Done')->reference($id)->addAction('Open')->event(OpenReport::class)->show();
-
-// v3
-Notification::title('Done')->id($id)->action('Open')->clicked(OpenReport::class);
+Notification::title('Done')->reference($id)->addAction('Open')->event(OpenReport::class)->show(); // [tl! remove]
+Notification::title('Done')->id($id)->action('Open')->clicked(OpenReport::class); // [tl! add]
 ```
 
 - `hasReply($placeholder)` is `reply(placeholder: $placeholder)`, and `Notification::new()` is gone.
