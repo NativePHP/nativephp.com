@@ -88,7 +88,7 @@ class Scanner
 }
 ```
 
-A bridge function answers in a job, an async task and a child process too, not only in the app's own PHP.
+A bridge function also answers in a job, an async task and a child process.
 
 ## Elements
 

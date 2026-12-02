@@ -3,7 +3,7 @@ title: Broadcasting
 order: 100
 ---
 
-Your app runs PHP in several places: the app's own PHP that draws the windows, and the jobs, scheduled tasks, async tasks and child processes beside it. An event that implements `BroadcastsGlobally` reaches your Laravel listeners and the screen of every open window, wherever it was fired:
+Your app runs PHP in several places: the app's own PHP that draws the windows, and the jobs, scheduled tasks, async tasks and child processes beside it. An event marked with the `BroadcastsGlobally` interface reaches your Laravel listeners and the screen of every open window, wherever it was fired:
 
 ```php
 namespace App\Events;
