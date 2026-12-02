@@ -85,4 +85,3 @@ See [Databases](../data/databases).
 | `native:db` | Runs `migrate`, `fresh`, `seed` or `wipe` on your development build's database |
 | `native:make-callback` | Writes a callback class to `app/Callbacks`. See [Responding to Events](../the-basics/responding-to-events) |
 | `native:make-event` | Writes an event class that screens can hear. See [Responding to Events](../the-basics/responding-to-events) |
-| `supanative:migrate` | Rewrites v2's namespace in your code. See the [Upgrade Guide](../getting-started/upgrade-guide) |

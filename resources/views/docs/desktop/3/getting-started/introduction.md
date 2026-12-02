@@ -73,7 +73,7 @@ SuperNative Desktop is built by a small team. If you would like it to reach a st
 
 If you are new, [install the package](../getting-started/installation) and then build [your first app](../getting-started/your-first-app): a window, a screen, a menu bar item, a notification, an async task and a setting, in a few short steps.
 
-If you are coming from NativePHP for Desktop v2, read the [Upgrade Guide](../getting-started/upgrade-guide) first.
+If you are coming from NativePHP for Desktop v2: an [upgrade guide](../getting-started/upgrade-guide) will follow once the API settles.
 
 ## I want to…
 
