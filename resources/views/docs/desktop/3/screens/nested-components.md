@@ -53,12 +53,21 @@ Mount it from a screen, or from another component:
 Every class in `app/NativeComponents` can be mounted as a tag named after the class in kebab case: `TaskRow` is `<native:task-row>`. Write the tag with its `native:` prefix. A class that lives elsewhere, such as in a package, is registered in a service provider's `boot()` method:
 
 ```php
+namespace App\Providers;
+
 use App\Support\Cards\ContactCard;
+use Illuminate\Support\ServiceProvider;
 use SuperNative\Core\Edge\ComponentRegistry;
 
-ComponentRegistry::components([
-    'contact-card' => ContactCard::class,
-]);
+class AppServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        ComponentRegistry::components([ // [tl! focus:start]
+            'contact-card' => ContactCard::class,
+        ]); // [tl! focus:end]
+    }
+}
 ```
 
 An element always wins over a component of the same name, so a component named `Column` is never mounted.
@@ -150,13 +159,10 @@ Content between a component's tags is refused with a `ComponentSlotNotSupportedE
 
 @verbatim
 ```blade
-{{-- Refused --}}
-<native:task-row>
+<native:task-row> {{-- [tl! remove:start] --}}
     <native:text>Water the plants</native:text>
-</native:task-row>
-
-{{-- Instead --}}
-<native:task-row title="Water the plants" />
+</native:task-row> {{-- [tl! remove:end] --}}
+<native:task-row title="Water the plants" /> {{-- [tl! add] --}}
 ```
 @endverbatim
 

@@ -68,13 +68,24 @@ A class with the `dark:` prefix applies in the dark appearance. Each element car
 ```
 @endverbatim
 
-By default your app follows the system appearance. To keep it light or dark whatever macOS uses, call `AppShell::theme()`, usually in the `boot()` method of your `NativeAppServiceProvider`:
+By default your app follows the system appearance. To keep it light or dark whatever macOS uses, call `AppShell::theme()`, usually in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`:
 
 ```php
+namespace App\Providers;
+
 use SuperNative\Desktop\AppShell\Enums\Theme;
 use SuperNative\Desktop\Facades\AppShell;
+use SuperNative\Desktop\Facades\Window;
 
-AppShell::theme(Theme::Dark);
+class NativeAppServiceProvider
+{
+    public function boot(): void
+    {
+        AppShell::theme(Theme::Dark); // [tl! focus]
+
+        Window::open();
+    }
+}
 ```
 
 The `dark:` classes then follow your app's theme. See [The Application](../desktop-features/the-application#theme) for the theme, and [System](../desktop-features/system#light-and-dark) for the look of the computer and its `AppearanceChanged` event.
