@@ -315,6 +315,10 @@ The disks keep their names. The `recent` and `extras` disks are gone.
 
 `PowerMonitor::fake()` is `System::fake()`, `Shell::fake()` is `AppShell::fake()`, and `QueueWorker::fake()` is gone. `Window::fake()` has assertions of its own. Dialogs, notifications, the clipboard, settings, the browser and async tasks have fakes too. See [Fakes](../testing/fakes).
 
+### The app icon
+
+`public/icon.icns` and `public/icon.png` are read as in v2. A PNG must be square and at least 1024 by 1024 pixels, and `icon.ico` is not read. See [Project Structure](../getting-started/project-structure#your-apps-name-and-icon).
+
 ### Commands
 
 `native:serve`, `native:reset` and `native:publish` are gone. Building your app for distribution is coming. See [Publishing](../publishing/publishing).

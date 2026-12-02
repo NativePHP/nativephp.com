@@ -19,11 +19,29 @@ A SuperNative Desktop app is a Laravel app with a few files of its own. This pag
 | `app/Callbacks/` | The callback classes `native:make-callback` writes. See [Responding to Events](../the-basics/responding-to-events) |
 | `app/Events/` | Your events, including those `native:make-event` writes |
 | `database/migrations/` | Your migrations, and the one for [settings](../data/settings) the installer publishes |
+| `public/icon.png`, `public/icon.icns` | Your app's icon. See [Your app's name and icon](#your-apps-name-and-icon) |
 | `nativephp/mac/` | The Mac project your app is built from, and the build itself |
 | `nativephp.lock` | The PHP version your app is built with |
 | `.env` | `NATIVEPHP_APP_ID`, your app's bundle identifier, beside your other variables |
 
 `nativephp/mac` is copied from the package each time you install or run, so changes made there do not last. The same goes for the build inside it.
+
+## Your app's name and icon
+
+Your app takes its name from `APP_NAME`, as `config('app.name')` reads it. Each `native:install` and `native:run` names the app after it, so an app named `Uptime` builds as `Uptime.app`, and the Dock, the Finder, the app switcher and the app's menu all say `Uptime`. Characters a file name cannot hold, such as `/`, `:` and `$`, are left out of the file name.
+
+The icon comes from your `public` folder:
+
+- `public/icon.icns` is used as it is, when the file exists.
+- Otherwise, `public/icon.png` is turned into an icon. It must be a square PNG of at least 1024 by 1024 pixels.
+
+The image is used as you draw it, so give it the rounded shape and the transparent margin of a Mac app icon, as Apple's app icon template does. If you would like to tune the small sizes by hand, you may make the `.icns` yourself from a folder of PNGs with Apple's `iconutil`:
+
+```shell
+iconutil -c icns AppIcon.iconset -o public/icon.icns
+```
+
+Without either file, or with one that does not fit, your app keeps the stock macOS app icon, and `native:run` prints a line that says what to add. A new icon shows after your next `native:run`. To change the image on the Dock while your app runs, see [Dock](../desktop-features/dock).
 
 ## Where your app keeps its data
 
