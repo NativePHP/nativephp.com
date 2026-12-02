@@ -138,9 +138,7 @@ public function handle(): void
     AsyncTask::all([
         'rows' => static fn () => Import::rows($path),
         'images' => static fn () => Import::images($path),
-    ])->finished(function (array $results) {
-        Log::info("Imported {$results['rows']} rows.");
-    });
+    ])->finished(fn (array $results) => Log::info("Imported {$results['rows']} rows."));
 
     // This runs while the import tasks run...
     $this->cleanUpOldExports();

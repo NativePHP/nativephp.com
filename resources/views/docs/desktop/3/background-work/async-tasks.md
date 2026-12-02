@@ -70,6 +70,7 @@ For work that deserves a name, you may extend `AsyncTask` and give it a `handle(
 ```php
 namespace App\Tasks;
 
+use App\Reports\Report;
 use SuperNative\Core\AsyncTask;
 
 class BuildReport extends AsyncTask
