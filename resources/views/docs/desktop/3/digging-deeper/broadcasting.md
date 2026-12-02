@@ -78,7 +78,7 @@ public function intervalChanged(int $interval): void
 }
 ```
 
-A hidden or a minimised window hears it too. A window that opens later hears nothing of it, and neither does a component nested in a screen. In a handler, `Window::current()` is the handler's own window.
+A hidden or a minimized window hears it too. A window that opens later hears nothing of it, and neither does a component nested in a screen. In a handler, `Window::current()` is the handler's own window.
 
 ## From jobs, tasks and child processes
 
@@ -162,7 +162,7 @@ A job and an async task hear nothing from the app once they run either. Give the
 - A handler never runs inside `event()`. It runs once the code that fired the event has returned, at the start of the next turn of the app's loop.
 - A burst of events costs each window one render. Fifty events call a handler fifty times, and its window renders once. A window with no handler for the event, or whose `when` filter misses, does not render.
 - A handler that navigates ends its screen's turn. The events still waiting for that screen are dropped, and the other windows hear all of them.
-- A handler that throws is reported, and its window shows the error overlay. The other windows still hear the event.
+- A handler that throws is reported, and its window shows the error screen. The other windows still hear the event.
 - A handler that fires the event it hears is called again on the next turn, and again after that. Nothing stops it.
 
 ## Testing

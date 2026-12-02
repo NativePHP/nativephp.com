@@ -3,7 +3,7 @@ title: Styling
 order: 3
 ---
 
-You style a screen with Tailwind classes in the `class` attribute of its elements. SuperNative Desktop reads the classes as it renders and draws them as native layout, spacing, colour and type. Nothing is compiled: there is no stylesheet and no build step.
+You style a screen with Tailwind classes in the `class` attribute of its elements. SuperNative Desktop reads the classes as it renders and draws them as native layout, spacing, color and type. Nothing is compiled: there is no stylesheet and no build step.
 
 @verbatim
 ```blade
@@ -28,9 +28,9 @@ Sizes follow Tailwind's scale, and a unit is a point on the screen. Where the sc
 ```
 @endverbatim
 
-## Colours
+## Colors
 
-Colours take the names of Tailwind's palette, such as `bg-slate-100` or `text-indigo-700`, or a hex value in brackets. A slash and a number set the opacity:
+Colors take the names of Tailwind's palette, such as `bg-slate-100` or `text-indigo-700`, or a hex value in brackets. A slash and a number set the opacity:
 
 @verbatim
 ```blade

@@ -59,7 +59,7 @@ The rest of your app is the Laravel you know: models, migrations, jobs, the sche
 
 ## Mac only, and under active development
 
-SuperNative Desktop runs on macOS, on Macs with Apple silicon. Windows and Linux are coming. The package is under active development, so names and behaviour may still change before the stable release. [Beta Status](../getting-started/beta-status) lists what works and what is coming.
+SuperNative Desktop runs on macOS, on Macs with Apple silicon. Windows and Linux are coming. The package is under active development, so names and behavior may still change before the stable release. [Beta Status](../getting-started/beta-status) lists what works and what is coming.
 
 <aside>
 

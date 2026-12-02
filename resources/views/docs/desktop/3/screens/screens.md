@@ -74,7 +74,7 @@ Each window shows one screen at a time, and each window has its own instance. Th
 ## Next steps
 
 - [Templates](templates): the view of a screen, its tags and Blade.
-- [Styling](styling): Tailwind classes, colours and dark mode.
+- [Styling](styling): Tailwind classes, colors and dark mode.
 - [Actions](actions) and [State](state): the methods and properties of a screen.
 - [Data Binding](data-binding): inputs that write to a property as the user types.
 - [Nested Components](nested-components): reusable parts with state of their own.

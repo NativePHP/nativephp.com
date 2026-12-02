@@ -112,7 +112,7 @@ MenuBar::remove('tasks');
 - A relative path that ends in an image extension, such as `png` or `pdf`, is that file in `public/`.
 - Anything else is an icon name, such as the SF Symbol `cup.and.saucer`.
 
-A file whose name ends in `Template`, such as `tasksTemplate.png`, is coloured by macOS to suit a light or dark menu bar. A `@2x` file beside it is used on a Retina display. An item with no `icon()` shows `public/IconTemplate.png` when your app has one.
+A file whose name ends in `Template`, such as `tasksTemplate.png`, is colored by macOS to suit a light or dark menu bar. A `@2x` file beside it is used on a Retina display. An item with no `icon()` shows `public/IconTemplate.png` when your app has one.
 
 ### Without a Dock icon
 

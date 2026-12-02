@@ -91,7 +91,7 @@ Route::window('player', ['/player'])
 
 `frameless()` removes the window's frame and title bar. The screen fills the whole window, and you draw anything the user should drag or close it with. `invisibleFrameless()` also makes it transparent, without a shadow and unable to take focus, for an overlay that never takes the keyboard.
 
-`transparent()` paints nothing behind the screen, so the parts of your view without a background show what is behind the window. `backgroundColor()` paints a colour behind the screen instead, written as `#RGB`, `#RRGGBB` or `#AARRGGBB`. `hasShadow(false)` removes the window's shadow.
+`transparent()` paints nothing behind the screen, so the parts of your view without a background show what is behind the window. `backgroundColor()` paints a color behind the screen instead, written as `#RGB`, `#RRGGBB` or `#AARRGGBB`. `hasShadow(false)` removes the window's shadow.
 
 ```php
 Route::window('hud', ['/hud'])
@@ -117,7 +117,7 @@ Route::window('palette', ['/palette'])
 
 It takes `sidebar`, `titlebar`, `menu`, `popover`, `header`, `sheet`, `hud`, `fullscreen-ui`, `tooltip`, `content`, `selection`, `window`, `under-window` and `under-page`. `light`, `dark`, `medium-light`, `ultra-dark` and `appearance-based` use the window background material, and `lightVibrancy()` and `darkVibrancy()` are shorthands for two of them. `blendBackgroundBehindWindow()` uses `under-window`. Another name throws an exception.
 
-## Behaviour
+## Behavior
 
 | Setting | The window |
 |---|---|
@@ -149,7 +149,7 @@ Every setting below works on a `Route::window()` declaration and on a window han
 | `windowButtonVisibility` | A boolean, `true` by default |
 | `frameless`, `invisibleFrameless` | None |
 | `transparent` | A boolean, `true` by default |
-| `backgroundColor` | A hex colour |
+| `backgroundColor` | A hex color |
 | `vibrancy` | A material name |
 | `lightVibrancy`, `darkVibrancy`, `blendBackgroundBehindWindow` | None |
 | `alwaysOnTop`, `fullscreen`, `kiosk`, `hiddenInMissionControl` | A boolean, `true` by default |

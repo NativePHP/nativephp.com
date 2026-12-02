@@ -109,11 +109,11 @@ A pause takes effect at the next minute. Run from your terminal, `schedule:pause
 
 Laravel's `ScheduledTaskStarting`, `ScheduledTaskFinished`, `ScheduledTaskFailed` and `ScheduledTaskSkipped` fire in the run's PHP, so their listeners run there. To let your screens know, fire an event that implements `BroadcastsGlobally` from the entry or a listener. Every open window's screen hears it with `#[On]`. See [Responding to Events](../the-basics/responding-to-events).
 
-Facades work in a scheduled entry as they do in a [job](jobs#facades-in-a-job). See [Where Your Code Runs](../the-basics/where-your-code-runs).
+Facades work in a scheduled task as they do in a [job](jobs#facades-in-a-job). See [Where Your Code Runs](../the-basics/where-your-code-runs).
 
-## Async tasks in a scheduled entry
+## Async tasks in a scheduled task
 
-You may dispatch [async tasks](async-tasks) from a scheduled entry, and call [`Concurrency::run()`](concurrency) there. Before the run ends, it waits for the tasks that are still running and runs their callbacks. An exception a callback throws then is reported to your log.
+You may dispatch [async tasks](async-tasks) from a scheduled task, and call [`Concurrency::run()`](concurrency) there. Before the run ends, it waits for the tasks that are still running and runs their callbacks. An exception a callback throws then is reported to your log.
 
 ## Testing
 

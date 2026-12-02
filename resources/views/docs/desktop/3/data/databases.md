@@ -19,7 +19,7 @@ Inside your app, the default connection is `sqlite`, and it points at a file in 
 
 This holds whatever your `.env` says, since a desktop app has no database server to reach. The app creates the file when it is missing. Your project's own database, the one your `.env` names, is never touched by the app.
 
-Every PHP of your app opens this same file: your screens, [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled runs](../background-work/scheduling) and [PHP child processes](../background-work/child-processes). A row one of them writes, the others read.
+Every PHP of your app opens this same file: your screens, [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes). A row one of them writes, the others read.
 
 ## Migrations
 

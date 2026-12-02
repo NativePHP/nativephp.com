@@ -46,7 +46,7 @@ A child process runs another program beside your app, such as a dev server, `rsy
 
 ## What they have in common
 
-Tasks, jobs, scheduled runs and PHP child processes each run your PHP outside the app's own PHP, with a Laravel of their own. They all share your app's database file and storage folder, so models, `Settings` and the cache work everywhere. They share nothing that lives inside PHP: no objects, no statics and no `$this` from your screen.
+Async tasks, jobs, scheduled tasks and PHP child processes each run your PHP outside the app's own PHP, with a Laravel of their own. They all share your app's database file and storage folder, so models, `Settings` and the cache work everywhere. They share nothing that lives inside PHP: no objects, no statics and no `$this` from your screen.
 
 Facades behave a little differently outside the app's PHP. `Window::open()` is carried to the app and answered there, and `Window::current()` throws, as no window is handling an event. [Where Your Code Runs](../the-basics/where-your-code-runs) lists what each facade does in each place.
 

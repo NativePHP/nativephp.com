@@ -106,7 +106,7 @@ See [Responding to Events](../the-basics/responding-to-events).
 
 ## Outside the app's PHP
 
-`Settings` works in [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled runs](../background-work/scheduling) and [PHP child processes](../background-work/child-processes), on the same settings. A change one of them makes is read by the app's next `get()`. `SettingChanged` fires only where the write happened.
+`Settings` works in [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes), on the same settings. A change one of them makes is read by the app's next `get()`. `SettingChanged` fires only where the write happened.
 
 ## The settings table
 

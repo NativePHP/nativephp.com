@@ -59,7 +59,7 @@ Groups may nest, as inside a `Route::group()`, and the innermost window group cl
 
 ## Window settings
 
-The chain on `Route::window()` takes every setting a [window handle](opening-windows#the-window-handle) takes: the size and position, the title bar and traffic lights, frameless and transparent windows, vibrancy, and the window's behaviour. [Appearance](appearance) lists them all.
+The chain on `Route::window()` takes every setting a [window handle](opening-windows#the-window-handle) takes: the size and position, the title bar and traffic lights, frameless and transparent windows, vibrancy, and the window's behavior. [Appearance](appearance) lists them all.
 
 The settings apply each time the window opens, also when it opens an hour after launch. They do not apply again when an open window is opened once more.
 

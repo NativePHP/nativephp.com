@@ -3,7 +3,7 @@ title: Nested Components
 order: 7
 ---
 
-A screen may mount other components inside its view. A nested component is a class like a screen, with a view, properties and actions of its own. It takes props from the tag that mounts it, keeps its own state between renders, and tells its parent what happened with events. Use one for a part that repeats and has behaviour, such as a row, a card or a chip.
+A screen may mount other components inside its view. A nested component is a class like a screen, with a view, properties and actions of its own. It takes props from the tag that mounts it, keeps its own state between renders, and tells its parent what happened with events. Use one for a part that repeats and has behavior, such as a row, a card or a chip.
 
 ```php
 namespace App\NativeComponents;

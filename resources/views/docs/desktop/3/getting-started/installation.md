@@ -24,7 +24,7 @@ sudo xcode-select -s /Applications/Xcode.app
 
 #### Under active development
 
-SuperNative Desktop is in beta and runs on the Mac only. Names and behaviour may still change before the stable release. If you would like to help it get there sooner, please [sponsor the project](/sponsor).
+SuperNative Desktop is in beta and runs on the Mac only. Names and behavior may still change before the stable release. If you would like to help it get there sooner, please [sponsor the project](/sponsor).
 
 </aside>
 
