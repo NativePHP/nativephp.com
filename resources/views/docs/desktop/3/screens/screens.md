@@ -7,7 +7,13 @@ A screen is what a window shows. It is a PHP class with a Blade view: the class 
 
 ## Your first screen
 
-A screen extends `SuperNative\Core\Edge\NativeComponent`. By convention its class lives in `app/NativeComponents`:
+A screen extends `SuperNative\Core\Edge\NativeComponent`, and by convention its class lives in `app/NativeComponents`. You may make the class and its view with Artisan:
+
+```shell
+php artisan native:make Counter
+```
+
+`--force` overwrites files that exist, and a name such as `Settings/Profile` makes a subfolder. The class holds the screen's state and its actions:
 
 ```php
 namespace App\NativeComponents;

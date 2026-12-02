@@ -34,7 +34,6 @@ Sponsors help us reach the stable release, and Windows and Linux, sooner. If Sup
 - **Intel Macs.** The PHP inside your app is built for Apple silicon only.
 - **Distribution.** Building your app for your users, with signing, notarizing and updates. Until then, `native:run` makes development builds. See [Publishing](../publishing/publishing).
 - **Testing screens.** A way to test a screen from your test suite in an app that runs on the desktop only.
-- **A make command for screens.**
 
 ## Reporting a problem
 

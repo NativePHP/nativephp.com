@@ -11,7 +11,13 @@ If you have not installed SuperNative Desktop yet, follow the [Installation](../
 
 ## A window and its screen
 
-A screen is a class that extends `NativeComponent`, with a Blade view. Create `app/NativeComponents/Uptime.php`:
+A screen is a class that extends `NativeComponent`, with a Blade view. Make one with Artisan:
+
+```shell
+php artisan native:make Uptime
+```
+
+The command writes `app/NativeComponents/Uptime.php` and `resources/views/native/uptime.blade.php`. Put this in the class:
 
 ```php
 namespace App\NativeComponents;
@@ -32,7 +38,7 @@ class Uptime extends NativeComponent
 }
 ```
 
-And its view, `resources/views/native/uptime.blade.php`:
+And this in its view:
 
 @verbatim
 ```blade
