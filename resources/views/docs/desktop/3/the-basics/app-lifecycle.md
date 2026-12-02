@@ -41,11 +41,11 @@ The package builds the provider through the container, so its constructor may as
 
 <aside>
 
-#### A provider of its own
-
-`NativeAppServiceProvider` is not a Laravel service provider, and Laravel never registers it. Its `boot()` runs once, when your app starts and its native side is up. This provider is likely to make way for a different API before the stable release.
+#### Desktop facades go here, not in `AppServiceProvider`
 
 Desktop facades do not belong in a regular service provider, such as `AppServiceProvider`. Laravel boots those in every artisan command and in every PHP your app starts, such as an async task, a job or a child process. Outside your app, a desktop facade call throws `Error: Call to undefined function nativephp_call()`.
+
+`NativeAppServiceProvider` is not a Laravel service provider, and Laravel never registers it. Its `boot()` runs once, when your app starts and its native side is up. This provider is likely to make way for a different API before the stable release.
 
 </aside>
 
