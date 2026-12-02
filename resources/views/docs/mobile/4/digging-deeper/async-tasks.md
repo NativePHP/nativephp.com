@@ -129,32 +129,23 @@ don't run for it.
 
 ### What the copy can't do
 
-The copy isn't on the screen, so nothing it does is rendered. The methods that would have to reach a screen throw a
-`LogicException` in the work, which fails the task: `navigate()`, `replace()`, `back()`, `exitToWeb()`, `dispatch()`,
-`emit()`, `setNavBar()` and `setTabBar()`. You may call them in `finished()`:
+Nothing the copy does is rendered. The methods that need a screen throw a `LogicException` in the work, which fails
+the task: `navigate()`, `replace()`, `back()`, `exitToWeb()`, `dispatch()`, `emit()`, `setNavBar()` and
+`setTabBar()`. Call them in `finished()` instead:
 
 ```php
 $this->async(fn () => $this->placeOrder())
     ->finished(fn (int $orderId) => $this->navigate("/orders/{$orderId}"));
 ```
 
-A URL outside your app takes no screen, so `navigate('https://nativephp.com')` still opens the browser.
+A URL outside your app takes no screen, so `navigate('https://nativephp.com')` in the work still opens the browser. To
+tell your screen something while the work runs, you may [send an event](#sending-events-while-a-task-runs).
 
-The `finished()` and `failed()` callbacks of a task stay in the runtime that dispatches it. So if the work calls
-`$this->async()` itself, the callbacks of that task never run. To run one task after another, start the next one in
-`finished()`:
+The callbacks of a task stay in the runtime that dispatches it, so when the work calls `$this->async()` itself, the
+callbacks of that task never run. To run one task after another, start the next one in `finished()`.
 
-```php
-$this->async(fn () => $this->downloadInvoices())
-    ->finished(function (array $paths) {
-        $this->async(fn () => $this->mergeInvoices($paths))
-            ->finished(fn (string $path) => $this->invoicePath = $path);
-    });
-```
-
-When `validate()` fails in the work, the task fails with a `ValidationException` and your screen shows no errors. You
-should validate before you dispatch the task. To tell your screen something while the work still runs, you may
-[send an event](#sending-events-while-a-task-runs).
+When `validate()` fails in the work, the task fails with a `ValidationException` and your screen shows no errors, so
+validate before you dispatch the task.
 
 ### What can't be sent
 
