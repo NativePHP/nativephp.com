@@ -72,7 +72,7 @@ class NativeAppServiceProvider
     public function boot(): void
     {
         Window::open()->route('welcome'); // [tl! remove]
-        Window::open(); // [tl! add]
+        Window::open(); // [tl! highlight]
     }
 }
 ```
@@ -104,8 +104,8 @@ Elements are the controls of the Mac, written as Blade tags. Add a field and a b
 <native:column class="p-6 gap-4">
     <native:text class="text-xl font-semibold">Uptime</native:text>
 
-    <native:input native:model="url" label="Website" /> {{-- [tl! add] --}}
-    <native:button @press="check">Check now</native:button> {{-- [tl! add] --}}
+    <native:input native:model="url" label="Website" /> {{-- [tl! highlight] --}}
+    <native:button @press="check">Check now</native:button> {{-- [tl! highlight] --}}
 
     <native:text>{{ $status }}</native:text>
 </native:column>
@@ -126,10 +126,10 @@ class Uptime extends NativeComponent
 
     public string $status = 'Not checked yet';
 
-    public function check(): void // [tl! add:start]
+    public function check(): void // [tl! highlight:start]
     {
         $this->status = "Checking {$this->url}";
-    } // [tl! add:end]
+    } // [tl! highlight:end]
 
     public function render(): View
     {
@@ -149,11 +149,11 @@ A request to a website can take seconds, and while your screen's code runs, ever
 ```php
 namespace App\NativeComponents;
 
-use Illuminate\Support\Facades\Http; // [tl! add]
+use Illuminate\Support\Facades\Http; // [tl! highlight]
 use Illuminate\View\View;
-use SuperNative\Core\AsyncTask; // [tl! add]
+use SuperNative\Core\AsyncTask; // [tl! highlight]
 use SuperNative\Core\Edge\NativeComponent;
-use Throwable; // [tl! add]
+use Throwable; // [tl! highlight]
 
 class Uptime extends NativeComponent
 {
@@ -161,24 +161,24 @@ class Uptime extends NativeComponent
 
     public string $status = 'Not checked yet';
 
-    public bool $checking = false; // [tl! add]
+    public bool $checking = false; // [tl! highlight]
 
     public function check(): void
     {
         $this->status = "Checking {$this->url}"; // [tl! remove]
-        $this->checking = true; // [tl! add:start]
+        $this->checking = true; // [tl! highlight:start]
         $url = $this->url;
 
         AsyncTask::dispatch(static fn () => Http::timeout(10)->get($url)->status())
             ->finished(fn (int $code) => $this->checked($code < 400, "It answered {$code}."))
-            ->failed(fn (Throwable $e) => $this->checked(false, $e->getMessage())); // [tl! add:end]
+            ->failed(fn (Throwable $e) => $this->checked(false, $e->getMessage())); // [tl! highlight:end]
     }
 
-    protected function checked(bool $up, string $detail): void // [tl! add:start]
+    protected function checked(bool $up, string $detail): void // [tl! highlight:start]
     {
         $this->checking = false;
         $this->status = $up ? 'Up' : 'Down';
-    } // [tl! add:end]
+    } // [tl! highlight:end]
 
     public function render(): View
     {
@@ -196,7 +196,7 @@ The work runs in a PHP of its own, so it is a `static` closure that captures the
 
     <native:input native:model="url" label="Website" />
     <native:button @press="check">Check now</native:button> {{-- [tl! remove] --}}
-    <native:button @press="check" :loading="$checking">Check now</native:button> {{-- [tl! add] --}}
+    <native:button @press="check" :loading="$checking">Check now</native:button> {{-- [tl! highlight] --}}
 
     <native:text>{{ $status }}</native:text>
 </native:column>
@@ -210,7 +210,7 @@ Read more: [Async Tasks](../background-work/async-tasks).
 Tell the user when the site is down:
 
 ```php
-use SuperNative\Desktop\Facades\Notification; // [tl! add]
+use SuperNative\Desktop\Facades\Notification; // [tl! highlight]
 
 class Uptime extends NativeComponent
 {
@@ -221,9 +221,9 @@ class Uptime extends NativeComponent
         $this->checking = false;
         $this->status = $up ? 'Up' : 'Down';
 
-        if (! $up) { // [tl! add:start]
+        if (! $up) { // [tl! highlight:start]
             Notification::title("{$this->url} is down")->message($detail);
-        } // [tl! add:end]
+        } // [tl! highlight:end]
     }
 
     // ...
@@ -241,7 +241,7 @@ A menu bar item keeps the status in view when the window is closed. Create it in
 ```php
 namespace App\Providers;
 
-use SuperNative\Desktop\Facades\MenuBar; // [tl! add]
+use SuperNative\Desktop\Facades\MenuBar; // [tl! highlight]
 use SuperNative\Desktop\Facades\Window;
 
 class NativeAppServiceProvider
@@ -250,9 +250,9 @@ class NativeAppServiceProvider
     {
         Window::open();
 
-        MenuBar::create('uptime') // [tl! add:start]
+        MenuBar::create('uptime') // [tl! highlight:start]
             ->label('Uptime')
-            ->clicked(fn () => Window::open()); // [tl! add:end]
+            ->clicked(fn () => Window::open()); // [tl! highlight:end]
     }
 }
 ```
@@ -260,7 +260,7 @@ class NativeAppServiceProvider
 Then update its label when a check ends:
 
 ```php
-use SuperNative\Desktop\Facades\MenuBar; // [tl! add]
+use SuperNative\Desktop\Facades\MenuBar; // [tl! highlight]
 
 class Uptime extends NativeComponent
 {
@@ -271,7 +271,7 @@ class Uptime extends NativeComponent
         $this->checking = false;
         $this->status = $up ? 'Up' : 'Down';
 
-        MenuBar::label($this->status, 'uptime'); // [tl! add]
+        MenuBar::label($this->status, 'uptime'); // [tl! highlight]
 
         if (! $up) {
             Notification::title("{$this->url} is down")->message($detail);
@@ -291,23 +291,23 @@ Read more: [Menu Bar Apps](../desktop-features/menu-bar-apps), [App Lifecycle](.
 Finally, remember the address between launches. Read it when the screen mounts, and save it when the user checks:
 
 ```php
-use SuperNative\Desktop\Facades\Settings; // [tl! add]
+use SuperNative\Desktop\Facades\Settings; // [tl! highlight]
 
 class Uptime extends NativeComponent
 {
     public string $url = 'https://laravel.com'; // [tl! remove]
-    public string $url = ''; // [tl! add]
+    public string $url = ''; // [tl! highlight]
 
     // ...
 
-    public function mount(): void // [tl! add:start]
+    public function mount(): void // [tl! highlight:start]
     {
         $this->url = Settings::get('uptime.url', 'https://laravel.com');
-    } // [tl! add:end]
+    } // [tl! highlight:end]
 
     public function check(): void
     {
-        Settings::set('uptime.url', $this->url); // [tl! add]
+        Settings::set('uptime.url', $this->url); // [tl! highlight]
 
         $this->checking = true;
 

@@ -162,7 +162,7 @@ Content between a component's tags is refused with a `ComponentSlotNotSupportedE
 <native:task-row> {{-- [tl! remove:start] --}}
     <native:text>Water the plants</native:text>
 </native:task-row> {{-- [tl! remove:end] --}}
-<native:task-row title="Water the plants" /> {{-- [tl! add] --}}
+<native:task-row title="Water the plants" /> {{-- [tl! highlight] --}}
 ```
 @endverbatim
 

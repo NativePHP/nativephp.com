@@ -40,7 +40,7 @@ The command swaps the `Native\Desktop` prefix for `SuperNative\Desktop`, and not
 
 ```php
 use Native\Desktop\Events\Windows\WindowClosed; // [tl! remove]
-use SuperNative\Desktop\Window\Events\WindowClosed; // [tl! add]
+use SuperNative\Desktop\Window\Events\WindowClosed; // [tl! highlight]
 ```
 
 | v2 (`Native\Desktop\`) | v3 (`SuperNative\Desktop\`) |
@@ -101,7 +101,7 @@ An exception a screen throws shows the [error screen](../getting-started/develop
 
 ```php
 class NativeAppServiceProvider implements ProvidesPhpIni // [tl! remove]
-class NativeAppServiceProvider // [tl! add]
+class NativeAppServiceProvider // [tl! highlight]
 ```
 
 `phpIni()` is read when your app is built, so a change needs a new `native:run`.
@@ -156,9 +156,9 @@ In v2, `Dialog::new()->open()` and `Alert::new()->show()` waited for the user an
 
 ```php
 $path = Dialog::new()->title('Pick a report')->open(); // [tl! remove]
-Dialog::pickFiles() // [tl! add:start]
+Dialog::pickFiles() // [tl! highlight:start]
     ->title('Pick a report')
-    ->pathsSelected(fn (PathsSelected $event) => $this->import($event->path())); // [tl! add:end]
+    ->pathsSelected(fn (PathsSelected $event) => $this->import($event->path())); // [tl! highlight:end]
 ```
 
 Every call site of a v2 dialog changes. See [Dialogs and Alerts](../desktop-features/dialogs-and-alerts).
@@ -219,7 +219,7 @@ Every call site of a v2 dialog changes. See [Dialogs and Alerts](../desktop-feat
 
 ```php
 Menu::create(Menu::app(), Menu::make(Menu::link('/help', 'Help'))); // [tl! remove]
-AppShell::menu(Menu::make(Menu::app(), Menu::make(Menu::link('Help', '/help')))); // [tl! add]
+AppShell::menu(Menu::make(Menu::app(), Menu::make(Menu::link('Help', '/help')))); // [tl! highlight]
 ```
 
 See [Menus](../desktop-features/menus).
@@ -248,7 +248,7 @@ The old method names throw, and the message names the new one:
 
 ```php
 Notification::title('Done')->reference($id)->addAction('Open')->event(OpenReport::class)->show(); // [tl! remove]
-Notification::title('Done')->id($id)->action('Open')->clicked(OpenReport::class); // [tl! add]
+Notification::title('Done')->id($id)->action('Open')->clicked(OpenReport::class); // [tl! highlight]
 ```
 
 - `hasReply($placeholder)` is `reply(placeholder: $placeholder)`, and `Notification::new()` is gone.

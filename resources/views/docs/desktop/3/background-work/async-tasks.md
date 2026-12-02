@@ -55,7 +55,7 @@ The work runs in another PHP, which cannot see your screen. So the closure must 
 ```php
 $month = $this->month;
 
-AsyncTask::dispatch(static fn () => Report::forMonth($month));   // runs [tl! add]
+AsyncTask::dispatch(static fn () => Report::forMonth($month));   // runs [tl! highlight]
 AsyncTask::dispatch(fn () => Report::forMonth($month));          // throws [tl! remove]
 ```
 
