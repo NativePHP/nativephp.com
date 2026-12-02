@@ -96,73 +96,32 @@ class they are bound to your screen.
 
 ### The work runs on a copy
 
-Your screen can't leave the runtime it lives in, so in the work `$this` is a copy of it. When the work assigns a
-property, it changes the copy, and the copy is gone once the task is done:
+Your screen can't leave the runtime it lives in, so in the work `$this` is a copy of it. An assignment in the work
+changes the copy, which is gone once the task is done. Return the value instead, and assign it in `finished()`:
 
 ```php
-// The work runs on a copy of the screen, so your screen never sees this total.
+// ❌ Changes the copy, so your screen never sees this total
 $this->async(function () {
     $this->total = Order::sum('amount');
 });
-```
 
-Return the value from the work instead, and assign it in `finished()`, which runs on your screen:
-
-```php
+// ✅ Returns the total, and finished() assigns it on your screen
 $this->async(fn () => (int) Order::sum('amount'))
     ->finished(fn (int $total) => $this->total = $total);
 ```
 
-The same is true for the objects that your screen holds. When the work calls `$this->cart->add($product)`, it adds the
-product to a copy of the cart.
+The same goes for the objects that your screen holds: when the work calls `$this->cart->add($product)`, it adds the
+product to a copy of the cart. Only the work, and any closure inside it, runs on the copy. `finished()` and `failed()`
+run on your screen, and an `#[On]` method that hears an event from the task runs on the live screen.
 
-| Code | Where it runs | What `$this` is |
-| --- | --- | --- |
-| The work, and any closure inside it | In the background | A copy of your screen |
-| `finished()` and `failed()` | In the runtime of your screens | Your screen |
-| An `#[On]` method that hears an event from the task | In the runtime of your screens | The live screen |
-
-The copy doesn't follow your screen either. It is made when the task starts, at the end of the statement that
-dispatches it, and a later change to your screen doesn't reach the work:
-
-```php
-public function generateReport(): void
-{
-    $this->async(fn () => $this->buildReport())
-        ->finished(fn (array $report) => $this->report = $report);
-
-    $this->month = 12;   // the task still builds the report of month 11
-}
-```
-
-If your user may pick another month while the task runs, you may return the month along with the result, and check it
-in `finished()`:
-
-```php
-$this->async(fn () => ['month' => $this->month, 'rows' => $this->buildReport()])
-    ->finished(function (array $result) {
-        if ($result['month'] !== $this->month) {
-            return;   // the user is looking at another month
-        }
-
-        $this->report = $result['rows'];
-    });
-```
-
-### What the copy has
-
-The copy has everything that your own classes keep on the screen:
-
-- every property, public, protected or private, with the value it has when the task starts. The properties of your
-  parent classes and your traits are included;
-- the route params, the navigation data and the query, so `param()`, `data()` and `query()` work;
-- every method. A `#[Computed]` property is computed again on the copy.
-
-A model that your screen holds in a property travels as it is, with the changes that are not saved yet. Only a model
-that the closure captures in a variable is loaded again.
+The copy is made when the task starts, at the end of the statement that dispatches it, so a later change to your screen
+doesn't reach the work. The copy has every property of your screen, public, protected or private, with the value it has
+at that moment, those of your parent classes and traits included. `param()`, `data()` and `query()` work, and a
+`#[Computed]` property is computed again. A model in a property travels as it is, with its unsaved changes. Only a
+model that the closure captures in a variable is loaded again.
 
 A closure inside the work, such as one that you pass to `DB::transaction()` or to a collection, runs on the same copy.
-Two tasks never share one: each closure of [`AsyncTask::all()`](#grouping-tasks) has a copy of its own.
+Each closure of [`AsyncTask::all()`](#grouping-tasks) has a copy of its own.
 
 What NativePHP keeps on the screen stays behind: the other screens, the parent and the children of a nested component,
 the event listeners and the validation errors. The copy isn't constructed or mounted, so the constructor and `mount()`
