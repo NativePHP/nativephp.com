@@ -399,17 +399,16 @@ Each callback fires as its own task completes — there's no ordering guarantee 
 dispatched than the pool has slots for, the extras queue up and run as slots free up. This helps to limit
 overall memory consumption.
 
-If you need the results of several tasks together, you may [group them](#grouping-tasks) instead.
+By default, two tasks run at the same time. You may raise that to at most four with the `async.max_slots` option in
+`config/nativephp.php`, or the `NATIVEPHP_ASYNC_MAX_SLOTS` environment variable it reads. The change takes effect the
+next time you build your app.
 
 ## Grouping tasks
 
-Often a screen has nothing to show until several tasks are done. Instead of keeping count in each `finished()`
-callback, you may pass your closures to `AsyncTask::all()`. It runs each closure as a task of its own, side by side,
-and reports back once:
+When a screen needs the results of several tasks together, you may pass the closures to `AsyncTask::all()`. Each
+closure runs as a task of its own, and the group reports back once:
 
 ```php
-use App\Models\Order;
-use App\Models\User;
 use Native\Mobile\AsyncTask;
 use Native\Mobile\Exceptions\AsyncTaskException;
 
@@ -432,88 +431,48 @@ public function loadDashboard(): void
 }
 ```
 
-Just like `dispatch()`, `all()` returns straight away, and the tasks start at the end of the statement. When the group
-is done, your screen re-renders once, however many tasks it has.
+`all()` returns straight away, and its tasks start at the end of the statement. When the whole group is done, your
+screen re-renders once. `finished()` receives the results under the keys and in the order of your array, whichever task
+was done first, or as a plain list if your array has no keys. As with a single task, return
+[scalars and arrays](#handling-results).
 
-The `finished()` callback receives the results under the keys of your array and in the order of your array, whichever
-task was done first. If your array has no keys, you get a plain list. The results travel back as JSON, so the closures
-should return [scalars and arrays](#handling-results), like those of a single task.
-
-The callbacks of a group are [scoped to the screen](#callbacks-are-scoped-to-the-screen) that started it. A group has
+The callbacks are [scoped to the screen](#callbacks-are-scoped-to-the-screen) that started the group, and a group has
 no `shared()` method.
+
+`all()` only takes closures, and anything else throws an `InvalidArgumentException` before any task starts. To run a
+[task class](#task-classes) in a group, call its `handle()` method in a closure, such as
+`static fn () => app(BuildReport::class)->handle($month)`.
 
 <aside>
 
-Write each closure on a line of its own. Laravel looks up the code of a closure by its line, so when two closures of
-the same shape share a line, both tasks run the first one. A test doesn't show this, since `AsyncTask::fake()` runs your
-closures as they are written.
+Write each closure on a line of its own. Laravel finds the code of a closure by its line, so when two closures of the
+same shape share a line, both tasks run the first one. `AsyncTask::fake()` runs your closures as they are written, so
+a test doesn't show this.
 
 </aside>
 
-### Task classes in a group
+### Failures and timeouts
 
-Every value you pass to `all()` must be a closure, and anything else throws an `InvalidArgumentException` before any
-task starts. To run a [task class](#task-classes) as part of a group, you may call its `handle()` method in a closure:
+The first task that fails settles the group: `failed()` is called once with its `AsyncTaskException`, and `finished()`
+is not called. Tasks that have not started by then never run. A task that is already running can't be stopped, so it
+runs to its end and its result is dropped. A change it writes may still be saved after `failed()` was called. Without
+a `failed()` callback, the failure only leaves a line in the debug log, while `APP_DEBUG` is on.
 
-```php
-use App\Async\BuildReport;
-use App\Models\Order;
-use Native\Mobile\AsyncTask;
-
-public function loadMonth(): void
-{
-    $month = $this->month;
-
-    AsyncTask::all([
-        'report' => static fn () => app(BuildReport::class)->handle($month),
-        'unpaid' => static fn () => Order::where('paid', false)->count(),
-    ])->finished(function (array $results) {
-        $this->report = $results['report'];
-        $this->unpaid = $results['unpaid'];
-    });
-}
-```
-
-### When a task fails
-
-The first task that fails settles the group. Your `failed()` callback is called once, with the `AsyncTaskException`
-of that task, and `finished()` is not called.
-
-The tasks that have not started by then never run. A task that is already running can't be stopped, so it runs to its
-end and its result is dropped. Keep this in mind when your tasks write something: a change may still be saved after
-`failed()` was called.
-
-If the group has no `failed()` callback, its failure only leaves a line in the debug log, while `APP_DEBUG` is on.
-
-### Timeouts
-
-Each task of a group may take 60 seconds. You may choose another deadline with the `timeout()` method, or pass `0` for
-no deadline at all:
+Each task may take 60 seconds. You may set another deadline in seconds with `timeout()`, or `0` for none. A task that
+passes its deadline fails the group, and the time it waits for a free slot counts toward it:
 
 ```php
-AsyncTask::all([
-    'stats' => static fn () => Http::get('https://api.example.com/stats')->json(),
-    'news' => static fn () => Http::get('https://api.example.com/news')->json(),
-])
+AsyncTask::all($requests)
     ->timeout(10)
-    ->finished(function (array $results) {
-        $this->stats = $results['stats'];
-        $this->news = $results['news'];
-    })
     ->failed(function (AsyncTaskException $e) {
         $this->error = $e->getMessage();   // The async task did not complete within 10 seconds.
     });
 ```
 
-A task that passes its deadline fails the group. The deadline counts from the start of the group, so the time that a
-task waits for its turn is part of it. By default, two tasks run at the same time. You may raise that to at most four
-with the `async.max_slots` option in `config/nativephp.php`, or the `NATIVEPHP_ASYNC_MAX_SLOTS` environment variable
-it reads. The change takes effect the next time you build your app.
-
 ### Waiting for the results
 
-Sometimes a handler needs the results before it can go on. The `wait()` method starts the group, holds your handler
-until every task is done, and gives you the results under their keys:
+When a handler can't go on without the results, you may call `wait()`. It starts the group, holds your handler until
+every task is done, and returns the results under their keys:
 
 ```php
 public function refresh(): void
@@ -527,53 +486,33 @@ public function refresh(): void
 }
 ```
 
-While your handler waits, your screen waits with it. It doesn't render, so a spinner that you switch on right before
-`wait()` never shows. Taps and other events are kept and handled once your handler returns, and polls wait too. So
-`wait()` is for short work that is done sooner side by side than one piece after another. For anything longer, you
-should let `finished()` take the results.
-
-You may also start the group first, do some other work in your handler, and collect the results after that:
-
-```php
-$group = AsyncTask::all([
-    'users' => static fn () => User::count(),
-    'unpaid' => static fn () => Order::where('paid', false)->count(),
-]);
-
-$group->start();
-
-$this->totals = Totals::load();
-
-$counts = $group->wait();
-```
+While your handler waits, your screen doesn't render, so a spinner that you switch on right before `wait()` never
+shows. Taps, other events and polls wait until your handler returns. Keep `wait()` for short work that is done sooner
+side by side than one piece after another, and let `finished()` take the results of anything longer. You may also
+`start()` the group first, do other work in your handler, and call `wait()` after that.
 
 When a task fails or passes its deadline, `wait()` throws its `AsyncTaskException`:
 
 ```php
 try {
-    $this->news = AsyncTask::all([
-        'local' => static fn () => Http::get('https://api.example.com/news/local')->json(),
-        'world' => static fn () => Http::get('https://api.example.com/news/world')->json(),
-    ])->timeout(5)->wait();
+    $this->news = AsyncTask::all($requests)->timeout(5)->wait();
 } catch (AsyncTaskException $e) {
     $this->error = $e->getMessage();
 }
 ```
 
 If the group has a `failed()` callback, that is called instead and `wait()` returns `null`. A `finished()` callback
-runs before `wait()` returns. With a timeout of `0`, `wait()` has no deadline either, so a task that never ends holds
-your screen for good.
+runs before `wait()` returns. With `timeout(0)`, a task that never ends holds your screen for good.
 
-You may only wait in a native screen, such as in a handler, in `mount()`, in a `#[Poll]` method or in an `#[On]` method.
-In a job, in the work of another task and in a web view, `wait()` starts no task and fails with the reason.
-
-A single `dispatch()` has no `wait()` method. To wait for one task, you may pass `all()` a single closure.
+You may only wait in a native screen, such as in a handler, in `mount()`, or in a `#[Poll]` or `#[On]` method. In a
+job, in the work of another task and in a web view, `wait()` starts no task and fails with the reason. A single
+`dispatch()` has no `wait()` method, so to wait for one task, pass `all()` a single closure.
 
 <aside>
 
-A hot reload during a wait, or the app closing, makes `wait()` throw an `AsyncTaskWaitStoppedException`. It ends your
-handler without an error screen and without a report. It extends `AsyncTaskException`, so a `catch` for that catches it
-too. Rethrow it there if you would like your handler to end quietly.
+A hot reload or the app closing during a wait makes `wait()` throw an `AsyncTaskWaitStoppedException`, which ends your
+handler without an error screen or a report. It extends `AsyncTaskException`, so a `catch` for that catches it too:
+rethrow it there to let your handler end quietly.
 
 </aside>
 
@@ -644,30 +583,9 @@ in your test too.
 An object that the work captures in a variable is the one of your test, though, while your app would give the work a
 copy of it. So your test should look at what the work returns.
 
-A [group](#grouping-tasks) runs its tasks inline too, in the order of your array, and each of them is recorded as a
-dispatch. `wait()` gives you the results at once:
-
-```php
-use App\Models\User;
-use App\NativeComponents\Dashboard;
-use Native\Mobile\AsyncTask;
-use Native\Mobile\Testing\Native;
-
-it('counts the users and the unpaid orders', function () {
-    $fake = AsyncTask::fake();
-
-    User::factory()->count(3)->create();
-
-    Native::test(Dashboard::class)
-        ->tap('Refresh')
-        ->assertSee('3 users, 0 unpaid orders');
-
-    $fake->assertDispatchedTimes(2);
-});
-```
-
-Under the fake, every task of a group runs, also the ones after a task that failed. Without the fake no task runs in a
-test, so `wait()` fails there with a message that tells you to call `AsyncTask::fake()`.
+A [group](#grouping-tasks) runs its tasks inline too, in the order of your array, each recorded as a dispatch, and
+`wait()` returns the results at once. Every task runs, also the ones after a task that failed. Without the fake no task
+runs in a test, so `wait()` fails there with a message that tells you to call `AsyncTask::fake()`.
 
 ## How It Works
 
