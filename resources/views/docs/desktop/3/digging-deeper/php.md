@@ -74,7 +74,7 @@ Your settings come after the app's own, so yours win. Every PHP of your app star
 A key is the name of a setting. A value is a string, a number or a bool, and `true` becomes `1`. PHP reads most values the way it reads them in a `php.ini`, so a few characters mean something there: `;` starts a comment, and `&`, `|` and `^` are operators. Put such a value in quotes of its own:
 
 ```php
-'user_agent' => '"Invoicer (Mac; v2)"',
+'user_agent' => '"Invoicer (Mac; build 42)"',
 ```
 
 `native:run` reads every setting back before it writes it. For a value PHP would cut short or lose, such as one with a `=` or a `(` in it, it stops, names the setting and shows you how to write it. A value with an operator in it passes and arrives changed, so quote that one yourself.

@@ -119,7 +119,7 @@ See [Broadcasting](broadcasting).
 
 ## Async tasks
 
-Async tasks have a class on each platform for now. A phone runs `Native\Mobile\AsyncTask`, and a desktop runs `SupaNative\Core\AsyncTask`. Neither runs on the other platform, so code that runs on both picks the class by platform:
+Async tasks have a class on each platform. A phone runs `Native\Mobile\AsyncTask`, and a desktop runs `SupaNative\Core\AsyncTask`. Neither runs on the other platform, so code that runs on both picks the class by platform:
 
 ```php
 use Native\Mobile\AsyncTask as MobileAsyncTask;
