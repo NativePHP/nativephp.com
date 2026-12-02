@@ -511,11 +511,9 @@ Available assertions: `assertDispatched()` (optionally with a filter closure), `
 `assertDispatchedTimes()`, and `assertShared('alias')`.
 
 The work passes the same checks as in your app before it runs, so a closure that captures an open file is refused in
-your test as well. Work that uses `$this` runs on a copy of your screen, so an assignment to `$this` in the work is lost
-in your test too.
-
-An object that the work captures in a variable is the one of your test, though, while your app would give the work a
-copy of it. So your test should look at what the work returns.
+your test as well. Work that uses `$this` runs on a copy of your screen here too, so an assignment to `$this` in the
+work is lost. An object that the work captures in a variable is the one of your test, though, where your app would
+send a copy, so your test should look at what the work returns.
 
 A [group](#grouping-tasks) runs its tasks inline too, in the order of your array, each recorded as a dispatch, and
 `wait()` returns the results at once. Every task runs, also the ones after a task that failed. Without the fake no task
