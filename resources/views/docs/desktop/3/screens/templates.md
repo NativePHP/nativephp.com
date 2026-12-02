@@ -54,7 +54,7 @@ Every element tag starts with `native:`. In a screen's view you may leave the pr
 
 The short form only applies to views a screen renders, so a `<button>` in a web page stays HTML. A [nested component](nested-components) always needs the prefix: write `<native:invoice-row>`, never `<invoice-row>`.
 
-A tag that looks like an element, such as one with a hyphen in its name, but that no element or component claims is reported. With `app.debug` on, the view fails to compile and the error screen names the tag. With it off, the tag is logged and the screen renders without it.
+A tag that looks like an element, such as one with a hyphen in its name, but that no element claims is reported. With `app.debug` on, the view fails to compile and the error screen names the tag. With it off, the tag is logged and the screen renders without it.
 
 ## Attributes
 
