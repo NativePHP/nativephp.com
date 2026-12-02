@@ -119,6 +119,35 @@ public function loadMore(): void
 
 With `:auto-scroll-to="$index"` the list scrolls to the row at that index, once each time the index is another one.
 
+### Placeholders for rows far away
+
+A long list may send a `list-placeholder` in place of each row that is far from the view, with the key of the real row. The placeholder is as tall as the row was when the list drew it, so nothing moves. The list measures its rows while it has `on-visible-range`, which also tells your screen which rows are near:
+
+@verbatim
+```blade
+<native:list class="flex-1" on-visible-range="showRange">
+    @foreach ($messages as $index => $message)
+        @if ($index >= $first - 20 && $index <= $last + 20)
+            <native:list-item native:key="{{ $message->id }}" headline="{{ $message->subject }}" />
+        @else
+            <native:list-placeholder native:key="{{ $message->id }}" />
+        @endif
+    @endforeach
+</native:list>
+```
+@endverbatim
+
+```php
+public int $first = 0;
+
+public int $last = 30;
+
+public function showRange(int $first, int $last): void
+{
+    [$this->first, $this->last] = [$first, $last];
+}
+```
+
 ## Which element to use
 
 | Element | Use it for |
@@ -129,6 +158,20 @@ With `:auto-scroll-to="$index"` the list scrolls to the row at that index, once 
 | `virtual-list` | Any number of rows, of which you send the ones near the view alone |
 
 A [scroll view](layout#scroll-view) draws every child, so keep it for a page of content.
+
+## Lazy stacks
+
+A lazy stack is a scrolling column that builds the rows in view and near it. It has no lines, actions or events of its own. With a key on each row, a row that is added above the view moves nothing the user looks at, which suits a feed of events. `content-padding` pads the content inside the area that scrolls:
+
+@verbatim
+```blade
+<native:lazy-stack class="w-full flex-1 gap-2" content-padding="16">
+    @foreach ($events as $event)
+        <native:list-item native:key="{{ $event->id }}" headline="{{ $event->title }}" />
+    @endforeach
+</native:lazy-stack>
+```
+@endverbatim
 
 ## Grids
 
