@@ -157,21 +157,24 @@ A child that runs an endless loop never exits, so call `wait()` in the loop, onc
 ```php
 use SuperNative\Core\AsyncTask;
 
-while (true) {
-    $tasks = [];
+public function handle(): void
+{
+    while (true) {
+        $tasks = [];
 
-    foreach ($this->nextBatch() as $file) {
-        $tasks[$file] = static fn () => Import::rows($file);
+        foreach ($this->nextBatch() as $file) {
+            $tasks[$file] = static fn () => Import::rows($file);
+        }
+
+        $import = AsyncTask::all($tasks)
+            ->finished(fn (array $rows) => $this->info(array_sum($rows).' rows imported.'));
+
+        $import->start();
+
+        $this->pruneOldImports();
+
+        $import->wait(); // [tl! focus]
     }
-
-    $import = AsyncTask::all($tasks)
-        ->finished(fn (array $rows) => $this->info(array_sum($rows).' rows imported.'));
-
-    $import->start();
-
-    $this->pruneOldImports();
-
-    $import->wait();
 }
 ```
 

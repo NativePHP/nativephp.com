@@ -52,8 +52,8 @@ The work runs in another PHP, which cannot see your screen. So the closure must 
 ```php
 $month = $this->month;
 
-AsyncTask::dispatch(static fn () => Report::forMonth($month));   // runs
-AsyncTask::dispatch(fn () => Report::forMonth($month));          // throws
+AsyncTask::dispatch(static fn () => Report::forMonth($month));   // runs [tl! add]
+AsyncTask::dispatch(fn () => Report::forMonth($month));          // throws [tl! remove]
 ```
 
 A closure written in a method without `static` throws an `InvalidArgumentException` at the dispatch, in your handler, even when it never uses `$this`.

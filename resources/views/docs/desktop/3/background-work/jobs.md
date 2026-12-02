@@ -101,7 +101,7 @@ class SyncProjects implements ShouldQueue
     {
         $count = $this->account->syncProjects();
 
-        ProjectsSynced::dispatch($count);
+        ProjectsSynced::dispatch($count); // [tl! focus]
     }
 }
 ```
