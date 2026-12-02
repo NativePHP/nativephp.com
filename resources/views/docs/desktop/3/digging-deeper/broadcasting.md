@@ -100,7 +100,7 @@ class RunImport implements ShouldQueue
     {
         $rows = $this->import->run();
 
-        ImportFinished::dispatch($this->import, $rows);
+        ImportFinished::dispatch($this->import, $rows); // [tl! focus]
     }
 }
 ```

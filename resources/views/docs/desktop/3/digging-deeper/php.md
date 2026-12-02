@@ -99,15 +99,20 @@ Each job worker has a `memory_limit` of its own, set in the `queue_workers` entr
 
 ## HTTPS certificates
 
-PHP needs a bundle of certificate authorities to check the certificate of every HTTPS server it talks to. Your app carries one, and its PHP uses it for `curl.cainfo` and `openssl.cafile`. To use another bundle, set both in `phpIni()`:
+PHP needs a bundle of certificate authorities to check the certificate of every HTTPS server it talks to. Your app carries one, and its PHP uses it for `curl.cainfo` and `openssl.cafile`. To use another bundle, set both in the `phpIni()` method of `app/Providers/NativeAppServiceProvider.php`:
 
 ```php
-public function phpIni(): array
+namespace App\Providers;
+
+class NativeAppServiceProvider
 {
-    return [
-        'curl.cainfo' => '/etc/ssl/cert.pem',
-        'openssl.cafile' => '/etc/ssl/cert.pem',
-    ];
+    public function phpIni(): array
+    {
+        return [
+            'curl.cainfo' => '/etc/ssl/cert.pem', // [tl! focus:start]
+            'openssl.cafile' => '/etc/ssl/cert.pem', // [tl! focus:end]
+        ];
+    }
 }
 ```
 
