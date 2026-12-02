@@ -43,9 +43,9 @@ use [Queues](queues) instead.
 
 ## The work closure
 
-The work runs in a **different PHP runtime** of your app, on a thread of its own and with its own memory. Your closure
-is sent there along with everything it needs, and all of that arrives as a **copy**. Once the work is done, its result
-comes back to the runtime of your screens, where `finished()` and `failed()` run.
+The work runs in a **different PHP runtime** of your app, on a thread of its own with its own memory. Your closure and
+everything it needs arrive there as a **copy**, and the result comes back to the runtime of your screens, where
+`finished()` and `failed()` run.
 
 ### Passing data to the work
 
@@ -58,13 +58,12 @@ AsyncTask::dispatch(fn () => Report::build($month));
 ```
 
 Arrays, enums, dates and collections arrive as they were. A captured model or Eloquent collection is loaded from the
-database again when the work starts, so you should save your changes before you dispatch the task. A model that was
-never saved can't be found then, and the task fails with a `ModelNotFoundException`.
+database again when the work starts, so save your changes before you dispatch the task. A model that was never saved
+can't be found then, and the task fails with a `ModelNotFoundException`.
 
 ### Using `$this`
 
-The work may also use `$this`, to read the properties of your screen and to call its methods, the protected and private
-ones included:
+The work may also read the properties of your screen and call its methods, the protected and private ones included:
 
 ```php
 use Native\Mobile\Edge\NativeComponent;
@@ -88,82 +87,41 @@ class ReportScreen extends NativeComponent
 }
 ```
 
-In a screen, `$this->async()` is a shorter way to write `AsyncTask::dispatch()`. Both of them accept a method as well,
-such as `$this->async($this->buildReport(...))`.
+In a screen, `$this->async()` is short for `AsyncTask::dispatch()`. Both also accept a method, such as
+`$this->async($this->buildReport(...))`.
 
-You may use `$this` in a [nested component](../the-basics/nested-components), a service or an action class too. The
-work then takes a copy of that object along. The callbacks that you write in a nested component still run on that
-component, and in any other class they are bound to your screen.
+You may use `$this` in a [nested component](../the-basics/nested-components), a service or an action class too, and the
+work takes a copy of that object along. Callbacks written in a nested component run on that component, and in any other
+class they are bound to your screen.
 
 ### The work runs on a copy
 
-Your screen can't leave the runtime it lives in, so in the work `$this` is a copy of it. When the work assigns a
-property, it changes the copy, and the copy is gone once the task is done:
+Your screen can't leave the runtime it lives in, so in the work `$this` is a copy of it. An assignment in the work
+changes the copy, which is gone once the task is done. Return the value instead, and assign it in `finished()`:
 
 ```php
-// The work runs on a copy of the screen, so your screen never sees this total.
+// ❌ Changes the copy, so your screen never sees this total
 $this->async(function () {
     $this->total = Order::sum('amount');
 });
-```
 
-Return the value from the work instead, and assign it in `finished()`, which runs on your screen:
-
-```php
+// ✅ Returns the total, and finished() assigns it on your screen
 $this->async(fn () => (int) Order::sum('amount'))
     ->finished(fn (int $total) => $this->total = $total);
 ```
 
-The same is true for the objects that your screen holds. When the work calls `$this->cart->add($product)`, it adds the
-product to a copy of the cart.
+The same goes for the objects that your screen holds: when the work calls `$this->cart->add($product)`, it adds the
+product to a copy of the cart. Only the work, and any closure inside it, runs on the copy. `finished()` and `failed()`
+run on your screen, and an `#[On]` method that hears an event from the task runs on the live screen.
 
-| Code | Where it runs | What `$this` is |
-| --- | --- | --- |
-| The work, and any closure inside it | In the background | A copy of your screen |
-| `finished()` and `failed()` | In the runtime of your screens | Your screen |
-| An `#[On]` method that hears an event from the task | In the runtime of your screens | The live screen |
-
-The copy doesn't follow your screen either. It is made when the task starts, at the end of the statement that
-dispatches it, and a later change to your screen doesn't reach the work:
-
-```php
-public function generateReport(): void
-{
-    $this->async(fn () => $this->buildReport())
-        ->finished(fn (array $report) => $this->report = $report);
-
-    $this->month = 12;   // the task still builds the report of month 11
-}
-```
-
-If your user may pick another month while the task runs, you may return the month along with the result, and check it
-in `finished()`:
-
-```php
-$this->async(fn () => ['month' => $this->month, 'rows' => $this->buildReport()])
-    ->finished(function (array $result) {
-        if ($result['month'] !== $this->month) {
-            return;   // the user is looking at another month
-        }
-
-        $this->report = $result['rows'];
-    });
-```
-
-### What the copy has
-
-The copy has everything that your own classes keep on the screen:
-
-- every property, public, protected or private, with the value it has when the task starts. The properties of your
-  parent classes and your traits are included;
-- the route params, the navigation data and the query, so `param()`, `data()` and `query()` work;
-- every method. A `#[Computed]` property is computed again on the copy.
-
-A model that your screen holds in a property travels as it is, with the changes that are not saved yet. Only a model
-that the closure captures in a variable is loaded again.
+The copy is made when the task starts, at the end of the statement that dispatches it, so a later change to your screen
+doesn't reach the work. The copy has every property of your screen, public, protected or private, with the value it has
+at that moment, those of your parent classes and traits included. `param()`, `data()` and `query()` work, and a
+`#[Computed]` property is computed again. A model in a property travels as it is, with its unsaved changes. Only a
+model that the closure captures in a variable is loaded again.
 
 A closure inside the work, such as one that you pass to `DB::transaction()` or to a collection, runs on the same copy.
-Two tasks never share one: each closure of [`AsyncTask::all()`](#grouping-tasks) has a copy of its own.
+Each closure of [`AsyncTask::all()`](#grouping-tasks) has a copy of its own.
 
 What NativePHP keeps on the screen stays behind: the other screens, the parent and the children of a nested component,
 the event listeners and the validation errors. The copy isn't constructed or mounted, so the constructor and `mount()`
@@ -171,32 +129,23 @@ don't run for it.
 
 ### What the copy can't do
 
-The copy isn't on the screen, so nothing it does is rendered. The methods that would have to reach a screen throw a
-`LogicException` in the work, which fails the task: `navigate()`, `replace()`, `back()`, `exitToWeb()`, `dispatch()`,
-`emit()`, `setNavBar()` and `setTabBar()`. You may call them in `finished()`:
+Nothing the copy does is rendered. The methods that need a screen throw a `LogicException` in the work, which fails
+the task: `navigate()`, `replace()`, `back()`, `exitToWeb()`, `dispatch()`, `emit()`, `setNavBar()` and
+`setTabBar()`. Call them in `finished()` instead:
 
 ```php
 $this->async(fn () => $this->placeOrder())
     ->finished(fn (int $orderId) => $this->navigate("/orders/{$orderId}"));
 ```
 
-A URL outside your app takes no screen, so `navigate('https://nativephp.com')` still opens the browser.
+A URL outside your app takes no screen, so `navigate('https://nativephp.com')` in the work still opens the browser. To
+tell your screen something while the work runs, you may [send an event](#sending-events-while-a-task-runs).
 
-The `finished()` and `failed()` callbacks of a task stay in the runtime that dispatches it. So if the work calls
-`$this->async()` itself, the callbacks of that task never run. To run one task after another, start the next one in
-`finished()`:
+The callbacks of a task stay in the runtime that dispatches it, so when the work calls `$this->async()` itself, the
+callbacks of that task never run. To run one task after another, start the next one in `finished()`.
 
-```php
-$this->async(fn () => $this->downloadInvoices())
-    ->finished(function (array $paths) {
-        $this->async(fn () => $this->mergeInvoices($paths))
-            ->finished(fn (string $path) => $this->invoicePath = $path);
-    });
-```
-
-When `validate()` fails in the work, the task fails with a `ValidationException` and your screen shows no errors. You
-should validate before you dispatch the task. To tell your screen something while the work still runs, you may
-[send an event](#sending-events-while-a-task-runs).
+When `validate()` fails in the work, the task fails with a `ValidationException` and your screen shows no errors, so
+validate before you dispatch the task.
 
 ### What can't be sent
 
@@ -208,23 +157,16 @@ captured variable or, if the work uses `$this`, in a property of your screen:
 - a closure in a property with the type `Closure`;
 - Laravel's container, or a service that holds it.
 
-The `failed()` callback receives the reason right away. For a screen that keeps an open file, for example:
+The `failed()` callback receives the reason right away, and without one the reason only shows in the log. If you call
+`start()` yourself at the end of the chain, it throws the reason as an `InvalidArgumentException` in your handler.
 
-```text
-The async work could not be serialized: $this holds a resource, such as an open file or a connection. Work
-that uses $this takes the whole object along. Copy what it needs into variables first.
-```
-
-Without a `failed()` callback, the reason only shows in the log. If you call `start()` yourself at the end of the chain,
-it throws the reason as an `InvalidArgumentException` in your handler.
-
-Often the best answer is to capture what the work needs, and to open the file or resolve the service in the work:
+Capture what the work needs instead, and open the file or resolve the service in the work:
 
 ```php
-// This screen keeps a service that holds Laravel's container, so a copy of the screen can't be sent.
+// ❌ The screen keeps a service that holds Laravel's container, so its copy can't be sent
 $this->async(fn () => $this->reports->forMonth($this->month));
 
-// This only takes the month along, and resolves the service in the work.
+// ✅ Only the month travels, and the service is resolved in the work
 $month = $this->month;
 
 $this->async(fn () => app(ReportService::class)->forMonth($month));
@@ -233,18 +175,10 @@ $this->async(fn () => app(ReportService::class)->forMonth($month));
 ### Static closures
 
 A closure that doesn't mention `$this` leaves your screen behind. You may also declare it `static`, so it has no `$this`
-to begin with and can only use the variables you give it:
-
-```php
-$month = $this->month;
-
-AsyncTask::dispatch(static fn () => Report::build($month));
-```
-
-This is a good choice when the work needs a few values. Nothing of your screen travels, so a long list in one of its
-properties costs nothing, and there is no copy to assign to by mistake. If `$this` slips in anyway, the task fails with
-"Using $this when not in object context". When the work needs several properties or calls the methods of your screen,
-using `$this` keeps your code simpler.
+to begin with and can only use the variables you give it. This is a good choice when the work needs a few values:
+nothing of your screen travels, so a long list in one of its properties costs nothing, and there is no copy to assign
+to by mistake. If `$this` slips in anyway, the task fails with "Using $this when not in object context". When the work
+needs several properties or calls the methods of your screen, using `$this` keeps your code simpler.
 
 ## Handling results
 
@@ -399,17 +333,16 @@ Each callback fires as its own task completes — there's no ordering guarantee 
 dispatched than the pool has slots for, the extras queue up and run as slots free up. This helps to limit
 overall memory consumption.
 
-If you need the results of several tasks together, you may [group them](#grouping-tasks) instead.
+By default, two tasks run at the same time. You may raise that to at most four with the `async.max_slots` option in
+`config/nativephp.php`, or the `NATIVEPHP_ASYNC_MAX_SLOTS` environment variable it reads. The change takes effect the
+next time you build your app.
 
 ## Grouping tasks
 
-Often a screen has nothing to show until several tasks are done. Instead of keeping count in each `finished()`
-callback, you may pass your closures to `AsyncTask::all()`. It runs each closure as a task of its own, side by side,
-and reports back once:
+When a screen needs the results of several tasks together, you may pass the closures to `AsyncTask::all()`. Each
+closure runs as a task of its own, and the group reports back once:
 
 ```php
-use App\Models\Order;
-use App\Models\User;
 use Native\Mobile\AsyncTask;
 use Native\Mobile\Exceptions\AsyncTaskException;
 
@@ -432,88 +365,48 @@ public function loadDashboard(): void
 }
 ```
 
-Just like `dispatch()`, `all()` returns straight away, and the tasks start at the end of the statement. When the group
-is done, your screen re-renders once, however many tasks it has.
+`all()` returns straight away, and its tasks start at the end of the statement. When the whole group is done, your
+screen re-renders once. `finished()` receives the results under the keys and in the order of your array, whichever task
+was done first, or as a plain list if your array has no keys. As with a single task, return
+[scalars and arrays](#handling-results).
 
-The `finished()` callback receives the results under the keys of your array and in the order of your array, whichever
-task was done first. If your array has no keys, you get a plain list. The results travel back as JSON, so the closures
-should return [scalars and arrays](#handling-results), like those of a single task.
-
-The callbacks of a group are [scoped to the screen](#callbacks-are-scoped-to-the-screen) that started it. A group has
+The callbacks are [scoped to the screen](#callbacks-are-scoped-to-the-screen) that started the group, and a group has
 no `shared()` method.
+
+`all()` only takes closures, and anything else throws an `InvalidArgumentException` before any task starts. To run a
+[task class](#task-classes) in a group, call its `handle()` method in a closure, such as
+`static fn () => app(BuildReport::class)->handle($month)`.
 
 <aside>
 
-Write each closure on a line of its own. Laravel looks up the code of a closure by its line, so when two closures of
-the same shape share a line, both tasks run the first one. A test doesn't show this, since `AsyncTask::fake()` runs your
-closures as they are written.
+Write each closure on a line of its own. Laravel finds the code of a closure by its line, so when two closures of the
+same shape share a line, both tasks run the first one. `AsyncTask::fake()` runs your closures as they are written, so
+a test doesn't show this.
 
 </aside>
 
-### Task classes in a group
+### Failures and timeouts
 
-Every value you pass to `all()` must be a closure, and anything else throws an `InvalidArgumentException` before any
-task starts. To run a [task class](#task-classes) as part of a group, you may call its `handle()` method in a closure:
+The first task that fails settles the group: `failed()` is called once with its `AsyncTaskException`, and `finished()`
+is not called. Tasks that have not started by then never run. A task that is already running can't be stopped, so it
+runs to its end and its result is dropped. A change it writes may still be saved after `failed()` was called. Without
+a `failed()` callback, the failure only leaves a line in the debug log, while `APP_DEBUG` is on.
 
-```php
-use App\Async\BuildReport;
-use App\Models\Order;
-use Native\Mobile\AsyncTask;
-
-public function loadMonth(): void
-{
-    $month = $this->month;
-
-    AsyncTask::all([
-        'report' => static fn () => app(BuildReport::class)->handle($month),
-        'unpaid' => static fn () => Order::where('paid', false)->count(),
-    ])->finished(function (array $results) {
-        $this->report = $results['report'];
-        $this->unpaid = $results['unpaid'];
-    });
-}
-```
-
-### When a task fails
-
-The first task that fails settles the group. Your `failed()` callback is called once, with the `AsyncTaskException`
-of that task, and `finished()` is not called.
-
-The tasks that have not started by then never run. A task that is already running can't be stopped, so it runs to its
-end and its result is dropped. Keep this in mind when your tasks write something: a change may still be saved after
-`failed()` was called.
-
-If the group has no `failed()` callback, its failure only leaves a line in the debug log, while `APP_DEBUG` is on.
-
-### Timeouts
-
-Each task of a group may take 60 seconds. You may choose another deadline with the `timeout()` method, or pass `0` for
-no deadline at all:
+Each task may take 60 seconds. You may set another deadline in seconds with `timeout()`, or `0` for none. A task that
+passes its deadline fails the group, and the time it waits for a free slot counts toward it:
 
 ```php
-AsyncTask::all([
-    'stats' => static fn () => Http::get('https://api.example.com/stats')->json(),
-    'news' => static fn () => Http::get('https://api.example.com/news')->json(),
-])
+AsyncTask::all($requests)
     ->timeout(10)
-    ->finished(function (array $results) {
-        $this->stats = $results['stats'];
-        $this->news = $results['news'];
-    })
     ->failed(function (AsyncTaskException $e) {
         $this->error = $e->getMessage();   // The async task did not complete within 10 seconds.
     });
 ```
 
-A task that passes its deadline fails the group. The deadline counts from the start of the group, so the time that a
-task waits for its turn is part of it. By default, two tasks run at the same time. You may raise that to at most four
-with the `async.max_slots` option in `config/nativephp.php`, or the `NATIVEPHP_ASYNC_MAX_SLOTS` environment variable
-it reads. The change takes effect the next time you build your app.
-
 ### Waiting for the results
 
-Sometimes a handler needs the results before it can go on. The `wait()` method starts the group, holds your handler
-until every task is done, and gives you the results under their keys:
+When a handler can't go on without the results, you may call `wait()`. It starts the group, holds your handler until
+every task is done, and returns the results under their keys:
 
 ```php
 public function refresh(): void
@@ -527,53 +420,33 @@ public function refresh(): void
 }
 ```
 
-While your handler waits, your screen waits with it. It doesn't render, so a spinner that you switch on right before
-`wait()` never shows. Taps and other events are kept and handled once your handler returns, and polls wait too. So
-`wait()` is for short work that is done sooner side by side than one piece after another. For anything longer, you
-should let `finished()` take the results.
-
-You may also start the group first, do some other work in your handler, and collect the results after that:
-
-```php
-$group = AsyncTask::all([
-    'users' => static fn () => User::count(),
-    'unpaid' => static fn () => Order::where('paid', false)->count(),
-]);
-
-$group->start();
-
-$this->totals = Totals::load();
-
-$counts = $group->wait();
-```
+While your handler waits, your screen doesn't render, so a spinner that you switch on right before `wait()` never
+shows. Taps, other events and polls wait until your handler returns. Keep `wait()` for short work that is done sooner
+side by side than one piece after another, and let `finished()` take the results of anything longer. You may also
+`start()` the group first, do other work in your handler, and call `wait()` after that.
 
 When a task fails or passes its deadline, `wait()` throws its `AsyncTaskException`:
 
 ```php
 try {
-    $this->news = AsyncTask::all([
-        'local' => static fn () => Http::get('https://api.example.com/news/local')->json(),
-        'world' => static fn () => Http::get('https://api.example.com/news/world')->json(),
-    ])->timeout(5)->wait();
+    $this->news = AsyncTask::all($requests)->timeout(5)->wait();
 } catch (AsyncTaskException $e) {
     $this->error = $e->getMessage();
 }
 ```
 
 If the group has a `failed()` callback, that is called instead and `wait()` returns `null`. A `finished()` callback
-runs before `wait()` returns. With a timeout of `0`, `wait()` has no deadline either, so a task that never ends holds
-your screen for good.
+runs before `wait()` returns. With `timeout(0)`, a task that never ends holds your screen for good.
 
-You may only wait in a native screen, such as in a handler, in `mount()`, in a `#[Poll]` method or in an `#[On]` method.
-In a job, in the work of another task and in a web view, `wait()` starts no task and fails with the reason.
-
-A single `dispatch()` has no `wait()` method. To wait for one task, you may pass `all()` a single closure.
+You may only wait in a native screen, such as in a handler, in `mount()`, or in a `#[Poll]` or `#[On]` method. In a
+job, in the work of another task and in a web view, `wait()` starts no task and fails with the reason. A single
+`dispatch()` has no `wait()` method, so to wait for one task, pass `all()` a single closure.
 
 <aside>
 
-A hot reload during a wait, or the app closing, makes `wait()` throw an `AsyncTaskWaitStoppedException`. It ends your
-handler without an error screen and without a report. It extends `AsyncTaskException`, so a `catch` for that catches it
-too. Rethrow it there if you would like your handler to end quietly.
+A hot reload or the app closing during a wait makes `wait()` throw an `AsyncTaskWaitStoppedException`, which ends your
+handler without an error screen or a report. It extends `AsyncTaskException`, so a `catch` for that catches it too:
+rethrow it there to let your handler end quietly.
 
 </aside>
 
@@ -772,36 +645,13 @@ Available assertions: `assertDispatched()` (optionally with a filter closure), `
 `assertDispatchedTimes()`, and `assertShared('alias')`.
 
 The work passes the same checks as in your app before it runs, so a closure that captures an open file is refused in
-your test as well. Work that uses `$this` runs on a copy of your screen, so an assignment to `$this` in the work is lost
-in your test too.
+your test as well. Work that uses `$this` runs on a copy of your screen here too, so an assignment to `$this` in the
+work is lost. An object that the work captures in a variable is the one of your test, though, where your app would
+send a copy, so your test should look at what the work returns.
 
-An object that the work captures in a variable is the one of your test, though, while your app would give the work a
-copy of it. So your test should look at what the work returns.
-
-A [group](#grouping-tasks) runs its tasks inline too, in the order of your array, and each of them is recorded as a
-dispatch. `wait()` gives you the results at once:
-
-```php
-use App\Models\User;
-use App\NativeComponents\Dashboard;
-use Native\Mobile\AsyncTask;
-use Native\Mobile\Testing\Native;
-
-it('counts the users and the unpaid orders', function () {
-    $fake = AsyncTask::fake();
-
-    User::factory()->count(3)->create();
-
-    Native::test(Dashboard::class)
-        ->tap('Refresh')
-        ->assertSee('3 users, 0 unpaid orders');
-
-    $fake->assertDispatchedTimes(2);
-});
-```
-
-Under the fake, every task of a group runs, also the ones after a task that failed. Without the fake no task runs in a
-test, so `wait()` fails there with a message that tells you to call `AsyncTask::fake()`.
+A [group](#grouping-tasks) runs its tasks inline too, in the order of your array, each recorded as a dispatch, and
+`wait()` returns the results at once. Every task runs, also the ones after a task that failed. Without the fake no task
+runs in a test, so `wait()` fails there with a message that tells you to call `AsyncTask::fake()`.
 
 In a test, the [`Concurrency` facade](#laravels-concurrency-facade) uses the driver of your configuration. To test a
 screen that calls `Concurrency::run()`, you may choose the `async-task` driver in your `phpunit.xml` file:
