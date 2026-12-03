@@ -5,7 +5,7 @@ order: 5
 
 ## Introduction
 
-Your app's settings live in `config/native/desktop.php`. The package brings its own defaults, so you only need the file when you would like to change one. To publish it, run:
+A new app needs no configuration. The package brings its own defaults, and the installer writes your app's bundle identifier to `.env`. You only need `config/native/desktop.php` when you would like to change a default. To publish it, run:
 
 ```shell
 php artisan vendor:publish --tag=native-desktop-config
@@ -13,63 +13,118 @@ php artisan vendor:publish --tag=native-desktop-config
 
 You may read the values as you would any other config: `config('native.desktop.version')`.
 
-## The app
+## Your app's id and version
 
-| Option | Default | What it does |
-|---|---|---|
-| `app_id` | `env('NATIVEPHP_APP_ID')` | Your app's bundle identifier, such as `com.example.uptime`. `native:install` asks for it, and `native:run` does not build without it |
-| `version` | `env('NATIVEPHP_APP_VERSION', '1.0.0')` | The version macOS shows to your users. A build made by `native:run` adds `-dev` to it |
-| `version_code` | `env('NATIVEPHP_APP_VERSION_CODE', 1)` | The build number, a whole number that goes up with every release |
-| `provider` | `App\Providers\NativeAppServiceProvider` | The class whose `boot()` runs when your app starts. See [App Lifecycle](../the-basics/app-lifecycle) |
+Your app's id and version come from `.env`, so you set them there:
 
-## Screens and windows
+```php
+'app_id' => env('NATIVEPHP_APP_ID'),
+'version' => env('NATIVEPHP_APP_VERSION', '1.0.0'),
+'version_code' => env('NATIVEPHP_APP_VERSION_CODE', 1),
+```
 
-| Option | Default | What it does |
-|---|---|---|
-| `routes` | `base_path('routes/desktop.php')` | The file that declares your screens and windows. It is loaded for you |
-| `default_window` | `'/'` | The screen the main window shows for `Window::open()` without arguments, and when the Dock icon is clicked while no window is open |
-| `transition` | `'fade'` | How a window's content changes when it moves to another screen: `fade`, `slide_from_right`, `slide_from_left`, `slide_from_bottom`, `fade_from_bottom`, `scale_from_center`, `parallax_push` or `none` |
-| `window.width`, `window.height` | `null` | The size a window opens at, in points. `null` lets macOS decide |
-| `window.min_width`, `window.min_height` | `760`, `560` | The smallest size a window may be resized to, unless it declares its own |
+`app_id` is your bundle identifier, such as `com.example.uptime`: `native:install` asks for it, and `native:run` does not build without it. `version` is the version macOS shows to your users, and a build made by `native:run` adds `-dev` to it. `version_code` is the build number, a whole number that goes up with every release.
 
-A size you declare on a window in `routes/desktop.php` wins over these. See [Declaring Windows](../windows/declaring-windows).
+## Window size
+
+**When you need this:** your windows should open at a set size, or your screens need a different smallest size than 760 by 560 points.
+
+```php
+'window' => [
+    'width' => 1100,
+    'height' => 720,
+    'min_width' => 760,
+    'min_height' => 560,
+],
+```
+
+Sizes are in points. `width` and `height` are `null` by default, which lets macOS decide. A size you declare on a window in `routes/desktop.php` wins over these. See [Declaring Windows](../windows/declaring-windows).
+
+## Transitions
+
+**When you need this:** a window's content should slide, or change without an animation, when it moves to another screen.
+
+```php
+'transition' => 'slide_from_right',
+```
+
+The default is `fade`. The other values are `slide_from_right`, `slide_from_left`, `slide_from_bottom`, `fade_from_bottom`, `scale_from_center`, `parallax_push` and `none`. See [Navigation](../screens/navigation#transitions).
 
 ## The Dock
 
-The `dock` option decides when your app has an icon in the Dock: `always`, the default, `never` or `with-windows`. It is written into your app when it is built, so run `native:run` again after you change it. See [Dock](../desktop-features/dock#dock-modes).
+**When you need this:** your app lives in the menu bar and should have no Dock icon, or only one while a window is open.
+
+```php
+'dock' => 'never',
+```
+
+The values are `always`, the default, `never` and `with-windows`. The option is written into your app when it is built, so run `native:run` again after you change it. See [Dock](../desktop-features/dock#dock-modes).
 
 ## Links and files
 
-| Option | Default | What it does |
-|---|---|---|
-| `deeplink_scheme` | `env('NATIVEPHP_DEEPLINK_SCHEME')` | The URL scheme that opens your app, without `://`. With `uptime`, a link such as `uptime://sites/42` opens your app and fires `OpenedFromURL` |
-| `document_types` | `[]` | The files your app opens, as extensions (`'csv'` or `'.csv'`) or type identifiers (`'public.json'`). Each file opened fires `OpenFile` |
+**When you need this:** a link such as `uptime://sites/42`, or a file such as a `.csv`, should open your app.
 
-Both are written into your app when it is built. See [Files and Links](../desktop-features/files-and-links).
+```php
+'deeplink_scheme' => env('NATIVEPHP_DEEPLINK_SCHEME'),
+
+'document_types' => ['csv', 'public.json'],
+```
+
+Set the scheme in `.env` as `NATIVEPHP_DEEPLINK_SCHEME`, without `://`. With `uptime`, the link above opens your app and fires `OpenedFromURL`. A document type is an extension (`'csv'` or `'.csv'`) or a type identifier (`'public.json'`), and each file opened fires `OpenFile`. Both are written into your app when it is built. See [Files and Links](../desktop-features/files-and-links).
 
 ## Jobs
 
-No job worker runs by default, so a job you dispatch waits in the jobs table until you add one under `queue_workers`. [Jobs](../background-work/jobs#turning-workers-on) shows how, and every option.
+**When you need this:** your app dispatches jobs. No job worker runs by default, so a job you dispatch waits in the jobs table until you add one:
 
-## Settings
+```php
+'queue_workers' => [
+    'default' => [],
+],
+```
 
-`settings.max_row_bytes`, 1 MiB by default, is the size above which the [settings](../data/settings) under one top-level key are noted in `/tmp/nphp-stderr.log`. They are still saved.
+[Jobs](../background-work/jobs#turning-workers-on) shows how, and every option of a worker.
 
 ## Hot reload
 
-| Option | Default | What it does |
+**When you need this:** your app's code lives in a folder the watcher does not look at, or you would like to turn hot reload off.
+
+```php
+'hot_reload' => [
+    'enabled' => true,
+    'watch' => ['app', 'resources', 'routes', 'config'],
+],
+```
+
+Hot reload only ever runs in a build made by `native:run`. See [Development](../getting-started/development#hot-reload).
+
+## Reference
+
+| Option | Default | What it is |
 |---|---|---|
-| `hot_reload.enabled` | `true` | Set to `false` to turn hot reload off. It only ever runs in a build made by `native:run` |
+| `app_id` | `env('NATIVEPHP_APP_ID')` | Your app's bundle identifier |
+| `version` | `env('NATIVEPHP_APP_VERSION', '1.0.0')` | The version macOS shows to your users |
+| `version_code` | `env('NATIVEPHP_APP_VERSION_CODE', 1)` | The build number |
+| `provider` | `App\Providers\NativeAppServiceProvider` | The class whose `boot()` runs when your app starts. See [App Lifecycle](../the-basics/app-lifecycle) |
+| `routes` | `base_path('routes/desktop.php')` | The file that declares your screens and windows, loaded for you |
+| `default_window` | `'/'` | The screen of the main window, for `Window::open()` without arguments and for a Dock click while no window is open |
+| `transition` | `'fade'` | How a window's content changes when it moves to another screen |
+| `window.width`, `window.height` | `null` | The size a window opens at |
+| `window.min_width`, `window.min_height` | `760`, `560` | The smallest size of a window that declares none |
+| `dock` | `'always'` | When your app has a Dock icon |
+| `deeplink_scheme` | `env('NATIVEPHP_DEEPLINK_SCHEME')` | The URL scheme that opens your app |
+| `document_types` | `[]` | The files your app opens |
+| `queue_workers` | `[]` | Your job workers. None runs by default |
+| `settings.max_row_bytes` | 1 MiB | The size above which the [settings](../data/settings) under one top-level key are noted in `/tmp/nphp-stderr.log`. They are still saved |
+| `hot_reload.enabled` | `true` | Whether hot reload runs |
 | `hot_reload.watch` | `app`, `resources`, `routes`, `config` | The folders `native:watch` copies changes from |
-| `hot_reload.exclude` | `.git`, `node_modules`, `vendor` and more | Paths that are skipped |
+| `hot_reload.exclude` | `.git`, `node_modules`, `vendor` and more | Paths the watcher skips |
 | `hot_reload.poll`, `hot_reload.interval` | `500`, `250` | How often the watcher and your app look for a change, in milliseconds |
+| `binaries.branch` | `env('NATIVEPHP_BIN_BRANCH', 'main')` | The branch of PHP builds `native:install` downloads. `main` holds the released builds |
+| `cleanup_exclude_files` | `build`, `temp`, `content`, `node_modules`, `auth.json`, `*/tests` | Files and folders left out when your app is bundled, as patterns from your project root |
+| `cleanup_env_keys` | `AWS_*`, `*_SECRET` and more | Variables removed from `.env` when your app is built for distribution, which is coming. A build made by `native:run` keeps your `.env` as it is |
 
-See [Development](../getting-started/development).
+## See also
 
-## Building
-
-| Option | Default | What it does |
-|---|---|---|
-| `binaries.branch` | `env('NATIVEPHP_BIN_BRANCH', 'main')` | The branch of PHP builds that `native:install` downloads. `main` holds the released builds |
-| `cleanup_exclude_files` | `build`, `temp`, `content`, `node_modules`, `auth.json`, `*/tests` | Files and folders left out when your app is bundled. Each pattern starts at your project root |
-| `cleanup_env_keys` | `AWS_*`, `*_SECRET` and more | Variables to remove from `.env` when your app is built for distribution, which is coming. A build made by `native:run` keeps your `.env` as it is |
+- [Project Structure](../getting-started/project-structure): the files of a SuperNative Desktop app.
+- [Development](../getting-started/development): running your app, hot reload and the logs.
+- [Declaring Windows](../windows/declaring-windows): a window's own size and title bar.

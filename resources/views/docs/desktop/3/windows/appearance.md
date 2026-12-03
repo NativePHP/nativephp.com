@@ -33,7 +33,7 @@ Route::window('about', ['/about'])
     ->resizable(false);
 ```
 
-The `window` options of your [configuration](../getting-started/configuration#screens-and-windows) hold the defaults, including a smallest size of 760 by 560 points for any window that sets no minimum of its own. A window that should be smaller sets its own `minWidth()` and `minHeight()`, as above.
+The `window` options of your [configuration](../getting-started/configuration#window-size) hold the defaults, including a smallest size of 760 by 560 points for any window that sets no minimum of its own. A window that should be smaller sets its own `minWidth()` and `minHeight()`, as above.
 
 To resize an open window, call `Window::resize($width, $height, $key)`.
 
