@@ -44,19 +44,7 @@ The workers start by themselves once your first window has drawn, and stop when 
 
 ## Configuring workers
 
-Each entry under `queue_workers` is a worker, under a name of your own:
-
-| Key | Default | What it does |
-|---|---|---|
-| `queues` | `['default']` | The names the worker takes jobs from, in this order |
-| `memory_limit` | `128` | PHP's memory limit for the worker, in MB |
-| `timeout` | `60` | Seconds a job may take before it is logged as slow. It is not enforced |
-| `sleep` | `3` | Seconds the worker waits after finding no job |
-| `threads` | `1` | How many workers run with this entry's settings |
-| `tries` | Laravel's default | As `--tries`. A job's own `$tries` wins |
-| `backoff` | Laravel's default | As `--backoff`. A job's own `$backoff` wins |
-
-A job dispatched without `onQueue()` goes to `default`. For jobs you send elsewhere, add a worker that lists that name:
+Each entry under `queue_workers` is a worker, under a name of your own. A job dispatched without `onQueue()` goes to `default`. For jobs you send elsewhere, add a worker that lists that name:
 
 ```php
 'queue_workers' => [
@@ -74,6 +62,8 @@ A job dispatched without `onQueue()` goes to `default`. For jobs you send elsewh
 ```php
 BuildReport::dispatch($month)->onQueue('reports');
 ```
+
+Every key a worker takes, with its default, is in the [Reference](#reference) at the end of this page.
 
 Each worker costs about 34 MB of memory for as long as your app runs, so add the ones your jobs need. A value that cannot work, such as `threads => 0`, stops the app's boot with an error that names the worker and the key.
 
@@ -181,3 +171,17 @@ it('syncs the projects', function () {
 ```
 
 For a job that dispatches async tasks, call `AsyncTask::fake()` first. See [Testing Background Work](../testing/background-work).
+
+## Reference
+
+The keys of a worker under `queue_workers`:
+
+| Key | Default | What it does |
+|---|---|---|
+| `queues` | `['default']` | The names the worker takes jobs from, in this order |
+| `memory_limit` | `128` | PHP's memory limit for the worker, in MB |
+| `timeout` | `60` | Seconds a job may take before it is logged as slow. It is not enforced |
+| `sleep` | `3` | Seconds the worker waits after finding no job |
+| `threads` | `1` | How many workers run with this entry's settings |
+| `tries` | Laravel's default | As `--tries`. A job's own `$tries` wins |
+| `backoff` | Laravel's default | As `--backoff`. A job's own `$backoff` wins |
