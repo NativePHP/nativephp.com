@@ -7,19 +7,7 @@ order: 3
 
 Your app runs PHP in more than one place. Your screens run in the app's PHP, which draws every window. Jobs, scheduled tasks, async tasks and child processes each run in a PHP of their own. They share your app's database and storage folder, and nothing that lives in memory. This page shows what you may call in each.
 
-## What each may call
-
-| | A screen | A job | A scheduled task | An async task | A child process |
-|---|---|---|---|---|---|
-| Runs in | The app's PHP | A job worker, inside your app | A thread inside your app | A worker inside your app | A process of its own |
-| Holds up your windows while it runs | Yes | No | No | No | No |
-| Models, the cache, files, HTTP, `Settings` | Yes | Yes | Yes | Yes | Yes |
-| `Notification`, `Clipboard`, `Dock`, `System`, `AppShell`, `GlobalShortcut`, `ChildProcess` | Yes | Yes | Yes | Yes | Yes |
-| `Window`, `MenuBar`, `AppShell::menu()` | Yes | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP |
-| `Window::current()` | The screen's window | Throws | Throws | Throws | Throws |
-| `Dialog` | The screen's dialog | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP |
-| `AsyncTask`, `Concurrency::run()` | Yes | Yes | Yes | Refused | Yes |
-| An event that implements `BroadcastsGlobally` | Every window hears it | Sent to the app | Sent to the app | Sent to the app | Sent to the app |
+<x-docs.diagrams.where-code-runs />
 
 ## A screen
 
@@ -62,3 +50,19 @@ A job worker runs one job after another in the same PHP, as Laravel's `queue:wor
 ## Outside your app
 
 `php artisan` in your terminal runs on the PHP of your machine, outside your app. There, the desktop facades have no app to talk to, an event that implements `BroadcastsGlobally` reaches no window, and async tasks do not run. See [Development](../getting-started/development).
+
+## Reference
+
+What you may call in each place:
+
+| | A screen | A job | A scheduled task | An async task | A child process |
+|---|---|---|---|---|---|
+| Runs in | The app's PHP | A job worker, inside your app | A thread inside your app | A worker inside your app | A process of its own |
+| Holds up your windows while it runs | Yes | No | No | No | No |
+| Models, the cache, files, HTTP, `Settings` | Yes | Yes | Yes | Yes | Yes |
+| `Notification`, `Clipboard`, `Dock`, `System`, `AppShell`, `GlobalShortcut`, `ChildProcess` | Yes | Yes | Yes | Yes | Yes |
+| `Window`, `MenuBar`, `AppShell::menu()` | Yes | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP |
+| `Window::current()` | The screen's window | Throws | Throws | Throws | Throws |
+| `Dialog` | The screen's dialog | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP |
+| `AsyncTask`, `Concurrency::run()` | Yes | Yes | Yes | Refused | Yes |
+| An event that implements `BroadcastsGlobally` | Every window hears it | Sent to the app | Sent to the app | Sent to the app | Sent to the app |
