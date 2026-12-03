@@ -3,7 +3,7 @@ title: Styling
 order: 3
 ---
 
-You style a screen with Tailwind classes in the `class` attribute of its elements. SuperNative Desktop reads the classes as it renders and draws them as native layout, spacing, color and type. Nothing is compiled: there is no stylesheet and no build step.
+You style a component with Tailwind classes in the `class` attribute of its elements. SuperNative Desktop reads the classes as it renders and draws them as native layout, spacing, color and type. Nothing is compiled: there is no stylesheet and no build step.
 
 @verbatim
 ```blade
@@ -44,7 +44,7 @@ A control that draws its own box, such as a button, a toggle or a select, keeps 
 
 ## Changing classes with state
 
-A class attribute may echo PHP, so the classes follow your screen's state:
+A class attribute may echo PHP, so the classes follow your component's state:
 
 @verbatim
 ```blade
@@ -54,7 +54,7 @@ A class attribute may echo PHP, so the classes follow your screen's state:
 ```
 @endverbatim
 
-When the state changes, the screen renders again and the element takes its new classes.
+When the state changes, the component renders again and the element takes its new classes.
 
 ## Dark mode
 
@@ -101,8 +101,8 @@ The `hidden` class hides an element. Paired with `dark:`, it shows one element i
 ```
 @endverbatim
 
-To leave an element out based on your screen's state, use Blade's `@@if` around it.
+To leave an element out based on your component's state, use Blade's `@@if` around it.
 
 ## Under a hidden title bar
 
-A window with a hidden title bar runs its screen up to the top edge, under the window's buttons. Add the `safe-area-top` class to the element that holds your content to keep it clear of them. [Appearance](../windows/appearance#under-a-hidden-title-bar) explains how.
+A window with a hidden title bar runs its component up to the top edge, under the window's buttons. Add the `safe-area-top` class to the element that holds your content to keep it clear of them. [Appearance](../windows/appearance#under-a-hidden-title-bar) explains how.

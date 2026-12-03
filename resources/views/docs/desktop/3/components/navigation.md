@@ -3,7 +3,7 @@ title: Navigation
 order: 9
 ---
 
-A window moves from screen to screen the way Finder or Mail does: forward to a new screen, and back to the one before. Each window keeps its own history, so going back in one window leaves the others where they are. From a screen, call `navigate()`:
+A window moves from component to component the way Finder or Mail does: forward to a new component, and back to the one before. Each window keeps its own history, so going back in one window leaves the others where they are. From a component, call `navigate()`:
 
 ```php
 public function open(int $id): void
@@ -12,11 +12,11 @@ public function open(int $id): void
 }
 ```
 
-To build the path of a [named screen](routing#named-screens), use `$this->route('invoices.show', $invoice)`.
+To build the path of a [named component](routing#named-components), use `$this->route('invoices.show', $invoice)`.
 
 ## Passing data
 
-The second argument of `navigate()` is data for the next screen, which reads it with `$this->data()`. Like `param()`, it takes a default:
+The second argument of `navigate()` is data for the next component, which reads it with `$this->data()`. Like `param()`, it takes a default:
 
 ```php
 $this->navigate('/invoices/42', ['from' => 'dashboard']);
@@ -29,11 +29,11 @@ public function mount(): void
 }
 ```
 
-The data is kept in the window's history with the path, so a screen you go back to gets the same data again.
+The data is kept in the window's history with the path, so a component you go back to gets the same data again.
 
 ## Going back
 
-`back()` returns to the previous screen of the window. On the first screen of a window it does nothing.
+`back()` returns to the previous component of the window. On the first component of a window it does nothing.
 
 ```php
 public function cancel(): void
@@ -42,11 +42,11 @@ public function cancel(): void
 }
 ```
 
-The screen you return to is mounted again, with its path and its data. Its other state starts over, see [Lifecycle Hooks](lifecycle-hooks#going-back).
+The component you return to is mounted again, with its path and its data. Its other state starts over, see [Lifecycle Hooks](lifecycle-hooks#going-back).
 
-## Replacing the screen
+## Replacing the component
 
-`replace()` shows another screen in place of the current one, so going back skips the screen you left. Use it after signing in, or to swap between screens of equal rank:
+`replace()` shows another component in place of the current one, so going back skips the component you left. Use it after signing in, or to swap between components of equal rank:
 
 ```php
 $this->replace('/login');
@@ -96,7 +96,7 @@ Modifiers choose the other actions:
 
 ## Transitions
 
-When a window changes screen, the new screen fades in. To use another transition everywhere, set `transition` in `config/native/desktop.php`. To use one for a single navigation, chain `transition()` or add a modifier to `@navigate`:
+When a window changes component, the new component fades in. To use another transition everywhere, set `transition` in `config/native/desktop.php`. To use one for a single navigation, chain `transition()` or add a modifier to `@navigate`:
 
 ```php
 use SuperNative\Core\Edge\Transition;
@@ -123,13 +123,13 @@ $this->navigate('/invoices/42')->transition(Transition::SlideFromRight);
 | `parallaxPush` | `ParallaxPush` | `parallax_push`, drawn as a slide from the right |
 | `none` | `None` | `none` |
 
-Going back plays the transition in reverse: the screen on top leaves the way it came in. Modifiers combine, as in `@navigate.replace.none='/login'`.
+Going back plays the transition in reverse: the component on top leaves the way it came in. Modifiers combine, as in `@navigate.replace.none='/login'`.
 
-A render of the same screen, such as after a click or a poll, never animates. When the user has turned on Reduce Motion in macOS, every transition becomes a cross-fade.
+A render of the same component, such as after a click or a poll, never animates. When the user has turned on Reduce Motion in macOS, every transition becomes a cross-fade.
 
 ## Navigating to another window
 
-A path that belongs to another window's [`Route::window()` group](../windows/declaring-windows) opens in that window. A link to `/settings` from the main window opens the settings window, or brings it forward and shows that screen, and the main window stays as it is.
+A path that belongs to another window's [`Route::window()` group](../windows/declaring-windows) opens in that window. A link to `/settings` from the main window opens the settings window, or brings it forward and shows that component, and the main window stays as it is.
 
 To show such a path in the current window anyway, pin the navigation with `here`:
 
@@ -145,9 +145,9 @@ $this->navigate('/settings/privacy')->here();
 ```
 @endverbatim
 
-## Navigating from outside a screen
+## Navigating from outside a component
 
-A listener, a menu item or a notification has no screen to call `navigate()` on. Use `Window::navigate()`, which shows the path in the window that owns it:
+A listener, a menu item or a notification has no component to call `navigate()` on. Use `Window::navigate()`, which shows the path in the window that owns it:
 
 ```php
 use SuperNative\Desktop\Facades\Window;
@@ -158,11 +158,11 @@ Window::navigate('/invoices/42');
 Window::navigate('/invoices/42', focus: false);
 ```
 
-A path no window owns goes to the window whose screen is handling the current event, or to the main window. [Opening Windows](../windows/opening-windows#navigating-from-anywhere) has more.
+A path no window owns goes to the window whose component is handling the current event, or to the main window. [Opening Windows](../windows/opening-windows#navigating-from-anywhere) has more.
 
 ## Web addresses
 
-`navigate()` takes the path of a screen. To open a web page in the user's browser, call `Browser::open()`:
+`navigate()` takes the path of a component. To open a web page in the user's browser, call `Browser::open()`:
 
 ```php
 use SuperNative\Desktop\Facades\Browser;

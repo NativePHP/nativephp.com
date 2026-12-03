@@ -3,7 +3,7 @@ title: State
 order: 5
 ---
 
-A screen's state is its public properties. The view reads them as variables, actions change them, and the screen renders again after every change. The instance lives as long as its window shows it, so a property may hold any PHP value, including models and collections.
+A component's state is its public properties. The view reads them as variables, actions change them, and the component renders again after every change. The instance lives as long as its window shows it, so a property may hold any PHP value, including models and collections.
 
 ```php
 namespace App\NativeComponents;
@@ -91,7 +91,7 @@ public function yearlyReport(): array
 
 ## Polling
 
-`#[Poll]` runs a method on an interval and renders the screen after it. Give the interval in milliseconds. The default is 2000:
+`#[Poll]` runs a method on an interval and renders the component after it. Give the interval in milliseconds. The default is 2000:
 
 ```php
 use SuperNative\Core\Attributes\Poll;
@@ -103,7 +103,7 @@ public function refresh(): void
 }
 ```
 
-On the class, `#[Poll]` renders the screen on the interval without running a method. That suits a view that shows the time:
+On the class, `#[Poll]` renders the component on the interval without running a method. That suits a view that shows the time:
 
 ```php
 #[Poll(1000)]
@@ -123,10 +123,10 @@ A view may ask for a render on an interval with `native:poll` on any element. It
 ```
 @endverbatim
 
-Each window polls on its own intervals, and a window renders only when one of its own timers is due. A screen stops polling while it shows the error screen. On a [nested component](nested-components), use `native:poll` in its view, as only a screen runs `#[Poll]`.
+Each window polls on its own intervals, and a window renders only when one of its own timers is due. A component stops polling while it shows the error screen. On a [nested component](nested-components), use `native:poll` in its view, as only the window's component runs `#[Poll]`.
 
 A poll that only starts work in the background changes nothing the view shows. Mark it [`#[Renderless]`](actions#skipping-the-render) to save the render.
 
 ## When state is lost
 
-State lives in the instance, so it ends with it, and going back to a screen mounts it again. Keep anything that must outlive the screen in the [database](../data/databases) or in [Settings](../data/settings). See [Lifecycle Hooks](lifecycle-hooks#going-back).
+State lives in the instance, so it ends with it, and going back to a component mounts it again. Keep anything that must outlive the component in the [database](../data/databases) or in [Settings](../data/settings). See [Lifecycle Hooks](lifecycle-hooks#going-back).

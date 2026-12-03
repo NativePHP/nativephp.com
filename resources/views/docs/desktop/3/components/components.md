@@ -3,17 +3,17 @@ title: Components
 order: 1
 ---
 
-A screen is what a window shows. It is a PHP class with a Blade view: the class holds the screen's state in public properties, and its public methods run when the user clicks, types or chooses. SuperNative Desktop draws the view with native controls and draws it again whenever the state changes. If you have written a Livewire component, a screen will feel familiar.
+A component is what a window shows. It is a PHP class with a Blade view: the class holds the component's state in public properties, and its public methods run when the user clicks, types or chooses. SuperNative Desktop draws the view with native controls and draws it again whenever the state changes. If you have written a Livewire component, this will feel familiar.
 
-## Your first screen
+## Your first component
 
-A screen extends `SuperNative\Core\Edge\NativeComponent`, and by convention its class lives in `app/NativeComponents`. You may make the class and its view with Artisan:
+A component extends `SuperNative\Core\Edge\NativeComponent`, and by convention its class lives in `app/NativeComponents`. You may make the class and its view with Artisan:
 
 ```shell
 php artisan native:make Counter
 ```
 
-`--force` overwrites files that exist, and a name such as `Settings/Profile` makes a subfolder. The class holds the screen's state and its actions:
+`--force` overwrites files that exist, and a name such as `Settings/Profile` makes a subfolder. The class holds the component's state and its actions:
 
 ```php
 namespace App\NativeComponents;
@@ -43,7 +43,7 @@ Its view lives in `resources/views/native`, named after the class in kebab case,
 ```
 @endverbatim
 
-Finally, give the screen a path in `routes/desktop.php`:
+Finally, give the component a path in `routes/desktop.php`:
 
 ```php
 use App\NativeComponents\Counter;
@@ -52,11 +52,11 @@ use Illuminate\Support\Facades\Route;
 Route::native('/', Counter::class);
 ```
 
-The main window shows `/` when it opens, so this screen is the first thing your app shows. Each click calls `increment()`, and the window shows the new count.
+The main window shows `/` when it opens, so this component is the first thing your app shows. Each click calls `increment()`, and the window shows the new count.
 
-## How a screen works
+## How a component works
 
-When a window shows a screen's path, SuperNative Desktop makes an instance of the class, calls its `mount()` method if it has one, and renders the view. From then on, every interaction follows the same steps:
+When a window shows a component's path, SuperNative Desktop makes an instance of the class, calls its `mount()` method if it has one, and renders the view. From then on, every interaction follows the same steps:
 
 1. The user clicks a button, types in a field or picks an option.
 2. The method the view names runs, or the bound property is set.
@@ -64,27 +64,27 @@ When a window shows a screen's path, SuperNative Desktop makes an instance of th
 
 The instance stays in memory for as long as its window shows it, so its properties keep their values between clicks. See [State](state).
 
-Each window shows one screen at a time, with its own instance. The screens of every window run in your app's PHP, one interaction at a time, so a slow method holds up every window. Move slow work to an [async task](../background-work/async-tasks).
+Each window shows one component at a time, with its own instance. The components of every window run in your app's PHP, one interaction at a time, so a slow method holds up every window. Move slow work to an [async task](../background-work/async-tasks).
 
 ## Where things go
 
 | What | Where |
 |---|---|
-| Screen classes, and the components you nest in them | `app/NativeComponents` |
+| Component classes, including the ones you nest | `app/NativeComponents` |
 | Their views | `resources/views/native` |
-| Screens and windows of the desktop app | `routes/desktop.php` |
+| Components and windows of the desktop app | `routes/desktop.php` |
 
 [Routing](routing) has the details of each route file.
 
 ## Next steps
 
-- [Templates](templates): the view of a screen, its tags and Blade.
+- [Templates](templates): the view of a component, its tags and Blade.
 - [Styling](styling): Tailwind classes, colors and dark mode.
-- [Actions](actions) and [State](state): the methods and properties of a screen.
+- [Actions](actions) and [State](state): the methods and properties of a component.
 - [Data Binding](data-binding): inputs that write to a property as the user types.
 - [Nested Components](nested-components): reusable parts with state of their own.
-- [Routing](routing) and [Navigation](navigation): paths, parameters and moving between screens.
+- [Routing](routing) and [Navigation](navigation): paths, parameters and moving between components.
 - [Events](events): reacting to what happens elsewhere in your app.
 - [Validation](validation) and [Lifecycle Hooks](lifecycle-hooks).
 
-To show a screen in a window of its own, see [Opening Windows](../windows/opening-windows). For every element you can put in a view, see [Elements](../edge-components/layout).
+To show a component in a window of its own, see [Opening Windows](../windows/opening-windows). For every element you can put in a view, see [Elements](../edge-components/layout).

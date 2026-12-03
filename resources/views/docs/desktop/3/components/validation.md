@@ -3,7 +3,7 @@ title: Validation
 order: 11
 ---
 
-A screen validates its own state with Laravel's validator. Add the `ValidatesInput` trait, return your rules from `rules()`, and call `$this->validate()`. The rules check the screen's public properties. When one fails, the messages go into an error bag, the screen renders again, and each input shows the error of its field.
+A component validates its own state with Laravel's validator. Add the `ValidatesInput` trait, return your rules from `rules()`, and call `$this->validate()`. The rules check the component's public properties. When one fails, the messages go into an error bag, the component renders again, and each input shows the error of its field.
 
 ```php
 namespace App\NativeComponents;
@@ -61,7 +61,7 @@ An element bound with `native:model` shows the first error of its property in re
 ```
 @endverbatim
 
-The view also gets the error bag as `$errors`, so Blade's `@@error` directive works, with `$message` set to the field's first message. The bag reaches the partials the screen includes too:
+The view also gets the error bag as `$errors`, so Blade's `@@error` directive works, with `$message` set to the field's first message. The bag reaches the partials the component includes too:
 
 @verbatim
 ```blade
@@ -95,7 +95,7 @@ protected array $rules = [
 ];
 ```
 
-Every public property of the screen is part of the data, so a rule such as `same:password` or `required_if:plan,pro` may name another property.
+Every public property of the component is part of the data, so a rule such as `same:password` or `required_if:plan,pro` may name another property.
 
 ### Messages and attribute names
 
@@ -132,7 +132,7 @@ public function updatedEmail(): void
 
 Pair it with `native:model.blur` or `.debounce`, so the field is not checked on every keystroke. A wildcard rule such as `items.*.name` applies to `validateOnly('items.0.name')`.
 
-Both methods take rules, messages and attribute names of their own, which replace the ones of the screen for that call:
+Both methods take rules, messages and attribute names of their own, which replace the ones of the component for that call:
 
 ```php
 $this->validate(
@@ -168,7 +168,7 @@ A `ValidationException` you throw yourself, such as with `ValidationException::w
 
 ## Where validation errors are kept
 
-A failed validation is kept in the bag, and the screen renders again, when it happens in:
+A failed validation is kept in the bag, and the component renders again, when it happens in:
 
 - an action, such as one called by `@press` or `@change`;
 - a `native:model` update, and the `updated` hooks it runs;

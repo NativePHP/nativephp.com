@@ -3,7 +3,7 @@ title: Nested Components
 order: 7
 ---
 
-A screen may mount other components inside its view. A nested component is a class like a screen, with a view, properties and actions of its own. It takes props from the tag that mounts it, keeps its own state between renders, and tells its parent what happened with events. Use one for a part that repeats and has behavior, such as a row, a card or a chip.
+A component may mount other components inside its view. A nested component is a component like any other, with a view, properties and actions of its own. It takes props from the tag that mounts it, keeps its own state between renders, and tells its parent what happened with events. Use one for a part that repeats and has behavior, such as a row, a card or a chip.
 
 ```php
 namespace App\NativeComponents;
@@ -38,7 +38,7 @@ class TaskRow extends NativeComponent
 ```
 @endverbatim
 
-Mount it from a screen, or from another component:
+Mount it from the view of any other component:
 
 @verbatim
 ```blade
@@ -127,15 +127,15 @@ public function anyTaskToggled(string $title, bool $done): void
 
 A component's view calls that component. `@press="toggle"` runs the component's `toggle()`, and `native:model="note"` binds the component's `$note` and runs its `updatedNote()` hook.
 
-A component may call `$this->navigate()`, `back()` and `replace()`. They act on the screen it is mounted in, so it needs no knowledge of where that is.
+A nested component may call `$this->navigate()`, `back()` and `replace()`. They act on the window it is in, so it needs no knowledge of where that is.
 
-Events from elsewhere in your app, such as a window event or an event of your own that implements `BroadcastsGlobally`, reach the screen and not the components in it. Listen on the screen and pass what a component needs down as a prop.
+Events from elsewhere in your app, such as a window event or an event of your own that implements `BroadcastsGlobally`, reach the window's component and not the ones nested in it. Listen there and pass what a nested component needs down as a prop.
 
 ## Lifecycle
 
-A component's `mount()` runs when its key first appears in the parent's view, after its props are set. Its `unmount()` runs when the key is gone from the parent's view, and when the screen itself leaves its window.
+A component's `mount()` runs when its key first appears in the parent's view, after its props are set. Its `unmount()` runs when the key is gone from the parent's view, and when the window's component leaves the window.
 
-A component renders as part of its screen, so it has no timers of its own: `#[Poll]` on a component does nothing. Use [`native:poll`](state#polling) in its view instead.
+A nested component renders as part of the window's component, so it has no timers of its own: `#[Poll]` on a nested component does nothing. Use [`native:poll`](state#polling) in its view instead.
 
 ## Skipping unchanged components
 

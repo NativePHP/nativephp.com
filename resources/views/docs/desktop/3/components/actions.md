@@ -3,7 +3,7 @@ title: Actions
 order: 4
 ---
 
-An action is a public method on your screen that the view calls when the user does something. Name it in an event attribute, such as `@press`, and it runs on every click. When it returns, the screen renders again.
+An action is a public method on your component that the view calls when the user does something. Name it in an event attribute, such as `@press`, and it runs on every click. When it returns, the component renders again.
 
 ```php
 namespace App\NativeComponents;
@@ -106,11 +106,11 @@ The events of each element are on its page under [Elements](../edge-components/l
 
 ## Which methods a view may call
 
-A view may call any public method of your screen, except the ones that belong to the framework: `mount()`, `render()`, the `updating` and `updated` hooks, and the methods of `NativeComponent` itself. Make a method `protected` or `private` to keep it from the view. With `APP_DEBUG` on, a view that names a method which does not exist, or which it may not call, shows the error screen when the user clicks.
+A view may call any public method of your component, except the ones that belong to the framework: `mount()`, `render()`, the `updating` and `updated` hooks, and the methods of `NativeComponent` itself. Make a method `protected` or `private` to keep it from the view. With `APP_DEBUG` on, a view that names a method which does not exist, or which it may not call, shows the error screen when the user clicks.
 
 ## Skipping the render
 
-Every action renders the screen when it returns. For an action that changes nothing the view shows, mark it `#[Renderless]` and the window keeps the frame it has:
+Every action renders the component when it returns. For an action that changes nothing the view shows, mark it `#[Renderless]` and the window keeps the frame it has:
 
 ```php
 use SuperNative\Core\Attributes\Poll;
@@ -125,7 +125,7 @@ public function sync(): void
 }
 ```
 
-The attribute works on an action, a [`#[Poll]`](state#polling) method and an [`#[On]`](events) handler. Anything else that asks for a render in the same turn still gets one. Here the `finished()` callback renders the screen once the messages arrive.
+The attribute works on an action, a [`#[Poll]`](state#polling) method and an [`#[On]`](events) handler. Anything else that asks for a render in the same turn still gets one. Here the `finished()` callback renders the component once the messages arrive.
 
 A method that decides as it runs calls `$this->skipRender()` instead:
 
@@ -146,7 +146,7 @@ With `APP_DEBUG` on, a method that keeps rendering a frame identical to the one 
 
 ## Slow work
 
-An action runs in your app's PHP, which every window shares, so a slow action holds up all of them. `$this->async()` runs a closure in the background and hands its result back to the screen:
+An action runs in your app's PHP, which every window shares, so a slow action holds up all of them. `$this->async()` runs a closure in the background and hands its result back to the component:
 
 ```php
 public function export(): void
@@ -161,4 +161,4 @@ public function export(): void
 }
 ```
 
-The closure must be `static`, as `$this` stays with the screen. [Async Tasks](../background-work/async-tasks) has the rest.
+The closure must be `static`, as `$this` stays with the component. [Async Tasks](../background-work/async-tasks) has the rest.

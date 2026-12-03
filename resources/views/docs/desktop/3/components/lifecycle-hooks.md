@@ -3,17 +3,17 @@ title: Lifecycle Hooks
 order: 12
 ---
 
-A screen has a few methods that SuperNative Desktop calls at set moments: when a window starts to show it, when the view changes one of its properties, and when it leaves its window. Define the ones you need.
+A component has a few methods that SuperNative Desktop calls at set moments: when a window starts to show it, when the view changes one of its properties, and when it leaves its window. Define the ones you need.
 
 | Hook | Runs |
 |---|---|
-| `mount()` | Once, when a window starts to show the screen |
+| `mount()` | Once, when a window starts to show the component |
 | `updating{Property}()`, `updated{Property}()` | Before and after the view changes a property |
-| `unmount()` | Once, when the screen leaves its window |
+| `unmount()` | Once, when the component leaves its window |
 
 ## mount()
 
-`mount()` runs once, before the first render. Load the screen's data here, and read its [route parameters](routing#route-parameters) and the [data it was opened with](navigation#passing-data):
+`mount()` runs once, before the first render. Load the component's data here, and read its [route parameters](routing#route-parameters) and the [data it was opened with](navigation#passing-data):
 
 ```php
 use App\Models\Invoice;
@@ -35,11 +35,11 @@ An exception in `mount()` shows the error screen in the window.
 
 ## Going back
 
-Each time a window shows a screen, it makes a new instance and calls `mount()`. That includes going [back](navigation#going-back) to a screen: it is mounted again with the same route parameters and data, and the rest of its state starts over. If a screen has to look as the user left it, keep what matters in the database or in [Settings](../data/settings), and read it back in `mount()`.
+Each time a window shows a component, it makes a new instance and calls `mount()`. That includes going [back](navigation#going-back) to a component: it is mounted again with the same route parameters and data, and the rest of its state starts over. If a component has to look as the user left it, keep what matters in the database or in [Settings](../data/settings), and read it back in `mount()`.
 
 ## Updating and updated
 
-When the view changes a property, through [`native:model`](data-binding) or an assignment such as `@press="$tab = 'paid'"`, the screen calls the hooks named after the property. `updating` runs before the change, and `updated` runs after it. Each gets the new value:
+When the view changes a property, through [`native:model`](data-binding) or an assignment such as `@press="$tab = 'paid'"`, the component calls the hooks named after the property. `updating` runs before the change, and `updated` runs after it. Each gets the new value:
 
 ```php
 public string $search = '';
@@ -63,7 +63,7 @@ The hooks run for changes the view makes. A property your own code assigns calls
 
 ## unmount()
 
-`unmount()` runs when the screen leaves its window: when the window navigates to another screen, goes back or replaces it, when the window closes, and when the app quits. Release what the screen holds here. Call the parent method, which unmounts the screen's nested components:
+`unmount()` runs when the component leaves its window: when the window navigates to another component, goes back or replaces it, when the window closes, and when the app quits. Release what the component holds here. Call the parent method, which unmounts the component's nested components:
 
 ```php
 public function unmount(): void
@@ -74,13 +74,13 @@ public function unmount(): void
 }
 ```
 
-A screen does not hear its own window's `WindowClosed` event, as it is unmounted before the window closes. Clean up in `unmount()`.
+A component does not hear its own window's `WindowClosed` event, as it is unmounted before the window closes. Clean up in `unmount()`.
 
-During development, a hot reload of your app's PHP unmounts every open screen and mounts it again.
+During development, a hot reload of your app's PHP unmounts every open component and mounts it again.
 
 ## Loading slowly
 
-When `mount()` takes a while, mark the class `#[Lazy]`. The window then shows a placeholder at once, and the screen replaces it when `mount()` returns. The default placeholder is a spinner in the middle of the window. Return your own from `placeholder()`:
+When `mount()` takes a while, mark the class `#[Lazy]`. The window then shows a placeholder at once, and the component replaces it when `mount()` returns. The default placeholder is a spinner in the middle of the window. Return your own from `placeholder()`:
 
 ```php
 use Illuminate\View\View;
@@ -106,7 +106,7 @@ class Dashboard extends NativeComponent
 
 <aside>
 
-`#[Lazy]` still runs `mount()` in your app's PHP, so the screen does not respond until it returns, and other windows wait too. To keep the app responsive, render the screen straight away and load the slow part in an [async task](../background-work/async-tasks):
+`#[Lazy]` still runs `mount()` in your app's PHP, so the component does not respond until it returns, and other windows wait too. To keep the app responsive, render the component straight away and load the slow part in an [async task](../background-work/async-tasks):
 
 ```php
 public ?array $stats = null;
@@ -118,10 +118,10 @@ public function mount(): void
 }
 ```
 
-The view shows a loading state while `$stats` is `null`, and the screen renders again when the result arrives.
+The view shows a loading state while `$stats` is `null`, and the component renders again when the result arrives.
 
 </aside>
 
 ## Nested components
 
-A [nested component](nested-components) has the same hooks. Its `mount()` runs when it first appears in its parent's view, after its props are set, and its `unmount()` runs when it disappears from that view or its screen leaves the window.
+A [nested component](nested-components) has the same hooks. Its `mount()` runs when it first appears in its parent's view, after its props are set, and its `unmount()` runs when it disappears from that view or when the window's component leaves the window.

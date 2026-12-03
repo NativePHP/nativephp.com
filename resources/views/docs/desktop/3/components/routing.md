@@ -3,7 +3,7 @@ title: Routing
 order: 8
 ---
 
-Every screen has a path, which you give it with `Route::native()`. A window shows a screen by its path, and links between screens use paths too. Declare the screens of your desktop app in `routes/desktop.php`:
+Every component has a path, which you give it with `Route::native()`. A window shows a component by its path, and links between components use paths too. Declare the components of your desktop app in `routes/desktop.php`:
 
 ```php
 use App\NativeComponents\InvoiceList;
@@ -20,14 +20,14 @@ SuperNative Desktop reads `Route::native()` in any of these files:
 
 | File | For |
 |---|---|
-| `routes/desktop.php` | The screens and windows of your desktop app. The package loads it. |
-| `routes/web.php` | Screens declared beside your web routes. |
+| `routes/desktop.php` | The components and windows of your desktop app. The package loads it. |
+| `routes/web.php` | Components declared beside your web routes. |
 
 `native:install` writes `routes/desktop.php` for you. The [Declaring Windows](../windows/declaring-windows) page shows the window groups it may also hold.
 
 ## Route parameters
 
-A part of the path in braces is a parameter, as in a Laravel route. The screen reads it with `$this->param()`, which takes a default:
+A part of the path in braces is a parameter, as in a Laravel route. The component reads it with `$this->param()`, which takes a default:
 
 ```php
 public function mount(): void
@@ -63,19 +63,19 @@ A model that does not exist throws a `ModelNotFoundException`, and the window sh
 
 When a literal path and a pattern both match, the literal path wins, so `/invoices/new` is reachable beside `/invoices/{invoice}`.
 
-## Named screens
+## Named components
 
-Chain `name()` to give a screen a name, then build its path with `$this->route()`. Pass a model and its route key goes in the path:
+Chain `name()` to give a component a name, then build its path with `$this->route()`. Pass a model and its route key goes in the path:
 
 ```php
 $this->navigate($this->route('invoices.show', $invoice));
 ```
 
-A window handle takes a name too, with `Window::open('main')->route('invoices.show', $invoice)`. On desktop a screen has no HTTP route, so Laravel's `route()` helper does not know its name. Use `$this->route()` or a handle's `route()` instead.
+A window handle takes a name too, with `Window::open('main')->route('invoices.show', $invoice)`. On desktop a component has no HTTP route, so Laravel's `route()` helper does not know its name. Use `$this->route()` or a handle's `route()` instead.
 
-## Which window shows a screen
+## Which window shows a component
 
-A screen in no window group opens in the window that navigates to it, or in the window you open on its path. To keep a set of screens in a window of their own, wrap them in a `Route::window()` group:
+A component in no window group opens in the window that navigates to it, or in the window you open on its path. To keep a set of components in a window of their own, wrap them in a `Route::window()` group:
 
 ```php
 Route::window('settings', function () {
@@ -84,12 +84,12 @@ Route::window('settings', function () {
 });
 ```
 
-A link to `/settings` from any window then opens the settings window. [Declaring Windows](../windows/declaring-windows) covers groups, and [Navigation](navigation) covers moving between screens.
+A link to `/settings` from any window then opens the settings window. [Declaring Windows](../windows/declaring-windows) covers groups, and [Navigation](navigation) covers moving between components.
 
-## Screens are not HTTP routes
+## Components are not HTTP routes
 
-A screen runs in your app, with no request and no response. Route middleware does not run for it, and of the methods you may chain onto `Route::native()`, only `name()` has an effect on desktop. The others are ignored, with a line in the log.
+A component runs in your app, with no request and no response. Route middleware does not run for it, and of the methods you may chain onto `Route::native()`, only `name()` has an effect on desktop. The others are ignored, with a line in the log.
 
 When two declarations use the same path, the last one wins, and the log says so.
 
-A path that no screen claims cannot be opened. `Window::open()` throws a `ScreenNotFoundException` that names the path and the route files to declare it in.
+A path that no component claims cannot be opened. `Window::open()` throws a `ScreenNotFoundException` that names the path and the route files to declare it in.

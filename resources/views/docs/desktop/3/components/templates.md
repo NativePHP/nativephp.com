@@ -3,7 +3,7 @@ title: Templates
 order: 2
 ---
 
-A screen's view is a Blade template made of elements: `<native:column>`, `<native:text>`, `<native:button>` and the rest. Blade works as it does in a web page, so you may echo values, loop, branch and include partials. SuperNative Desktop turns the elements into native controls.
+A component's view is a Blade template made of elements: `<native:column>`, `<native:text>`, `<native:button>` and the rest. Blade works as it does in a web page, so you may echo values, loop, branch and include partials. SuperNative Desktop turns the elements into native controls.
 
 @verbatim
 ```blade
@@ -19,7 +19,7 @@ A screen's view is a Blade template made of elements: `<native:column>`, `<nativ
 
 ## Choosing the view
 
-A screen without a `render()` method renders the view named after its class in kebab case, in `resources/views/native`. `InvoiceList` renders `resources/views/native/invoice-list.blade.php`. Only the class name counts, so a class in a subfolder of `app/NativeComponents` still renders a view from `resources/views/native` itself.
+A component without a `render()` method renders the view named after its class in kebab case, in `resources/views/native`. `InvoiceList` renders `resources/views/native/invoice-list.blade.php`. Only the class name counts, so a class in a subfolder of `app/NativeComponents` still renders a view from `resources/views/native` itself.
 
 To render another view, or to give the view extra data, return it from `render()`:
 
@@ -36,11 +36,11 @@ public function render(): View
 
 ## What the view can read
 
-Every public property of the screen is a variable in its view. `public array $invoices` is `$invoices`. The view is also bound to the screen, so `$this` is the screen instance: you may call its methods and read its [computed properties](state#computed-properties) with `$this->total`. Data you pass to `view()` is added to the properties.
+Every public property of the component is a variable in its view. `public array $invoices` is `$invoices`. The view is also bound to the component, so `$this` is the component instance: you may call its methods and read its [computed properties](state#computed-properties) with `$this->total`. Data you pass to `view()` is added to the properties.
 
 ## Writing the tags
 
-Every element tag starts with `native:`. In a screen's view you may leave the prefix out, so `<button>` is the same tag as `<native:button>`:
+Every element tag starts with `native:`. In a component's view you may leave the prefix out, so `<button>` is the same tag as `<native:button>`:
 
 @verbatim
 ```blade
@@ -52,9 +52,9 @@ Every element tag starts with `native:`. In a screen's view you may leave the pr
 ```
 @endverbatim
 
-The short form only applies to views a screen renders, so a `<button>` in a web page stays HTML. A [nested component](nested-components) always needs the prefix: write `<native:invoice-row>`, never `<invoice-row>`.
+The short form only applies to views a component renders, so a `<button>` in a web page stays HTML. A [nested component](nested-components) always needs the prefix: write `<native:invoice-row>`, never `<invoice-row>`.
 
-A tag that looks like an element, such as one with a hyphen in its name, but that no element claims is reported. With `APP_DEBUG` on, the view fails to compile and the error screen names the tag. With it off, the tag is logged and the screen renders without it.
+A tag that looks like an element, such as one with a hyphen in its name, but that no element claims is reported. With `APP_DEBUG` on, the view fails to compile and the error screen names the tag. With it off, the tag is logged and the component renders without it.
 
 ## Attributes
 
@@ -70,11 +70,11 @@ An element takes its options as attributes. A plain attribute is a string. Prefi
 ```
 @endverbatim
 
-Attributes that start with `@` call your screen: `@press="refresh"` runs the `refresh()` method on a click. [Actions](actions) covers those, and [Data Binding](data-binding) covers `native:model`. The attributes of each element are on its page under [Elements](../edge-components/layout).
+Attributes that start with `@` call your component: `@press="refresh"` runs the `refresh()` method on a click. [Actions](actions) covers those, and [Data Binding](data-binding) covers `native:model`. The attributes of each element are on its page under [Elements](../edge-components/layout).
 
 ## Partials
 
-Blade's `@@include` works in a screen's view, and the partial may use the same tags:
+Blade's `@@include` works in a component's view, and the partial may use the same tags:
 
 @verbatim
 ```blade
@@ -84,7 +84,7 @@ Blade's `@@include` works in a screen's view, and the partial may use the same t
 ```
 @endverbatim
 
-A partial shares the screen it is included in, so its `@press` calls that screen. When a part of a view needs state or methods of its own, make it a [nested component](nested-components) instead.
+A partial shares the component it is included in, so its `@press` calls that component. When a part of a view needs state or methods of its own, make it a [nested component](nested-components) instead.
 
 ## Building elements in PHP
 

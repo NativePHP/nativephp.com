@@ -3,7 +3,7 @@ title: Data Binding
 order: 6
 ---
 
-`native:model` binds an element to a public property of your screen. The element shows the property's value, and when the user changes the element, the property changes with it. You write no method for it.
+`native:model` binds an element to a public property of your component. The element shows the property's value, and when the user changes the element, the property changes with it. You write no method for it.
 
 @verbatim
 ```blade
@@ -60,7 +60,7 @@ An update that is still waiting goes out before the user's next action in that w
 
 ## Reacting to a change
 
-When the user changes a bound property, the screen calls its `updated` hook, named after the property, with the new value: `$search` calls `updatedSearch()`. That is the place to [validate](validation) the field or to load what depends on it. [Lifecycle Hooks](lifecycle-hooks#updating-and-updated) shows the hooks a change runs.
+When the user changes a bound property, the component calls its `updated` hook, named after the property, with the new value: `$search` calls `updatedSearch()`. That is the place to [validate](validation) the field or to load what depends on it. [Lifecycle Hooks](lifecycle-hooks#updating-and-updated) shows the hooks a change runs.
 
 An element may also have an `@change` method beside `native:model`. The property is set first, then the method is called with the same value:
 
@@ -72,7 +72,7 @@ An element may also have an `@change` method beside `native:model`. The property
 
 ## Changing the value in your code
 
-The element shows the user's change at once. Once your screen has handled it, the element shows the property's value. So a hook that trims, rounds or refuses a value puts the element right:
+The element shows the user's change at once. Once your component has handled it, the element shows the property's value. So a hook that trims, rounds or refuses a value puts the element right:
 
 ```php
 use Illuminate\Support\Str;

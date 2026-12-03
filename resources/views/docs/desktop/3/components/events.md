@@ -3,7 +3,7 @@ title: Events
 order: 10
 ---
 
-A screen reacts to things that happen outside its own view with `#[On]`: an import that finished in a job, a window that took focus, a notification the user clicked, or a nested component that changed. The handler updates the screen's state, and the screen renders again.
+A component reacts to things that happen outside its own view with `#[On]`: an import that finished in a job, a window that took focus, a notification the user clicked, or a nested component that changed. The handler updates the component's state, and the component renders again.
 
 ```php
 use App\Events\ImportFinished;
@@ -26,13 +26,13 @@ class Imports extends NativeComponent
 
 ## Your own events
 
-An event class of your own reaches screens when it implements `BroadcastsGlobally`. You may generate one:
+An event class of your own reaches components when it implements `BroadcastsGlobally`. You may generate one:
 
 ```shell
 php artisan native:make-event ImportFinished
 ```
 
-This writes `app/Events/ImportFinished.php` with the interface in place. Give its constructor the values your screens need as public properties:
+This writes `app/Events/ImportFinished.php` with the interface in place. Give its constructor the values your components need as public properties:
 
 ```php
 namespace App\Events;
@@ -48,13 +48,13 @@ class ImportFinished implements BroadcastsGlobally
 }
 ```
 
-Dispatch it as any Laravel event, from a screen, a listener, a [job](../background-work/jobs), an [async task](../background-work/async-tasks) or a [child process](../background-work/child-processes):
+Dispatch it as any Laravel event, from a component, a listener, a [job](../background-work/jobs), an [async task](../background-work/async-tasks) or a [child process](../background-work/child-processes):
 
 ```php
 ImportFinished::dispatch($import->id, $rows);
 ```
 
-Laravel's listeners hear it in your app, and the screen of every open window hears it. An event without the interface stays with Laravel's listeners. [Broadcasting](../digging-deeper/broadcasting) explains where each kind of event goes.
+Laravel's listeners hear it in your app, and the component of every open window hears it. An event without the interface stays with Laravel's listeners. [Broadcasting](../digging-deeper/broadcasting) explains where each kind of event goes.
 
 ## How the handler is called
 
@@ -79,7 +79,7 @@ public function nothingImported(): void
 - Values are compared strictly, as the event holds them, so `1` does not match `'1'`. Numbers are the exception: `1` matches `1.0`.
 - A dotted key reads a nested value, as in `when: ['sender.id' => 7]`.
 - A backed enum is compared by its value.
-- A filter's values are fixed when you write the class. To compare with the screen's state, check inside the handler.
+- A filter's values are fixed when you write the class. To compare with the component's state, check inside the handler.
 
 Repeat the attribute to give one method several filters. It runs once when any of them matches:
 
@@ -92,11 +92,11 @@ public function check(): void
 }
 ```
 
-A screen whose filters all miss is not called, and does not render for that event.
+A component whose filters all miss is not called, and does not render for that event.
 
 ## Events of the app and its windows
 
-SuperNative Desktop fires events of its own, and a screen hears them the same way. Among them:
+SuperNative Desktop fires events of its own, and a component hears them the same way. Among them:
 
 | Events | Namespace | See |
 |---|---|---|
@@ -105,19 +105,19 @@ SuperNative Desktop fires events of its own, and a screen hears them the same wa
 | `MessageReceived`, `ProcessExited` and the other child process events | `SuperNative\Desktop\ChildProcess\Events` | [Child Processes](../background-work/child-processes) |
 | `AppearanceChanged`, `PowerStateChanged`, `ScreenLocked` and others | `SuperNative\Desktop\System\Events` | [System](../desktop-features/system) |
 
-A window event reaches only the screen of the window it is about, unless the filter names another window:
+A window event reaches only the component of the window it is about, unless the filter names another window:
 
 ```php
 use SuperNative\Desktop\Window\Events\WindowFocused;
 
-// This screen's own window took focus.
+// This component's own window took focus.
 #[On(WindowFocused::class)]
 public function focused(): void
 {
     $this->refresh();
 }
 
-// The settings window took focus, whichever window this screen is in.
+// The settings window took focus, whichever window this component is in.
 #[On(WindowFocused::class, when: ['id' => 'settings'])]
 public function settingsFocused(): void
 {
@@ -125,11 +125,11 @@ public function settingsFocused(): void
 }
 ```
 
-These events reach the screen, and not the components nested in it. A screen hands what a component needs down as a [prop](nested-components#props).
+These events reach the window's component, and not the ones nested in it. It hands what a nested component needs down as a [prop](nested-components#props).
 
 ## Component events
 
-Components on a screen talk to each other with events of their own, named with a string. A component sends one with `emit()` or `dispatch()`, and a method hears it with a string `#[On]`:
+The components in a window talk to each other with events of their own, named with a string. A component sends one with `emit()` or `dispatch()`, and a method hears it with a string `#[On]`:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -143,7 +143,7 @@ public function taskArchived(int $id): void
 
 `emit()` goes up from the component that sent it: to the `@` binding on its tag and to the `#[On]` methods of every ancestor, at once. See [Nested Components](nested-components#talking-to-the-parent).
 
-`dispatch()` waits until the current action has returned, and then goes to the component that sent it, the `@` binding on its tag and every ancestor up to the screen. Pass the values by name, so they bind to the listener's parameters and can be filtered with `when`:
+`dispatch()` waits until the current action has returned, and then goes to the component that sent it, the `@` binding on its tag and every ancestor up to the window's component. Pass the values by name, so they bind to the listener's parameters and can be filtered with `when`:
 
 ```php
 $this->dispatch('task-archived', id: $this->taskId);
@@ -155,17 +155,17 @@ $this->dispatch('task-archived', id: $this->taskId);
 // Only this component's own #[On] methods hear it.
 $this->dispatch('draft-saved')->self();
 
-// Every component of this class on the screen hears it, and nothing else.
+// Every component of this class in this window hears it, and nothing else.
 $this->dispatch('task-archived', id: $this->taskId)->to(TaskCounter::class);
 ```
 
 `to()` also takes a component instance, to reach that one component. The names `self`, `to` and `component` are read as the destination, so give your own values other names.
 
-A listener for a component event may be `protected`. Component events stay on the screen they were sent on.
+A listener for a component event may be `protected`. Component events stay in the window they were sent in.
 
 ## Testing
 
-`Event::fake()` records an event that implements `BroadcastsGlobally` and keeps it from the screens, as it keeps it from Laravel's listeners. Assert on it as on any Laravel event:
+`Event::fake()` records an event that implements `BroadcastsGlobally` and keeps it from the components, as it keeps it from Laravel's listeners. Assert on it as on any Laravel event:
 
 ```php
 use App\Events\ImportFinished;
