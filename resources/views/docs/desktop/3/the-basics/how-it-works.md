@@ -7,9 +7,13 @@ order: 1
 
 When you run `native:run`, your Laravel app is copied into a Mac app and built with Xcode. PHP is built into that app, so it needs no `php` on the user's machine, no web server and no open port. When the app starts, it boots your Laravel app inside itself, with your service providers, your config and your routes.
 
+<x-docs.diagrams.one-app />
+
 ## Screens are drawn by the Mac
 
-A window shows a screen: a component class with a Blade view. When a screen renders, its view becomes a tree of elements, such as columns, text, buttons and lists, and the Mac draws each one with its own controls. A click, a keystroke or a toggle calls a method of your screen, which changes its state, and the screen renders again.
+A window shows a screen: a component class with a Blade view. When a screen renders, its view becomes a tree of elements, such as columns, text, buttons and lists, and the Mac draws each one with its own controls. A click, a keystroke or a toggle calls a method of your screen, which changes its state, and the screen renders again. The Mac redraws only the elements that changed.
+
+<x-docs.diagrams.screen-cycle />
 
 Your screens never run in a browser. The [Web View](../edge-components/web-view) element is the exception you opt into, for a web page inside a screen.
 
