@@ -126,7 +126,7 @@ A date picker shows the first validation error of the field it is bound to in pl
 
 ## What desktop ignores
 
-These raise no error, so a view that a phone shares keeps working:
+These raise no error:
 
 | Element | Attribute | Why |
 |---|---|---|

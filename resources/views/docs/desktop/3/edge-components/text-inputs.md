@@ -143,15 +143,15 @@ A password input reports neither.
 
 ## Inputs written for mobile
 
-The tags `outlined-text-input`, `filled-text-input` and `bare-text-input` work as they do on a phone, and an input accepts their names for the attributes too: `supporting`, `leading-icon`, `trailing-icon`, `secure`, `revealable`, `error`, `read-only` and `max-length`.
+The tags `outlined-text-input`, `filled-text-input` and `bare-text-input` work too, and an input accepts their names for the attributes too: `supporting`, `leading-icon`, `trailing-icon`, `secure`, `revealable`, `error`, `read-only` and `max-length`.
 
 ## What desktop ignores
 
-These raise no error, so a view that a phone shares keeps working:
+These raise no error:
 
 | Attribute | Why |
 |---|---|
-| `keyboard`, `autocapitalize`, `submit-label` | They are about the keyboard of a phone |
+| `keyboard`, `autocapitalize`, `submit-label` | They are about an on-screen keyboard |
 | `keep-focus-on-submit` | An input on desktop keeps the focus |
 | The `leading-*` classes | macOS sets the height of a line in a field |
 | `shadow-*`, `glass`, gradients, `border-dashed`, `border-dotted` | They still start the input from the default box |

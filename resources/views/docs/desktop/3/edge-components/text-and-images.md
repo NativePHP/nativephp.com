@@ -96,7 +96,7 @@ An icon draws a symbol by its `name`. You may use the name of a Material icon, s
 ```
 @endverbatim
 
-`:size` is the width and height of the icon in points, 24 by default. A `text-*` class or a `color` attribute colors it, and `dark:text-*` colors it in the dark. `ios` names the icon for Apple's platforms, which desktop uses in place of `name`, so a view a phone shares may name each platform's symbol.
+`:size` is the width and height of the icon in points, 24 by default. A `text-*` class or a `color` attribute colors it, and `dark:text-*` colors it in the dark. `ios` names an SF Symbol, which desktop uses in place of `name` when you give both.
 
 A name that matches no symbol draws a dashed question mark, and the name is written to the log once.
 
@@ -118,7 +118,7 @@ A count above 99 shows as `99+`. `label` shows a word in place of the count. The
 
 ## What desktop ignores
 
-Desktop draws nothing for these. They raise no error, so a view that a phone shares keeps working:
+Desktop draws nothing for these. They raise no error:
 
 | Element | Attribute |
 |---|---|

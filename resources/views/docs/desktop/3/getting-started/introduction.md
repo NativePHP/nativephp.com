@@ -93,5 +93,4 @@ If you are coming from NativePHP for Desktop v2: an [upgrade guide](../getting-s
 | Run jobs, a schedule or another program | [Jobs](../background-work/jobs), [Scheduling](../background-work/scheduling), [Child Processes](../background-work/child-processes) |
 | Store data and preferences | [Databases](../data/databases), [Settings](../data/settings), [Files](../data/files) |
 | Test my app | [Testing](../testing/introduction) |
-| Share code with a phone app | [Sharing an App with Mobile](../digging-deeper/sharing-with-mobile) |
 | Build my app for my users | [Publishing](../publishing/publishing) |

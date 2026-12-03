@@ -70,7 +70,7 @@ From the keyboard, Space or Return on a focused pressable sends what one click s
 
 ## Gesture area
 
-A gesture area is a column that tracks touch gestures on a phone. On desktop it answers `@press` and `@longPress`:
+A gesture area answers `@press` and `@longPress` on desktop:
 
 @verbatim
 ```blade
@@ -80,7 +80,7 @@ A gesture area is a column that tracks touch gestures on a phone. On desktop it 
 ```
 @endverbatim
 
-The touch gestures of a gesture area raise no error on desktop, so a view that a phone shares keeps working:
+Its touch gestures raise no error on desktop:
 
 | Attribute | On desktop |
 |---|---|

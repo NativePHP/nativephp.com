@@ -110,17 +110,13 @@ An element with rounded corners clips its children to them. Desktop draws one bo
 
 The `dark:` prefix applies a class in the dark appearance. It works on the background, text and border colors and on the classes for showing and hiding. [Styling](../screens/styling#dark-mode) shows how to use it.
 
-## Platform prefixes
-
-`macos:`, `ios:` and `android:` apply a class on that platform only. See [Sharing an App with Mobile](../digging-deeper/sharing-with-mobile#blade).
-
 ## Under a hidden title bar
 
 A window may hide its title bar and run your screen up to its top edge. The `safe-area-top` class keeps an element's content clear of the window's buttons there. See [Appearance](../windows/appearance).
 
 ## What desktop ignores
 
-Desktop reads these classes and draws nothing for them. They raise no error, so a view that a phone shares keeps working:
+Desktop reads these classes and draws nothing for them. They raise no error:
 
 | Classes | |
 |---|---|

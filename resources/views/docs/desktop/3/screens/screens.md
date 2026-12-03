@@ -73,7 +73,6 @@ Each window shows one screen at a time, with its own instance. The screens of ev
 | Screen classes, and the components you nest in them | `app/NativeComponents` |
 | Their views | `resources/views/native` |
 | Screens and windows of the desktop app | `routes/desktop.php` |
-| Screens your app shares with a phone | `routes/native.php` or `routes/web.php` |
 
 [Routing](routing) has the details of each route file.
 

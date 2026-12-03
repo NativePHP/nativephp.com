@@ -226,7 +226,7 @@ class Contacts extends NativeComponent
 
 ## Refreshable
 
-A refreshable is a view that a phone refreshes with a pull. On desktop it scrolls its content and never calls `on-refresh`, so give the screen a button that refreshes it.
+A refreshable scrolls its content on desktop and never calls `on-refresh`, so give the screen a button that refreshes it.
 
 ## What desktop ignores
 

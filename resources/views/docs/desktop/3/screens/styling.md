@@ -103,10 +103,6 @@ The `hidden` class hides an element. Paired with `dark:`, it shows one element i
 
 To leave an element out based on your screen's state, use Blade's `@@if` around it.
 
-## A view shared with a phone
-
-If your app also runs on a phone, a class may name the platform it applies to, as in `macos:p-6`. See [Sharing an App with Mobile](../digging-deeper/sharing-with-mobile#blade).
-
 ## Under a hidden title bar
 
 A window with a hidden title bar runs its screen up to the top edge, under the window's buttons. Add the `safe-area-top` class to the element that holds your content to keep it clear of them. [Appearance](../windows/appearance#under-a-hidden-title-bar) explains how.

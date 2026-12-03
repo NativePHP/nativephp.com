@@ -138,7 +138,7 @@ public function react(string $emoji): void
 
 ## What desktop ignores
 
-These raise no error, so a view that a phone shares keeps working:
+These raise no error:
 
 | Element | Attribute | Why |
 |---|---|---|

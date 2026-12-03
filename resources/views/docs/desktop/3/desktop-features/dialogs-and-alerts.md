@@ -44,7 +44,7 @@ Dialog::alert('Unsaved changes', 'Save before closing?')
 
 Escape presses the first button with the `cancel` style. An alert with no buttons gets one OK button. `type()` takes `AlertType::Info`, the default, `Warning` or `Error`, which shows a caution triangle.
 
-`alert()` also takes its buttons as a third argument, the way mobile's `Dialog::alert()` does, so a line written for a phone runs here too:
+`alert()` also takes its buttons as a third argument:
 
 ```php
 Dialog::alert('Delete project?', 'This cannot be undone.', [

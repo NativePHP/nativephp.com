@@ -44,7 +44,7 @@ A screen in no group belongs to no window, and opens in the window that navigate
 
 ## Claiming screens declared elsewhere
 
-Screens declared in `routes/native.php` or `routes/web.php` can belong to a window too. Pass their paths, written as their declaration writes them:
+Screens declared in `routes/web.php` can belong to a window too. Pass their paths, written as their declaration writes them:
 
 ```php
 Route::window('settings', ['/settings', '/settings/{section}'])

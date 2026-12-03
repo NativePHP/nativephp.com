@@ -21,7 +21,6 @@ SuperNative Desktop reads `Route::native()` in any of these files:
 | File | For |
 |---|---|
 | `routes/desktop.php` | The screens and windows of your desktop app. The package loads it. |
-| `routes/native.php` | Screens your app shares with a phone build. Publish it with `php artisan vendor:publish --tag=native-routes`. |
 | `routes/web.php` | Screens declared beside your web routes. |
 
 `native:install` writes `routes/desktop.php` for you. The [Declaring Windows](../windows/declaring-windows) page shows the window groups it may also hold.

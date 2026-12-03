@@ -151,7 +151,7 @@ While `has-more` is true, a loading page follows the last one.
 
 ## What desktop ignores
 
-These raise no error, so a view that a phone shares keeps working:
+These raise no error:
 
 | Element | Attribute | Why |
 |---|---|---|
