@@ -187,7 +187,7 @@ On iOS it renders as a `.principal` toolbar item; on Android it fills the `TopAp
 - `Tab::link(string $label, string $url, icon:, ios:, android:)` — a navigating tab
 - `Tab::action(string $label, icon:)` — a tab that calls a method instead of navigating
 - `Tab::search(string $label, icon:, placeholder:)` — a tab that presents a search bar
-- `id(string)`, `press(string $method)`, `badge(string $text, ?string $color = null)`, `news(bool = true)` (red dot), `active(bool = true)`
+- `id(string)`, `press(string $method)`, `badge(string $text, ?string $color = null)` (`$color` is Android only), `news(bool = true)` (red dot), `active(bool = true)`
 
 ## Chrome fonts
 
