@@ -1,4 +1,5 @@
 {{-- One HTML block with no blank lines, so the Markdown of a docs page leaves it as it is. --}}
+@if (in_array(3, config('docs.prerelease_versions.desktop', [])))
 <div class="not-prose">
 <a href="/docs/desktop/3/getting-started/introduction" class="group relative z-0 mt-5 flex flex-col items-start gap-3 overflow-hidden rounded-2xl bg-[#f9f8f6] p-4 ring-1 ring-black/5 transition duration-300 hover:ring-black/10 min-[450px]:flex-row min-[450px]:items-center dark:bg-mirage dark:hover:ring-cloud" aria-labelledby="v3-preview-title" aria-describedby="v3-preview-description">
 <div class="absolute left-6 top-0 -z-10 hidden h-32 w-6 -rotate-60 rounded-full blur-lg min-[450px]:top-1/2 min-[450px]:-translate-y-1/2 dark:block dark:bg-linear-to-b dark:from-blue-500 dark:to-blue-500/10" aria-hidden="true"></div>
@@ -9,3 +10,4 @@
 </div>
 </a>
 </div>
+@endif

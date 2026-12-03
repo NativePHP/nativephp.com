@@ -172,16 +172,17 @@ class SyncStatus extends NativeComponent
 `System::fake()` counts each idle and power call, and answers `Unknown` for the idle state, `0` for the idle time, `Normal` for the thermal state and `false` for the battery:
 
 ```php
+use App\NativeComponents\SyncStatus;
 use SuperNative\Desktop\Facades\System;
 
-it('checks for an idle user', function () {
-    $system = System::fake();
+it('reads the power state when it mounts', function () {
+    System::fake();
 
-    $component->checkIn();
+    $component = new SyncStatus;
+    $component->mount();
 
-    System::assertIdleState(300);
-    System::assertIdleStateCount(1);
-    expect($system->idleStateCalls)->toBe([300]);
+    System::assertIsOnBatteryPowerCount(1);
+    expect($component->paused)->toBeFalse();
 });
 ```
 
