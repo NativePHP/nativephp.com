@@ -17,10 +17,10 @@ it('tells the user when a build fails', function () {
 
     $build = Build::factory()->create();
 
-    $screen = new Builds;
-    $screen->fail($build);
+    $component = new Builds;
+    $component->fail($build);
 
-    expect($screen->status)->toBe("Build {$build->id} failed");
+    expect($component->status)->toBe("Build {$build->id} failed");
 
     Notification::assertShown(fn (array $notification) => $notification['data'] === ['build' => $build->id]);
 });
@@ -35,7 +35,7 @@ composer require pestphp/pest --dev --with-all-dependencies
 ./vendor/bin/pest --init
 ```
 
-A test runs on no platform, and elements such as `<native:button>` and `<native:toggle>` are there on a desktop alone. So a view that has one throws `Unknown native element type` when a test renders it. If your tests render a screen's view, tell them which platform they are for in `phpunit.xml`:
+A test runs on no platform, and elements such as `<native:button>` and `<native:toggle>` are there on a desktop alone. So a view that has one throws `Unknown native element type` when a test renders it. If your tests render a component's view, tell them which platform they are for in `phpunit.xml`:
 
 ```xml
 <php>
@@ -43,9 +43,9 @@ A test runs on no platform, and elements such as `<native:button>` and `<native:
 </php>
 ```
 
-## Testing a screen
+## Testing a component
 
-A screen is a PHP class, so a test may make one with `new`, call its actions, and assert on its properties. Here is the screen the test above drives:
+A component is a PHP class, so a test may make one with `new`, call its actions, and assert on its properties. Here is the component the test above drives:
 
 ```php
 namespace App\NativeComponents;
@@ -81,12 +81,12 @@ class Builds extends NativeComponent
 The app calls `mount()` for you. A test does not, so call it yourself when an action needs what it sets:
 
 ```php
-$screen = new BuildDetail;
-$screen->mount($build);
-$screen->retry();
+$component = new BuildDetail;
+$component->mount($build);
+$component->retry();
 ```
 
-There is no helper yet that mounts a screen in a test, presses its buttons or follows a navigation. Test what your actions and handlers do to the screen's state and through the facades, and check the drawing in a run of the app.
+There is no helper yet that mounts a component in a test, presses its buttons or follows a navigation. Test what your actions and handlers do to the component's state and through the facades, and check the drawing in a run of the app.
 
 ## Faking the facades
 
@@ -96,7 +96,7 @@ Async tasks have `AsyncTask::fake()`. It is no facade, so it stays in place unti
 
 ## Events
 
-Laravel's `Event::fake()` works as in any Laravel app. It records an event that implements `BroadcastsGlobally` as well, and keeps it from the screens as it keeps it from your listeners:
+Laravel's `Event::fake()` works as in any Laravel app. It records an event that implements `BroadcastsGlobally` as well, and keeps it from the components as it keeps it from your listeners:
 
 ```php
 use App\Events\ImportFinished;
@@ -109,13 +109,13 @@ Event::fake([ImportFinished::class]);
 Event::assertDispatched(ImportFinished::class, fn (ImportFinished $event) => $event->rows === 120);
 ```
 
-To test what a screen does when it hears an event, call its `#[On]` method yourself, with the values the event carries:
+To test what a component does when it hears an event, call its `#[On]` method yourself, with the values the event carries:
 
 ```php
-$screen = new Imports;
-$screen->finished(rows: 120);
+$component = new Imports;
+$component->finished(rows: 120);
 
-expect($screen->status)->toBe('Imported 120 rows');
+expect($component->status)->toBe('Imported 120 rows');
 ```
 
 ## Callback classes

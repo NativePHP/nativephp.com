@@ -19,7 +19,7 @@ Inside your app, the default connection is `sqlite`, and it points at a file in 
 
 This is so whatever your `.env` says, since a desktop app has no database server to reach. The app creates the file when it is missing. Your project's own database, the one your `.env` names, is never touched by the app.
 
-Every PHP of your app opens this same file: your screens, [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes). A row one of them writes, the others read.
+Every PHP of your app opens this same file: your components, [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes). A row one of them writes, the others read.
 
 ## Migrations
 
@@ -58,7 +58,7 @@ The options you know from Laravel's commands work where they belong:
 
 The database exists once your app has launched in development, see [Development](../getting-started/development). Before that, the command says so and changes nothing.
 
-While your app runs, `migrate` and `seed` work as usual, and the app sees the new rows on its next query. `fresh` and `wipe` ask first, since your screens, workers and schedule would keep running against tables that are gone. Quit the app first, or pass `--force` and restart it afterwards.
+While your app runs, `migrate` and `seed` work as usual, and the app sees the new rows on its next query. `fresh` and `wipe` ask first, since your components, workers and schedule would keep running against tables that are gone. Quit the app first, or pass `--force` and restart it afterwards.
 
 Inside your app, use Laravel's own commands, such as `Artisan::call('migrate')`. They already work on the app's database.
 

@@ -92,7 +92,7 @@ Event::listen(function (SettingChanged $event) {
 
 `key` is the top-level key, and `value` is everything under it. It is `null` once the key is forgotten, and for an encrypted setting, so a listener never sees a secret. `clear()` fires once for each key it removed. A `set()` of the value already stored fires nothing.
 
-The event fires in the PHP that wrote the setting, and a screen's `#[On]` does not hear it. To tell your screens, you may fire an event of your own from a listener, such as a `ThemeChanged` that implements `BroadcastsGlobally`:
+The event fires in the PHP that wrote the setting, and a component's `#[On]` does not hear it. To tell your components, you may fire an event of your own from a listener, such as a `ThemeChanged` that implements `BroadcastsGlobally`:
 
 ```php
 Event::listen(function (SettingChanged $event) {

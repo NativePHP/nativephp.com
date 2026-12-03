@@ -7,7 +7,7 @@ In a test nothing runs in the background. Async tasks, jobs, scheduled tasks and
 
 ## Async tasks
 
-`AsyncTask::fake()` runs every task inline, right where it is dispatched, and records it. Take a screen that builds a report in an async task:
+`AsyncTask::fake()` runs every task inline, right where it is dispatched, and records it. Take a component that builds a report in an async task:
 
 ```php
 use App\Reports\Report;
@@ -34,12 +34,12 @@ afterEach(fn () => AsyncTask::clearFake());
 it('builds the report for the month', function () {
     $fake = AsyncTask::fake();
 
-    $screen = new Reports;
-    $screen->month = 11;
-    $screen->build();
+    $component = new Reports;
+    $component->month = 11;
+    $component->build();
 
     $fake->assertDispatchedTimes(1);
-    expect($screen->report)->not->toBeEmpty();
+    expect($component->report)->not->toBeEmpty();
 });
 ```
 
@@ -71,7 +71,7 @@ The fake runs your work in the test, and keeps what matters for a test to mean s
 - The result makes the same trip as in the app, so `finished()` gets the shapes it gets there. An object arrives as an array of its public properties, for example.
 - The arguments of a task class are copies, made with `serialize()`.
 - A work closure is called as it is, so what it captured is shared with the test, where the app hands the work a copy. Assert on what the work returns, not on an object it changed.
-- `shared()` is recorded, and no screen hears the event. `finished()` runs for a shared task too.
+- `shared()` is recorded, and no component hears the event. `finished()` runs for a shared task too.
 - `AsyncTask::all()` records each of its tasks and runs them one after another. No task runs after one that fails, as in the app.
 - `wait()` gives back what it gives back in the app: the results, `null` after `failed()`, or the failure thrown.
 
@@ -130,7 +130,7 @@ it('sends the morning report', function () {
 
 ## Child processes
 
-`ChildProcess::fake()` records each process your code starts and starts none of them. Take a screen that starts a long-running Artisan command:
+`ChildProcess::fake()` records each process your code starts and starts none of them. Take a component that starts a long-running Artisan command:
 
 ```php
 use SuperNative\Desktop\Facades\ChildProcess;
@@ -169,7 +169,7 @@ A call that passed `handlesOwnShutdown` or `middleware` records it too, so its c
 
 ### Output and exits
 
-A fake process prints nothing. To test what your screen does with a line of output, call its `#[On]` method with the values `MessageReceived` carries:
+A fake process prints nothing. To test what your component does with a line of output, call its `#[On]` method with the values `MessageReceived` carries:
 
 ```php
 #[On(MessageReceived::class)]
@@ -180,10 +180,10 @@ public function line(string $alias, string $data): void
 ```
 
 ```php
-$screen = new LogTail;
-$screen->line('tail', "Compiled in 120 ms\n");
+$component = new LogTail;
+$component->line('tail', "Compiled in 120 ms\n");
 
-expect($screen->lines)->toBe(['Compiled in 120 ms']);
+expect($component->lines)->toBe(['Compiled in 120 ms']);
 ```
 
 ### Middleware

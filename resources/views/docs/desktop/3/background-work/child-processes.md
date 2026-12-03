@@ -95,7 +95,7 @@ Event::listen(function (ProcessExited $event) {
 });
 ```
 
-A screen in any open window hears them with `#[On]`. Give it a `when` filter to hear one alias only:
+A component in any open window hears them with `#[On]`. Give it a `when` filter to hear one alias only:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -114,7 +114,7 @@ class LogViewer extends NativeComponent
 }
 ```
 
-The screen draws once for each batch of lines, however many lines the batch holds. A PHP child may also fire events of its own that implement `BroadcastsGlobally`, and your app's listeners and screens hear them. See [Responding to Events](../the-basics/responding-to-events).
+The component draws once for each batch of lines, however many lines the batch holds. A PHP child may also fire events of its own that implement `BroadcastsGlobally`, and your app's listeners and components hear them. See [Responding to Events](../the-basics/responding-to-events).
 
 ## Filtering output with middleware
 

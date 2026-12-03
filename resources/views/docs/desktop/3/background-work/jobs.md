@@ -69,9 +69,9 @@ Each worker costs about 34 MB of memory for as long as your app runs, so add the
 
 When a job is dispatched to a name that no worker lists, it waits in the database, and your log gets a warning, once per launch for that name.
 
-## Telling your screens
+## Telling your components
 
-A job runs outside your screens. To let them know it is done, fire an event that implements `BroadcastsGlobally`, as `ProjectsSynced` does here. Every open window's screen hears it with `#[On]`:
+A job runs outside your components. To let them know it is done, fire an event that implements `BroadcastsGlobally`, as `ProjectsSynced` does here. Every open window's component hears it with `#[On]`:
 
 ```php
 namespace App\Jobs;
@@ -147,7 +147,7 @@ If you need the results before the next line, you may call `wait()` on a group. 
 - **A worker runs job after job in one PHP.** A static property or a singleton that one job leaves behind is there in the next, as with `queue:work`. After a job that used 90% of its `memory_limit`, the worker starts afresh.
 - **Workers check for jobs.** An idle worker finds a new job within its `sleep`.
 - **Two workers on one name need `retry_after`.** A job that runs longer than the connection's `retry_after`, 90 seconds by default, may be taken by a second worker while the first still runs it.
-- **`dispatchSync()` in a screen holds every window.** It runs the job in your app's PHP, which draws the windows. A job that holds them for 100 ms or more is logged, once per job class. `dispatchAfterResponse()` runs at once as well, as no response ever ends in your app.
+- **`dispatchSync()` in a component holds every window.** It runs the job in your app's PHP, which draws the windows. A job that holds them for 100 ms or more is logged, once per job class. `dispatchAfterResponse()` runs at once as well, as no response ever ends in your app.
 
 ## The jobs tables
 

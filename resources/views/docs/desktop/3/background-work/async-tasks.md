@@ -3,7 +3,7 @@ title: Async Tasks
 order: 200
 ---
 
-An async task runs slow work in a separate PHP inside your app, and hands the result back to the screen that asked for it. Your windows keep drawing and taking clicks while the task runs:
+An async task runs slow work in a separate PHP inside your app, and hands the result back to the component that asked for it. Your windows keep drawing and taking clicks while the task runs:
 
 ```php
 use SuperNative\Core\AsyncTask;
@@ -44,13 +44,13 @@ class Reports extends NativeComponent
 </native:column>
 ```
 
-`dispatch()` returns at once. Your handler ends, the screen draws the spinner, and the work runs on its own. When it is done, `finished()` runs in your screen, so it may set state with `$this` like any other handler.
+`dispatch()` returns at once. Your handler ends, the component draws the spinner, and the work runs on its own. When it is done, `finished()` runs in your component, so it may set state with `$this` like any other handler.
 
 A task runs once, and it does not survive a quit. For work that must not get lost, use a [job](jobs).
 
 ## Writing the work
 
-The work runs in another PHP, which cannot see your screen. So the closure must be `static`, and it takes the values it needs with `use` or an arrow function:
+The work runs in another PHP, which cannot see your component. So the closure must be `static`, and it takes the values it needs with `use` or an arrow function:
 
 ```php
 $month = $this->month;
@@ -61,7 +61,7 @@ AsyncTask::dispatch(fn () => Report::forMonth($month));          // throws [tl! 
 
 A closure written in a method without `static` throws an `InvalidArgumentException` at the dispatch, in your handler, even when it never uses `$this`.
 
-In a screen, `$this->async(static fn () => ...)` is the same call as `AsyncTask::dispatch()`.
+In a component, `$this->async(static fn () => ...)` is the same call as `AsyncTask::dispatch()`.
 
 ### Task classes
 
@@ -123,7 +123,7 @@ $this->counts = AsyncTask::all([
 ])->wait();
 ```
 
-While your screen waits, every window waits with it. Use `wait()` for short work that is done sooner side by side than one piece after another. A wait that holds the windows for 100 ms or more writes a warning to your log, once per launch for each place in your code. A single task has no `wait()`. To wait for one piece of work, give `all()` an array of one.
+While your component waits, every window waits with it. Use `wait()` for short work that is done sooner side by side than one piece after another. A wait that holds the windows for 100 ms or more writes a warning to your log, once per launch for each place in your code. A single task has no `wait()`. To wait for one piece of work, give `all()` an array of one.
 
 ## Deadlines
 
@@ -135,7 +135,7 @@ AsyncTask::dispatch(static fn () => Export::everything())
     ->finished(fn (string $path) => $this->exportPath = $path);
 ```
 
-The deadline tells your screen, and the work runs on until it returns. Its late result is dropped. A task cannot be stopped or cancelled, so work that might run long should give itself a budget and return before its deadline.
+The deadline tells your component, and the work runs on until it returns. Its late result is dropped. A task cannot be stopped or cancelled, so work that might run long should give itself a budget and return before its deadline.
 
 ## Responding
 
@@ -145,11 +145,11 @@ The deadline tells your screen, and the work runs on until it returns. Its late 
 
 `finished()` gets the result, and `failed()` gets a `SuperNative\Core\Exceptions\AsyncTaskException`. Its `getMessage()` is the message of what the work threw, or the reason the task failed, such as its deadline. `originalClass()` names the class the work threw, and `originalTrace()` gives its trace as text.
 
-The callbacks belong to the screen that dispatched, in its window. When the window has closed, or the screen was replaced by a navigation, the result is dropped. A callback written in a nested component sets that component's state, for as long as it is mounted.
+The callbacks belong to the component that dispatched, in its window. When the window has closed, or the component was replaced by a navigation, the result is dropped. A callback written in a nested component sets that component's state, for as long as it is mounted.
 
 ### Telling every window
 
-`shared()` sends the outcome as a named event to the screen of every open window, in place of `finished()` and `failed()`:
+`shared()` sends the outcome as a named event to the component of every open window, in place of `finished()` and `failed()`:
 
 ```php
 AsyncTask::dispatch(static fn () => Sync::run())
@@ -171,7 +171,7 @@ The event carries `id`, `status` (`finished` or `failed`), and `result` for a ta
 
 ### Progress
 
-To tell a screen something while the work runs, fire an event that implements `BroadcastsGlobally` inside the work:
+To tell a component something while the work runs, fire an event that implements `BroadcastsGlobally` inside the work:
 
 ```php
 use Illuminate\Foundation\Events\Dispatchable;
@@ -215,7 +215,7 @@ public function progressed(int $import, int $done, int $total): void
 <native:progress-bar :value="$progress" />
 ```
 
-The events reach your screens in the order the task fired them, and all of them before its `finished()`. Every open window hears them, so a screen picks out its own task by a value in the event. Your `Event::listen` listeners hear them too.
+The events reach your components in the order the task fired them, and all of them before its `finished()`. Every open window hears them, so a component picks out its own task by a value in the event. Your `Event::listen` listeners hear them too.
 
 ## From jobs, scheduled tasks and child processes
 
@@ -225,11 +225,11 @@ A task cannot dispatch tasks of its own.
 
 ## Things to keep in mind
 
-- **Tasks take turns.** Your screens run up to four tasks at once, fewer on a computer with fewer than eight cores. Jobs and child processes have limits of their own, so they never keep a screen's task waiting. The rest wait in line, oldest first.
+- **Tasks take turns.** Your components run up to four tasks at once, fewer on a computer with fewer than eight cores. Jobs and child processes have limits of their own, so they never keep a component's task waiting. The rest wait in line, oldest first.
 - **A task's PHP is reused.** Each task runs in a PHP that ran earlier tasks, so a static property, a singleton or an `ini_set()` that one task leaves behind is there in the next. Put back what you change, and never count on what another task left.
 - **The database is shared.** A task uses your app's database through a connection of its own. Commit before long work, and keep transactions short.
 - **Facades behave as in a child process.** `Window::open()` is carried to the app, and `Window::current()` throws. See [Where Your Code Runs](../the-basics/where-your-code-runs).
-- **`echo` is no part of the result.** Return what the screen needs. Laravel's log works as usual.
+- **`echo` is no part of the result.** Return what the component needs. Laravel's log works as usual.
 - **A quit drops every task**, and so does a hot reload that reloads your PHP. No callback runs for them.
 
 ## Testing

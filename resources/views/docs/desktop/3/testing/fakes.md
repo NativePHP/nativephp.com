@@ -11,8 +11,8 @@ use SuperNative\Desktop\Facades\Clipboard;
 it('copies the invite link', function () {
     $clipboard = Clipboard::fake();
 
-    $screen = new Invites;
-    $screen->copyLink();
+    $component = new Invites;
+    $component->copyLink();
 
     Clipboard::assertCopied('https://example.com/invite/abc');
     expect($clipboard->copiedText)->toHaveCount(1);
@@ -23,7 +23,7 @@ A fake follows the rules of the facade it replaces. A mistake that throws in the
 
 ## Answering for the user
 
-A dialog or a notification waits for the user, and its callbacks run when they answer. The `Dialog` and `Notification` fakes let your test answer in the user's place. Take a screen that asks before it deletes a project:
+A dialog or a notification waits for the user, and its callbacks run when they answer. The `Dialog` and `Notification` fakes let your test answer in the user's place. Take a component that asks before it deletes a project:
 
 ```php
 use App\Models\Project;
@@ -48,8 +48,8 @@ it('deletes the project once the user confirms', function () {
     $fake = Dialog::fake();
     $project = Project::factory()->create();
 
-    $screen = new Projects;
-    $screen->confirmDelete($project);
+    $component = new Projects;
+    $component->confirmDelete($project);
 
     Dialog::assertAlerted(fn (array $alert) => $alert['title'] === 'Delete project?');
 
@@ -66,7 +66,7 @@ use SuperNative\Desktop\Facades\Notification;
 
 $fake = Notification::fake();
 
-$screen->fail($build);
+$component->fail($build);
 
 $fake->pressAction('Retry');   // runs RetryBuild, then fires NotificationActionClicked
 
@@ -89,7 +89,7 @@ Each answer works as it does in the app:
 - Your callbacks run first, in the app's order. Then the answer's own event goes through Laravel's dispatcher, so your listeners run and `Event::fake()` records it.
 - An answer is given once. A second answer, or a button that is not there, fails the test.
 - The first exception a callback or a listener throws reaches your test. Later ones are reported.
-- No `#[On]` method runs, as the fake has no screens. Call it yourself to test it.
+- No `#[On]` method runs, as the fake has no components. Call it yourself to test it.
 
 ## Scripting what the app would say
 
@@ -97,7 +97,7 @@ Some fakes can be told how the world looks before your code asks:
 
 | Call | Effect |
 |---|---|
-| `Window::fake()->handling('settings')` | Your code runs as though the screen of the `settings` window were handling an event. A call without a window key goes to that window, and a dialog with `asSheet()` hangs on it |
+| `Window::fake()->handling('settings')` | Your code runs as though the component of the `settings` window were handling an event. A call without a window key goes to that window, and a dialog with `asSheet()` hangs on it |
 | `Window::fake()->focusedOn('settings')` | `isFocused()` answers `true` for that window |
 | `Notification::fake()->denied()` | The user said no: `checkPermission()` answers `Denied`, and showing a notification throws `PermissionDeniedException` |
 | `Notification::fake()->withPermission($permission)` | What `checkPermission()` and `requestPermission()` answer |

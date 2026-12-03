@@ -92,7 +92,7 @@ If your app still has a schedule in `App\Console\Kernel::schedule()`, move it to
 
 ## Pausing the schedule
 
-`schedule:pause` and `schedule:resume` work when your app runs them, for example from a settings screen:
+`schedule:pause` and `schedule:resume` work when your app runs them, for example from a settings component:
 
 ```php
 use Illuminate\Support\Facades\Artisan;
@@ -107,7 +107,7 @@ A pause takes effect at the next minute. `schedule:interrupt` does nothing to th
 
 ## Responding
 
-Laravel's `ScheduledTaskStarting`, `ScheduledTaskFinished`, `ScheduledTaskFailed` and `ScheduledTaskSkipped` fire in the run's PHP, so their listeners run there. To let your screens know, fire an event that implements `BroadcastsGlobally` from the entry or a listener. Every open window's screen hears it with `#[On]`. See [Responding to Events](../the-basics/responding-to-events).
+Laravel's `ScheduledTaskStarting`, `ScheduledTaskFinished`, `ScheduledTaskFailed` and `ScheduledTaskSkipped` fire in the run's PHP, so their listeners run there. To let your components know, fire an event that implements `BroadcastsGlobally` from the entry or a listener. Every open window's component hears it with `#[On]`. See [Responding to Events](../the-basics/responding-to-events).
 
 Facades work in a scheduled task as they do in a [job](jobs#facades-in-a-job). See [Where Your Code Runs](../the-basics/where-your-code-runs).
 

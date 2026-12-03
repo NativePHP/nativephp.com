@@ -3,7 +3,7 @@ title: PHP
 order: 300
 ---
 
-Your app carries its own PHP, built into the app itself. There is no `php` program inside it and nothing for the user to install. That PHP runs your screens, your web view pages, your async tasks, your jobs, your scheduled tasks and your PHP child processes.
+Your app carries its own PHP, built into the app itself. There is no `php` program inside it and nothing for the user to install. That PHP runs your components, your web view pages, your async tasks, your jobs, your scheduled tasks and your PHP child processes.
 
 ## The PHP version
 

@@ -16,11 +16,11 @@ use Illuminate\Support\Facades\Concurrency;
 
 There is nothing to configure. Inside your app, SuperNative Desktop makes its own driver the default, and `Concurrency::driver('process')` and `driver('fork')` reach it as well. `Concurrency::driver('sync')` stays Laravel's, and runs the closures one after another.
 
-## In a screen
+## In a component
 
-`run()` waits until every closure has returned. In a screen, every window waits with it: no window draws a frame or takes a click until `run()` is done. A run that holds the windows for 100 ms or more writes a warning to your log, once per launch for each line that calls `run()`.
+`run()` waits until every closure has returned. In a component, every window waits with it: no window draws a frame or takes a click until `run()` is done. A run that holds the windows for 100 ms or more writes a warning to your log, once per launch for each line that calls `run()`.
 
-So in a screen, prefer `AsyncTask::all()` with `finished()`. It runs the same closures side by side, and your windows go on while they run:
+So in a component, prefer `AsyncTask::all()` with `finished()`. It runs the same closures side by side, and your windows go on while they run:
 
 ```php
 use SuperNative\Core\AsyncTask;
@@ -110,7 +110,7 @@ A job or a child process does not wait for deferred closures as it ends.
 
 ## How many run at once
 
-The closures take turns with your other async tasks. From your screens, up to four run at once, fewer on a computer with fewer than eight cores. Jobs and child processes have smaller limits of their own. The rest wait in line. See [Async Tasks](async-tasks#things-to-keep-in-mind).
+The closures take turns with your other async tasks. From your components, up to four run at once, fewer on a computer with fewer than eight cores. Jobs and child processes have smaller limits of their own. The rest wait in line. See [Async Tasks](async-tasks#things-to-keep-in-mind).
 
 ## Where it cannot run
 

@@ -3,7 +3,7 @@ title: Plugins
 order: 400
 ---
 
-A plugin is a Composer package that adds native code to your app: functions your PHP may call, and elements your screens may draw. A plugin for a desktop names its Swift files in the `macos` section of its `nativephp.json`, and `native:run` compiles them into your app:
+A plugin is a Composer package that adds native code to your app: functions your PHP may call, and elements your components may draw. A plugin for a desktop names its Swift files in the `macos` section of its `nativephp.json`, and `native:run` compiles them into your app:
 
 ```json
 {
@@ -140,7 +140,7 @@ An event sent without a `surface` goes to the main window, whichever window it c
 
 ## A facade that works from a job
 
-In a job, an async task or a child process, a facade call runs in that PHP. When your facade needs the app's own PHP, such as one that keeps state for the screens, mark the methods that must run there. A call to one of them is carried to the app's PHP, and its result comes back:
+In a job, an async task or a child process, a facade call runs in that PHP. When your facade needs the app's own PHP, such as one that keeps state for the components, mark the methods that must run there. A call to one of them is carried to the app's PHP, and its result comes back:
 
 ```php
 use Illuminate\Support\Facades\Facade;
