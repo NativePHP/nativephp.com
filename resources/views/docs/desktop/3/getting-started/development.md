@@ -48,18 +48,19 @@ When your screen throws in `mount()`, while rendering or in an action, its windo
 
 ## Logs
 
-Your app is a Mac app, so its output does not go to your terminal. Look in these two files instead:
+Your app is a Mac app, so its output does not go to your terminal. Look in these files instead.
 
-| File | What it holds |
-|---|---|
-| `/tmp/nphp-stderr.log` | What your app's PHP writes to its output, PHP's own errors, and the app's native side |
-| `~/Library/Application Support/<bundle id>/logs/laravel.log` | Laravel's log, as `Log::info()` writes it |
+### `laravel.log`
 
-The folder is named after the build's bundle id. For the development build of `com.example.uptime`, that is `com.example.uptime.dev`. To follow the log as you work:
+Laravel's log, as `Log::info()` writes it, sits in the `logs` folder of your app's data folder. That folder is named after the build's bundle id, so for the development build of `com.example.uptime` you may follow the log with:
 
 ```shell
 tail -f ~/Library/Application\ Support/com.example.uptime.dev/logs/laravel.log
 ```
+
+### `/tmp/nphp-stderr.log`
+
+This file holds what your app's PHP writes to its output, PHP's own errors, and what the app's native side reports.
 
 ## Artisan on your machine
 
@@ -74,7 +75,7 @@ php artisan native:db fresh --seed
 
 See [Databases](../data/databases).
 
-## Commands
+## Reference
 
 | Command | What it does |
 |---|---|
@@ -85,3 +86,9 @@ See [Databases](../data/databases).
 | `native:db` | Runs `migrate`, `fresh`, `seed` or `wipe` on your development build's database |
 | `native:make-callback` | Writes a callback class to `app/Callbacks`. See [Responding to Events](../the-basics/responding-to-events) |
 | `native:make-event` | Writes an event class that screens can hear. See [Responding to Events](../the-basics/responding-to-events) |
+
+## See also
+
+- [Project Structure](../getting-started/project-structure): where your app keeps its data.
+- [Configuration](../getting-started/configuration): the `hot_reload` options and the rest.
+- [Databases](../data/databases): `native:db` and your app's own database.
