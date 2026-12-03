@@ -43,6 +43,8 @@ Then require the package with Composer:
 composer require supernative/desktop
 ```
 
+An app that also uses NativePHP for Mobile can't install SuperNative Desktop yet: Composer refuses the pair.
+
 ## Run the installer
 
 Next, install the Mac project and the PHP that your app will run on:
