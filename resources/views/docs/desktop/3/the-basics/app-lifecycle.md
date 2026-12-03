@@ -35,7 +35,7 @@ class NativeAppServiceProvider
 }
 ```
 
-`Window::open()` with no arguments opens the main window on the screen that the `default_window` option names, `/` by default. Anything a screen can do, `boot()` can do too: open several windows, set your app's menu, create a menu bar item or start a child process.
+`Window::open()` with no arguments opens the main window on the component that the `default_window` option names, `/` by default. Anything a component can do, `boot()` can do too: open several windows, set your app's menu, create a menu bar item or start a child process.
 
 The package builds the provider through the container, so its constructor may ask for anything your app binds. If you would like it to live elsewhere, point the `provider` option of your [configuration](../getting-started/configuration) at another class.
 
@@ -84,7 +84,7 @@ Set the `dock` option to `never` as well, so your app has no Dock icon. It has n
 
 Closing the main window does not quit your app, as macOS apps go. The app keeps running with no window open, and your job workers, schedule and child processes keep running with it.
 
-A click on the Dock icon while no window is visible opens the main window again, on the `default_window` screen. With a window visible, the click only brings your app to the front. `Window::open()` brings the main window back as well. See [Opening Windows](../windows/opening-windows).
+A click on the Dock icon while no window is visible opens the main window again, on the `default_window` component. With a window visible, the click only brings your app to the front. `Window::open()` brings the main window back as well. See [Opening Windows](../windows/opening-windows).
 
 ## Opening files and links
 

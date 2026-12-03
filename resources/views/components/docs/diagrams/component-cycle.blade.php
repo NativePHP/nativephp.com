@@ -2,7 +2,7 @@
      escapes <style>, so the dot rides the site's spin keyframes, via
      motion-safe:animate-bounce-x's variable, still if asked. --}}
 <div class="not-prose my-10 overflow-x-auto">
-<svg viewBox="0 0 720 400" width="100%" style="min-width: 560px; display: block" role="img" aria-label="A screen's cycle. The Blade view renders to a tree of elements. The Mac draws only what changed, as native views on screen. A click runs your screen's method, which changes its state, and the screen renders again." data-diagram="screen-cycle" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 720 400" width="100%" style="min-width: 560px; display: block" role="img" aria-label="A component's cycle. The Blade view renders to a tree of elements. The Mac draws only what changed, as native views on screen. A click runs your component's method, which changes its state, and the component renders again." data-diagram="component-cycle" xmlns="http://www.w3.org/2000/svg">
 <circle cx="360" cy="200" r="140" fill="none" stroke="currentColor" stroke-width="1.5" class="text-gray-400 dark:text-gray-500"/>
 <g class="motion-safe:animate-bounce-x" style="--animate-bounce-x: spin 9s linear infinite; transform-origin: 360px 200px"><circle cx="360" cy="60" r="5" fill="currentColor" class="text-violet-600 dark:text-violet-300"/></g>
 <rect x="225" y="18" width="270" height="84" rx="14" fill="currentColor" class="text-white dark:text-slate-900"/>

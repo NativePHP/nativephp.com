@@ -17,9 +17,9 @@ Sponsors help us reach the stable release, and Windows and Linux, sooner. If Sup
 
 ## What works
 
-- **Screens.** Components with state and actions, Blade views, the Tailwind classes the Mac draws, routing, navigation and transitions, validation, polling and nested components.
+- **Components.** Components with state and actions, Blade views, the Tailwind classes the Mac draws, routing, navigation and transitions, validation, polling and nested components.
 - **Elements.** Layout, text and images, buttons, text inputs, choices, sliders and dates, lists, sheets and popovers, disclosure and paging, web views, shapes and canvas.
-- **Windows.** Several windows at once, each declared with its screens, its size and its title bar, and window events.
+- **Windows.** Several windows at once, each declared with its components, its size and its title bar, and window events.
 - **The desktop.** Menus, menu bar apps, the Dock and its progress bar, dialogs and alerts, notifications, the clipboard, global shortcuts, displays, system information and power events, deep links and the files your app opens.
 - **Background work.** Async tasks, Laravel's `Concurrency`, jobs, the scheduler and child processes.
 - **Data.** Your app's own SQLite database, settings, encrypted settings and the user's folders as disks.
@@ -28,10 +28,10 @@ Sponsors help us reach the stable release, and Windows and Linux, sooner. If Sup
 
 ## What is coming
 
-- **Windows and Linux.** The facades and screens are written for every desktop platform.
+- **Windows and Linux.** The facades and components are written for every desktop platform.
 - **Intel Macs.** The PHP inside your app is built for Apple silicon only.
 - **Distribution.** Building your app for your users, with signing, notarizing and updates. Until then, `native:run` makes development builds. See [Publishing](../publishing/publishing).
-- **Testing screens.** A way to test a screen from your test suite in an app that runs on the desktop only.
+- **Testing components.** A way to test a component from your test suite in an app that runs on the desktop only.
 
 ## Reporting a problem
 

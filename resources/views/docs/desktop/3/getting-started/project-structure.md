@@ -11,15 +11,15 @@ A SuperNative Desktop app is a Laravel app with a few files of its own. This pag
 app/
 ├── Callbacks/                         Your callback classes
 ├── Events/                            Your events
-├── NativeComponents/                  Your screens
+├── NativeComponents/                  Your components
 └── Providers/
     └── NativeAppServiceProvider.php   Where your app starts
 config/native/desktop.php              Your settings, once you publish it
 database/migrations/                   Yours, and the one for settings
 nativephp/mac/                         The Mac project and the build
 public/icon.png                        Your app's icon
-resources/views/native/                The views of your screens
-routes/desktop.php                     Your screens and windows
+resources/views/native/                The views of your components
+routes/desktop.php                     Your components and windows
 .env                                   NATIVEPHP_APP_ID
 nativephp.lock                         The PHP version you build with
 ```
@@ -28,15 +28,15 @@ nativephp.lock                         The PHP version you build with
 
 ### `routes/desktop.php`
 
-This file declares your screens and the windows they open in, with `Route::native()` and `Route::window()`. The package loads it for you. See [Declaring Windows](../windows/declaring-windows).
+This file declares your components and the windows they open in, with `Route::native()` and `Route::window()`. The package loads it for you. See [Declaring Windows](../windows/declaring-windows).
 
 ### `app/NativeComponents/`
 
-Your screens live here. Each one is a class that extends `SuperNative\Core\Edge\NativeComponent`, and `php artisan native:make` writes a new one for you. See [Screens](../components/components).
+Your components live here. Each one is a class that extends `SuperNative\Core\Edge\NativeComponent`, and `php artisan native:make` writes a new one for you. See [Components](../components/components).
 
 ### `resources/views/native/`
 
-The Blade views of your screens. `native:make Uptime` writes `uptime.blade.php` here, beside the class it writes to `app/NativeComponents`. See [Templates](../components/templates).
+The Blade views of your components. `native:make Uptime` writes `uptime.blade.php` here, beside the class it writes to `app/NativeComponents`. See [Templates](../components/templates).
 
 ### `app/Providers/NativeAppServiceProvider.php`
 
@@ -68,7 +68,7 @@ The callback classes that `native:make-callback` writes. A callback class runs w
 
 ### `app/Events/`
 
-Your events, including those `native:make-event` writes. An event that implements `BroadcastsGlobally` reaches the screen of every open window. See [Responding to Events](../the-basics/responding-to-events).
+Your events, including those `native:make-event` writes. An event that implements `BroadcastsGlobally` reaches the component of every open window. See [Responding to Events](../the-basics/responding-to-events).
 
 ### `database/migrations/`
 

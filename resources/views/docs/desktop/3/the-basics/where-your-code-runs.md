@@ -5,15 +5,15 @@ order: 3
 
 ## Introduction
 
-Your app runs PHP in more than one place. Your screens run in the app's PHP, which draws every window. Jobs, scheduled tasks, async tasks and child processes each run in a PHP of their own. They share your app's database and storage folder, and nothing that lives in memory. This page shows what you may call in each.
+Your app runs PHP in more than one place. Your components run in the app's PHP, which draws every window. Jobs, scheduled tasks, async tasks and child processes each run in a PHP of their own. They share your app's database and storage folder, and nothing that lives in memory. This page shows what you may call in each.
 
 <x-docs.diagrams.where-code-runs />
 
-## A screen
+## A component
 
-A screen's methods, its `mount()`, its `#[On]` handlers and its render all run in the app's PHP, the one that draws every window. So does `boot()` of your app's provider, and a Laravel listener for an event that a screen or the app fired. The app's PHP handles one thing at a time, so work that takes a while holds every window. Give it to an [async task](../background-work/async-tasks) instead.
+A component's methods, its `mount()`, its `#[On]` handlers and its render all run in the app's PHP, the one that draws every window. So does `boot()` of your app's provider, and a Laravel listener for an event that a component or the app fired. The app's PHP handles one thing at a time, so work that takes a while holds every window. Give it to an [async task](../background-work/async-tasks) instead.
 
-Inside a screen's code, `Window::current()` is the window that screen is in, so a window call without a key acts on it.
+Inside a component's code, `Window::current()` is the window that component is in, so a window call without a key acts on it.
 
 Laravel's `defer()` runs at the end of the click, event or timer that called it, as no response ever ends in your app.
 
@@ -23,7 +23,7 @@ A [job](../background-work/jobs) runs on a job worker, a [scheduled task](../bac
 
 A job and a scheduled task may dispatch async tasks of their own, and an async task may not. See [Async Tasks](../background-work/async-tasks#from-jobs-scheduled-tasks-and-child-processes).
 
-The work of an async task is a `static` closure, or a class with a `handle()` method, as it runs in another PHP and cannot share `$this` with your screen.
+The work of an async task is a `static` closure, or a class with a `handle()` method, as it runs in another PHP and cannot share `$this` with your component.
 
 ## Child processes
 
@@ -35,11 +35,11 @@ Your windows, your menus and your menu bar items live in the memory of the app's
 
 A closure you hand such a call crosses as a copy. Changing `$this` inside it changes the copy, and the job, task or child never sees the change.
 
-A dialog asked for in a job, a task or a child process is shown by the app's PHP. It belongs to no screen, and its callbacks run in the app's PHP when the user answers, also after the job or the process has ended. See [Dialogs and Alerts](../desktop-features/dialogs-and-alerts).
+A dialog asked for in a job, a task or a child process is shown by the app's PHP. It belongs to no component, and its callbacks run in the app's PHP when the user answers, also after the job or the process has ended. See [Dialogs and Alerts](../desktop-features/dialogs-and-alerts).
 
 ## Events
 
-An event that implements `BroadcastsGlobally` is sent to the app wherever you fire it. Laravel's listeners for it run in the app's PHP, and the screen of every open window hears it. Any other event stays in the PHP that fired it, with the listeners there. See [Responding to Events](../the-basics/responding-to-events).
+An event that implements `BroadcastsGlobally` is sent to the app wherever you fire it. Laravel's listeners for it run in the app's PHP, and the component of every open window hears it. Any other event stays in the PHP that fired it, with the listeners there. See [Responding to Events](../the-basics/responding-to-events).
 
 ## What is not shared
 
@@ -55,14 +55,14 @@ A job worker runs one job after another in the same PHP, as Laravel's `queue:wor
 
 What you may call in each place:
 
-| | A screen | A job | A scheduled task | An async task | A child process |
+| | A component | A job | A scheduled task | An async task | A child process |
 |---|---|---|---|---|---|
 | Runs in | The app's PHP | A job worker, inside your app | A thread inside your app | A worker inside your app | A process of its own |
 | Holds up your windows while it runs | Yes | No | No | No | No |
 | Models, the cache, files, HTTP, `Settings` | Yes | Yes | Yes | Yes | Yes |
 | `Notification`, `Clipboard`, `Dock`, `System`, `AppShell`, `GlobalShortcut`, `ChildProcess` | Yes | Yes | Yes | Yes | Yes |
 | `Window`, `MenuBar`, `AppShell::menu()` | Yes | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP |
-| `Window::current()` | The screen's window | Throws | Throws | Throws | Throws |
-| `Dialog` | The screen's dialog | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP |
+| `Window::current()` | The component's window | Throws | Throws | Throws | Throws |
+| `Dialog` | The component's dialog | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP |
 | `AsyncTask`, `Concurrency::run()` | Yes | Yes | Yes | Refused | Yes |
 | An event that implements `BroadcastsGlobally` | Every window hears it | Sent to the app | Sent to the app | Sent to the app | Sent to the app |

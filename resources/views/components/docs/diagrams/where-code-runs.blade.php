@@ -2,13 +2,13 @@
      escapes <style> and <title>; colours are the site's classes. The
      dashed arrows are calls carried across to the app's PHP. --}}
 <div class="not-prose my-10 overflow-x-auto">
-<svg viewBox="0 0 720 390" width="100%" style="min-width: 560px; display: block" role="img" aria-label="Inside your app, the app's PHP runs your screens and every window, one thing at a time. Beside it, job workers, the scheduler and task workers each run a PHP of their own. Child processes run outside the app, as processes of their own. Calls to Window, menus and dialogs, and global events, go to the app's PHP. All of them share what is on disk: your database, the storage folder and your settings." data-diagram="where-code-runs" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 720 390" width="100%" style="min-width: 560px; display: block" role="img" aria-label="Inside your app, the app's PHP runs your components and every window, one thing at a time. Beside it, job workers, the scheduler and task workers each run a PHP of their own. Child processes run outside the app, as processes of their own. Calls to Window, menus and dialogs, and global events, go to the app's PHP. All of them share what is on disk: your database, the storage folder and your settings." data-diagram="where-code-runs" xmlns="http://www.w3.org/2000/svg">
 <rect x="8" y="8" width="548" height="282" rx="18" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.5" class="text-gray-500 dark:text-gray-400"/>
 <text x="30" y="34" font-size="12" font-weight="600" fill="currentColor" class="text-gray-500 dark:text-gray-400">YOUR APP</text>
 <rect x="28" y="48" width="508" height="78" rx="12" fill="currentColor" class="text-white dark:text-slate-900"/>
 <rect x="28" y="48" width="508" height="78" rx="12" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".5" class="text-violet-500 dark:text-violet-400"/>
 <text x="48" y="79" font-size="16" font-weight="600" fill="currentColor" class="text-gray-800 dark:text-gray-200">The app's PHP</text>
-<text x="48" y="103" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">Your screens and every window, one thing at a time</text>
+<text x="48" y="103" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">Your components and every window, one thing at a time</text>
 <path d="M108 174V136" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" class="text-violet-600 dark:text-violet-300"/>
 <path transform="translate(108.0 127.0) rotate(-90.0)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
 <path d="M282 174V136" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" class="text-violet-600 dark:text-violet-300"/>

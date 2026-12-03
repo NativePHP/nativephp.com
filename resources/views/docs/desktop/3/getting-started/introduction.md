@@ -5,9 +5,9 @@ order: 1
 
 ## Build desktop apps with PHP
 
-SuperNative Desktop lets you build a desktop app with Laravel. Your app's PHP runs inside the app itself, and its screens are drawn with the operating system's own controls, so your app looks and behaves like every other app on the machine. There is no web server, no browser and no JavaScript to write.
+SuperNative Desktop lets you build a desktop app with Laravel. Your app's PHP runs inside the app itself, and its components are drawn with the operating system's own controls, so your app looks and behaves like every other app on the machine. There is no web server, no browser and no JavaScript to write.
 
-A screen is a PHP class with a Blade view, much like a Livewire component. Public properties hold its state, methods handle what the user does, and the view is rendered again whenever the state changes:
+A component is a PHP class with a Blade view, much like a Livewire component. Public properties hold its state, methods handle what the user does, and the view is rendered again whenever the state changes:
 
 ```php
 namespace App\NativeComponents;
@@ -44,7 +44,7 @@ class Inbox extends NativeComponent
 ```
 @endverbatim
 
-You give the screen a path and a window in `routes/desktop.php`:
+You give the component a path and a window in `routes/desktop.php`:
 
 ```php
 use App\NativeComponents\Inbox;
@@ -71,7 +71,7 @@ SuperNative Desktop is built by a small team. If you would like it to reach a st
 
 ## Where to start
 
-If you are new, [install the package](../getting-started/installation) and then build [your first app](../getting-started/your-first-app): a window, a screen, a menu bar item, a notification, an async task and a setting, in a few short steps.
+If you are new, [install the package](../getting-started/installation) and then build [your first app](../getting-started/your-first-app): a window, a component, a menu bar item, a notification, an async task and a setting, in a few short steps.
 
 If you are coming from NativePHP for Desktop v2: an [upgrade guide](../getting-started/upgrade-guide) will follow once the API settles.
 
@@ -79,10 +79,10 @@ If you are coming from NativePHP for Desktop v2: an [upgrade guide](../getting-s
 
 | Goal | Read |
 |---|---|
-| Build a screen and handle a click | [Screens](../components/components), [Actions](../components/actions) |
-| Lay out a screen and style it | [Layout](../edge-components/layout), [Styling](../components/styling) |
+| Build a component and handle a click | [Components](../components/components), [Actions](../components/actions) |
+| Lay out a component and style it | [Layout](../edge-components/layout), [Styling](../components/styling) |
 | Add buttons, fields, toggles and lists | [Buttons](../edge-components/buttons), [Text Inputs](../edge-components/text-inputs), [Choices](../edge-components/choices), [Lists](../edge-components/lists) |
-| Move between screens | [Routing](../components/routing), [Navigation](../components/navigation) |
+| Move between components | [Routing](../components/routing), [Navigation](../components/navigation) |
 | Open more than one window | [Opening Windows](../windows/opening-windows), [Declaring Windows](../windows/declaring-windows) |
 | Give my app a menu | [Menus](../desktop-features/menus) |
 | Live in the menu bar | [Menu Bar Apps](../desktop-features/menu-bar-apps) |

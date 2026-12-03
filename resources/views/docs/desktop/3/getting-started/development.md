@@ -29,8 +29,8 @@ php artisan native:watch mac
 
 The watcher copies each file you save into the running app. What happens next depends on the file:
 
-- **A Blade view** renders again in place. Your screens keep their state.
-- **Any other PHP file** reloads your app's PHP. Each window stays open and mounts its screen again, so the screens start from fresh state.
+- **A Blade view** renders again in place. Your components keep their state.
+- **Any other PHP file** reloads your app's PHP. Each window stays open and mounts its component again, so the components start from fresh state.
 
 The watcher looks at `app`, `resources`, `routes` and `config`. You may change the folders under `hot_reload` in [Configuration](../getting-started/configuration). Run `native:run` again after you change any of these:
 
@@ -42,9 +42,9 @@ Menus and menu bar items come back after a reload, with their callbacks. A windo
 
 ## The error screen
 
-When your screen throws in `mount()`, while rendering or in an action, its window shows an error screen in place of your screen, and the exception goes to Laravel's exception handler as usual. With `APP_DEBUG` on, the error screen shows the exception and its stack trace. With it off, the user sees a short message and a way back. The other windows keep working.
+When your component throws in `mount()`, while rendering or in an action, its window shows an error screen in place of your component, and the exception goes to Laravel's exception handler as usual. With `APP_DEBUG` on, the error screen shows the exception and its stack trace. With it off, the user sees a short message and a way back. The other windows keep working.
 
-`dd()` in a screen shows a screen with the dump in that window. `dump()` writes to `logs/edge-nav.log` in your app's storage folder, without stopping your code.
+`dd()` in a component shows the dump in that window. `dump()` writes to `logs/edge-nav.log` in your app's storage folder, without stopping your code.
 
 ## Logs
 
@@ -85,7 +85,7 @@ See [Databases](../data/databases).
 | `native:debug` | Prints what your setup looks like: PHP, Xcode, the installed PHP builds. `--json` prints it as JSON |
 | `native:db` | Runs `migrate`, `fresh`, `seed` or `wipe` on your development build's database |
 | `native:make-callback` | Writes a callback class to `app/Callbacks`. See [Responding to Events](../the-basics/responding-to-events) |
-| `native:make-event` | Writes an event class that screens can hear. See [Responding to Events](../the-basics/responding-to-events) |
+| `native:make-event` | Writes an event class that components can hear. See [Responding to Events](../the-basics/responding-to-events) |
 
 ## See also
 

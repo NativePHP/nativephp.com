@@ -12,7 +12,7 @@ SuperNative Desktop builds apps for macOS, and it builds them on a Mac. Windows 
 - PHP 8.3 or later, and Composer
 - A Laravel 11, 12 or 13 app
 
-You do not need Node or npm. A screen is drawn by the Mac, so there are no assets to build.
+You do not need Node or npm. A component is drawn by the Mac, so there are no assets to build.
 
 Once Xcode is installed, select it as the active developer directory:
 
@@ -56,7 +56,7 @@ php artisan native:install mac
 The installer asks for your app's bundle identifier, such as `com.example.uptime`, and writes it to `.env` as `NATIVEPHP_APP_ID`. It then:
 
 - Writes `app/Providers/NativeAppServiceProvider.php`, where your app [starts](../the-basics/app-lifecycle).
-- Writes a welcome screen and a `routes/desktop.php` that shows it, into an app that has no routes file yet.
+- Writes a welcome component and a `routes/desktop.php` that shows it, into an app that has no routes file yet.
 - Publishes the migration for [settings](../data/settings).
 - Copies the Mac project into `nativephp/mac`.
 - Downloads a build of PHP that matches the PHP version on your machine, and notes that version in `nativephp.lock`.
@@ -79,4 +79,4 @@ Next, build your app and open it:
 php artisan native:run mac
 ```
 
-The first build takes a few minutes. When it is done, your app opens with its welcome screen. From here, you may build [your first app](../getting-started/your-first-app), or read how to [develop with hot reload](../getting-started/development).
+The first build takes a few minutes. When it is done, your app opens with its welcome component. From here, you may build [your first app](../getting-started/your-first-app), or read how to [develop with hot reload](../getting-started/development).

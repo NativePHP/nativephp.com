@@ -9,15 +9,15 @@ Much of a desktop app is waiting for the user: a click on a menu item, a press o
 
 | Way | Best for |
 |---|---|
-| [A closure](#a-closure) | Changing the state of the screen that asked |
+| [A closure](#a-closure) | Changing the state of the component that asked |
 | [A callback class](#a-callback-class) | Work with a name of its own, and answers that may come after a restart |
 | [An event class](#an-event-class) | Letting every window, and your listeners, know |
-| [`#[On]` on a screen](#on-a-screen) | Updating a screen when something happens anywhere in your app |
+| [`#[On]` on a component](#on-a-component) | Updating a component when something happens anywhere in your app |
 | [A Laravel listener](#a-laravel-listener) | Reacting across your whole app, whoever asked |
 
 ## A closure
 
-Dialogs, menu items, menu bar items and async tasks take a closure. Written in a screen's method, the closure has that screen as `$this`, so it may change the screen's state, and the screen renders again afterwards:
+Dialogs, menu items, menu bar items and async tasks take a closure. Written in a component's method, the closure has that component as `$this`, so it may change the component's state, and the component renders again afterwards:
 
 ```php
 use SuperNative\Desktop\Facades\Dialog;
@@ -30,7 +30,7 @@ public function confirmDelete(): void
 }
 ```
 
-The closure lives in the memory of your app's PHP. If the screen that asked goes away before the user answers, the dialog closes and nothing runs. Notifications take no closures, as a click on one may come after your app has quit and started again. Give them a class.
+The closure lives in the memory of your app's PHP. If the component that asked goes away before the user answers, the dialog closes and nothing runs. Notifications take no closures, as a click on one may come after your app has quit and started again. Give them a class.
 
 ## A callback class
 
@@ -108,7 +108,7 @@ class RetryClicked implements BroadcastsGlobally
 }
 ```
 
-You may remove the values you do not need. The class implements `BroadcastsGlobally`, so Laravel's listeners hear it, and so does the screen of every open window. Pass `--plain` to leave the marker out, for an event that only your listeners should hear.
+You may remove the values you do not need. The class implements `BroadcastsGlobally`, so Laravel's listeners hear it, and so does the component of every open window. Pass `--plain` to leave the marker out, for an event that only your listeners should hear.
 
 You may fire such an event from your own code too, as any Laravel event:
 
@@ -116,11 +116,11 @@ You may fire such an event from your own code too, as any Laravel event:
 ImportFinished::dispatch($import->id, $rows);
 ```
 
-An event without `BroadcastsGlobally` reaches Laravel's listeners only, and never a screen.
+An event without `BroadcastsGlobally` reaches Laravel's listeners only, and never a component.
 
-## On a screen
+## On a component
 
-A screen hears an event with the `#[On]` attribute. The method takes the event's public properties it names, by name:
+A component hears an event with the `#[On]` attribute. The method takes the event's public properties it names, by name:
 
 ```php
 use App\Events\ImportFinished;
@@ -151,7 +151,7 @@ public function buildClicked(): void
 }
 ```
 
-`#[On]` hears your events that implement `BroadcastsGlobally`, and the events of the desktop: window events, child process events, system events, notification events, dialog answers, menu clicks, and the files and links your app is opened with. A window event reaches the screen of that window, unless `when` names another window. [Events](../components/events) has the rules of `when` and of how a handler is called.
+`#[On]` hears your events that implement `BroadcastsGlobally`, and the events of the desktop: window events, child process events, system events, notification events, dialog answers, menu clicks, and the files and links your app is opened with. A window event reaches the component of that window, unless `when` names another window. [Events](../components/events) has the rules of `when` and of how a handler is called.
 
 ## A Laravel listener
 
@@ -202,12 +202,12 @@ See [Where Your Code Runs](../the-basics/where-your-code-runs).
 
 ## What runs first
 
-When the user answers, your code runs in this order: the callback you gave the dialog, notification or menu item, then Laravel's listeners, then the screens that listen with `#[On]`. A callback that throws is reported, and the rest still runs.
+When the user answers, your code runs in this order: the callback you gave the dialog, notification or menu item, then Laravel's listeners, then the components that listen with `#[On]`. A callback that throws is reported, and the rest still runs.
 
 | Way | Runs in | The current window |
 |---|---|---|
-| A closure or callback class of a screen's dialog | The app's PHP | The window of the screen that asked |
+| A closure or callback class of a component's dialog | The app's PHP | The window of the component that asked |
 | A callback of your app's menu, the Dock menu or a menu bar item's menu | The app's PHP | The key window, if any |
 | A callback class or event class of a notification | The app's PHP | None |
 | A Laravel listener | The app's PHP | None |
-| `#[On]` on a screen | The app's PHP | The window of that screen |
+| `#[On]` on a component | The app's PHP | The window of that component |

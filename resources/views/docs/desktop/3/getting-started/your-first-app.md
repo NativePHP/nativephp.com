@@ -5,13 +5,13 @@ order: 3
 
 ## Introduction
 
-In this guide you will build Uptime, a small app that checks whether a website is up. It has a window with a screen, a field and a button, does its checking in the background, shows a notification when the site is down, keeps its status in the menu bar and remembers the address you typed.
+In this guide you will build Uptime, a small app that checks whether a website is up. It has a window with a component, a field and a button, does its checking in the background, shows a notification when the site is down, keeps its status in the menu bar and remembers the address you typed.
 
 If you have not installed SuperNative Desktop yet, follow the [Installation](../getting-started/installation) guide first.
 
-## A window and its screen
+## A window and its component
 
-A screen is a class that extends `NativeComponent`, with a Blade view. Make one with Artisan:
+A component is a class that extends `NativeComponent`, with a Blade view. Make one with Artisan:
 
 ```shell
 php artisan native:make Uptime
@@ -49,7 +49,7 @@ And this in its view:
 ```
 @endverbatim
 
-Next, replace the contents of `routes/desktop.php`, so the main window shows your screen at `/`:
+Next, replace the contents of `routes/desktop.php`, so the main window shows your component at `/`:
 
 ```php
 use App\NativeComponents\Uptime;
@@ -60,7 +60,7 @@ Route::window('main', function () {
 })->title('Uptime')->width(480)->height(320);
 ```
 
-The installer's provider opened the welcome screen by name. Open the main window instead, in `app/Providers/NativeAppServiceProvider.php`:
+The installer's provider opened the welcome component by name. Open the main window instead, in `app/Providers/NativeAppServiceProvider.php`:
 
 ```php
 namespace App\Providers;
@@ -93,7 +93,7 @@ You may delete `app/NativeComponents/Welcome.php` and `resources/views/native/we
 php artisan native:run mac --watch
 ```
 
-Read more: [Screens](../components/components), [Declaring Windows](../windows/declaring-windows).
+Read more: [Components](../components/components), [Declaring Windows](../windows/declaring-windows).
 
 ## An element and an action
 
@@ -112,7 +112,7 @@ Elements are the controls of the Mac, written as Blade tags. Add a field and a b
 ```
 @endverbatim
 
-`native:model` keeps the field and the `$url` property in sync, and `@press` calls a public method of your screen. Add that method to `Uptime`:
+`native:model` keeps the field and the `$url` property in sync, and `@press` calls a public method of your component. Add that method to `Uptime`:
 
 ```php
 namespace App\NativeComponents;
@@ -138,13 +138,13 @@ class Uptime extends NativeComponent
 }
 ```
 
-When the method returns, the screen renders again with the new status.
+When the method returns, the component renders again with the new status.
 
 Read more: [Actions](../components/actions), [Data Binding](../components/data-binding), [Text Inputs](../edge-components/text-inputs).
 
 ## An async task
 
-A request to a website can take seconds, and while your screen's code runs, every window of your app waits for it. An async task runs the work in the background and hands the result back to your screen:
+A request to a website can take seconds, and while your component's code runs, every window of your app waits for it. An async task runs the work in the background and hands the result back to your component:
 
 ```php
 namespace App\NativeComponents;
@@ -187,7 +187,7 @@ class Uptime extends NativeComponent
 }
 ```
 
-The work runs in a PHP of its own, so it is a `static` closure that captures the values it needs, such as `$url`. The `finished` and `failed` callbacks run in your screen. Give the button a spinner while the check runs:
+The work runs in a PHP of its own, so it is a `static` closure that captures the values it needs, such as `$url`. The `finished` and `failed` callbacks run in your component. Give the button a spinner while the check runs:
 
 @verbatim
 ```blade
@@ -288,7 +288,7 @@ Read more: [Menu Bar Apps](../desktop-features/menu-bar-apps), [App Lifecycle](.
 
 ## A setting
 
-Finally, remember the address between launches. Read it when the screen mounts, and save it when the user checks:
+Finally, remember the address between launches. Read it when the component mounts, and save it when the user checks:
 
 ```php
 use SuperNative\Desktop\Facades\Settings; // [tl! highlight]
@@ -322,7 +322,7 @@ Settings live in your app's own database, so they are still there after a restar
 
 Read more: [Settings](../data/settings).
 
-## The finished screen
+## The finished component
 
 ```php
 namespace App\NativeComponents;

@@ -25,7 +25,7 @@
 <rect x="448" y="116" width="222" height="118" rx="10" fill="currentColor" class="text-white dark:text-slate-900"/>
 <rect x="448" y="116" width="222" height="118" rx="10" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".3" class="text-gray-500 dark:text-gray-400"/>
 <text x="464" y="141" font-size="14" font-weight="600" fill="currentColor" class="text-gray-800 dark:text-gray-200">Laravel</text>
-<text x="464" y="166" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">Your screens</text>
+<text x="464" y="166" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">Your components</text>
 <text x="464" y="188" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">Your providers and config</text>
 <text x="464" y="210" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">Your routes</text>
 <text x="360" y="120" font-size="13.5" text-anchor="middle" fill="currentColor" class="text-gray-500 dark:text-gray-400">a click</text>

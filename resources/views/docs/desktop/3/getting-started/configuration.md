@@ -27,7 +27,7 @@ Your app's id and version come from `.env`, so you set them there:
 
 ## Window size
 
-**When you need this:** your windows should open at a set size, or your screens need a different smallest size than 760 by 560 points.
+**When you need this:** your windows should open at a set size, or your components need a different smallest size than 760 by 560 points.
 
 ```php
 'window' => [
@@ -42,7 +42,7 @@ Sizes are in points. `width` and `height` are `null` by default, which lets macO
 
 ## Transitions
 
-**When you need this:** a window's content should slide, or change without an animation, when it moves to another screen.
+**When you need this:** a window's content should slide, or change without an animation, when it moves to another component.
 
 ```php
 'transition' => 'slide_from_right',
@@ -105,9 +105,9 @@ Hot reload only ever runs in a build made by `native:run`. See [Development](../
 | `version` | `env('NATIVEPHP_APP_VERSION', '1.0.0')` | The version macOS shows to your users |
 | `version_code` | `env('NATIVEPHP_APP_VERSION_CODE', 1)` | The build number |
 | `provider` | `App\Providers\NativeAppServiceProvider` | The class whose `boot()` runs when your app starts. See [App Lifecycle](../the-basics/app-lifecycle) |
-| `routes` | `base_path('routes/desktop.php')` | The file that declares your screens and windows, loaded for you |
-| `default_window` | `'/'` | The screen of the main window, for `Window::open()` without arguments and for a Dock click while no window is open |
-| `transition` | `'fade'` | How a window's content changes when it moves to another screen |
+| `routes` | `base_path('routes/desktop.php')` | The file that declares your components and windows, loaded for you |
+| `default_window` | `'/'` | The component of the main window, for `Window::open()` without arguments and for a Dock click while no window is open |
+| `transition` | `'fade'` | How a window's content changes when it moves to another component |
 | `window.width`, `window.height` | `null` | The size a window opens at |
 | `window.min_width`, `window.min_height` | `760`, `560` | The smallest size of a window that declares none |
 | `dock` | `'always'` | When your app has a Dock icon |
