@@ -3,7 +3,7 @@ title: Opening Windows
 order: 1
 ---
 
-A window shows one [screen](../components/components) at a time. You open one with `Window::open()`, which shows the screen at a path and hands back the window, so you may change it at once:
+A window shows one [component](../components/components) at a time. You open one with `Window::open()`, which shows the component at a path and hands back the window, so you may change it at once:
 
 ```php
 use SuperNative\Desktop\Facades\Window;
@@ -11,7 +11,7 @@ use SuperNative\Desktop\Facades\Window;
 Window::open('settings')->title('Settings');
 ```
 
-Every window has a key, here `settings`. The key is how you address the window afterwards, and with no path given, it is also the path of the screen the window shows: `Window::open('settings')` shows `/settings`.
+Every window has a key, here `settings`. The key is how you address the window afterwards, and with no path given, it is also the path of the component the window shows: `Window::open('settings')` shows `/settings`.
 
 ## The windows your app starts with
 
@@ -31,11 +31,11 @@ class NativeAppServiceProvider
 }
 ```
 
-With no arguments, `Window::open()` opens the main window. Its key is `main`, and as there is no `/main` screen, it shows the path in `default_window` of `config/native/desktop.php`, which is `/`. [App Lifecycle](../the-basics/app-lifecycle) explains when `boot()` runs.
+With no arguments, `Window::open()` opens the main window. Its key is `main`, and as there is no `/main` component, it shows the path in `default_window` of `config/native/desktop.php`, which is `/`. [App Lifecycle](../the-basics/app-lifecycle) explains when `boot()` runs.
 
 ## Keys and paths
 
-Pass a path as the second argument to show another screen than the key's own:
+Pass a path as the second argument to show another component than the key's own:
 
 ```php
 Window::open('preferences', '/settings/general');
@@ -48,15 +48,15 @@ Window::open("invoice:{$invoice->id}", "/invoices/{$invoice->id}")
     ->title("Invoice {$invoice->number}");
 ```
 
-A path that no screen claims throws a `ScreenNotFoundException`, which names the path and the route files where you may declare it.
+A path that no component claims throws a `ScreenNotFoundException`, which names the path and the route files where you may declare it.
 
 ## Opening a window that is open
 
 `open()` never opens a second window under the same key:
 
 - A key that is not open opens a window.
-- An open key with a path shows that screen in the window, as a [navigation](../components/navigation) would, and brings the window forward. Going back returns to the screen it showed before.
-- An open key with no path, or with the path it already shows, brings the window forward and leaves its screen as it is.
+- An open key with a path shows that component in the window, as a [navigation](../components/navigation) would, and brings the window forward. Going back returns to the component it showed before.
+- An open key with no path, or with the path it already shows, brings the window forward and leaves its component as it is.
 
 So `Window::open('settings')` from a menu item opens the settings window the first time, and brings it forward after that.
 
@@ -94,7 +94,7 @@ Window::close('settings');
 
 Each returns a boolean. A key that is not open answers `false` and does nothing, so closing a window the user has already closed is harmless.
 
-With no key, the method acts on the current window: the window whose screen is handling the current click or event. `Window::current()` returns its handle. Outside such a handler there is no current window, and a call without a key throws a `NoCurrentWindowException`:
+With no key, the method acts on the current window: the window whose component is handling the current click or event. `Window::current()` returns its handle. Outside such a handler there is no current window, and a call without a key throws a `NoCurrentWindowException`:
 
 ```php
 public function done(): void
@@ -105,11 +105,11 @@ public function done(): void
 }
 ```
 
-A Laravel listener runs outside every screen, so it passes a key. A window event carries its window's key as `$event->id`, see [Window Events](window-events).
+A Laravel listener runs outside every component, so it passes a key. A window event carries its window's key as `$event->id`, see [Window Events](window-events).
 
 ## Navigating from anywhere
 
-`Window::navigate()` shows a path in the window that owns it, from code that has no screen, such as a listener, a menu item or a notification:
+`Window::navigate()` shows a path in the window that owns it, from code that has no component, such as a listener, a menu item or a notification:
 
 ```php
 Window::navigate('/invoices/42');
@@ -119,7 +119,7 @@ The window that [declares the path](declaring-windows) shows it, and opens if it
 
 ## Closing the main window
 
-Closing the main window, from PHP or with its close button, leaves your app running, as macOS apps do. The window comes back with `Window::open()`, with `Window::navigate()` to a path it owns, and when the user clicks your app in the Dock while none of its windows shows. It comes back with a new instance of its screen.
+Closing the main window, from PHP or with its close button, leaves your app running, as macOS apps do. The window comes back with `Window::open()`, with `Window::navigate()` to a path it owns, and when the user clicks your app in the Dock while none of its windows shows. It comes back with a new instance of its component.
 
 `AppShell::quit()` quits the app, and so do Command-Q and the Quit item of the app menu.
 
@@ -152,7 +152,7 @@ Window::assertNavigated('main', '/invoices/42');
 Window::assertNotOpened('reports');
 ```
 
-The fake answers as the real layer would: `false` for a key that is not open, and the same exceptions. `Window::navigate()` follows your `Route::window()` groups. Call `handling('settings')` on the fake to act as if that window's screen handled the event, and `focusedOn('settings')` to set what `isFocused()` answers. [Fakes](../testing/fakes#the-assertions) lists every assertion.
+The fake answers as the real layer would: `false` for a key that is not open, and the same exceptions. `Window::navigate()` follows your `Route::window()` groups. Call `handling('settings')` on the fake to act as if that window's component handled the event, and `focusedOn('settings')` to set what `isFocused()` answers. [Fakes](../testing/fakes#the-assertions) lists every assertion.
 
 ## Reference
 
@@ -166,5 +166,5 @@ The fake answers as the real layer would: `false` for a key that is not open, an
 | `position($x, $y, $animated = false, $key = null)` | Moves the window's top-left corner, measured from the top left of the primary display |
 | `maximize($key = null)`, `unmaximize($key = null)`, `minimize($key = null)` | Zooms, unzooms or minimizes a window |
 | `fullscreen($fullscreen = true, $key = null)`, `alwaysOnTop($alwaysOnTop = true, $key = null)` | Turns full screen, or floating above other windows, on or off |
-| `reload($key = null)` | Draws the window again from scratch. Its screen keeps its state |
+| `reload($key = null)` | Draws the window again from scratch. Its component keeps its state |
 | `isOpen($key)`, `isFocused($key)` | Whether a window is open, and whether it has focus |

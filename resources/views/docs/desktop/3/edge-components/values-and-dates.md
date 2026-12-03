@@ -65,7 +65,7 @@ By default a date picker is a field the user types or clicks into. `picker-style
 ```
 @endverbatim
 
-`locale` and `hour-format` (`auto`, `12` or `24`) change how the value is shown, and `timezone` decides which day the picker takes as the current one. None of them changes the value your screen gets:
+`locale` and `hour-format` (`auto`, `12` or `24`) change how the value is shown, and `timezone` decides which day the picker takes as the current one. None of them changes the value your component gets:
 
 @verbatim
 ```blade
@@ -105,7 +105,7 @@ To show a spinner in a button, give the button `loading`. See [Buttons](buttons#
 
 ## Responding to a change
 
-`@change` calls a method of your screen with the new value, after `native:model` has written the property:
+`@change` calls a method of your component with the new value, after `native:model` has written the property:
 
 @verbatim
 ```blade

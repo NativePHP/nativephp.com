@@ -3,7 +3,7 @@ title: Choices
 order: 60
 ---
 
-Toggles, checkboxes, chips, radio buttons, selects, button groups and tab rows let the user choose. Each is a control of macOS, and `native:model` binds it to a property of your screen:
+Toggles, checkboxes, chips, radio buttons, selects, button groups and tab rows let the user choose. Each is a control of macOS, and `native:model` binds it to a property of your component:
 
 @verbatim
 ```blade
@@ -29,7 +29,7 @@ class Preferences extends NativeComponent
 }
 ```
 
-A choice is sent to your screen as the user makes it. The control shows it at once, and once your screen has handled it, the control shows the value of your property, so a choice your code refuses goes back.
+A choice is sent to your component as the user makes it. The control shows it at once, and once your component has handled it, the control shows the value of your property, so a choice your code refuses goes back.
 
 ## Toggles and checkboxes
 
@@ -100,7 +100,7 @@ A button group and a tab row are segmented controls. Both are bound to the index
 
 ## Responding to a choice
 
-`@change` calls a method of your screen with the new value. Values you write in the call come first, and with `native:model` the property is written before the method is called:
+`@change` calls a method of your component with the new value. Values you write in the call come first, and with `native:model` the property is written before the method is called:
 
 @verbatim
 ```blade
@@ -125,7 +125,7 @@ A toggle, a checkbox, a radio group, a select, a button group and a tab row take
 
 ## Errors and disabled controls
 
-A screen that uses the `ValidatesInput` trait shows the first error of a field with the checkbox, radio group or select bound to it, in red, in place of its `supporting` text. See [Showing errors](text-inputs#showing-errors).
+A component that uses the `ValidatesInput` trait shows the first error of a field with the checkbox, radio group or select bound to it, in red, in place of its `supporting` text. See [Showing errors](text-inputs#showing-errors).
 
 Every control on this page but the tab row takes `disabled`. A disabled control is drawn as macOS draws one, is skipped by the keyboard, and calls nothing.
 

@@ -18,7 +18,7 @@ Dialog::pickFiles()
     ->pathsSelected(fn (PathsSelected $event) => $this->import($event->path()));
 ```
 
-A dialog shows at the end of its statement. Written in a screen's method, `$this` in a closure is that screen.
+A dialog shows at the end of its statement. Written in a component's method, `$this` in a closure is that component.
 
 ## Alerts
 
@@ -86,7 +86,7 @@ Dialog::saveFile()->defaultPath(storage_path('exports/report.pdf'))
 
 ## Sheets
 
-`asSheet()` shows the dialog as a sheet on the window of the screen that asks, or on the window you name:
+`asSheet()` shows the dialog as a sheet on the window of the component that asks, or on the window you name:
 
 ```php
 Dialog::alert('Delete project?', 'This cannot be undone.')->asSheet();
@@ -151,7 +151,7 @@ php artisan native:make-callback ConfirmImport --for=ButtonPressed
 php artisan native:make-event ImportPostponed --for=ButtonPressed
 ```
 
-Then the answer fires as an event, for Laravel's listeners and then for the screen that asked:
+Then the answer fires as an event, for Laravel's listeners and then for the component that asked:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -179,13 +179,13 @@ public function deleteAbandoned(): void
 | `PathsSelected` | `paths`, `id`, `data`, and `path()` | The user confirmed a panel |
 | `Cancelled` | `id`, `data` | A panel was cancelled, or a sheet's window closed |
 
-A press runs the button's own callback, then `buttonPressed()`, then Laravel's listeners, then the screen. `event()` on an alert fires a class of your own in place of `ButtonPressed`. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
+A press runs the button's own callback, then `buttonPressed()`, then Laravel's listeners, then the component. `event()` on an alert fires a class of your own in place of `ButtonPressed`. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
 
 ### Who owns a dialog
 
-A dialog belongs to the screen that asked for it. Its callbacks run with that screen's window as the current window, and the screen paints afterwards. When the screen goes, by a navigation or a closed window, the dialog closes and nothing runs.
+A dialog belongs to the component that asked for it. Its callbacks run with that component's window as the current window, and the component paints afterwards. When the component goes, by a navigation or a closed window, the dialog closes and nothing runs.
 
-A dialog asked for outside a screen, as in `boot()` or a listener, has no owner. Its callbacks run with no window current, and every open screen that listens hears the answer. So when the work must happen even if the user navigates away, ask for the dialog outside a screen, or give it a callback class.
+A dialog asked for outside a component, as in `boot()` or a listener, has no owner. Its callbacks run with no window current, and every open component that listens hears the answer. So when the work must happen even if the user navigates away, ask for the dialog outside a component, or give it a callback class.
 
 ### From a job, a task or a child process
 
@@ -217,7 +217,7 @@ A closure crosses as a copy, so assigning to `$this` inside it changes the copy,
 
 ## Recipe: choosing an export folder
 
-A settings screen lets the user pick the folder exports go to, and remembers it in [Settings](../data/settings):
+A settings component lets the user pick the folder exports go to, and remembers it in [Settings](../data/settings):
 
 ```php
 use SuperNative\Desktop\Dialog\Events\PathsSelected;
@@ -247,13 +247,13 @@ use SuperNative\Desktop\Facades\Dialog;
 
 $fake = Dialog::fake();
 
-$screen->confirmDelete();
+$component->confirmDelete();
 
 Dialog::assertAlerted(fn (array $alert) => $alert['title'] === 'Delete project?');
 
 $fake->pressButton('delete');
 
-expect($screen->deleted)->toBeTrue();
+expect($component->deleted)->toBeTrue();
 ```
 
 `pressButton()` takes a key, a label or an index. `select($paths)` confirms a panel with those paths, and `cancel()` cancels a dialog. [Fakes](../testing/fakes#answering-for-the-user) explains how an answer runs.

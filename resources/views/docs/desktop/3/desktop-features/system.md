@@ -65,7 +65,7 @@ System::isDarkMode();
 System::isLightMode();
 ```
 
-These answer what the system shows, whatever look your app is held to. To hold the app to one look, see [The Application](the-application#theme). A screen that styles itself with `dark:` classes follows the look on its own.
+These answer what the system shows, whatever look your app is held to. To hold the app to one look, see [The Application](the-application#theme). A component that styles itself with `dark:` classes follows the look on its own.
 
 ## Idle time
 
@@ -87,7 +87,7 @@ It answers `Locked` while the screen is locked or the screen saver runs, `Idle` 
 
 ## Responding
 
-The system's events fire for Laravel's listeners first, then for the screen of every open window that listens. They live in `SuperNative\Desktop\System\Events`:
+The system's events fire for Laravel's listeners first, then for the component of every open window that listens. They live in `SuperNative\Desktop\System\Events`:
 
 | Event | Properties | Fires when |
 |---|---|---|
@@ -129,7 +129,7 @@ public function locked(): void
 }
 ```
 
-The events start outside your PHP, so an app with no window open hears them too, through `Event::listen`. [Responding to Events](../the-basics/responding-to-events) explains listeners and screens in full.
+The events start outside your PHP, so an app with no window open hears them too, through `Event::listen`. [Responding to Events](../the-basics/responding-to-events) explains listeners and components in full.
 
 ### Shutdown
 
@@ -141,7 +141,7 @@ The methods work the same from a job, an async task and a child process. The eve
 
 ## Recipe: pausing sync on battery
 
-A sync screen pauses while the computer runs on its battery, and picks up again on the charger:
+A component that syncs pauses while the computer runs on its battery, and picks up again on the charger:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -177,7 +177,7 @@ use SuperNative\Desktop\Facades\System;
 it('checks for an idle user', function () {
     $system = System::fake();
 
-    $screen->checkIn();
+    $component->checkIn();
 
     System::assertIdleState(300);
     System::assertIdleStateCount(1);

@@ -3,7 +3,7 @@ title: Text Inputs
 order: 50
 ---
 
-An input is the text field of macOS, and a textarea is one with more lines. Bind either to a property of your screen with `native:model`, and the property holds what the user types:
+An input is the text field of macOS, and a textarea is one with more lines. Bind either to a property of your component with `native:model`, and the property holds what the user types:
 
 @verbatim
 ```blade
@@ -80,7 +80,7 @@ Return calls the method `@submit` names, with the text, and moves the focus to t
 ```
 @endverbatim
 
-`autofocus` gives an input the focus as it appears. If your screen shows one part or another in the same place, give each part a `native:key`. Without one, the inputs of the new part take the place of the ones that were there, so none of them appears and none takes the focus.
+`autofocus` gives an input the focus as it appears. If your component shows one part or another in the same place, give each part a `native:key`. Without one, the inputs of the new part take the place of the ones that were there, so none of them appears and none takes the focus.
 
 ## Textareas
 
@@ -104,7 +104,7 @@ By default your property is updated with each keystroke. `native:model.blur` upd
 
 ## Showing errors
 
-A screen that uses the `ValidatesInput` trait shows the first error of a field with the input bound to it. The error replaces the `description`, in red. If the field has another name than the property, name it with `error-for`. You may also set the state yourself with `invalid`, which gives the input a red border where it has a border. See [Validation](../components/validation).
+A component that uses the `ValidatesInput` trait shows the first error of a field with the input bound to it. The error replaces the `description`, in red. If the field has another name than the property, name it with `error-for`. You may also set the state yourself with `invalid`, which gives the input a red border where it has a border. See [Validation](../components/validation).
 
 ## The box of an input
 

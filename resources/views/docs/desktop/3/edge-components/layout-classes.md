@@ -3,7 +3,7 @@ title: Layout Classes
 order: 10
 ---
 
-You lay out and style elements with Tailwind classes in their `class` attribute, as you would on the web. SuperNative Desktop reads the classes when your screen renders and draws them with native views:
+You lay out and style elements with Tailwind classes in their `class` attribute, as you would on the web. SuperNative Desktop reads the classes when your component renders and draws them with native views:
 
 @verbatim
 ```blade
@@ -112,7 +112,7 @@ The `dark:` prefix applies a class in the dark appearance. It works on the backg
 
 ## Under a hidden title bar
 
-A window may hide its title bar and run your screen up to its top edge. The `safe-area-top` class keeps an element's content clear of the window's buttons there. See [Appearance](../windows/appearance).
+A window may hide its title bar and run your component up to its top edge. The `safe-area-top` class keeps an element's content clear of the window's buttons there. See [Appearance](../windows/appearance).
 
 ## What desktop ignores
 

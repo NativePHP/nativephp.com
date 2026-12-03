@@ -75,7 +75,7 @@ Notification::title('New message from Ada')
 
 A `key` tells buttons apart for a listener. `foreground: true` brings the app to the front on a press. `reply()` also takes the `label` of its button and the label of its `send` button. In banner style, macOS puts the buttons behind an "Options" menu, so do not count on a button being visible.
 
-## Opening a screen
+## Opening a component
 
 `url()` opens a path of your app when the user clicks the body of the notification. It opens in the window that owns the path, or in the main window:
 
@@ -123,7 +123,7 @@ Notification::title('Build failed')
 
 ## Permission
 
-The first notification asks the user whether your app may show notifications. Notifications sent while macOS asks wait, and show once the user allows them. To ask at a moment of your choosing, such as on a welcome screen, call `requestPermission()`:
+The first notification asks the user whether your app may show notifications. Notifications sent while macOS asks wait, and show once the user allows them. To ask at a moment of your choosing, such as on a welcome component, call `requestPermission()`:
 
 ```php
 use SuperNative\Desktop\Notification\Enums\NotificationPermission;
@@ -150,7 +150,7 @@ Each callback method takes a class, and runs it for one kind of answer:
 | `closed($callback)` | A close by the user while the app runs |
 | `on($eventClass, $callback)` | The event class given: `NotificationClicked`, `NotificationActionClicked`, `NotificationReply` or `NotificationClosed` |
 
-An event class is built from the values its constructor names and dispatched. Mark it `BroadcastsGlobally`, as `native:make-event` does, and your screens hear it too:
+An event class is built from the values its constructor names and dispatched. Mark it `BroadcastsGlobally`, as `native:make-event` does, and your components hear it too:
 
 ```shell
 php artisan native:make-event BuildLogRequested --for=NotificationActionClicked
@@ -173,7 +173,7 @@ public function openLog(array $data): void
 
 A closure throws an `InvalidArgumentException`, because it could not survive a relaunch.
 
-After your class, the notification's own event fires for Laravel's listeners and for the screen of every open window that listens. These events live in `SuperNative\Desktop\Notification\Events`:
+After your class, the notification's own event fires for Laravel's listeners and for the component of every open window that listens. These events live in `SuperNative\Desktop\Notification\Events`:
 
 | Event | Properties |
 |---|---|
@@ -203,7 +203,7 @@ public function buildClicked(): void
 }
 ```
 
-On a click, your class runs first, then Laravel's listeners, then the screens, and last the path of `url()`. `NotificationClosed` fires only when the user closes the notification with its close button while the app runs. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
+On a click, your class runs first, then Laravel's listeners, then the components, and last the path of `url()`. `NotificationClosed` fires only when the user closes the notification with its close button while the app runs. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
 
 ### From a job, a task or a child process
 
@@ -249,7 +249,7 @@ use SuperNative\Desktop\Facades\Notification;
 
 $fake = Notification::fake();
 
-$screen->buildFailed($build);
+$component->buildFailed($build);
 
 Notification::assertShown(fn (array $notification) => $notification['data'] === ['build' => $build->id]);
 

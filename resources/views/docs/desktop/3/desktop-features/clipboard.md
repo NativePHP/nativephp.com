@@ -67,7 +67,7 @@ Clipboard::when($asHtml, fn ($clipboard) => $clipboard->html($summary));
 
 ## From a job, a task or a child process
 
-The clipboard works the same from a job, an async task and a child process as in a screen. Each call goes straight to the system clipboard, and a `ClipboardImageException` is thrown in the PHP that made the call.
+The clipboard works the same from a job, an async task and a child process as in a component. Each call goes straight to the system clipboard, and a `ClipboardImageException` is thrown in the PHP that made the call.
 
 ## Recipe: pasting a screenshot into a note
 
@@ -106,7 +106,7 @@ use SuperNative\Desktop\Facades\Clipboard;
 it('copies the invite link', function () {
     $clipboard = Clipboard::fake();
 
-    $screen->copyInviteLink();
+    $component->copyInviteLink();
 
     Clipboard::assertCopied('https://example.com/invite/abc');
     expect($clipboard->copiedText)->toHaveCount(1);
@@ -115,9 +115,9 @@ it('copies the invite link', function () {
 it('pastes what another app copied', function () {
     Clipboard::fake()->withText('pasted from elsewhere');
 
-    $screen->paste();
+    $component->paste();
 
-    expect($screen->body)->toBe('pasted from elsewhere');
+    expect($component->body)->toBe('pasted from elsewhere');
 });
 ```
 

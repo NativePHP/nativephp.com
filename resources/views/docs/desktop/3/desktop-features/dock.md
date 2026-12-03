@@ -132,7 +132,7 @@ Dock::when($recording, fn ($dock) => $dock->icon('icons/recording.png'));
 
 ## Responding
 
-A click on an item of the Dock menu runs the item's callback, then fires `MenuItemClicked` for Laravel's listeners and for the screen of the key window, as a click in the menu bar does:
+A click on an item of the Dock menu runs the item's callback, then fires `MenuItemClicked` for Laravel's listeners and for the component of the key window, as a click in the menu bar does:
 
 ```php
 use SuperNative\Desktop\Menu\MenuBuilder;

@@ -3,7 +3,7 @@ title: Menus
 order: 100
 ---
 
-Menus fill the menu bar at the top of the screen, a window's own menu, the Dock icon, a menu bar item and the elements of your screens. You build a menu once, as a class, and hand it to each place that shows it.
+Menus fill the menu bar at the top of the screen, a window's own menu, the Dock icon, a menu bar item and the elements of your components. You build a menu once, as a class, and hand it to each place that shows it.
 
 ```php
 namespace App\Menus;
@@ -91,7 +91,7 @@ $menu->route('Atlas', 'projects.show', ['project' => 7]);
 $menu->link('Documentation', 'https://nativephp.com/docs')->openInBrowser();
 ```
 
-`route()` takes the name a screen was given with `Route::native(...)->name()`, or the name of a Laravel route.
+`route()` takes the name a component was given with `Route::native(...)->name()`, or the name of a Laravel route.
 
 ### Roles
 
@@ -181,7 +181,7 @@ A `<native:pressable>` takes a `:menu` that opens on a left click and a `:contex
 ```
 @endverbatim
 
-The callback runs as a handler of the screen that drew the element, so `$this` is that screen. A `<native:button>` takes a `:menu` in the same way, see [Buttons](../edge-components/buttons).
+The callback runs as a handler of the component that drew the element, so `$this` is that component. A `<native:button>` takes a `:menu` in the same way, see [Buttons](../edge-components/buttons).
 
 ## Changing a menu
 
@@ -216,7 +216,7 @@ php artisan native:make-callback SyncProjects --for=MenuItemClicked
 php artisan native:make-event ProjectsSynced --for=MenuItemClicked
 ```
 
-After the callback, `MenuItemClicked` fires for Laravel's listeners and for the screen of the key window. The event carries the item's `id`, `label`, `checked` and `data`, so a screen picks its item with `when`:
+After the callback, `MenuItemClicked` fires for Laravel's listeners and for the component of the key window. The event carries the item's `id`, `label`, `checked` and `data`, so a component picks its item with `when`:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -301,7 +301,7 @@ use SuperNative\Desktop\Facades\Window;
 
 Window::fake();
 
-$screen->openEditor();
+$component->openEditor();
 
 Window::assertMenuDeclared('editor');
 Window::assertMenuRefreshed('editor');
@@ -315,7 +315,7 @@ $file = collect((new AppMenu)->toArray())->firstWhere('label', 'File');
 expect(array_column($file['items'], 'label'))->toContain('Atlas');
 ```
 
-No fake clicks an item. Test a callback class on its own, and call a screen's `#[On]` method yourself. See [Fakes](../testing/fakes).
+No fake clicks an item. Test a callback class on its own, and call a component's `#[On]` method yourself. See [Fakes](../testing/fakes).
 
 ## Reference
 
@@ -325,7 +325,7 @@ No fake clicks an item. Test a callback class on its own, and call a screen's `#
 | `checkbox($label, $checked = false)` | An item with a check mark |
 | `radio($label, $checked = false)` | One choice of a group |
 | `link($label, $url)` | A path of the app, or a web address with `openInBrowser()` |
-| `route($label, $route, $parameters = [])` | A link to a named screen or route |
+| `route($label, $route, $parameters = [])` | A link to a named component or route |
 | `separator()` | A line between groups |
 | `heading($label)` | A title nobody can click |
 | `submenu($label, $items)` | A menu inside this one, from a closure or a `MenuBuilder` |

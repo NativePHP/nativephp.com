@@ -3,7 +3,7 @@ title: Layout
 order: 20
 ---
 
-A screen is built from containers that place their children: a column, a row, a stack and a scroll view. You size and space them with [layout classes](layout-classes):
+A component's view is built from containers that place their children: a column, a row, a stack and a scroll view. You size and space them with [layout classes](layout-classes):
 
 @verbatim
 ```blade
@@ -144,4 +144,4 @@ A column, a row, a stack, a scroll view, a pressable and a canvas take transform
 
 ## Building a layout in PHP
 
-A screen's `render()` may return elements built in PHP in place of a view. See [Building elements in PHP](../components/templates#building-elements-in-php).
+A component's `render()` may return elements built in PHP in place of a view. See [Building elements in PHP](../components/templates#building-elements-in-php).

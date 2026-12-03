@@ -3,7 +3,7 @@ title: Declaring Windows
 order: 2
 ---
 
-`Route::window()` declares a window in `routes/desktop.php`. It says which screens belong to the window, and how the window looks each time it opens:
+`Route::window()` declares a window in `routes/desktop.php`. It says which components belong to the window, and how the window looks each time it opens:
 
 ```php
 use App\NativeComponents\Settings;
@@ -25,9 +25,9 @@ Window::open('settings');
 
 The window opens at 600 by 480 points, titled "Settings", and the user cannot resize it. It is made with these settings, so it never shows at another size first.
 
-## Which window shows a screen
+## Which window shows a component
 
-A screen belongs to the window whose group declares it. A link to one of those paths opens that window, or brings it forward and shows the screen there, wherever the link was clicked:
+A component belongs to the window whose group declares it. A link to one of those paths opens that window, or brings it forward and shows the component there, wherever the link was clicked:
 
 @verbatim
 ```blade
@@ -38,13 +38,13 @@ A screen belongs to the window whose group declares it. A link to one of those p
 ```
 @endverbatim
 
-The window the link was clicked in stays on its screen. The same goes for `$this->navigate()` in a screen and for `Window::navigate()` anywhere else.
+The window the link was clicked in stays on its component. The same goes for `$this->navigate()` in a component and for `Window::navigate()` anywhere else.
 
-A screen in no group belongs to no window, and opens in the window that navigates to it. A key passed to `Window::open()` always wins, so `Window::open('main', '/settings')` shows the settings screen in the main window. To keep a link in the window it was clicked in, pin it with `here`, see [Navigation](../components/navigation#navigating-to-another-window).
+A component in no group belongs to no window, and opens in the window that navigates to it. A key passed to `Window::open()` always wins, so `Window::open('main', '/settings')` shows the settings component in the main window. To keep a link in the window it was clicked in, pin it with `here`, see [Navigation](../components/navigation#navigating-to-another-window).
 
-## Claiming screens declared elsewhere
+## Claiming components declared elsewhere
 
-Screens declared in `routes/web.php` can belong to a window too. Pass their paths, written as their declaration writes them:
+Components declared in `routes/web.php` can belong to a window too. Pass their paths, written as their declaration writes them:
 
 ```php
 Route::window('settings', ['/settings', '/settings/{section}'])
@@ -55,7 +55,7 @@ Route::window('settings', ['/settings', '/settings/{section}'])
 
 A claim on a pattern such as `/settings/{section}` covers every path it matches.
 
-Groups may nest, as inside a `Route::group()`, and the innermost window group claims the screens declared in it. When two groups claim one path, the later one wins.
+Groups may nest, as inside a `Route::group()`, and the innermost window group claims the components declared in it. When two groups claim one path, the later one wins.
 
 ## Window settings
 
@@ -108,4 +108,4 @@ Route::window('editor', function () {
 
 ## Menu bar panels
 
-`Route::menuBar()` declares the panel that opens under a menu bar item. It takes the same two forms, and its panel owns the screens of its group as a window does. A key belongs to a window or to a panel, never to both. See [Menu Bar Apps](../desktop-features/menu-bar-apps).
+`Route::menuBar()` declares the panel that opens under a menu bar item. It takes the same two forms, and its panel owns the components of its group as a window does. A key belongs to a window or to a panel, never to both. See [Menu Bar Apps](../desktop-features/menu-bar-apps).

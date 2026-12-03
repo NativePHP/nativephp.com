@@ -101,7 +101,7 @@ Shortcuts last until your app quits, so register them again in `boot()` at each 
 
 ## Responding
 
-A press dispatches your event to Laravel's listeners first. Then the screen of every open window with an `#[On]` handler for it hears the event, with that handler's own window as the current window:
+A press dispatches your event to Laravel's listeners first. Then the component of every open window with an `#[On]` handler for it hears the event, with that handler's own window as the current window:
 
 ```php
 use App\Events\OpenQuickEntry;
@@ -121,7 +121,7 @@ A listener works as for any Laravel event:
 Event::listen(OpenQuickEntry::class, fn () => AppShell::focus());
 ```
 
-An event class that implements `BroadcastsGlobally` reaches each screen once. `event()` also takes a plain string, such as `'quick-entry'`, which `Event::listen('quick-entry', ...)` hears and screens do not. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
+An event class that implements `BroadcastsGlobally` reaches each component once. `event()` also takes a plain string, such as `'quick-entry'`, which `Event::listen('quick-entry', ...)` hears and components do not. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
 
 ### From a job, a task or a child process
 
@@ -153,7 +153,7 @@ class NativeAppServiceProvider
 }
 ```
 
-When the user saves a new combo in a settings screen, register it under the same name. If it fails, the old combo keeps working and the screen shows why:
+When the user saves a new combo in a settings component, register it under the same name. If it fails, the old combo keeps working and the component shows why:
 
 ```php
 use SuperNative\Desktop\GlobalShortcut\Exceptions\ShortcutNotRegisteredException;
@@ -187,10 +187,10 @@ GlobalShortcut::name('quick-entry')
     ->event(OpenQuickEntry::class)
     ->register();
 
-$screen->combo = 'Alt+Space';
-$screen->save();
+$component->combo = 'Alt+Space';
+$component->save();
 
-expect($screen->error)->toBe('Another app has taken it.');
+expect($component->error)->toBe('Another app has taken it.');
 expect(GlobalShortcut::get('quick-entry')->key)->toBe('CmdOrCtrl+Shift+Space');
 
 GlobalShortcut::assertKey('Alt+Space');

@@ -3,7 +3,7 @@ title: Window Events
 order: 4
 ---
 
-SuperNative Desktop fires an event when a window opens, takes focus, changes size or closes. A screen hears the events of its own window with `#[On]`, and code anywhere in your app hears all of them with Laravel's `Event::listen()`:
+SuperNative Desktop fires an event when a window opens, takes focus, changes size or closes. A component hears the events of its own window with `#[On]`, and code anywhere in your app hears all of them with Laravel's `Event::listen()`:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -42,12 +42,12 @@ The events are in `SuperNative\Desktop\Window\Events`. Each carries `$id`, the k
 
 A window that opens fires `WindowShown`, then `WindowFocused`. A click on a window that is already on screen fires `WindowFocused` alone. `WindowResized` fires once when the user stops dragging, and only when the size changed, so moving a window fires none.
 
-## In a screen
+## In a component
 
 A handler with no window in its `when` filter hears the events of its own window. To hear another window's events, name it by `id` in the filter. The handler then hears that window from any window:
 
 ```php
-// The settings window closed, whichever window this screen is in.
+// The settings window closed, whichever window this component is in.
 #[On(WindowClosed::class, when: ['id' => 'settings'])]
 public function settingsClosed(): void
 {
@@ -65,11 +65,11 @@ public function resized(int $width, int $height): void
 }
 ```
 
-A filter on another property, such as `when: ['width' => 800]`, names no window, so that handler still hears its own window alone. Inside any handler, `Window::current()` is the window the screen is in, and `$id` is the window the event is about.
+A filter on another property, such as `when: ['width' => 800]`, names no window, so that handler still hears its own window alone. Inside any handler, `Window::current()` is the window the component is in, and `$id` is the window the event is about.
 
-A screen never hears its own window close, as the screen leaves the window first. Put that cleanup in [`unmount()`](../components/lifecycle-hooks#unmount). A screen that names another window in its filter hears that window close, once the code that closed it has returned.
+A component never hears its own window close, as the component leaves the window first. Put that cleanup in [`unmount()`](../components/lifecycle-hooks#unmount). A component that names another window in its filter hears that window close, once the code that closed it has returned.
 
-Only a window whose handler ran renders again, so switching between windows costs nothing for screens that do not listen.
+Only a window whose handler ran renders again, so switching between windows costs nothing for components that do not listen.
 
 ## With a listener
 
@@ -86,7 +86,7 @@ Event::listen(function (WindowClosed $event) {
 });
 ```
 
-A listener runs outside every screen, so a `Window` call without a key has no current window there. Pass the key the event carries, as in `Window::focus($event->id)`.
+A listener runs outside every component, so a `Window` call without a key has no current window there. Pass the key the event carries, as in `Window::focus($event->id)`.
 
 `$reloading` is `true` when the window closed for a reload during development. The window stays on screen and comes back, so skip anything you would only do for a real close.
 

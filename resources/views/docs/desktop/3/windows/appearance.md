@@ -49,7 +49,7 @@ To resize an open window, call `Window::resize($width, $height, $key)`.
 
 | Setting | The title bar |
 |---|---|
-| `titleBarHidden()` | Is transparent, with no title. The screen runs up to the top edge, under the window's buttons |
+| `titleBarHidden()` | Is transparent, with no title. The component runs up to the top edge, under the window's buttons |
 | `titleBarHiddenInset()` | Is hidden as above, with the buttons set further in from the edge |
 | `titleBarButtonsOnHover()` | Is drawn as `titleBarHidden()` |
 
@@ -57,7 +57,7 @@ To resize an open window, call `Window::resize($width, $height, $key)`.
 
 ### Under a hidden title bar
 
-A screen under a hidden title bar runs up to the window's top edge, so its backgrounds reach the top of the window. To keep its content clear of the window's buttons, add the `safe-area-top` class to the element that holds the content:
+A component under a hidden title bar runs up to the window's top edge, so its backgrounds reach the top of the window. To keep its content clear of the window's buttons, add the `safe-area-top` class to the element that holds the content:
 
 @verbatim
 ```blade
@@ -67,11 +67,11 @@ A screen under a hidden title bar runs up to the window's top edge, so its backg
 ```
 @endverbatim
 
-The element is padded down by the height of the title bar: 28 points, or 52 with `titleBarHiddenInset()`. Its background still reaches the top edge. In a window that shows its title bar the padding is zero, so the same screen works in both. The `safe-area` class does the same at the top, and an element you build in PHP may call `safeAreaTop()`.
+The element is padded down by the height of the title bar: 28 points, or 52 with `titleBarHiddenInset()`. Its background still reaches the top edge. In a window that shows its title bar the padding is zero, so the same component works in both. The `safe-area` class does the same at the top, and an element you build in PHP may call `safeAreaTop()`.
 
 The window's buttons sit within the first 80 points from the left, so an element to the right of them, such as a panel of artwork, may start at the top edge.
 
-The main window shows no title from the start, but its screen stays below the title bar until you declare one of the hidden styles for it.
+The main window shows no title from the start, but its component stays below the title bar until you declare one of the hidden styles for it.
 
 ## Traffic lights
 
@@ -89,9 +89,9 @@ Route::window('player', ['/player'])
 
 ## Frameless and transparent windows
 
-`frameless()` removes the window's frame and title bar. The screen fills the whole window, and you draw anything the user should drag or close it with. `invisibleFrameless()` also makes it transparent, without a shadow and unable to take focus, for an overlay that never takes the keyboard.
+`frameless()` removes the window's frame and title bar. The component fills the whole window, and you draw anything the user should drag or close it with. `invisibleFrameless()` also makes it transparent, without a shadow and unable to take focus, for an overlay that never takes the keyboard.
 
-`transparent()` paints nothing behind the screen, so the parts of your view without a background show what is behind the window. `backgroundColor()` paints a color behind the screen instead, written as `#RGB`, `#RRGGBB` or `#AARRGGBB`. `hasShadow(false)` removes the window's shadow.
+`transparent()` paints nothing behind the component, so the parts of your view without a background show what is behind the window. `backgroundColor()` paints a color behind the component instead, written as `#RGB`, `#RRGGBB` or `#AARRGGBB`. `hasShadow(false)` removes the window's shadow.
 
 ```php
 Route::window('hud', ['/hud'])
@@ -107,7 +107,7 @@ On the main window, `frameless()` also means the window cannot take keyboard foc
 
 <x-docs.badge label="macOS" />
 
-`vibrancy()` puts a translucent macOS material behind the screen, which blurs what is behind the window, as in Finder's sidebar. It makes the window transparent:
+`vibrancy()` puts a translucent macOS material behind the component, which blurs what is behind the window, as in Finder's sidebar. It makes the window transparent:
 
 ```php
 Route::window('palette', ['/palette'])

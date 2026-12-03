@@ -68,7 +68,7 @@ A link with your scheme fires `OpenedFromURL`, and a file opened from Finder or 
 
 ## Responding
 
-`OpenFile` and `OpenedFromURL` go to Laravel's listeners first, then to the screen of every open window that listens:
+`OpenFile` and `OpenedFromURL` go to Laravel's listeners first, then to the component of every open window that listens:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -88,7 +88,7 @@ public function openLink(string $url): void
 }
 ```
 
-A listener in a service provider hears them while no window is open, too. [Responding to Events](../the-basics/responding-to-events) explains listeners and screens in full.
+A listener in a service provider hears them while no window is open, too. [Responding to Events](../the-basics/responding-to-events) explains listeners and components in full.
 
 ### From a job, a task or a child process
 
@@ -125,7 +125,7 @@ use SuperNative\Desktop\Facades\Browser;
 it('opens the docs', function () {
     Browser::fake();
 
-    $screen->openDocs();
+    $component->openDocs();
 
     Browser::assertOpened('https://nativephp.com/docs');
 });
@@ -133,7 +133,7 @@ it('opens the docs', function () {
 it('reveals the export', function () {
     $shell = AppShell::fake();
 
-    $screen->export();
+    $component->export();
 
     AppShell::assertShowInFolder(storage_path('exports/report.pdf'));
     expect($shell->openExternalCalls)->toBe([]);

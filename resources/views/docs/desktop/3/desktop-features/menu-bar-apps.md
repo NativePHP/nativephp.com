@@ -5,7 +5,7 @@ order: 200
 
 <x-docs.badge label="macOS" />
 
-Your app may put items in the menu bar, at the top right of the screen. A left click on an item shows a panel with one of your screens, runs a callback or opens a menu. A right click opens its context menu.
+Your app may put items in the menu bar, at the top right of the screen. A left click on an item shows a panel with one of your components, runs a callback or opens a menu. A right click opens its context menu.
 
 Declare an item with a panel in `routes/desktop.php`, beside your windows:
 
@@ -46,7 +46,7 @@ A left click on the icon shows `/tasks` in a panel under it. A right click opens
 
 ## A panel
 
-The panel is a borderless window under the icon. Its key is the item's key, and it owns the paths its group declares, as a `Route::window()` group does. Its screen mounts when the item is created, so the first click shows a panel that is already drawn, and its state survives a hide.
+The panel is a borderless window under the icon. Its key is the item's key, and it owns the paths its group declares, as a `Route::window()` group does. Its component mounts when the item is created, so the first click shows a panel that is already drawn, and its state survives a hide.
 
 The declaration takes the item's `icon()`, `label()`, `tooltip()` and `contextMenu()`, and the window settings a panel may have: `width()`, `height()`, `minWidth()`, `minHeight()`, `maxWidth()`, `maxHeight()`, `resizable()`, `alwaysOnTop()`, `hasShadow()`, `backgroundColor()`, `transparent()`, `vibrancy()`, `lightVibrancy()`, `darkVibrancy()`, `blendBackgroundBehindWindow()` and `showOnAllWorkspaces()`.
 
@@ -56,7 +56,7 @@ The panel hides when it loses focus, unless it is `alwaysOnTop()`. A visit to a 
 Window::navigate('/tasks/42');
 ```
 
-In the panel's screens, `Window::current()` is the panel, and `WindowShown`, `WindowHidden`, `WindowFocused` and `WindowBlurred` fire for it. See [Window Events](../windows/window-events). `Window::all()` lists the panel, and `isPanel()` on its handle answers `true`. `Window::close()` refuses a panel: `MenuBar::remove()` takes it away with its item.
+In the panel's components, `Window::current()` is the panel, and `WindowShown`, `WindowHidden`, `WindowFocused` and `WindowBlurred` fire for it. See [Window Events](../windows/window-events). `Window::all()` lists the panel, and `isPanel()` on its handle answers `true`. `Window::close()` refuses a panel: `MenuBar::remove()` takes it away with its item.
 
 If you would rather not declare the panel, give the item a path or a route name when you create it:
 
@@ -143,7 +143,7 @@ A left click fires `MenuBarClicked`, a right click fires `MenuBarRightClicked`, 
 php artisan native:make-callback ToggleKeepAwake --for='SuperNative\Desktop\MenuBar\Events\MenuBarClicked'
 ```
 
-After the callback, Laravel's listeners hear the event, and then the item's own panel screen. No other screen hears it:
+After the callback, Laravel's listeners hear the event, and then the item's own panel component. No other component hears it:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -182,7 +182,7 @@ From there, `clicked()` takes a class name, a callable array that names a class,
 
 ## Recipe: a focus timer
 
-A panel with a start button, and the time left in the menu bar. The panel's screen stays mounted while it is hidden, so its poll keeps running:
+A panel with a start button, and the time left in the menu bar. The panel's component stays mounted while it is hidden, so its poll keeps running:
 
 ```php
 Route::menuBar('timer', function () {

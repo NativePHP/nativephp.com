@@ -59,7 +59,7 @@ Escape closes a sheet, and so does its close button. A modal has one over the to
 ```
 @endverbatim
 
-If the user may not close it, give a modal `:dismissible="false"`, and a bottom sheet `permanent`. Your screen then closes it by setting `visible` to false.
+If the user may not close it, give a modal `:dismissible="false"`, and a bottom sheet `permanent`. Your component then closes it by setting `visible` to false.
 
 A [dialog](../desktop-features/dialogs-and-alerts) that you open while a modal shows hangs from the modal. A modal that you hide while a dialog is open waits until the user has answered it.
 
@@ -67,7 +67,7 @@ A [dialog](../desktop-features/dialogs-and-alerts) that you open while a modal s
 
 `@dismiss` is called when the user closes a sheet or a popover. A bottom sheet and a popover close at once. A modal stays until your handler sets `visible` to false, so you may first ask the user something, such as whether to drop their changes, with an [alert](../desktop-features/dialogs-and-alerts).
 
-A close from your own code does not call `@dismiss`. Everything that is open closes when its screen navigates away, also without `@dismiss`. The user may quit your app while a sheet is open, and a quit does not call it either.
+A close from your own code does not call `@dismiss`. Everything that is open closes when its component navigates away, also without `@dismiss`. The user may quit your app while a sheet is open, and a quit does not call it either.
 
 ## Popovers
 

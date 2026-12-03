@@ -3,7 +3,7 @@ title: Gestures
 order: 130
 ---
 
-Any element may answer the mouse. An event attribute names a public method of your screen, which runs when the user clicks, double clicks or holds the element:
+Any element may answer the mouse. An event attribute names a public method of your component, which runs when the user clicks, double clicks or holds the element:
 
 @verbatim
 ```blade
@@ -13,7 +13,7 @@ Any element may answer the mouse. An event attribute names a public method of yo
 ```
 @endverbatim
 
-The method runs on the screen of the window the user clicked in. Values you write in the call are handed to it, and an event that carries a value, such as the `$speed` of `@hold`, adds it after them. See [Actions](../components/actions).
+The method runs on the component's instance in the window the user clicked in. Values you write in the call are handed to it, and an event that carries a value, such as the `$speed` of `@hold`, adds it after them. See [Actions](../components/actions).
 
 ## The events
 
@@ -84,7 +84,7 @@ Its touch gestures raise no error on desktop:
 
 | Attribute | On desktop |
 |---|---|
-| `pan-y` | A drag moves the content up and down, and your screen is not told where it went |
+| `pan-y` | A drag moves the content up and down, and your component is not told where it went |
 | `pan-x`, `zoom`, `pinch`, `snap-x`, `snap-y`, `trigger-x`, `trigger-y`, `bounded`, `content-ratio`, `swipe-fingers`, `@swipe`, `@dragEnd`, `@zoomEnd`, `@pinchEnd`, `@trigger`, `@doubleTap` | Nothing |
 
 A pinch or a swipe writes one line to the log.

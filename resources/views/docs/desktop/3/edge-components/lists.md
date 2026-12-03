@@ -90,7 +90,7 @@ Rows may be grouped in a `list-section` with a `header` and a `footer`. A list w
 
 ## Loading more
 
-A list tells your screen how the user scrolls through it:
+A list tells your component how the user scrolls through it:
 
 | Attribute | Your method is given |
 |---|---|
@@ -119,7 +119,7 @@ With `:auto-scroll-to="$index"` the list scrolls to the row at that index, once 
 
 ### Placeholders for rows far away
 
-A long list may send a `list-placeholder` in place of each row that is far from the view, with the key of the real row. The placeholder is as tall as the row was when the list drew it, so nothing moves. The list measures its rows while it has `on-visible-range`, which also tells your screen which rows are near:
+A long list may send a `list-placeholder` in place of each row that is far from the view, with the key of the real row. The placeholder is as tall as the row was when the list drew it, so nothing moves. The list measures its rows while it has `on-visible-range`, which also tells your component which rows are near:
 
 @verbatim
 ```blade
@@ -190,7 +190,7 @@ Each cell fills the width of its column. With `horizontal`, `columns` is the num
 
 ## Virtual lists
 
-A virtual list asks for the rows it needs, so your screen loads only those. The `HasVirtualListWindow` trait keeps track of them, and `item` names a view that draws one row, with its `$index`:
+A virtual list asks for the rows it needs, so your component loads only those. The `HasVirtualListWindow` trait keeps track of them, and `item` names a view that draws one row, with its `$index`:
 
 @verbatim
 ```blade
@@ -226,7 +226,7 @@ class Contacts extends NativeComponent
 
 ## Refreshable
 
-A refreshable scrolls its content on desktop and never calls `on-refresh`, so give the screen a button that refreshes it.
+A refreshable scrolls its content on desktop and never calls `on-refresh`, so give the component a button that refreshes it.
 
 ## What desktop ignores
 

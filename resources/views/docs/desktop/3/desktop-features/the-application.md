@@ -20,7 +20,7 @@ AppShell::quit();
 AppShell::relaunch();
 ```
 
-`quit()` ends the app the way Command-Q does. Called from a screen's handler, it lets that handler finish first. `relaunch()` quits and starts the app again as a new process.
+`quit()` ends the app the way Command-Q does. Called from a component's handler, it lets that handler finish first. `relaunch()` quits and starts the app again as a new process.
 
 ## Bringing the app forward
 
@@ -84,7 +84,7 @@ AppShell::theme(Theme::System);
 AppShell::theme();   // 'system', 'light' or 'dark'
 ```
 
-The choice is kept, and the app starts in it at the next launch, so a settings screen calls `theme()` and stores nothing itself. The getter answers what the app is set to. `System::appearance()` answers what the computer shows, see [System](system#light-and-dark).
+The choice is kept, and the app starts in it at the next launch, so a settings component calls `theme()` and stores nothing itself. The getter answers what the app is set to. `System::appearance()` answers what the computer shows, see [System](system#light-and-dark).
 
 An app that is always dark calls `theme('dark')` in `boot()`, so its first window and the controls macOS draws are dark too.
 
