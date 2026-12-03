@@ -40,7 +40,7 @@ A screen belongs to the window whose group declares it. A link to one of those p
 
 The window the link was clicked in stays on its screen. The same goes for `$this->navigate()` in a screen and for `Window::navigate()` anywhere else.
 
-A screen in no group belongs to no window, and opens in the window that navigates to it. A key passed to `Window::open()` always wins, so `Window::open('main', '/settings')` shows the settings screen in the main window. To keep a link in the window it was clicked in, pin it with `here`, see [Navigation](../screens/navigation#navigating-to-another-window).
+A screen in no group belongs to no window, and opens in the window that navigates to it. A key passed to `Window::open()` always wins, so `Window::open('main', '/settings')` shows the settings screen in the main window. To keep a link in the window it was clicked in, pin it with `here`, see [Navigation](../components/navigation#navigating-to-another-window).
 
 ## Claiming screens declared elsewhere
 

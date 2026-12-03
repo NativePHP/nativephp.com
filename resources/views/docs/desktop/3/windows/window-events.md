@@ -67,7 +67,7 @@ public function resized(int $width, int $height): void
 
 A filter on another property, such as `when: ['width' => 800]`, names no window, so that handler still hears its own window alone. Inside any handler, `Window::current()` is the window the screen is in, and `$id` is the window the event is about.
 
-A screen never hears its own window close, as the screen leaves the window first. Put that cleanup in [`unmount()`](../screens/lifecycle-hooks#unmount). A screen that names another window in its filter hears that window close, once the code that closed it has returned.
+A screen never hears its own window close, as the screen leaves the window first. Put that cleanup in [`unmount()`](../components/lifecycle-hooks#unmount). A screen that names another window in its filter hears that window close, once the code that closed it has returned.
 
 Only a window whose handler ran renders again, so switching between windows costs nothing for screens that do not listen.
 
@@ -108,7 +108,7 @@ Positions are in points from the top left of the primary display, and the size i
 
 ## Recipe: pausing a poll while the window is in the background
 
-A dashboard that polls a server need not do so while the user works elsewhere. [`skipRender()`](../screens/actions#skipping-the-render) keeps the window as it is on a poll that does nothing:
+A dashboard that polls a server need not do so while the user works elsewhere. [`skipRender()`](../components/actions#skipping-the-render) keeps the window as it is on a poll that does nothing:
 
 ```php
 use SuperNative\Core\Attributes\On;

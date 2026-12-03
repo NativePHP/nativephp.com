@@ -121,7 +121,7 @@ public function complete(int $id, bool $done): void
 }
 ```
 
-A toggle, a checkbox, a radio group, a select, a button group and a tab row take the click themselves, so a `@press` on them is not called. See [Data Binding](../screens/data-binding) and [Actions](../screens/actions).
+A toggle, a checkbox, a radio group, a select, a button group and a tab row take the click themselves, so a `@press` on them is not called. See [Data Binding](../components/data-binding) and [Actions](../components/actions).
 
 ## Errors and disabled controls
 

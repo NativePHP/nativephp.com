@@ -48,7 +48,7 @@ Sizes are in points. `width` and `height` are `null` by default, which lets macO
 'transition' => 'slide_from_right',
 ```
 
-The default is `fade`. The other values are `slide_from_right`, `slide_from_left`, `slide_from_bottom`, `fade_from_bottom`, `scale_from_center`, `parallax_push` and `none`. See [Navigation](../screens/navigation#transitions).
+The default is `fade`. The other values are `slide_from_right`, `slide_from_left`, `slide_from_bottom`, `fade_from_bottom`, `scale_from_center`, `parallax_push` and `none`. See [Navigation](../components/navigation#transitions).
 
 ## The Dock
 

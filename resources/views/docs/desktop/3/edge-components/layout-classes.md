@@ -108,7 +108,7 @@ An element with rounded corners clips its children to them. Desktop draws one bo
 
 ## The dark appearance
 
-The `dark:` prefix applies a class in the dark appearance. It works on the background, text and border colors and on the classes for showing and hiding. [Styling](../screens/styling#dark-mode) shows how to use it.
+The `dark:` prefix applies a class in the dark appearance. It works on the background, text and border colors and on the classes for showing and hiding. [Styling](../components/styling#dark-mode) shows how to use it.
 
 ## Under a hidden title bar
 

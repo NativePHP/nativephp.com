@@ -79,10 +79,10 @@ If you are coming from NativePHP for Desktop v2: an [upgrade guide](../getting-s
 
 | Goal | Read |
 |---|---|
-| Build a screen and handle a click | [Screens](../screens/screens), [Actions](../screens/actions) |
-| Lay out a screen and style it | [Layout](../edge-components/layout), [Styling](../screens/styling) |
+| Build a screen and handle a click | [Screens](../components/components), [Actions](../components/actions) |
+| Lay out a screen and style it | [Layout](../edge-components/layout), [Styling](../components/styling) |
 | Add buttons, fields, toggles and lists | [Buttons](../edge-components/buttons), [Text Inputs](../edge-components/text-inputs), [Choices](../edge-components/choices), [Lists](../edge-components/lists) |
-| Move between screens | [Routing](../screens/routing), [Navigation](../screens/navigation) |
+| Move between screens | [Routing](../components/routing), [Navigation](../components/navigation) |
 | Open more than one window | [Opening Windows](../windows/opening-windows), [Declaring Windows](../windows/declaring-windows) |
 | Give my app a menu | [Menus](../desktop-features/menus) |
 | Live in the menu bar | [Menu Bar Apps](../desktop-features/menu-bar-apps) |

@@ -1,5 +1,5 @@
 ---
-title: Screens
+title: Components
 order: 1
 ---
 

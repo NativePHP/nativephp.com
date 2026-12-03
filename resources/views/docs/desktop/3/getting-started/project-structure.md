@@ -32,11 +32,11 @@ This file declares your screens and the windows they open in, with `Route::nativ
 
 ### `app/NativeComponents/`
 
-Your screens live here. Each one is a class that extends `SuperNative\Core\Edge\NativeComponent`, and `php artisan native:make` writes a new one for you. See [Screens](../screens/screens).
+Your screens live here. Each one is a class that extends `SuperNative\Core\Edge\NativeComponent`, and `php artisan native:make` writes a new one for you. See [Screens](../components/components).
 
 ### `resources/views/native/`
 
-The Blade views of your screens. `native:make Uptime` writes `uptime.blade.php` here, beside the class it writes to `app/NativeComponents`. See [Templates](../screens/templates).
+The Blade views of your screens. `native:make Uptime` writes `uptime.blade.php` here, beside the class it writes to `app/NativeComponents`. See [Templates](../components/templates).
 
 ### `app/Providers/NativeAppServiceProvider.php`
 

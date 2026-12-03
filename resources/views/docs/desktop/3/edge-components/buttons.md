@@ -121,11 +121,11 @@ A pressable with a `@press` takes the keyboard focus as a button does, and Space
 
 A pressable takes a `:menu` that opens on a click, and a `:context-menu` that opens on a right click or a Control-click. It may have both. See [Menus](../desktop-features/menus).
 
-To go to another screen when a pressable is clicked, see [Navigation](../screens/navigation).
+To go to another screen when a pressable is clicked, see [Navigation](../components/navigation).
 
 ## Responding to a press
 
-`@press` names a public method of your screen, which runs on the screen of the window that was clicked. [Actions](../screens/actions) shows how to pass it values and what it may do, and [Gestures](gestures) lists the other events a pressable takes, such as `@longPress` and `@hold`.
+`@press` names a public method of your screen, which runs on the screen of the window that was clicked. [Actions](../components/actions) shows how to pass it values and what it may do, and [Gestures](gestures) lists the other events a pressable takes, such as `@longPress` and `@hold`.
 
 ## Testing
 

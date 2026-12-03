@@ -100,11 +100,11 @@ Return adds a line in a textarea, so give its form a button.
 
 ## When your property is updated
 
-By default your property is updated with each keystroke. `native:model.blur` updates it when the input loses the focus, and `native:model.debounce.300ms` when the user pauses for that long. A click on Save still finds the text that was typed last. See [Data Binding](../screens/data-binding#when-the-property-is-updated).
+By default your property is updated with each keystroke. `native:model.blur` updates it when the input loses the focus, and `native:model.debounce.300ms` when the user pauses for that long. A click on Save still finds the text that was typed last. See [Data Binding](../components/data-binding#when-the-property-is-updated).
 
 ## Showing errors
 
-A screen that uses the `ValidatesInput` trait shows the first error of a field with the input bound to it. The error replaces the `description`, in red. If the field has another name than the property, name it with `error-for`. You may also set the state yourself with `invalid`, which gives the input a red border where it has a border. See [Validation](../screens/validation).
+A screen that uses the `ValidatesInput` trait shows the first error of a field with the input bound to it. The error replaces the `description`, in red. If the field has another name than the property, name it with `error-for`. You may also set the state yourself with `invalid`, which gives the input a red border where it has a border. See [Validation](../components/validation).
 
 ## The box of an input
 

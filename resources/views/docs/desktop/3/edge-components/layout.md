@@ -144,4 +144,4 @@ A column, a row, a stack, a scroll view, a pressable and a canvas take transform
 
 ## Building a layout in PHP
 
-A screen's `render()` may return elements built in PHP in place of a view. See [Building elements in PHP](../screens/templates#building-elements-in-php).
+A screen's `render()` may return elements built in PHP in place of a view. See [Building elements in PHP](../components/templates#building-elements-in-php).

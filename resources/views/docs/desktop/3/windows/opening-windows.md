@@ -3,7 +3,7 @@ title: Opening Windows
 order: 1
 ---
 
-A window shows one [screen](../screens/screens) at a time. You open one with `Window::open()`, which shows the screen at a path and hands back the window, so you may change it at once:
+A window shows one [screen](../components/components) at a time. You open one with `Window::open()`, which shows the screen at a path and hands back the window, so you may change it at once:
 
 ```php
 use SuperNative\Desktop\Facades\Window;
@@ -55,7 +55,7 @@ A path that no screen claims throws a `ScreenNotFoundException`, which names the
 `open()` never opens a second window under the same key:
 
 - A key that is not open opens a window.
-- An open key with a path shows that screen in the window, as a [navigation](../screens/navigation) would, and brings the window forward. Going back returns to the screen it showed before.
+- An open key with a path shows that screen in the window, as a [navigation](../components/navigation) would, and brings the window forward. Going back returns to the screen it showed before.
 - An open key with no path, or with the path it already shows, brings the window forward and leaves its screen as it is.
 
 So `Window::open('settings')` from a menu item opens the settings window the first time, and brings it forward after that.

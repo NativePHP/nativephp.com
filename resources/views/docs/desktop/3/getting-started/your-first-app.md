@@ -93,7 +93,7 @@ You may delete `app/NativeComponents/Welcome.php` and `resources/views/native/we
 php artisan native:run mac --watch
 ```
 
-Read more: [Screens](../screens/screens), [Declaring Windows](../windows/declaring-windows).
+Read more: [Screens](../components/components), [Declaring Windows](../windows/declaring-windows).
 
 ## An element and an action
 
@@ -140,7 +140,7 @@ class Uptime extends NativeComponent
 
 When the method returns, the screen renders again with the new status.
 
-Read more: [Actions](../screens/actions), [Data Binding](../screens/data-binding), [Text Inputs](../edge-components/text-inputs).
+Read more: [Actions](../components/actions), [Data Binding](../components/data-binding), [Text Inputs](../edge-components/text-inputs).
 
 ## An async task
 

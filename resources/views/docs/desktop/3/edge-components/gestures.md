@@ -13,7 +13,7 @@ Any element may answer the mouse. An event attribute names a public method of yo
 ```
 @endverbatim
 
-The method runs on the screen of the window the user clicked in. Values you write in the call are handed to it, and an event that carries a value, such as the `$speed` of `@hold`, adds it after them. See [Actions](../screens/actions).
+The method runs on the screen of the window the user clicked in. Values you write in the call are handed to it, and an event that carries a value, such as the `$speed` of `@hold`, adds it after them. See [Actions](../components/actions).
 
 ## The events
 
