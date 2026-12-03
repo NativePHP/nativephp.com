@@ -17,7 +17,7 @@ php artisan native:run mac
 | `--no-build` | Opens the app that was built last, without building it again |
 | `-v` | Prints every line of the build as it happens |
 
-Running it again quits the copy that is open and opens the new build. A build made by `native:run` is a development build: its bundle identifier ends in `.dev`, and it keeps its data apart from a released copy of your app. See [Project Structure](../getting-started/project-structure).
+Running it again quits the copy that is open and opens the new build. `native:run` makes a development build: it adds `.dev` to your app id, so `com.example.uptime` runs as `com.example.uptime.dev`, with its data apart from a released copy of your app. You never add `.dev` yourself. See [Project Structure](../getting-started/project-structure).
 
 ## Hot reload
 
@@ -55,7 +55,7 @@ Your app is a Mac app, so its output does not go to your terminal. Look in these
 | `/tmp/nphp-stderr.log` | What your app's PHP writes to its output, PHP's own errors, and the app's native side |
 | `~/Library/Application Support/<bundle id>/logs/laravel.log` | Laravel's log, as `Log::info()` writes it |
 
-For a development build, the bundle identifier ends in `.dev`, such as `com.example.uptime.dev`. To follow the log as you work:
+The folder is named after the build's bundle id. For the development build of `com.example.uptime`, that is `com.example.uptime.dev`. To follow the log as you work:
 
 ```shell
 tail -f ~/Library/Application\ Support/com.example.uptime.dev/logs/laravel.log
