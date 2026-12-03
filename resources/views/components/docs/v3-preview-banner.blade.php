@@ -6,7 +6,7 @@
 >
     {{-- Glow --}}
     <div
-        class="absolute left-6 top-0 -z-10 hidden h-32 w-6 -rotate-60 rounded-full blur-lg min-[450px]:top-1/2 min-[450px]:-translate-y-1/2 dark:block dark:bg-linear-to-b dark:from-violet-500 dark:to-violet-500/10"
+        class="absolute left-6 top-0 -z-10 hidden h-32 w-6 -rotate-60 rounded-full blur-lg min-[450px]:top-1/2 min-[450px]:-translate-y-1/2 dark:block dark:bg-linear-to-b dark:from-blue-500 dark:to-blue-500/10"
         aria-hidden="true"
     ></div>
 
@@ -25,7 +25,7 @@
 
         <p id="v3-preview-description" class="text-sm text-gray-600 dark:text-gray-400">
             Native windows and native UI written in Blade, with Laravel running inside your app. Mac only for now, and in active development.
-            <span class="font-medium text-violet-600 group-hover:underline dark:text-violet-300">Read the v3 beta docs &rarr;</span>
+            <span class="font-medium text-violet-600 hover:underline dark:text-violet-300">Read the v3 beta docs &rarr;</span>
         </p>
     </div>
 </a>
