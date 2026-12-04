@@ -95,6 +95,45 @@ If you don't want your application to check for updates, you can disable the upd
 NATIVEPHP_UPDATER_ENABLED=false
 ```
 
+## Release channels
+
+By default, the updater follows the `latest` channel: your users only receive stable releases. You can also let some of
+them follow a pre-release channel, such as `beta`, to try new versions before everyone else.
+
+Pre-release versions are published to a channel named after their pre-release tag: a `1.3.0-beta.1` build is published
+to the `beta` channel (`beta.yml`, `beta-mac.yml`, `beta-linux.yml`), next to the `latest` files.
+
+To choose the channel your application follows, set the `updater.channel` option in your `config/nativephp.php` file or
+via your `.env` file:
+
+```dotenv
+NATIVEPHP_UPDATER_CHANNEL=beta
+```
+
+When it is not set, the updater follows `latest`, or the channel of the running version when that version is itself a
+pre-release (`1.2.0-beta.1` follows `beta`).
+
+Any channel other than `latest` also accepts pre-releases. If beta users should also receive your stable releases,
+publish those to the `beta` channel too, for example with electron-builder's `generateUpdatesFilesForAllChannels`
+option.
+
+You can also change the channel at runtime, for example from a setting in your application, by calling the
+`setChannel` method on the `AutoUpdater` facade:
+
+```php
+use Native\Desktop\Facades\AutoUpdater;
+
+AutoUpdater::setChannel('beta');
+
+AutoUpdater::checkForUpdates();
+```
+
+The new channel is used by the next update check. It lasts until the application quits: on the next launch, the
+updater reads `updater.channel` again, so store the user's choice and apply it again, or set it in your config.
+
+**Note:** Updates never downgrade your application. Moving a user back from `beta` to `latest` keeps the version they
+are running until a newer stable version is released.
+
 ## Manually checking for updates
 
 You can manually check for updates by calling the `checkForUpdates` method on the `AutoUpdater` facade:
