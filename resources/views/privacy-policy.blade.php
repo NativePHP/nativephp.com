@@ -47,10 +47,10 @@
                     aria-hidden="true"
                 />
                 <time
-                    datetime="2026-03-05"
+                    datetime="2026-12-04"
                     class="text-sm"
                 >
-                    March 5, 2026
+                    December 4, 2026
                 </time>
             </div>
         </header>
@@ -81,15 +81,17 @@
             aria-labelledby="article-title"
         >
             <p>
-                Bifrost Technology, LLC operates the nativephp.com website,
-                which provides the Service.
+                Bifrost Technology, LLC operates the nativephp.com website and
+                the Bifrost build and distribution service at
+                bifrost.nativephp.com, which together provide the Service.
             </p>
 
             <p>
-                This page is used to inform website visitors regarding our
+                This page is used to inform visitors and users regarding our
                 policies with the collection, use, and disclosure of Personal
-                Information if anyone decided to use our Service, the NativePHP
-                website.
+                Information if anyone decided to use our Service. The
+                <a href="#bifrost">Bifrost</a> section explains the additional
+                information we handle when you use Bifrost.
             </p>
 
             <p>
@@ -131,6 +133,199 @@
                 you to provide us with certain personally identifiable
                 information, including but not limited to your name and email.
                 We only ask for the essential information we need to operate.
+            </p>
+
+            <h2 id="bifrost">Bifrost</h2>
+
+            <p>
+                Bifrost builds, signs and distributes apps for you. To do that
+                it has to handle your source code, your signing credentials and
+                access to accounts you hold with other services. This section
+                explains what we collect when you use Bifrost, why, and who else
+                sees it.
+            </p>
+
+            <h3>What We Collect</h3>
+            <ul>
+                <li>
+                    <strong>Account and team details.</strong> Your name, email
+                    address and password (stored hashed), the teams you belong
+                    to and your role in them, the email addresses of people you
+                    invite, and your notification preferences. If you sign in
+                    with GitHub, we store your GitHub user ID and username. If
+                    you choose to answer questions about what you are building
+                    when you sign up, we store those answers too.
+                </li>
+                <li>
+                    <strong>Source code access.</strong> When you connect a
+                    GitHub repository, we store the access tokens needed to read
+                    it and clone your code into a build machine for each build.
+                </li>
+                <li>
+                    <strong>Signing credentials and store access.</strong>
+                    Certificates, provisioning profiles, Android keystores and
+                    their passwords, App Store Connect API keys, Google Play
+                    service account keys, Firebase configuration files, GPG keys,
+                    and environment variables you add to a project. If you use
+                    managed signing, we generate and hold the signing
+                    certificate's private key for you.
+                </li>
+                <li>
+                    <strong>Builds.</strong> Build settings, build logs, and the
+                    app files each build produces. Build logs can contain parts
+                    of your code, file paths and any output your build prints.
+                </li>
+                <li>
+                    <strong>Test devices.</strong> If you register an iPhone or
+                    iPad for test installs, we collect its name, model, iOS
+                    version and unique device identifier (UDID) and register it
+                    with your Apple Developer account.
+                </li>
+                <li>
+                    <strong>Over-the-air update checks.</strong> Apps that use
+                    Bifrost's over-the-air updates contact our servers to check
+                    for updates. Each check sends the project, the release
+                    channel, the installed release and a fingerprint of the app's
+                    native code, along with the IP address any web request
+                    carries. We use this to decide which update to send. We do
+                    not ask your apps to send personal information about the
+                    people using them.
+                </li>
+                <li>
+                    <strong>Companion app.</strong> If you sign in to the
+                    Bifrost mobile app, we store a push notification token for
+                    your device so we can tell you when builds finish.
+                </li>
+                <li>
+                    <strong>Connected services.</strong> If you connect Laravel
+                    Cloud, we store your Laravel Cloud API token so we can create
+                    and manage backend services in your Laravel Cloud account.
+                    If you add your own Anthropic API key, we store it for use
+                    with your team's AI sessions.
+                </li>
+                <li>
+                    <strong>Billing and usage.</strong> Your plan, payment
+                    history, build credit balance and how many builds, apps and
+                    team members you use. Card details are entered on and stored
+                    by Stripe. We never see your full card number.
+                </li>
+                <li>
+                    <strong>API and MCP access.</strong> Access tokens you create
+                    for the Bifrost API or MCP server, and the actions taken with
+                    them.
+                </li>
+            </ul>
+
+            <h3>How We Use It</h3>
+            <p>
+                We use this information to run Bifrost: to build, sign and
+                upload your apps, deliver over-the-air updates, manage your
+                team and billing, send you emails about your builds and your
+                account, provide support, keep the service secure, and work out
+                how to improve it. We do not sell your information, and we do
+                not use your source code or signing credentials for anything
+                other than providing Bifrost to you.
+            </p>
+
+            <h3>AI Features</h3>
+            <p>
+                When a build fails, Bifrost can ask an AI model to explain what
+                went wrong. If AI diagnosis is on for your team, this happens
+                automatically. To do it we send the AI provider the build's
+                settings, its step-by-step logs and the end of its raw build
+                log, along with a list of which credentials were present (not
+                the credentials themselves). Because build logs can contain
+                parts of your code, some of your code may be included.
+            </p>
+            <p>
+                Mimi, Bifrost's AI app builder, sends your prompts and the code
+                it generates to the AI provider. The code is kept on servers
+                and in private source code repositories we operate so the
+                session can continue.
+            </p>
+            <p>
+                Our AI provider is Anthropic. Under our agreement with
+                Anthropic, data we send through its API is not used to train
+                its models.
+            </p>
+
+            <h3>Who Else Sees It</h3>
+            <p>
+                Bifrost relies on these service providers, each of which
+                handles your information only to provide its service to us:
+            </p>
+            <ul>
+                <li>
+                    <strong>Amazon Web Services</strong>: hosting, file storage
+                    for signing credentials and logs, build machines, and key
+                    management for signing over-the-air updates.
+                </li>
+                <li>
+                    <strong>Cloudflare</strong>: storage and delivery of build
+                    files and logs.
+                </li>
+                <li>
+                    <strong>Cirrus CI</strong>: macOS build machines for desktop
+                    apps.
+                </li>
+                <li>
+                    <strong>Laravel</strong> (Laravel Forge, Laravel Cloud,
+                    Laravel Nightwatch): servers for Mimi sessions, error and
+                    performance monitoring, and profile pictures, for which we
+                    send your email address to Laravel's avatar service.
+                </li>
+                <li><strong>Stripe</strong>: payments and subscriptions.</li>
+                <li><strong>Anthropic</strong>: AI features, as described above.</li>
+                <li>
+                    <strong>GitHub</strong>: sign-in, access to your
+                    repositories, and repositories that hold Mimi session code.
+                </li>
+                <li>
+                    <strong>Google Firebase</strong>: push notifications to the
+                    Bifrost companion app.
+                </li>
+                <li>
+                    <strong>Our email delivery provider</strong>: account and
+                    build emails.
+                </li>
+            </ul>
+            <p>
+                When you ask Bifrost to, we also send your builds, device
+                details and app information to Apple (App Store Connect,
+                TestFlight and the Apple Developer Program), to Google (Google
+                Play), to Laravel Cloud, and to any webhooks, such as Slack or
+                Discord, that you add to a workflow. What those services do with
+                it is covered by your own agreements with them.
+            </p>
+
+            <h3>Staff Access</h3>
+            <p>
+                A small number of our staff can view account, team, project and
+                build information, and can sign in as a user, in order to
+                provide support, investigate problems and prevent abuse. We do
+                this only when there is a reason to.
+            </p>
+
+            <h3>Security</h3>
+            <p>
+                Signing credentials are kept in private storage that is
+                separate from our main database, and access to them is limited
+                to the systems that need them to run a build. Some other
+                secrets, such as your Laravel Cloud and Anthropic API keys, are
+                encrypted in our database. Even so, no system is perfectly
+                secure. Keep your own copies of your credentials, and revoke and
+                replace any you believe have been exposed.
+            </p>
+
+            <h3>How Long We Keep It</h3>
+            <p>
+                We keep your Bifrost data for as long as your account exists,
+                including after a subscription ends, so you can resume where you
+                left off. To have your account, a team or a project and
+                its data deleted, email
+                <a href="mailto:support@nativephp.com">support@nativephp.com</a>
+                from the email address on the account. We may keep billing
+                records for as long as the law requires.
             </p>
 
             <h2>Log Data</h2>
