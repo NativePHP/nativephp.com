@@ -40,4 +40,16 @@ class LegalPagesTest extends TestCase
             ->assertOk()
             ->assertSee('href="'.route('privacy-policy').'#bifrost"', false);
     }
+
+    /** @test */
+    public function legal_pages_have_their_own_page_titles(): void
+    {
+        $this->get('/terms-of-service')
+            ->assertOk()
+            ->assertSee('<title>Terms of Service - NativePHP</title>', false);
+
+        $this->get('/privacy-policy')
+            ->assertOk()
+            ->assertSee('<title>Privacy Policy - NativePHP</title>', false);
+    }
 }

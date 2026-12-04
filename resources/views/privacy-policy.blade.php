@@ -1,4 +1,4 @@
-<x-layout title="Blog">
+<x-layout title="Privacy Policy">
     {{-- Hero --}}
     <section
         class="mx-auto mt-10 w-full max-w-3xl md:mt-14"
