@@ -9,7 +9,7 @@ Laravel's [task scheduler](https://laravel.com/docs/scheduling) runs inside your
 use App\Jobs\SyncProjects;
 use Illuminate\Support\Facades\Schedule;
 
-Schedule::job(new SyncProjects)->everyFiveMinutes()->withoutOverlapping();
+Schedule::job(new SyncProjects)->everyFiveMinutes();
 Schedule::command('reports:send')->dailyAt('09:00');
 ```
 
@@ -75,7 +75,7 @@ The schedule runs in the user's time zone, so `dailyAt('09:00')` runs at nine wh
 Runs stack, as they do with cron. An entry that takes longer than its interval runs more than once at a time, unless you add `withoutOverlapping()`:
 
 ```php
-Schedule::command('feeds:fetch')->everyMinute()->withoutOverlapping();
+Schedule::command('reports:build')->hourly()->withoutOverlapping();
 ```
 
 The app keeps the overlap lock in memory, so a quit or a crash never leaves one behind, and any cache store works. When an entry without `withoutOverlapping()` starts while it is still running, your log gets a warning, once per launch.
@@ -83,6 +83,31 @@ The app keeps the overlap lock in memory, so a quit or a crash never leaves one 
 Nothing stops a run that never ends. For long work, you may let the entry dispatch a job instead. `Schedule::job()` with a job that implements `ShouldQueue` hands the work to a [worker](jobs), and the run is over in milliseconds.
 
 `runInBackground()` works for `command()` and `exec()` entries, and gives the entry a PHP of its own.
+
+### Work that runs all the time
+
+An entry such as `everyMinute()->withoutOverlapping()`, whose work is often still going when the next minute comes, is work that wants to run all the time. Each minute starts a new thread and boots your Laravel, only to find the lock taken. A [child process](child-processes) that loops suits such work better. It boots once, and runs for as long as your app is open:
+
+```php
+public function handle(): void
+{
+    while (true) {
+        $this->fetchFeeds();
+
+        sleep(60);
+    }
+}
+```
+
+Start the command in your app's provider, in `boot()`:
+
+```php
+use SuperNative\Desktop\Facades\ChildProcess;
+
+ChildProcess::artisan('feeds:watch', 'feeds', persistent: true);
+```
+
+With `persistent: true`, the app starts the command again one second after it exits, so a crash costs one round. A loop keeps its PHP and its memory from one round to the next, so let go of what a round no longer needs.
 
 ## Commands and programs
 
