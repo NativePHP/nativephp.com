@@ -38,7 +38,7 @@ A component belongs to the window whose group declares it. A link to one of thos
 ```
 @endverbatim
 
-The window the link was clicked in stays on its component. The same goes for `$this->navigate()` in a component and for `Window::navigate()` anywhere else.
+The window the link was clicked in stays on its component. The same goes for `$this->navigate()` in a component, and for `Window::navigate()` and `Window::route()` anywhere else.
 
 A component in no group belongs to no window, and opens in the window that navigates to it. A key passed to `Window::open()` always wins, so `Window::open('main', '/settings')` shows the settings component in the main window. To keep a link in the window it was clicked in, pin it with `here`, see [Navigation](../components/navigation#navigating-to-another-window).
 

@@ -117,9 +117,16 @@ Window::navigate('/invoices/42');
 
 The window that [declares the path](declaring-windows) shows it, and opens if it is not open. A path no window declares goes to the current window, or to the main window outside a handler. Pass `focus: false` to update a window that is already open without bringing it forward.
 
+`Window::route()` does the same with the name of a [named component](../components/routing#named-components). It takes the parameters and `focus` as well:
+
+```php
+Window::route('invoices.show', $invoice);
+Window::route('invoices.show', $invoice, focus: false);
+```
+
 ## Closing the main window
 
-Closing the main window, from PHP or with its close button, leaves your app running, as macOS apps do. The window comes back with `Window::open()`, with `Window::navigate()` to a path it owns, and when the user clicks your app in the Dock while none of its windows shows. It comes back with a new instance of its component.
+Closing the main window, from PHP or with its close button, leaves your app running, as macOS apps do. The window comes back with `Window::open()`, with `Window::navigate()` or `Window::route()` to a component it owns, and when the user clicks your app in the Dock while none of its windows shows. It comes back with a new instance of its component.
 
 `AppShell::quit()` quits the app, and so do Command-Q and the Quit item of the app menu.
 
@@ -152,7 +159,7 @@ Window::assertNavigated('main', '/invoices/42');
 Window::assertNotOpened('reports');
 ```
 
-The fake answers as the real layer would: `false` for a key that is not open, and the same exceptions. `Window::navigate()` follows your `Route::window()` groups. Call `handling('settings')` on the fake to act as if that window's component handled the event, and `focusedOn('settings')` to set what `isFocused()` answers. [Fakes](../testing/fakes#the-assertions) lists every assertion.
+The fake answers as the real layer would: `false` for a key that is not open, and the same exceptions. `Window::navigate()` and `Window::route()` follow your `Route::window()` groups. Call `handling('settings')` on the fake to act as if that window's component handled the event, and `focusedOn('settings')` to set what `isFocused()` answers. [Fakes](../testing/fakes#the-assertions) lists every assertion.
 
 ## Reference
 

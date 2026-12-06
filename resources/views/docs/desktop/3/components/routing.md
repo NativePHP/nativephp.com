@@ -71,7 +71,7 @@ Chain `name()` to give a component a name, then build its path with `$this->rout
 $this->navigate($this->route('invoices.show', $invoice));
 ```
 
-A window handle takes a name too, with `Window::open('main')->route('invoices.show', $invoice)`. On desktop a component has no HTTP route, so Laravel's `route()` helper does not know its name. Use `$this->route()` or a handle's `route()` instead.
+Outside a component, `Window::route('invoices.show', $invoice)` shows a named component in the window that owns it, as [`Window::navigate()`](navigation#navigating-from-outside-a-component) does with a path. A window handle takes a name too, with `$window->route('invoices.show', $invoice)`. On desktop a component has no HTTP route, so Laravel's `route()` helper does not know its name. Use `$this->route()`, `Window::route()` or a handle's `route()` instead.
 
 ## Which window shows a component
 

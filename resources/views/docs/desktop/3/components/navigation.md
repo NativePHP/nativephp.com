@@ -158,6 +158,12 @@ Window::navigate('/invoices/42');
 Window::navigate('/invoices/42', focus: false);
 ```
 
+`Window::route()` does the same with the name of a [named component](routing#named-components), and takes its parameters as `$this->route()` does:
+
+```php
+Window::route('invoices.show', $invoice);
+```
+
 A path no window owns goes to the window whose component is handling the current event, or to the main window. [Opening Windows](../windows/opening-windows#navigating-from-anywhere) has more.
 
 ## Web addresses

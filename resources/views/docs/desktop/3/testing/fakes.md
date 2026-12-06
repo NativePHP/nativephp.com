@@ -127,7 +127,7 @@ A `$matching` closure is given one recorded dialog or notification as an array, 
 
 ### Windows
 
-The fake starts with `main` open, so a path that `main` shows is recorded as a navigation. It routes `Window::navigate()` by your `Route::window()` declarations, as the app does, and records the settings a declared window opens with. Each setting on a handle is recorded with its values, as `$fake->applied` shows:
+The fake starts with `main` open, so a path that `main` shows is recorded as a navigation. It routes `Window::navigate()` and `Window::route()` by your `Route::window()` declarations, as the app does, and records the settings a declared window opens with. Each setting on a handle is recorded with its values, as `$fake->applied` shows:
 
 ```php
 Window::fake();
