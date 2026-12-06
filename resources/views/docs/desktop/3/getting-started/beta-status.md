@@ -31,7 +31,7 @@ Sponsors help us reach the stable release, and Windows and Linux, sooner. If Sup
 - **Windows and Linux.** The facades and components are written for every desktop platform.
 - **Intel Macs.** The PHP inside your app is built for Apple silicon only.
 - **Distribution.** Building your app for your users, with signing, notarizing and updates. Until then, `native:run` makes development builds. See [Publishing](../publishing/publishing).
-- **Plugins, shared with mobile.** Plugins move to the plugin system of NativePHP for Mobile: one package brings its native code to phones and to the desktop, and your app lists the plugins it uses the same way on both. [Plugins](../digging-deeper/plugins) describes what works now.
+- **Plugins shared with mobile.** First-party plugins that work in a phone app and a desktop app from one package, with one API on both. [Plugins](../digging-deeper/plugins) describes how plugins work now.
 - **Testing components.** A way to test a component from your test suite in an app that runs on the desktop only.
 
 ## Reporting a problem
