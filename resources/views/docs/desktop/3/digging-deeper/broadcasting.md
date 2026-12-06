@@ -3,7 +3,9 @@ title: Broadcasting
 order: 100
 ---
 
-Your app runs PHP in several places: the app's own PHP that draws the windows, and the jobs, scheduled tasks, async tasks and child processes beside it. An event marked with the `BroadcastsGlobally` interface reaches your Laravel listeners and the component of every open window, wherever it was fired:
+Events in your app are Laravel events. Fire one, and the listeners you registered hear it in the PHP that fired it, as in any Laravel app. For that, an event needs nothing more.
+
+Add the `BroadcastsGlobally` interface only to an event your windows should hear. A marked event reaches the component of every open window, wherever it was fired: in the app's own PHP that draws the windows, or in a job, a scheduled task, an async task or a child process beside it:
 
 ```php
 namespace App\Events;
@@ -21,11 +23,13 @@ class ImportFinished implements BroadcastsGlobally
 }
 ```
 
-Fire it as any Laravel event, and hear it in a component with `#[On]`:
+Fire it as any Laravel event:
 
 ```php
 ImportFinished::dispatch($import, $rows);
 ```
+
+A component in any open window hears it with `#[On]`:
 
 ```php
 use App\Events\ImportFinished;
@@ -38,8 +42,6 @@ public function finished(Import $import, int $rows): void
     $this->status = "Imported {$rows} rows";
 }
 ```
-
-An event without the marker stays with Laravel's listeners, in the PHP that fired it, and no component hears it.
 
 <x-docs.diagrams.broadcasting />
 
