@@ -5,7 +5,7 @@ order: 6
 
 ## Running your app
 
-`native:run` copies your app into the Mac project, builds it and opens it:
+`native:run` copies your app into the platform's project, builds it and opens it:
 
 ```shell
 php artisan native:run mac
@@ -48,11 +48,11 @@ When your component throws in `mount()`, while rendering or in an action, its wi
 
 ## Logs
 
-Your app is a Mac app, so its output does not go to your terminal. Look in these files instead.
+Your app runs on its own, outside your terminal, so its output does not go there. Look in these files instead.
 
 ### `laravel.log`
 
-Laravel's log, as `Log::info()` writes it, sits in the `logs` folder of your app's data folder. That folder is named after the build's bundle id, so for the development build of `com.example.uptime` you may follow the log with:
+Laravel's log, as `Log::info()` writes it, sits in the `logs` folder of your app's [data folder](../getting-started/project-structure#where-your-app-keeps-its-data). That folder is named after the build's app id, so on macOS, for the development build of `com.example.uptime`, you may follow the log with:
 
 ```shell
 tail -f ~/Library/Application\ Support/com.example.uptime.dev/logs/laravel.log
@@ -79,10 +79,10 @@ See [Databases](../data/databases).
 
 | Command | What it does |
 |---|---|
-| `native:install mac` | Installs the Mac project and the PHP your app runs on. See [Installation](../getting-started/installation) |
+| `native:install mac` | Installs the project for a platform and the PHP your app runs on. See [Installation](../getting-started/installation) |
 | `native:run mac` | Builds your app and opens it |
 | `native:watch mac` | Copies your changes into the running app |
-| `native:debug` | Prints what your setup looks like: PHP, Xcode, the installed PHP builds. `--json` prints it as JSON |
+| `native:debug` | Prints what your setup looks like: PHP, the platform's tools such as Xcode, the installed PHP builds. `--json` prints it as JSON |
 | `native:db` | Runs `migrate`, `fresh`, `seed` or `wipe` on your development build's database |
 | `native:make-callback` | Writes a callback class to `app/Callbacks`. See [Responding to Events](../the-basics/responding-to-events) |
 | `native:make-event` | Writes an event class that components can hear. See [Responding to Events](../the-basics/responding-to-events) |

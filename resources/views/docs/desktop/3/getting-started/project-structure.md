@@ -5,7 +5,7 @@ order: 4
 
 ## Introduction
 
-A SuperNative Desktop app is a Laravel app with a few files of its own. This page walks through them in the order you meet them, and shows where your app keeps its data once it runs.
+A SuperNative Desktop app is a Laravel app with a few files of its own. This page walks through them in the order you meet them, and shows where your app keeps its data once it runs. Most of these files are the same on every platform, and the page says so where one is not.
 
 ```
 app/
@@ -16,7 +16,7 @@ app/
     └── NativeAppServiceProvider.php   Where your app starts
 config/native/desktop.php              Your settings, once you publish it
 database/migrations/                   Yours, and the one for settings
-nativephp/mac/                         The Mac project and the build
+nativephp/mac/                         The project and the build for macOS
 public/icon.png                        Your app's icon
 resources/views/native/                The views of your components
 routes/desktop.php                     Your components and windows
@@ -44,11 +44,11 @@ The installer writes this provider for you. Its `boot()` runs when your app star
 
 ### `public/icon.png`
 
-Your app's icon, a square PNG of at least 1024 by 1024 pixels. When a `public/icon.icns` sits beside it, that file is used instead. See [Your app's name and icon](#your-apps-name-and-icon) below.
+Your app's icon, a square PNG of at least 1024 by 1024 pixels. On macOS, a `public/icon.icns` beside it is used instead. See [Your app's name and icon](#your-apps-name-and-icon) below.
 
 ### `nativephp/mac/`
 
-The Mac project your app is built from, and the build itself. It is copied from the package each time you install or run, so changes made there do not last. The same goes for the build inside it.
+The project your app is built from on macOS, and the build itself. Each platform you build for gets a folder like it, named after the platform you pass to `native:install`. It is copied from the package each time you install or run, so changes made there do not last. The same goes for the build inside it.
 
 ### `nativephp.lock`
 
@@ -56,7 +56,7 @@ The PHP version your app is built with. The installer notes it here when it down
 
 ### `.env`
 
-`NATIVEPHP_APP_ID`, your app's bundle identifier, sits here beside your other variables. The installer asks for it and writes it, and `native:run` does not build without it.
+`NATIVEPHP_APP_ID`, your app's id, sits here beside your other variables. On macOS, it is the app's bundle identifier. The installer asks for it and writes it, and `native:run` does not build without it.
 
 ### `config/native/desktop.php`
 
@@ -76,30 +76,27 @@ Your migrations, and the one for [settings](../data/settings) that the installer
 
 ## Your app's name and icon
 
-Your app takes its name from `APP_NAME`, as `config('app.name')` reads it. Each `native:install` and `native:run` names the app after it, so an app named `Uptime` builds as `Uptime.app`, and the Dock, the Finder, the app switcher and the app's menu all say `Uptime`. Characters a file name cannot hold, such as `/`, `:` and `$`, are left out of the file name.
+Your app takes its name from `APP_NAME`, as `config('app.name')` reads it. Each `native:install` and `native:run` names the app after it, so an app named `Uptime` is called `Uptime` wherever the system shows it.
 
-The icon comes from your `public` folder:
+Your app's icon is `public/icon.png`, a square PNG of at least 1024 by 1024 pixels, which the build turns into the platform's own icon format. The image is used as you draw it. Without the file, or with one that does not fit, your app keeps the system's stock app icon, and `native:run` prints a line that says what to add. A new icon shows after your next `native:run`.
 
-- `public/icon.icns` is used as it is, when the file exists.
-- Otherwise, `public/icon.png` is turned into an icon. It must be a square PNG of at least 1024 by 1024 pixels.
-
-The image is used as you draw it, so give it the rounded shape and the transparent margin of a Mac app icon, as Apple's app icon template does. If you would like to tune the small sizes by hand, you may make the `.icns` yourself from a folder of PNGs with Apple's `iconutil`:
+<x-docs.badge label="macOS" /> An app named `Uptime` builds as `Uptime.app`, and the Dock, the Finder, the app switcher and the app's menu all say `Uptime`. Characters a file name cannot hold, such as `/`, `:` and `$`, are left out of the file name. Give your icon the rounded shape and the transparent margin of a Mac app icon, as Apple's app icon template does. A `public/icon.icns` is used as it is, in place of `public/icon.png`, so if you would like to tune the small sizes by hand, you may make it yourself from a folder of PNGs with Apple's `iconutil`:
 
 ```shell
 iconutil -c icns AppIcon.iconset -o public/icon.icns
 ```
 
-Without either file, or with one that does not fit, your app keeps the stock macOS app icon, and `native:run` prints a line that says what to add. A new icon shows after your next `native:run`. To change the image on the Dock while your app runs, see [Dock](../desktop-features/dock).
+To change the image on the Dock while your app runs, see [Dock](../desktop-features/dock).
 
 ## Where your app keeps its data
 
-A running app does not write into your project. It keeps its storage folder, its logs and its database in a folder named after its bundle identifier:
+A running app does not write into your project. It keeps its storage folder, its logs and its database in a data folder named after its app id, in the place the platform keeps app data. <x-docs.badge label="macOS" /> On macOS, that is:
 
 ```
-~/Library/Application Support/<bundle id>/
+~/Library/Application Support/<app id>/
 ```
 
-A build made by `native:run` adds `.dev` to the bundle identifier, so `com.example.uptime` becomes `com.example.uptime.dev`. That way a development build never shares its data with a released copy of your app on the same Mac. See [Development](../getting-started/development) for the logs and [Databases](../data/databases) for the database.
+A build made by `native:run` adds `.dev` to the app id, so `com.example.uptime` becomes `com.example.uptime.dev`. That way a development build never shares its data with a released copy of your app on the same machine. See [Development](../getting-started/development) for the logs and [Databases](../data/databases) for the database.
 
 ## See also
 

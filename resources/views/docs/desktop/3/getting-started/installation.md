@@ -5,14 +5,19 @@ order: 2
 
 ## Requirements
 
-SuperNative Desktop builds apps for macOS, and it builds them on a Mac. Windows and Linux are coming. You will need:
+You will need:
 
-- A Mac with Apple silicon, running macOS 14 (Sonoma) or later
-- Xcode, from the App Store
 - PHP 8.3 or later, and Composer
 - A Laravel 11, 12 or 13 app
 
-You do not need Node or npm. A component is drawn by the Mac, so there are no assets to build.
+You do not need Node or npm. A component is drawn with the platform's own controls, so there are no assets to build.
+
+Each platform also needs tools of its own. SuperNative Desktop builds apps for macOS, on a Mac, and Windows and Linux are coming.
+
+### macOS
+
+- A Mac with Apple silicon, running macOS 14 (Sonoma) or later
+- Xcode, from the App Store
 
 Once Xcode is installed, select it as the active developer directory:
 
@@ -47,18 +52,18 @@ An app that also uses NativePHP for Mobile can't install SuperNative Desktop yet
 
 ## Run the installer
 
-Next, install the Mac project and the PHP that your app will run on:
+Next, install the project for your platform and the PHP that your app will run on:
 
 ```shell
 php artisan native:install mac
 ```
 
-The installer asks for your app's bundle identifier, such as `com.example.uptime`, and writes it to `.env` as `NATIVEPHP_APP_ID`. It then:
+`mac` is the platform to install for, and the only one so far. The installer asks for your app's id, such as `com.example.uptime`, and writes it to `.env` as `NATIVEPHP_APP_ID`. On macOS, the app id is the bundle identifier. The installer then:
 
 - Writes `app/Providers/NativeAppServiceProvider.php`, where your app [starts](../the-basics/app-lifecycle).
 - Writes a welcome component and a `routes/desktop.php` that shows it, into an app that has no routes file yet.
 - Publishes the migration for [settings](../data/settings).
-- Copies the Mac project into `nativephp/mac`.
+- Copies the platform's project into `nativephp/mac`.
 - Downloads a build of PHP that matches the PHP version on your machine, and notes that version in `nativephp.lock`.
 
 Installing again never overwrites a file you have changed. These options are available:

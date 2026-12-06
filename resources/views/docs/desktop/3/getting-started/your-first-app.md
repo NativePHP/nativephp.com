@@ -97,7 +97,7 @@ Read more: [Components](../components/components), [Declaring Windows](../window
 
 ## An element and an action
 
-Elements are the controls of the Mac, written as Blade tags. Add a field and a button to the view:
+Elements are the platform's own controls, written as Blade tags. Add a field and a button to the view:
 
 @verbatim
 ```blade

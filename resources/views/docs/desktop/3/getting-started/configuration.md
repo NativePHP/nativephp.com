@@ -5,7 +5,7 @@ order: 5
 
 ## Introduction
 
-A new app needs no configuration. The package brings its own defaults, and the installer writes your app's bundle identifier to `.env`. You only need `config/native/desktop.php` when you would like to change a default. To publish it, run:
+A new app needs no configuration. The package brings its own defaults, and the installer writes your app's id to `.env`. You only need `config/native/desktop.php` when you would like to change a default. To publish it, run:
 
 ```shell
 php artisan vendor:publish --tag=native-desktop-config
@@ -23,7 +23,7 @@ Your app's id and version come from `.env`, so you set them there:
 'version_code' => env('NATIVEPHP_APP_VERSION_CODE', 1),
 ```
 
-`app_id` is your bundle identifier, such as `com.example.uptime`: `native:install` asks for it, and `native:run` does not build without it. `version` is the version macOS shows to your users, and a build made by `native:run` adds `-dev` to it. `version_code` is the build number, a whole number that goes up with every release.
+`app_id` is your app's id, such as `com.example.uptime`: `native:install` asks for it, and `native:run` does not build without it. On macOS, it is the bundle identifier. `version` is the version your users see, and a build made by `native:run` adds `-dev` to it. `version_code` is the build number, a whole number that goes up with every release.
 
 ## Window size
 
@@ -38,7 +38,7 @@ Your app's id and version come from `.env`, so you set them there:
 ],
 ```
 
-Sizes are in points. `width` and `height` are `null` by default, which lets macOS decide. A size you declare on a window in `routes/desktop.php` wins over these. See [Declaring Windows](../windows/declaring-windows).
+Sizes are in points. `width` and `height` are `null` by default, which lets the system decide. A size you declare on a window in `routes/desktop.php` wins over these. See [Declaring Windows](../windows/declaring-windows).
 
 ## Transitions
 
@@ -52,7 +52,7 @@ The default is `fade`. The other values are `slide_from_right`, `slide_from_left
 
 ## The Dock
 
-**When you need this:** your app lives in the menu bar and should have no Dock icon, or only one while a window is open.
+<x-docs.badge label="macOS" /> **When you need this:** your app lives in the menu bar and should have no Dock icon, or only one while a window is open.
 
 ```php
 'dock' => 'never',
@@ -70,7 +70,7 @@ The values are `always`, the default, `never` and `with-windows`. The option is 
 'document_types' => ['csv', 'public.json'],
 ```
 
-Set the scheme in `.env` as `NATIVEPHP_DEEPLINK_SCHEME`, without `://`. With `uptime`, the link above opens your app and fires `OpenedFromURL`. A document type is an extension (`'csv'` or `'.csv'`) or a type identifier (`'public.json'`), and each file opened fires `OpenFile`. Both are written into your app when it is built. See [Files and Links](../desktop-features/files-and-links).
+Set the scheme in `.env` as `NATIVEPHP_DEEPLINK_SCHEME`, without `://`. With `uptime`, the link above opens your app and fires `OpenedFromURL`. A document type is an extension (`'csv'` or `'.csv'`) or, on macOS, a type identifier (`'public.json'`), and each file opened fires `OpenFile`. Both are written into your app when it is built. See [Files and Links](../desktop-features/files-and-links).
 
 ## Jobs
 
@@ -101,8 +101,8 @@ Hot reload only ever runs in a build made by `native:run`. See [Development](../
 
 | Option | Default | What it is |
 |---|---|---|
-| `app_id` | `env('NATIVEPHP_APP_ID')` | Your app's bundle identifier |
-| `version` | `env('NATIVEPHP_APP_VERSION', '1.0.0')` | The version macOS shows to your users |
+| `app_id` | `env('NATIVEPHP_APP_ID')` | Your app's id, the bundle identifier on macOS |
+| `version` | `env('NATIVEPHP_APP_VERSION', '1.0.0')` | The version your users see |
 | `version_code` | `env('NATIVEPHP_APP_VERSION_CODE', 1)` | The build number |
 | `provider` | `App\Providers\NativeAppServiceProvider` | The class whose `boot()` runs when your app starts. See [App Lifecycle](../the-basics/app-lifecycle) |
 | `routes` | `base_path('routes/desktop.php')` | The file that declares your components and windows, loaded for you |
@@ -110,7 +110,7 @@ Hot reload only ever runs in a build made by `native:run`. See [Development](../
 | `transition` | `'fade'` | How a window's content changes when it moves to another component |
 | `window.width`, `window.height` | `null` | The size a window opens at |
 | `window.min_width`, `window.min_height` | `760`, `560` | The smallest size of a window that declares none |
-| `dock` | `'always'` | When your app has a Dock icon |
+| `dock` | `'always'` | When your app has a Dock icon, on macOS |
 | `deeplink_scheme` | `env('NATIVEPHP_DEEPLINK_SCHEME')` | The URL scheme that opens your app |
 | `document_types` | `[]` | The files your app opens |
 | `queue_workers` | `[]` | Your job workers. None runs by default |
