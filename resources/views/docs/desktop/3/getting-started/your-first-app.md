@@ -60,7 +60,7 @@ Route::window('main', function () {
 })->title('Uptime')->width(480)->height(320);
 ```
 
-The installer's provider opened the welcome component by name. Open the main window instead, in `app/Providers/NativeAppServiceProvider.php`:
+The installer wrote `app/Providers/NativeAppServiceProvider.php`, where your app starts. Its `boot()` opens the main window, so your component shows as soon as your app does:
 
 ```php
 namespace App\Providers;
@@ -71,7 +71,6 @@ class NativeAppServiceProvider
 {
     public function boot(): void
     {
-        Window::open()->route('welcome'); // [tl! remove]
         Window::open(); // [tl! highlight]
     }
 }
