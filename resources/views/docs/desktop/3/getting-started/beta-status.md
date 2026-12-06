@@ -7,6 +7,8 @@ order: 7
 
 SuperNative Desktop is in beta. It runs on macOS, on Macs with Apple silicon, and it is under active development. You may build real apps with it, but class names, method names and behavior may still change before the stable release, and so may the package name, which is `supernative/desktop` for now.
 
+The package is not released yet. Until it is, these docs are a preview, and the [installation](../getting-started/installation) steps won't work.
+
 <aside>
 
 #### Sponsor the project

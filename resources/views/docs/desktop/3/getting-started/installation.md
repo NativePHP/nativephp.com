@@ -3,6 +3,14 @@ title: Installation
 order: 2
 ---
 
+<aside>
+
+#### Not released yet
+
+These docs are an early preview. SuperNative Desktop is not published yet, so `composer require supernative/desktop` and the steps after it won't work until we release the package.
+
+</aside>
+
 ## Requirements
 
 You will need:
