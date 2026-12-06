@@ -41,6 +41,8 @@ public function finished(Import $import, int $rows): void
 
 An event without the marker stays with Laravel's listeners, in the PHP that fired it, and no component hears it.
 
+<x-docs.diagrams.broadcasting />
+
 To write an event class, you may use Laravel's `make:event` and add the marker. For an event that a notification, a dialog or a menu item dispatches when the user answers, `native:make-event` writes the class with the marker and the values of the answer:
 
 ```shell
