@@ -61,6 +61,7 @@ php artisan native:install mac
 `mac` is the platform to install for, and the only one so far. The installer asks for your app's id, such as `com.example.uptime`, and writes it to `.env` as `NATIVEPHP_APP_ID`. On macOS, the app id is the bundle identifier. The installer then:
 
 - Writes `app/Providers/NativeAppServiceProvider.php`, where your app [starts](../the-basics/app-lifecycle).
+- Writes `app/Providers/NativeServiceProvider.php`, which lists the [plugins](../digging-deeper/plugins) your app uses.
 - Writes a welcome component and a `routes/desktop.php` that shows it, into an app that has no routes file yet.
 - Publishes the migration for [settings](../data/settings).
 - Copies the platform's project into `nativephp/mac`.

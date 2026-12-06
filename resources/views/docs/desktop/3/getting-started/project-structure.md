@@ -13,7 +13,8 @@ app/
 ├── Events/                            Your events
 ├── NativeComponents/                  Your components
 └── Providers/
-    └── NativeAppServiceProvider.php   Where your app starts
+    ├── NativeAppServiceProvider.php   Where your app starts
+    └── NativeServiceProvider.php      The plugins your app uses
 config/native/desktop.php              Your settings, once you publish it
 database/migrations/                   Yours, and the one for settings
 nativephp/mac/                         The project and the build for macOS
@@ -41,6 +42,10 @@ The Blade views of your components. `native:make Uptime` writes `uptime.blade.ph
 ### `app/Providers/NativeAppServiceProvider.php`
 
 The installer writes this provider for you. Its `boot()` runs when your app starts and opens your first windows, and its `phpIni()` sets PHP's ini settings. See [App Lifecycle](../the-basics/app-lifecycle).
+
+### `app/Providers/NativeServiceProvider.php`
+
+The installer writes this provider too, as NativePHP for Mobile does. Its `plugins()` lists the plugins that are compiled into your app, and `native:plugin:register` adds to it. See [Plugins](../digging-deeper/plugins#using-a-plugin).
 
 ### `public/icon.png`
 
