@@ -1,50 +1,39 @@
 {{-- One HTML block with no blank lines, so Markdown leaves it alone. It
-     escapes <style> and <title>; colours are the site's classes. The
-     violet line under a name says which thread or process it is. --}}
+     escapes <style> and <title>; colours are the site's classes. Violet
+     fill is the app's PHP, dashes are outside it, violet text a thread. --}}
 <div class="not-prose my-10 overflow-x-auto">
-<svg viewBox="0 0 720 308" width="100%" style="min-width: 560px; display: block" role="img" aria-label="Concurrency::run() is given three closures. Each runs as an async task on a task worker thread inside your app, side by side, whichever PHP called run(). run() waits for all three and gives back what each returned, in the order given. From a component every window waits with run(), so prefer AsyncTask::all() with finished() there. From a job or a child process, only that job or child waits." data-diagram="concurrency" xmlns="http://www.w3.org/2000/svg">
-<text x="8" y="30" font-size="12" font-weight="600" fill="currentColor" class="text-gray-500 dark:text-gray-400">THE PHP THAT CALLS RUN()</text>
-<rect x="8" y="44" width="200" height="168" rx="12" fill="currentColor" class="text-white dark:text-slate-900"/>
-<rect x="8" y="44" width="200" height="168" rx="12" fill="currentColor" fill-opacity=".045" stroke="currentColor" stroke-opacity=".32" class="text-gray-500 dark:text-gray-400"/>
-<text x="24" y="74" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">Concurrency::run([</text>
-<text x="40" y="100" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">fn () => …,</text>
-<text x="40" y="124" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">fn () => …,</text>
-<text x="40" y="148" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">fn () => …,</text>
-<text x="24" y="172" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">]);</text>
-<text x="24" y="196" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">waits for all three</text>
-<rect x="246" y="8" width="228" height="232" rx="18" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.5" class="text-gray-500 dark:text-gray-400"/>
-<text x="266" y="34" font-size="12" font-weight="600" fill="currentColor" class="text-gray-500 dark:text-gray-400">THREADS IN THE APP</text>
-<rect x="262" y="50" width="196" height="48" rx="10" fill="currentColor" class="text-white dark:text-slate-900"/>
-<rect x="262" y="50" width="196" height="48" rx="10" fill="currentColor" fill-opacity=".045" stroke="currentColor" stroke-opacity=".32" class="text-gray-500 dark:text-gray-400"/>
-<text x="278" y="71" font-size="13.5" font-weight="600" fill="currentColor" class="text-gray-800 dark:text-gray-200">Closure 1</text>
-<text x="278" y="89" font-size="12.5" fill="currentColor" class="text-violet-600 dark:text-violet-300">on a task worker thread</text>
-<path d="M208 92L253.5 76.8" fill="none" stroke="currentColor" stroke-width="1.5" class="text-violet-600 dark:text-violet-300"/>
-<path transform="translate(262.0 74.0) rotate(-18.4)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
-<path d="M458 74L503.8 94.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" class="text-violet-600 dark:text-violet-300"/>
-<path transform="translate(512.0 98.0) rotate(24.0)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
-<rect x="262" y="110" width="196" height="48" rx="10" fill="currentColor" class="text-white dark:text-slate-900"/>
-<rect x="262" y="110" width="196" height="48" rx="10" fill="currentColor" fill-opacity=".045" stroke="currentColor" stroke-opacity=".32" class="text-gray-500 dark:text-gray-400"/>
-<text x="278" y="131" font-size="13.5" font-weight="600" fill="currentColor" class="text-gray-800 dark:text-gray-200">Closure 2</text>
-<text x="278" y="149" font-size="12.5" fill="currentColor" class="text-violet-600 dark:text-violet-300">on a task worker thread</text>
-<path d="M208 122L253.2 132.0" fill="none" stroke="currentColor" stroke-width="1.5" class="text-violet-600 dark:text-violet-300"/>
-<path transform="translate(262.0 134.0) rotate(12.5)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
-<path d="M458 134L503.1 129.0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" class="text-violet-600 dark:text-violet-300"/>
-<path transform="translate(512.0 128.0) rotate(-6.3)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
-<rect x="262" y="170" width="196" height="48" rx="10" fill="currentColor" class="text-white dark:text-slate-900"/>
-<rect x="262" y="170" width="196" height="48" rx="10" fill="currentColor" fill-opacity=".045" stroke="currentColor" stroke-opacity=".32" class="text-gray-500 dark:text-gray-400"/>
-<text x="278" y="191" font-size="13.5" font-weight="600" fill="currentColor" class="text-gray-800 dark:text-gray-200">Closure 3</text>
-<text x="278" y="209" font-size="12.5" fill="currentColor" class="text-violet-600 dark:text-violet-300">on a task worker thread</text>
-<path d="M208 152L254.9 188.5" fill="none" stroke="currentColor" stroke-width="1.5" class="text-violet-600 dark:text-violet-300"/>
-<path transform="translate(262.0 194.0) rotate(37.9)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
-<path d="M458 194L504.5 163.0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" class="text-violet-600 dark:text-violet-300"/>
-<path transform="translate(512.0 158.0) rotate(-33.7)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
-<text x="512" y="30" font-size="12" font-weight="600" fill="currentColor" class="text-gray-500 dark:text-gray-400">WHAT RUN() GIVES BACK</text>
-<rect x="512" y="44" width="200" height="168" rx="12" fill="currentColor" class="text-white dark:text-slate-900"/>
-<rect x="512" y="44" width="200" height="168" rx="12" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".5" class="text-violet-500 dark:text-violet-400"/>
-<text x="528" y="112" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">[$users, $orders,</text>
-<text x="528" y="134" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200"> $total]</text>
-<text x="528" y="162" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">in the order given</text>
-<text x="8" y="274" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">From a component, every window waits with run(). There, prefer AsyncTask::all() with finished().</text>
-<text x="8" y="296" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">From a job or a child process, only that job or child waits.</text>
+<svg viewBox="0 0 720 244" width="100%" style="min-width: 560px; display: block" role="img" aria-label="Concurrency::run() runs its closures side by side, each as an async task on a task worker thread inside your app, and gives back what each returned, in the order given. Called from a component, on the main thread, every window waits for it. Called from a job or a child process, only that job or child waits." data-diagram="concurrency" xmlns="http://www.w3.org/2000/svg">
+<text x="8" y="34" font-size="12" font-weight="600" fill="currentColor" class="text-gray-500 dark:text-gray-400">THE CALLER</text>
+<rect x="8" y="48" width="224" height="76" rx="12" fill="currentColor" class="text-white dark:text-slate-900"/>
+<rect x="8" y="48" width="224" height="76" rx="12" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".5" class="text-violet-500 dark:text-violet-400"/>
+<text x="24" y="70" font-size="14" font-weight="600" fill="currentColor" class="text-gray-800 dark:text-gray-200">From a component</text>
+<text x="24" y="90" font-size="12.5" fill="currentColor" class="text-violet-600 dark:text-violet-300">on the main thread</text>
+<text x="24" y="110" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">every window waits</text>
+<rect x="8" y="148" width="224" height="76" rx="12" fill="currentColor" class="text-white dark:text-slate-900"/>
+<rect x="8" y="148" width="224" height="76" rx="12" fill="currentColor" fill-opacity=".045" stroke="currentColor" stroke-opacity=".32" class="text-gray-500 dark:text-gray-400"/>
+<text x="24" y="179" font-size="14" font-weight="600" fill="currentColor" class="text-gray-800 dark:text-gray-200">From a job or a child</text>
+<text x="24" y="201" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">only it waits</text>
+<rect x="264" y="8" width="252" height="228" rx="18" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.5" class="text-gray-500 dark:text-gray-400"/>
+<text x="284" y="34" font-size="12" font-weight="600" fill="currentColor" class="text-gray-500 dark:text-gray-400">TASK WORKER THREADS</text>
+<rect x="284" y="78" width="212" height="46" rx="10" fill="currentColor" class="text-white dark:text-slate-900"/>
+<rect x="284" y="78" width="212" height="46" rx="10" fill="currentColor" fill-opacity=".045" stroke="currentColor" stroke-opacity=".32" class="text-gray-500 dark:text-gray-400"/>
+<text x="300" y="106" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">fn () =&gt; User::count()</text>
+<rect x="284" y="148" width="212" height="46" rx="10" fill="currentColor" class="text-white dark:text-slate-900"/>
+<rect x="284" y="148" width="212" height="46" rx="10" fill="currentColor" fill-opacity=".045" stroke="currentColor" stroke-opacity=".32" class="text-gray-500 dark:text-gray-400"/>
+<text x="300" y="176" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">fn () =&gt; Order::count()</text>
+<path d="M232 86L258.4 119.0" fill="none" stroke="currentColor" stroke-width="1.5" class="text-violet-600 dark:text-violet-300"/>
+<path transform="translate(264.0 126.0) rotate(51.3)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
+<path d="M232 186L258.4 153.0" fill="none" stroke="currentColor" stroke-width="1.5" class="text-violet-600 dark:text-violet-300"/>
+<path transform="translate(264.0 146.0) rotate(-51.3)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
+<path d="M496 101L539.8 120.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" class="text-violet-600 dark:text-violet-300"/>
+<path transform="translate(548.0 124.0) rotate(23.9)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
+<path d="M496 171L539.8 151.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" class="text-violet-600 dark:text-violet-300"/>
+<path transform="translate(548.0 148.0) rotate(-23.9)" d="M0 0l-9-5v10z" fill="currentColor" class="text-violet-600 dark:text-violet-300"/>
+<text x="548" y="34" font-size="12" font-weight="600" fill="currentColor" class="text-gray-500 dark:text-gray-400">WHAT IT GIVES BACK</text>
+<rect x="548" y="48" width="164" height="176" rx="12" fill="currentColor" class="text-white dark:text-slate-900"/>
+<rect x="548" y="48" width="164" height="176" rx="12" fill="currentColor" fill-opacity=".045" stroke="currentColor" stroke-opacity=".32" class="text-gray-500 dark:text-gray-400"/>
+<text x="564" y="120" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">[$users,</text>
+<text x="572" y="140" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" class="text-gray-800 dark:text-gray-200">$orders]</text>
+<text x="564" y="168" font-size="13.5" fill="currentColor" class="text-gray-500 dark:text-gray-400">in the order given</text>
 </svg>
 </div>
