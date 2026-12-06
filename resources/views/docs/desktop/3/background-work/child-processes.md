@@ -116,7 +116,56 @@ class LogViewer extends NativeComponent
 }
 ```
 
-The component draws once for each batch of lines, however many lines the batch holds. A PHP child may also fire events of its own that implement `BroadcastsGlobally`, and your app's listeners and components hear them. See [Responding to Events](../the-basics/responding-to-events).
+The component draws once for each batch of lines, however many lines the batch holds. A PHP child may also fire events of its own. See [Events from a PHP child](#events-from-a-php-child).
+
+## Events from a PHP child
+
+A PHP child boots your Laravel app in a process of its own. An event it fires stays in that process, and only the child's own listeners hear it. To tell your app and its windows, fire an event that implements `BroadcastsGlobally`:
+
+```php
+namespace App\Events;
+
+use App\Models\Import;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+use SuperNative\Core\Contracts\BroadcastsGlobally;
+
+class ImportFinished implements BroadcastsGlobally
+{
+    use Dispatchable, SerializesModels;
+
+    public function __construct(public Import $import, public int $rows) {}
+}
+```
+
+Fire it as any Laravel event, here from an artisan command that runs as a child with `ChildProcess::artisan('imports:run', 'imports')`:
+
+```php
+use App\Events\ImportFinished;
+
+public function handle(): void
+{
+    foreach ($this->pendingImports() as $import) {
+        $rows = $import->run();
+
+        ImportFinished::dispatch($import, $rows);
+    }
+}
+```
+
+<x-docs.diagrams.child-event />
+
+The child sends the event to the app's PHP and goes on at once, without waiting for your listeners. Its own listeners for the event don't run. In the app, the event is dispatched again: your listeners run, and then the component of every open window hears it with `#[On]`, as [Broadcasting](../digging-deeper/broadcasting#how-it-reaches-your-windows) describes. A model the event carries with `SerializesModels` is fetched again from the database, as in a queued job.
+
+Register your listeners as usual, in a service provider. The child boots that provider too, but skips its listeners for a marked event, so each listener runs once, in the app.
+
+A few things to keep in mind:
+
+- Events from one child reach the app in the order the child fired them.
+- An event that implements `ShouldDispatchAfterCommit` waits until the child's database transaction commits, and is dropped when it rolls back. Without it, a marked event is sent at once, so the app may not see the rows of an open transaction yet.
+- Don't fire a marked event from a service provider. Your app and every PHP child boot your providers, so the app would hear the event once from each of them.
+- Laravel's own events and model events, such as `saved`, stay in the child.
+- An event that cannot be sent stays in the child, and the child's own listeners run.
 
 ## Filtering output with middleware
 

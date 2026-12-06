@@ -111,6 +111,14 @@ This is how an async task reports its progress. The app hears the events of one 
 
 An event that cannot be sent to the app stays where it was fired. Its listeners run there, and the log gets one warning for its class and the reason.
 
+## How it reaches your windows
+
+Wherever it was fired, a marked event ends up in the app's PHP, on the main thread that draws the windows. From there it reaches your components in three steps:
+
+1. **Your listeners run.** Laravel dispatches the event as usual, and its listeners run at once. A slow listener holds up every window, so give heavy work to a listener that implements `ShouldQueue`, which a [job worker](../background-work/jobs) runs.
+2. **Each window's handlers run.** Once the code that fired the event has returned, at the start of the next turn of the app's loop, the component of every open window calls its `#[On]` handlers for the event. A handler never runs inside `event()`.
+3. **Each window renders once.** Fifty events call a handler fifty times, and its window renders once. A window with no handler for the event, or whose `when` filter misses, does not render.
+
 ## Who hears what
 
 | Fired in | Your listeners run | Components that hear it |
@@ -135,8 +143,6 @@ A job and an async task hear nothing from the app once they run either. Give the
 
 ## Things to know
 
-- A handler never runs inside `event()`. It runs once the code that fired the event has returned, at the start of the next turn of the app's loop.
-- A burst of events costs each window one render. Fifty events call a handler fifty times, and its window renders once. A window with no handler for the event, or whose `when` filter misses, does not render.
 - A handler that navigates ends its component's turn. The events still waiting for that component are dropped, and the other windows hear all of them.
 - A handler that throws is reported, and its window shows the error screen. The other windows still hear the event.
 - A handler that fires the event it hears is called again on the next turn, and again after that. Nothing stops it.
