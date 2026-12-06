@@ -29,9 +29,14 @@ A link can reach any app on the computer. Check a URL that came from outside, su
 ## Files
 
 ```php
-AppShell::showInFolder(storage_path('exports/report.pdf'));   // reveals it in Finder
-AppShell::openFile(storage_path('exports/report.pdf'));       // opens it in its default app
-AppShell::trashFile(storage_path('exports/old.csv'));         // moves it to the Trash
+// Reveal it in Finder...
+AppShell::showInFolder(storage_path('exports/report.pdf'));
+
+// Open it in its default app...
+AppShell::openFile(storage_path('exports/report.pdf'));
+
+// Move it to the Trash...
+AppShell::trashFile(storage_path('exports/old.csv'));
 ```
 
 Each path must be absolute, so build it with `storage_path()` or `base_path()`. Opening a file does not add it to the app's recent documents. Call `AppShell::addRecentDocument()` as well when you want it there.

@@ -92,7 +92,9 @@ use SuperNative\Desktop\Facades\Browser;
 
 $host = parse_url($url, PHP_URL_HOST);
 
-if (str_starts_with($url, 'https://') && in_array($host, ['example.com', 'docs.example.com'], true)) {
+$allowed = ['example.com', 'docs.example.com'];
+
+if (str_starts_with($url, 'https://') && in_array($host, $allowed, true)) {
     Browser::open($url);
 }
 ```

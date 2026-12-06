@@ -26,7 +26,12 @@ Give a web view a size, such as `flex-1` in a column or `h-64`. With `fullscreen
 
 @verbatim
 ```blade
-<native:webview src="https://status.example.com" javascript class="flex-1" @navigated="visited" />
+<native:webview
+    src="https://status.example.com"
+    javascript
+    class="flex-1"
+    @navigated="visited"
+/>
 ```
 @endverbatim
 

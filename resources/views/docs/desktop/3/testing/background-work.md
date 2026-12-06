@@ -57,8 +57,10 @@ The fake has these assertions, and each returns the fake, so you may chain them:
 The filter is given one recorded task as an array, with its `id`, its `shared` alias and its `work`. For a task class, `work` holds the class as `task` and the arguments as `args`:
 
 ```php
-$fake->assertDispatched(fn (array $task) => $task['work']['task'] === BuildReport::class
-    && $task['work']['args'] === [11]);
+$fake->assertDispatched(
+    fn (array $task) => $task['work']['task'] === BuildReport::class
+        && $task['work']['args'] === [11],
+);
 ```
 
 The list itself is `$fake->dispatched`, and `$fake->count()` counts it.
@@ -108,7 +110,9 @@ it('tells the user when the sync is done', function () {
 
     (new SyncProjects)->handle();
 
-    Notification::assertShown(fn (array $notification) => $notification['title'] === 'Projects synced');
+    Notification::assertShown(
+        fn (array $notification) => $notification['title'] === 'Projects synced',
+    );
 });
 ```
 
@@ -150,7 +154,9 @@ it('starts the sync command', function () {
 
     (new Projects)->startSync();
 
-    ChildProcess::assertArtisan(fn ($cmd, $alias, $env, $persistent, $iniSettings) => $alias === 'sync' && $persistent);
+    ChildProcess::assertArtisan(
+        fn ($cmd, $alias, $env, $persistent, $iniSettings) => $alias === 'sync' && $persistent,
+    );
 });
 ```
 
@@ -196,9 +202,11 @@ use App\ChildProcess\DevServerWarnings;
 it('keeps the warnings of the dev server', function () {
     $kept = [];
 
-    (new DevServerWarnings)->handle("[INFO] ready\n[WARN] slow page\n", function (string $output) use (&$kept) {
+    $next = function (string $output) use (&$kept) {
         $kept[] = $output;
-    }, 'out');
+    };
+
+    (new DevServerWarnings)->handle("[INFO] ready\n[WARN] slow page\n", $next, 'out');
 
     expect($kept)->toBe(["[WARN] slow page\n"]);
 });

@@ -42,8 +42,17 @@ A carousel places its children side by side, in a strip that scrolls sideways an
 ```blade
 <native:carousel :item-width="240" :item-spacing="12">
     @foreach ($albums as $album)
-        <native:pressable native:key="{{ $album->id }}" class="gap-2" @press="open({{ $album->id }})">
-            <native:image src="{{ $album->cover }}" class="w-full h-40 rounded-lg" fit="cover" />
+        <native:pressable
+            native:key="{{ $album->id }}"
+            class="gap-2"
+            @press="open({{ $album->id }})"
+        >
+            <native:image
+                src="{{ $album->cover }}"
+                class="w-full h-40 rounded-lg"
+                fit="cover"
+            />
+
             <native:text class="font-medium">{{ $album->title }}</native:text>
         </native:pressable>
     @endforeach
@@ -57,7 +66,13 @@ A pager shows its children one page at a time, each as large as the pager. With 
 
 @verbatim
 ```blade
-<native:pager horizontal class="flex-1" :tabs="['All', 'Unread', 'Flagged']" :page="$page" on-page-change="showPage">
+<native:pager
+    horizontal
+    class="flex-1"
+    :tabs="['All', 'Unread', 'Flagged']"
+    :page="$page"
+    on-page-change="showPage"
+>
     <native:column native:key="all">...</native:column>
     <native:column native:key="unread">...</native:column>
     <native:column native:key="flagged">...</native:column>
@@ -80,7 +95,13 @@ A `pager-header` is drawn above the tabs and the pages, and a `pager-overlay` on
 
 @verbatim
 ```blade
-<native:pager horizontal class="flex-1" :tabs="['Photos', 'Albums']" :page="$page" on-page-change="showPage">
+<native:pager
+    horizontal
+    class="flex-1"
+    :tabs="['Photos', 'Albums']"
+    :page="$page"
+    on-page-change="showPage"
+>
     <native:pager-header>
         <native:text class="p-4 text-xl font-semibold">Library</native:text>
     </native:pager-header>
@@ -121,7 +142,11 @@ class Stories extends NativeComponent
 
     protected function fetchStories(): void
     {
-        $batch = Story::latest()->skip($this->pagerLoaded)->take(20)->pluck('id')->all();
+        $batch = Story::latest()
+            ->skip($this->pagerLoaded)
+            ->take(20)
+            ->pluck('id')
+            ->all();
 
         $this->ids = [...$this->ids, ...$batch];
         $this->extendPager(count($batch), hasMore: count($batch) === 20);

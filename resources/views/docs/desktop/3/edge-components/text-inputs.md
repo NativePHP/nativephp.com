@@ -8,8 +8,19 @@ An input is the text field of macOS, and a textarea is one with more lines. Bind
 @verbatim
 ```blade
 <native:column class="p-6 gap-4">
-    <native:input native:model="name" label="Name" placeholder="Ada Lovelace" />
-    <native:input native:model="email" type="email" label="Email" description="We never share it" />
+    <native:input
+        native:model="name"
+        label="Name"
+        placeholder="Ada Lovelace"
+    />
+
+    <native:input
+        native:model="email"
+        type="email"
+        label="Email"
+        description="We never share it"
+    />
+
     <native:textarea native:model="notes" label="Notes" />
 
     <native:button @press="save">Save</native:button>
@@ -51,8 +62,19 @@ The `type` of an input is `text` (the default), `email`, `password`, `number`, `
 
 @verbatim
 ```blade
-<native:input native:model="email" type="email" autocomplete="username" label="Email" />
-<native:input native:model="password" type="password" autocomplete="password" label="Password" />
+<native:input
+    native:model="email"
+    type="email"
+    autocomplete="username"
+    label="Email"
+/>
+
+<native:input
+    native:model="password"
+    type="password"
+    autocomplete="password"
+    label="Password"
+/>
 ```
 @endverbatim
 
@@ -62,7 +84,13 @@ An input may have an `icon` and an `icon-trailing`, a `prefix` and a `suffix` in
 
 @verbatim
 ```blade
-<native:input native:model="query" icon="search" placeholder="Search" :loading="$searching" />
+<native:input
+    native:model="query"
+    icon="search"
+    placeholder="Search"
+    :loading="$searching"
+/>
+
 <native:input native:model="amount" prefix="$" suffix="USD" />
 ```
 @endverbatim
@@ -135,7 +163,11 @@ To place the caret when your code changes the text, bind `:selection` to an offs
 
 @verbatim
 ```blade
-<native:textarea native:model="body" :selection="[$start, $end]" @selectionChange="selected" />
+<native:textarea
+    native:model="body"
+    :selection="[$start, $end]"
+    @selectionChange="selected"
+/>
 ```
 @endverbatim
 

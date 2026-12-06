@@ -47,7 +47,9 @@ The app reads your schedule once, as it boots. An entry inside an `if` in `route
 ```php
 use SuperNative\Desktop\Facades\Settings;
 
-Schedule::command('backup:run')->daily()->skip(fn () => ! Settings::get('backups.enabled'));
+Schedule::command('backup:run')
+    ->daily()
+    ->skip(fn () => ! Settings::get('backups.enabled'));
 ```
 
 ## Entries meant for a server
@@ -57,7 +59,9 @@ If your app shares `routes/console.php` with a server deployment, every entry ru
 ```php
 use SuperNative\Core\Platform;
 
-Schedule::command('telescope:prune')->daily()->skip(fn () => Platform::isDesktop());
+Schedule::command('telescope:prune')
+    ->daily()
+    ->skip(fn () => Platform::isDesktop());
 ```
 
 `->environments('production')` works as well.

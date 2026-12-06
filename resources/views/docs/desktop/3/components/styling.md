@@ -9,7 +9,9 @@ You style a component with Tailwind classes in the `class` attribute of its elem
 ```blade
 <native:column class="w-full h-full p-6 gap-4 bg-white dark:bg-zinc-900">
     <native:text class="text-xl font-semibold">Inbox</native:text>
-    <native:text class="text-sm text-black/55 dark:text-white/55">3 unread messages</native:text>
+    <native:text class="text-sm text-black/55 dark:text-white/55">
+        3 unread messages
+    </native:text>
 </native:column>
 ```
 @endverbatim

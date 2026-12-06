@@ -86,9 +86,11 @@ A [child process](../background-work/child-processes) started with `ChildProcess
 ```php
 use SuperNative\Desktop\Facades\ChildProcess;
 
-ChildProcess::php([base_path('scripts/import.php'), '--since=yesterday'], 'import', iniSettings: [
-    'memory_limit' => '2G',
-]);
+ChildProcess::php(
+    [base_path('scripts/import.php'), '--since=yesterday'],
+    'import',
+    iniSettings: ['memory_limit' => '2G'],
+);
 ```
 
 A process's settings show in the system's process list, so they are no place for a secret.

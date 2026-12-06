@@ -7,7 +7,11 @@ Any element may answer the mouse. An event attribute names a public method of yo
 
 @verbatim
 ```blade
-<native:column class="p-4 rounded-lg bg-white" @press="open({{ $note->id }})" @doubleTap="edit({{ $note->id }})">
+<native:column
+    class="p-4 rounded-lg bg-white"
+    @press="open({{ $note->id }})"
+    @doubleTap="edit({{ $note->id }})"
+>
     <native:text class="font-medium">{{ $note->title }}</native:text>
 </native:column>
 ```

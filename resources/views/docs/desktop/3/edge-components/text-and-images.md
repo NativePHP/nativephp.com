@@ -8,11 +8,17 @@ Text, images, icons and badges show content and take no input of their own. Each
 @verbatim
 ```blade
 <native:row class="items-center gap-3">
-    <native:image src="img/avatar.png" class="w-10 h-10 rounded-full" alt="Ada Lovelace" />
+    <native:image
+        src="img/avatar.png"
+        class="w-10 h-10 rounded-full"
+        alt="Ada Lovelace"
+    />
 
     <native:column>
         <native:text class="font-semibold">Ada Lovelace</native:text>
-        <native:text class="text-sm text-zinc-500">{{ $unread }} unread messages</native:text>
+        <native:text class="text-sm text-zinc-500">
+            {{ $unread }} unread messages
+        </native:text>
     </native:column>
 
     <native:badge :count="$unread" />
@@ -27,7 +33,9 @@ The text goes between the tags. It wraps onto as many lines as it needs, and its
 @verbatim
 ```blade
 <native:text class="text-2xl font-bold">Welcome back</native:text>
-<native:text class="text-sm text-zinc-500 dark:text-zinc-400">Last synced {{ $syncedAt->diffForHumans() }}</native:text>
+<native:text class="text-sm text-zinc-500 dark:text-zinc-400">
+    Last synced {{ $syncedAt->diffForHumans() }}
+</native:text>
 <native:text class="font-mono text-center">{{ $licenseKey }}</native:text>
 ```
 @endverbatim
@@ -52,7 +60,9 @@ When a value in a text changes, `content-transition` animates the change in plac
 
 @verbatim
 ```blade
-<native:text class="text-4xl font-semibold" content-transition="numeric">{{ $count }}</native:text>
+<native:text class="text-4xl font-semibold" content-transition="numeric">
+    {{ $count }}
+</native:text>
 ```
 @endverbatim
 

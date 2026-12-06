@@ -81,7 +81,9 @@ A popover points at the [stack](layout#stack) it is in. `placement` puts it abov
     <native:popover :visible="$choosing" placement="bottom" @dismiss="stopChoosing">
         <native:column class="p-4 gap-2">
             @foreach ($colors as $color)
-                <native:button variant="ghost" @press="pick('{{ $color }}')">{{ $color }}</native:button>
+                <native:button variant="ghost" @press="pick('{{ $color }}')">
+                    {{ $color }}
+                </native:button>
             @endforeach
         </native:column>
     </native:popover>
@@ -123,7 +125,12 @@ An emoji picker opens the emoji palette of macOS while it is `visible`, and call
 @verbatim
 ```blade
 <native:stack>
-    <native:button icon="face.smiling" a11y-label="Add a reaction" @press="startReacting" />
+    <native:button
+        icon="face.smiling"
+        a11y-label="Add a reaction"
+        @press="startReacting"
+    />
+
     <native:emoji-picker :visible="$reacting" @change="react" @dismiss="stopReacting" />
 </native:stack>
 ```

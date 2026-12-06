@@ -22,7 +22,9 @@ it('tells the user when a build fails', function () {
 
     expect($component->status)->toBe("Build {$build->id} failed");
 
-    Notification::assertShown(fn (array $notification) => $notification['data'] === ['build' => $build->id]);
+    Notification::assertShown(
+        fn (array $notification) => $notification['data'] === ['build' => $build->id],
+    );
 });
 ```
 
@@ -106,7 +108,10 @@ Event::fake([ImportFinished::class]);
 
 // ...run the import...
 
-Event::assertDispatched(ImportFinished::class, fn (ImportFinished $event) => $event->rows === 120);
+Event::assertDispatched(
+    ImportFinished::class,
+    fn (ImportFinished $event) => $event->rows === 120,
+);
 ```
 
 To test what a component does when it hears an event, call its `#[On]` method yourself, with the values the event carries:

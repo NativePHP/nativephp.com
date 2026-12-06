@@ -11,7 +11,12 @@ Toggles, checkboxes, chips, radio buttons, selects, button groups and tab rows l
     <native:toggle native:model="syncEnabled" label="Sync in the background" />
     <native:checkbox native:model="agreed" label="I agree to the terms" />
 
-    <native:select native:model="plan" label="Plan" placeholder="Pick a plan" :options="['Starter', 'Team', 'Enterprise']" />
+    <native:select
+        native:model="plan"
+        label="Plan"
+        placeholder="Pick a plan"
+        :options="['Starter', 'Team', 'Enterprise']"
+    />
 </native:column>
 ```
 @endverbatim
@@ -38,7 +43,11 @@ A toggle is a switch after its label, and a checkbox a box before it. Both are b
 @verbatim
 ```blade
 <native:toggle native:model="notifications" label="Notifications" class="w-full" />
-<native:checkbox native:model="newsletter" label="Send me the newsletter" supporting="One mail a month" />
+<native:checkbox
+    native:model="newsletter"
+    label="Send me the newsletter"
+    supporting="One mail a month"
+/>
 ```
 @endverbatim
 
@@ -49,8 +58,18 @@ A chip is a small button that stays down while it is selected. Bound to a proper
 @verbatim
 ```blade
 <native:row class="gap-2">
-    <native:chip label="All" :selected="$filter === 'all'" @press="filterBy('all')" />
-    <native:chip label="Unread" icon="mail" :selected="$filter === 'unread'" @press="filterBy('unread')" />
+    <native:chip
+        label="All"
+        :selected="$filter === 'all'"
+        @press="filterBy('all')"
+    />
+
+    <native:chip
+        label="Unread"
+        icon="mail"
+        :selected="$filter === 'unread'"
+        @press="filterBy('unread')"
+    />
 </native:row>
 ```
 @endverbatim
@@ -77,7 +96,12 @@ A select is a pop-up button with its `:options`. An option is its own value, so 
 
 @verbatim
 ```blade
-<native:select native:model="country" label="Country" placeholder="Choose a country" :options="$countries->pluck('name')" />
+<native:select
+    native:model="country"
+    label="Country"
+    placeholder="Choose a country"
+    :options="$countries->pluck('name')"
+/>
 ```
 @endverbatim
 
@@ -104,7 +128,12 @@ A button group and a tab row are segmented controls. Both are bound to the index
 
 @verbatim
 ```blade
-<native:select native:model="theme" :options="['Light', 'Dark', 'System']" @change="themeChanged" />
+<native:select
+    native:model="theme"
+    :options="['Light', 'Dark', 'System']"
+    @change="themeChanged"
+/>
+
 <native:toggle :value="$task->done" @change="complete({{ $task->id }})" />
 ```
 @endverbatim

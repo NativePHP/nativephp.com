@@ -25,7 +25,9 @@ $this->navigate('/invoices/42', ['from' => 'dashboard']);
 ```php
 public function mount(): void
 {
-    $this->backLabel = $this->data('from', 'invoices') === 'dashboard' ? 'Dashboard' : 'Invoices';
+    $this->backLabel = $this->data('from', 'invoices') === 'dashboard'
+        ? 'Dashboard'
+        : 'Invoices';
 }
 ```
 

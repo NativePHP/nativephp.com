@@ -138,7 +138,12 @@ A column, a row, a stack, a scroll view, a pressable and a canvas take transform
 
 @verbatim
 ```blade
-<native:column class="w-3 h-3 rounded-full bg-green-500" :scale="1.4" animate-loop animate-duration="800" />
+<native:column
+    class="w-3 h-3 rounded-full bg-green-500"
+    :scale="1.4"
+    animate-loop
+    animate-duration="800"
+/>
 ```
 @endverbatim
 

@@ -60,7 +60,13 @@ By default a date picker is a field the user types or clicks into. `picker-style
 
 @verbatim
 ```blade
-<native:date-picker native:model="remindAt" mode="datetime" placeholder="Add a reminder" clearable />
+<native:date-picker
+    native:model="remindAt"
+    mode="datetime"
+    placeholder="Add a reminder"
+    clearable
+/>
+
 <native:date-picker native:model="day" picker-style="inline" />
 ```
 @endverbatim

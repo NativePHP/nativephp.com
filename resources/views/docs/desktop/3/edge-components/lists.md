@@ -57,8 +57,18 @@ The actions of a row are behind a swipe with two fingers, and in the menu a righ
     native:key="{{ $message->id }}"
     headline="{{ $message->subject }}"
     :trailing-actions="[
-        ['method' => 'archive('.$message->id.')', 'label' => 'Archive', 'icon' => 'archivebox', 'tint' => 'green-500'],
-        ['method' => 'delete('.$message->id.')', 'label' => 'Delete', 'icon' => 'trash', 'role' => 'destructive'],
+        [
+            'method' => 'archive('.$message->id.')',
+            'label' => 'Archive',
+            'icon' => 'archivebox',
+            'tint' => 'green-500',
+        ],
+        [
+            'method' => 'delete('.$message->id.')',
+            'label' => 'Delete',
+            'icon' => 'trash',
+            'role' => 'destructive',
+        ],
     ]"
 />
 ```
@@ -180,7 +190,12 @@ A lazy grid places its children in `columns`, 2 by default, and scrolls. The `ga
 ```blade
 <native:lazy-grid :columns="4" class="flex-1 gap-3">
     @foreach ($photos as $photo)
-        <native:image native:key="{{ $photo->id }}" src="{{ $photo->url }}" class="h-32 rounded-md" fit="cover" />
+        <native:image
+            native:key="{{ $photo->id }}"
+            src="{{ $photo->url }}"
+            class="h-32 rounded-md"
+            fit="cover"
+        />
     @endforeach
 </native:lazy-grid>
 ```

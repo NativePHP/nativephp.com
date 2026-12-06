@@ -33,7 +33,9 @@ class TaskRow extends NativeComponent
 <native:row class="gap-3 items-center">
     <native:text class="flex-1">{{ $title }}</native:text>
 
-    <native:button variant="ghost" @press="toggle">{{ $done ? 'Undo' : 'Done' }}</native:button>
+    <native:button variant="ghost" @press="toggle">
+        {{ $done ? 'Undo' : 'Done' }}
+    </native:button>
 </native:row>
 ```
 @endverbatim
@@ -43,7 +45,11 @@ Mount it from the view of any other component:
 @verbatim
 ```blade
 @foreach ($tasks as $task)
-    <native:task-row :title="$task->title" key="task-{{ $task->id }}" @task-toggled="taskToggled" />
+    <native:task-row
+        :title="$task->title"
+        key="task-{{ $task->id }}"
+        @task-toggled="taskToggled"
+    />
 @endforeach
 ```
 @endverbatim

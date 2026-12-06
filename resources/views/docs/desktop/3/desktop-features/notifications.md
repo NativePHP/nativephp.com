@@ -251,7 +251,9 @@ $fake = Notification::fake();
 
 $component->buildFailed($build);
 
-Notification::assertShown(fn (array $notification) => $notification['data'] === ['build' => $build->id]);
+Notification::assertShown(
+    fn (array $notification) => $notification['data'] === ['build' => $build->id],
+);
 
 $fake->pressAction('Retry');
 

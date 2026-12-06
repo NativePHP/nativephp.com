@@ -9,7 +9,12 @@ A rect, a circle and a line are simple shapes, and a canvas is an area in which 
 ```blade
 <native:canvas class="w-64 h-32">
     @foreach ($days as $index => $day)
-        <native:rect :left="$index * 36" :top="120 - $day->height" :height="$day->height" class="w-6 rounded-sm bg-indigo-500" />
+        <native:rect
+            :left="$index * 36"
+            :top="120 - $day->height"
+            :height="$day->height"
+            class="w-6 rounded-sm bg-indigo-500"
+        />
     @endforeach
 
     <native:line from="0,120" to="256,120" class="border border-zinc-300" />
@@ -46,7 +51,11 @@ A canvas is an area with its own coordinates, in points from its top left corner
 <native:canvas class="w-24 h-24">
     <native:circle :left="12" :top="12" class="w-[72] h-[72] border-4 border-zinc-200" />
     <native:circle :left="42" :top="42" class="w-3 h-3 bg-rose-500" />
-    <native:line from="48,48" to="{{ 48 + $handX }},{{ 48 + $handY }}" class="border-2 border-rose-500" />
+    <native:line
+        from="48,48"
+        to="{{ 48 + $handX }},{{ 48 + $handY }}"
+        class="border-2 border-rose-500"
+    />
 </native:canvas>
 ```
 @endverbatim

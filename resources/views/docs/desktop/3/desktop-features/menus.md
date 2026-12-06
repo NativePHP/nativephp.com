@@ -19,7 +19,10 @@ class AppMenu extends MenuBuilder
         $this->role(MenuRole::AppMenu);
 
         $this->submenu('File', function (MenuBuilder $file) {
-            $file->item('New project')->hotkey('CmdOrCtrl+N')->clicked(CreateProject::class);
+            $file->item('New project')
+                ->hotkey('CmdOrCtrl+N')
+                ->clicked(CreateProject::class);
+
             $file->separator();
             $file->role(MenuRole::Close);
         });
@@ -65,7 +68,10 @@ use SuperNative\Desktop\Menu\MenuBuilder;
 
 $menu = MenuBuilder::new();
 
-$menu->item('Save')->id('save')->hotkey('CmdOrCtrl+S')->clicked(SaveDocument::class);
+$menu->item('Save')
+    ->id('save')
+    ->hotkey('CmdOrCtrl+S')
+    ->clicked(SaveDocument::class);
 $menu->checkbox('Autosave', checked: true)->id('autosave');
 $menu->separator();
 $menu->submenu('Export', function (MenuBuilder $export) {
@@ -203,10 +209,17 @@ A `MenuBuilder` object you passed is sent again as it was, so give a menu that c
 ```php
 use SuperNative\Desktop\Menu\Events\MenuItemClicked;
 
-$menu->item('Sync')->clicked(fn (MenuItemClicked $click) => Projects::sync());  // a closure
-$menu->item('Sync')->clicked([Projects::class, 'sync']);                        // a static method
-$menu->item('Sync')->clicked(SyncProjects::class);                              // a callback class
-$menu->item('Sync')->clicked(ProjectsSynced::class);                            // an event class
+// A closure...
+$menu->item('Sync')->clicked(fn (MenuItemClicked $click) => Projects::sync());
+
+// A static method...
+$menu->item('Sync')->clicked([Projects::class, 'sync']);
+
+// A callback class...
+$menu->item('Sync')->clicked(SyncProjects::class);
+
+// An event class...
+$menu->item('Sync')->clicked(ProjectsSynced::class);
 ```
 
 A callback class has a `handle()` method that receives the `MenuItemClicked` event. An event class is built from the values its constructor names and dispatched. Generate either one:
@@ -233,7 +246,9 @@ public function autosave(bool $checked): void
 
 ```php
 foreach ($projects as $project) {
-    $menu->item($project->name)->id('open-project')->data(['project' => $project->id]);
+    $menu->item($project->name)
+        ->id('open-project')
+        ->data(['project' => $project->id]);
 }
 
 #[On(MenuItemClicked::class, when: ['id' => 'open-project'])]

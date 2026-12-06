@@ -59,7 +59,10 @@ The facade and the object share the name `Display`. To type a display where the 
 use SuperNative\Desktop\Display\Display as DisplayInfo;
 use SuperNative\Desktop\Facades\Display;
 
-$wide = array_filter(Display::all(), fn (DisplayInfo $display) => $display->bounds->width >= 2560);
+$wide = array_filter(
+    Display::all(),
+    fn (DisplayInfo $display) => $display->bounds->width >= 2560,
+);
 ```
 
 ## From a job, a task or a child process

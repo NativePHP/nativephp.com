@@ -8,7 +8,10 @@ A child process runs another program beside your app, such as a dev server, a lo
 ```php
 use SuperNative\Desktop\Facades\ChildProcess;
 
-ChildProcess::start(['tail', '-n', '0', '-f', storage_path('logs/laravel.log')], 'log');
+ChildProcess::start(
+    ['tail', '-n', '0', '-f', storage_path('logs/laravel.log')],
+    'log',
+);
 ```
 
 <x-docs.diagrams.child-process />
@@ -39,9 +42,11 @@ When the program cannot start, nothing throws. `start()` returns a process whose
 `php()` runs a PHP script from your app with your app's own PHP, and `artisan()` runs one of your artisan commands:
 
 ```php
-ChildProcess::php([base_path('scripts/import.php'), '--since=yesterday'], 'import', iniSettings: [
-    'memory_limit' => '1G',
-]);
+ChildProcess::php(
+    [base_path('scripts/import.php'), '--since=yesterday'],
+    'import',
+    iniSettings: ['memory_limit' => '1G'],
+);
 
 ChildProcess::artisan(['reports:build', '--month=3'], 'reports');
 ```
@@ -174,7 +179,11 @@ A busy program sends your app a lot of lines, and you may only want a few of the
 ```php
 use App\ChildProcess\DevServerWarnings;
 
-ChildProcess::start(['npm', 'run', 'dev'], 'vite', middleware: [DevServerWarnings::class]);
+ChildProcess::start(
+    ['npm', 'run', 'dev'],
+    'vite',
+    middleware: [DevServerWarnings::class],
+);
 ```
 
 A middleware works as Laravel's route middleware does. `$output` holds a batch of lines, and you pass on what you keep to `$next`:

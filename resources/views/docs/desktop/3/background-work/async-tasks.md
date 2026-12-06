@@ -40,7 +40,9 @@ class Reports extends NativeComponent
 
 ```blade
 <native:column class="p-6 gap-4">
-    <native:button @press="generate" :loading="$generating">Generate report</native:button>
+    <native:button @press="generate" :loading="$generating">
+        Generate report
+    </native:button>
 </native:column>
 ```
 
@@ -183,7 +185,11 @@ class ImportProgressed implements BroadcastsGlobally
 {
     use Dispatchable;
 
-    public function __construct(public int $import, public int $done, public int $total) {}
+    public function __construct(
+        public int $import,
+        public int $done,
+        public int $total,
+    ) {}
 }
 ```
 

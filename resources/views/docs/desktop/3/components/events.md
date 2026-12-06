@@ -137,7 +137,10 @@ use SuperNative\Core\Attributes\On;
 #[On('task-archived')]
 public function taskArchived(int $id): void
 {
-    $this->tasks = array_values(array_filter($this->tasks, fn ($task) => $task['id'] !== $id));
+    $this->tasks = array_values(array_filter(
+        $this->tasks,
+        fn ($task) => $task['id'] !== $id,
+    ));
 }
 ```
 
@@ -175,5 +178,8 @@ Event::fake();
 
 RunImport::dispatchSync($import);
 
-Event::assertDispatched(ImportFinished::class, fn (ImportFinished $event) => $event->rows === 120);
+Event::assertDispatched(
+    ImportFinished::class,
+    fn (ImportFinished $event) => $event->rows === 120,
+);
 ```
