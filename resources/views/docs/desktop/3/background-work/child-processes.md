@@ -158,8 +158,6 @@ public function handle(): void
 }
 ```
 
-<x-docs.diagrams.child-event />
-
 The child sends the event to the app's PHP and goes on at once, without waiting for your listeners. Its own listeners for the event don't run. In the app, the event is dispatched again: your listeners run, and then the component of every open window hears it with `#[On]`, as [Broadcasting](../digging-deeper/broadcasting#how-it-reaches-your-windows) describes. A model the event carries with `SerializesModels` is fetched again from the database, as in a queued job.
 
 Register your listeners as usual, in a service provider. The child boots that provider too, but skips its listeners for a marked event, so each listener runs once, in the app.
