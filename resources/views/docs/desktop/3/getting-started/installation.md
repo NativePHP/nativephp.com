@@ -15,7 +15,7 @@ These docs are an early preview. SuperNative Desktop is not published yet, so `c
 
 You will need:
 
-- PHP 8.3 or later, and Composer
+- PHP 8.4 or later, and Composer
 - A Laravel 12 or 13 app
 
 You do not need Node or npm. A component is drawn with the platform's own controls, so there are no assets to build.
