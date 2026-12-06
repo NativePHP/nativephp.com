@@ -223,6 +223,10 @@ The events reach your components in the order the task fired them, and all of th
 
 You may dispatch a task from a job, a scheduled task or a PHP child process as well. The callbacks run there, so `$this` is the job or the command. Once your job's `handle()` returns, the job waits for its tasks and runs their callbacks before it counts as done. See [Jobs](jobs#async-tasks-in-a-job) and [Child Processes](child-processes#async-tasks-in-a-child-process).
 
+The work itself always runs inside your app, on a task worker thread. From a child process, only the callbacks run in the child:
+
+<x-docs.diagrams.async-task-child />
+
 A task cannot dispatch tasks of its own.
 
 ## Things to keep in mind

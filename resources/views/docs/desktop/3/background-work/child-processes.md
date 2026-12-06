@@ -154,6 +154,10 @@ A middleware runs on a PHP thread inside your app, and sees every line the progr
 
 A PHP child may dispatch [async tasks](async-tasks), and call [`Concurrency::run()`](concurrency) as well. Before the child exits, it waits for the tasks that are still running and runs their callbacks. In an artisan command, `$this` in a callback is the command, so a callback may write to its output.
 
+The work of each task runs inside your app, on a task worker thread, never in the child. Only its callbacks run in the child:
+
+<x-docs.diagrams.async-task-child />
+
 A child that runs an endless loop never exits, so call `wait()` in the loop, once a round of work is done:
 
 ```php
