@@ -46,6 +46,8 @@ class Reports extends NativeComponent
 
 `dispatch()` returns at once. Your handler ends, the component draws the spinner, and the work runs on its own. When it is done, `finished()` runs in your component, so it may set state with `$this` like any other handler.
 
+<x-docs.diagrams.async-task />
+
 A task runs once, and it does not survive a quit. For work that must not get lost, use a [job](jobs).
 
 ## Writing the work

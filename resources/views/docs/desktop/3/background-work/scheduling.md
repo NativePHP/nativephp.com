@@ -19,6 +19,8 @@ The app runs it by itself. There is no cron entry to add, no `schedule:work` to 
 
 Each minute in which an entry is due, the app starts a fresh PHP, boots your Laravel, runs `schedule:run` once and lets that PHP go. An app whose schedule is empty never starts one.
 
+<x-docs.diagrams.scheduling />
+
 Nothing carries over from one run to the next, as with cron: no statics, no singletons. A run shares your app's database and storage folder, so models, `Settings` and the cache work as usual.
 
 ## When the app is closed

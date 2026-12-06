@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Concurrency;
 ]);
 ```
 
+<x-docs.diagrams.concurrency />
+
 There is nothing to configure. Inside your app, SuperNative Desktop makes its own driver the default, and `Concurrency::driver('process')` and `driver('fork')` reach it as well. `Concurrency::driver('sync')` stays Laravel's, and runs the closures one after another.
 
 ## In a component

@@ -5,6 +5,8 @@ order: 100
 
 Your app's PHP draws every window. While a handler runs, no window draws a frame or takes a click, so a handler that takes two seconds freezes the whole app for two seconds. Slow work belongs in one of the places below.
 
+<x-docs.diagrams.background-work />
+
 ## Which one do I need?
 
 | I want to… | Use |

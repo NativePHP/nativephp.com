@@ -11,6 +11,8 @@ use SuperNative\Desktop\Facades\ChildProcess;
 ChildProcess::start(['tail', '-n', '0', '-f', storage_path('logs/laravel.log')], 'log');
 ```
 
+<x-docs.diagrams.child-process />
+
 ## Starting a program
 
 `start()` takes the command and an alias of your choosing. Pass the command as an array, one element per argument. Nothing goes through a shell, so pipes and `$VARIABLES` mean nothing. Use `['sh', '-c', '...']` when you need one:

@@ -5,6 +5,8 @@ order: 400
 
 Laravel's [jobs](https://laravel.com/docs/queues) run inside your app, on workers beside your app's own PHP. A job waits in your app's database until a worker takes it, so it survives a quit, and Laravel's retries and failed jobs work as you know them. A slow job never holds a window up.
 
+<x-docs.diagrams.jobs />
+
 You write and dispatch jobs the way Laravel documents:
 
 ```shell
