@@ -38,6 +38,8 @@ Your property is updated on each move of the thumb. With `native:model.blur` it 
 
 ## Date pickers
 
+<x-docs.element-shot name="dates" alt="An inline calendar, an analog clock, and date and time fields, as macOS draws them" />
+
 A date picker is bound to a string, written as a calendar or a clock on the wall shows it. The `mode` decides what it picks:
 
 @verbatim

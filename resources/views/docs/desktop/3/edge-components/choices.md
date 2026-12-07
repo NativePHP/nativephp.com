@@ -38,6 +38,8 @@ A choice is sent to your component as the user makes it. The control shows it at
 
 ## Toggles and checkboxes
 
+<x-docs.element-shot name="toggles" alt="Two toggles and two checkboxes in a Notifications pane, as macOS draws them" />
+
 A toggle is a switch after its label, and a checkbox a box before it. Both are bound to a boolean. A toggle with a width of its own, such as `w-full`, puts its switch at the far end, as System Settings does:
 
 @verbatim
@@ -91,6 +93,8 @@ A radio group holds the value, and each radio in it is one option. The property 
 A single radio may be disabled, and the rest of its group works.
 
 ## Selects
+
+<x-docs.element-shot name="select" alt="Two selects, Plan set to Team and Billing set to Yearly, as macOS draws them" />
 
 A select is a pop-up button with its `:options`. An option is its own value, so the property holds the text of the option that is chosen, and the keys of the array are not used. Until something is chosen, the select shows its `placeholder`:
 
