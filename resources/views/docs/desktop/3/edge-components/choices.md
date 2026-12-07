@@ -113,6 +113,8 @@ An attribute that takes an array, such as `:options`, takes a Laravel collection
 
 ## Button groups and tab rows
 
+<x-docs.element-shot name="choices" alt="A tab row, a button group, radio buttons and chips in a calendar settings pane, as macOS draws them" />
+
 A button group and a tab row are segmented controls. Both are bound to the index of the segment that is chosen, as an integer:
 
 @verbatim

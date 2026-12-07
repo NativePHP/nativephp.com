@@ -18,6 +18,8 @@ A slider picks a number and a date picker a date or a time. A progress bar and a
 
 ## Sliders
 
+<x-docs.element-shot name="values" alt="A slider, a progress bar and an activity indicator in an export pane, as macOS draws them" />
+
 A slider is bound to a float. Without `min` and `max` it runs from 0 to 1, and with a `step` it moves in steps of that size:
 
 @verbatim

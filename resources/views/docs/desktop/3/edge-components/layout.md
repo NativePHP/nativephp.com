@@ -24,6 +24,8 @@ A component's view is built from containers that place their children: a column,
 
 ## Column
 
+<x-docs.element-shot name="layout" alt="A release card built from rows, columns, dividers and a badge, as macOS draws it" />
+
 A column places its children from top to bottom. `gap-*` spaces them, `items-*` aligns them left, center or right, and `justify-*` places them along the column when it has room to spare, such as with `h-full` or `flex-1`:
 
 @verbatim

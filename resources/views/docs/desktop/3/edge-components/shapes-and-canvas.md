@@ -39,6 +39,8 @@ Outside a canvas, a rect or a circle takes its place in the layout as any other 
 
 ## Canvas
 
+<x-docs.element-shot name="canvas" alt="A bar chart of builds per day and three status dots, drawn with shapes on a canvas" />
+
 A canvas is an area with its own coordinates, in points from its top left corner. Give it a size with classes, and place each shape in it:
 
 | Shape | Its place |

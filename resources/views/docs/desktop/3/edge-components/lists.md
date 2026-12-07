@@ -25,6 +25,8 @@ Give every row a `native:key`, so it stays the same row when others come and go.
 
 ## List items
 
+<x-docs.element-shot name="lists" alt="A list with section headers and rows with a photo, a subtitle and a time, beside a grid of photos, as macOS draws them" />
+
 A list item has up to three lines of text, `overline`, `headline` and `supporting`, and something on either side of them. Its attributes are written in camel case:
 
 | Side | Attributes |

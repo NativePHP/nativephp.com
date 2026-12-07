@@ -50,6 +50,8 @@ An input takes the width there is. The `label` is above it and the `description`
 
 ## Types
 
+<x-docs.element-shot name="inputs" alt="Text inputs with labels, a description, an icon and a password field, above a textarea, as macOS draws them" />
+
 The `type` of an input is `text` (the default), `email`, `password`, `number`, `tel` or `url`. Any other type throws an `InvalidArgumentException`. A `password` input hides its text, and `viewable` adds a button that shows it:
 
 @verbatim

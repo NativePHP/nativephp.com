@@ -27,6 +27,8 @@ If you need a button with a look of your own, use a [pressable](#pressable).
 
 ## Variants and sizes
 
+<x-docs.element-shot name="buttons" alt="Buttons in their variants, an icon button and a busy button, with two pressable invoice rows, as macOS draws them" />
+
 The `variant` says what a button is for, and macOS draws it in the matching style:
 
 @verbatim

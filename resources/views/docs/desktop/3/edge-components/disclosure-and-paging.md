@@ -21,6 +21,8 @@ An accordion shows or hides a part of your component, a carousel scrolls a strip
 
 ## Accordions
 
+<x-docs.element-shot name="disclosure" alt="A carousel of three photos above three accordions, the first one open, as macOS draws them" />
+
 An accordion has a header, which the user clicks, and content, which shows while `expanded` is true. `@change` hands your method the new state:
 
 ```php

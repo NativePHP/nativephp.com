@@ -28,6 +28,8 @@ Text, images, icons and badges show content and take no input of their own. Each
 
 ## Text
 
+<x-docs.element-shot name="text-images" alt="An image beside text in several sizes and weights, icons and a count badge, as macOS draws them" />
+
 The text goes between the tags. It wraps onto as many lines as it needs, and its classes set its size, weight, typeface, color and alignment:
 
 @verbatim
