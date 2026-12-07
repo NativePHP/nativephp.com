@@ -47,6 +47,8 @@ A modal, a bottom sheet, a popover and an emoji picker take no room where you de
 
 ## Modals and bottom sheets
 
+<x-docs.element-shot name="modal" alt="A modal sheet to rename a project, over its dimmed window, as macOS draws it" />
+
 On desktop, a modal and a bottom sheet are both a sheet of their window. A sheet is as large as its content, up to the height of the window less 40 points, and scrolls the rest. A list, a pager, a web view or an `h-full` text input in it gets all of that height. `w-*` and `h-*` classes give a sheet a size.
 
 Escape closes a sheet, and so does its close button. A modal has one over the top right corner of its content, so leave it some room there. A bottom sheet has one when it has a `title`:
@@ -71,6 +73,8 @@ A close from your own code does not call `@dismiss`. Everything that is open clo
 
 ## Popovers
 
+<x-docs.element-shot name="popover" alt="A popover with label colors and a toggle, pointing at a Label button, as macOS draws it" />
+
 A popover points at the [stack](layout#stack) it is in. `placement` puts it above the stack with `top`, or below it with `bottom`:
 
 @verbatim
@@ -94,6 +98,8 @@ A popover points at the [stack](layout#stack) it is in. `placement` puts it abov
 A popover is as large as its content, and scrolls what does not fit on the screen. A list in a popover is 250 points tall, unless it has a height of its own, such as `h-96`. Any other `placement` throws an `InvalidArgumentException`.
 
 ## Sheet panes
+
+<x-docs.element-shot name="sheet-pane" alt="A sheet pane listing what is visible tonight, over a photo of the night sky, as macOS draws it" />
 
 A sheet pane is always there. It lies over the bottom of its stack, and the user drags it between the heights in `detents`, in points or `fit` for the height of its content. `@change` is given the height it came to rest at, which you send back as its `detent`:
 
