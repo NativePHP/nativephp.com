@@ -250,6 +250,5 @@ A refreshable scrolls its content on desktop and never calls `on-refresh`, so gi
 | Element | Attribute | Why |
 |---|---|---|
 | `list`, `refreshable` | `on-refresh`, `@refresh` | Desktop has no pull to refresh. One line in the log says so |
-| `list-item` | `tonalElevation`, `shadowElevation` | They are Android's |
 
 A list has no selection of its own, and its rows cannot be reordered or moved through with the arrow keys.

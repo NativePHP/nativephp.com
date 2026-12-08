@@ -182,5 +182,4 @@ These raise no error:
 
 | Element | Attribute | Why |
 |---|---|---|
-| `carousel` | `variant` | It is Android's |
 | `pager` | `header-beside`, `tabs-scrollable` and the `tab-*` styling | The tabs are a segmented control, below the header |

@@ -141,6 +141,5 @@ These raise no error:
 | Element | Attribute | Why |
 |---|---|---|
 | `slider` | `size` | A slider on desktop has one size |
-| `date-picker` | `title`, `confirm-label`, `cancel-label` | They are about the dialog of Android |
 | `date-picker` | `picker-style="wheel"` | It shows a field with a stepper in place of the wheels |
 | `progress-bar` | `track-color` | The system draws the rest of the bar |
