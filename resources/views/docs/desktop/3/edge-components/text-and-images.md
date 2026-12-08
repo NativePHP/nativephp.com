@@ -104,11 +104,11 @@ An icon draws a symbol by its `name`. You may use the name of a Material icon, s
 ```blade
 <native:icon name="settings" />
 <native:icon name="star" :size="32" class="text-amber-500" />
-<native:icon name="delete" ios="trash" a11y-label="Delete" @press="delete" />
+<native:icon name="delete" a11y-label="Delete" @press="delete" />
 ```
 @endverbatim
 
-`:size` is the width and height of the icon in points, 24 by default. A `text-*` class or a `color` attribute colors it, and `dark:text-*` colors it in the dark. `ios` names an SF Symbol, which desktop uses in place of `name` when you give both.
+`:size` is the width and height of the icon in points, 24 by default. A `text-*` class or a `color` attribute colors it, and `dark:text-*` colors it in the dark.
 
 A name that matches no symbol draws a dashed question mark, and the name is written to the log once.
 
@@ -136,4 +136,3 @@ Desktop draws nothing for these. They raise no error:
 |---|---|
 | `text` | `max-lines`, `min-scale`, `underline`, `line-through`, `text-transform`, `letter-spacing`, `line-height`, and the classes for them |
 | `text` | A `<native:text>` inside another. The outer text then draws nothing, so give each style a text of its own, side by side in a row |
-| `icon` | `android`, which is the name for Android |

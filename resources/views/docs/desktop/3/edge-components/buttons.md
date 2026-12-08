@@ -141,7 +141,6 @@ A view with a button throws in a test until your `phpunit.xml` names the platfor
 | `variant` | `primary`, `secondary`, `accent`, `destructive`, `success` or `ghost` |
 | `size` | `sm`, `md` or `lg` |
 | `icon`, `icon-trailing` | An icon before or after the label |
-| `ios-icon`, `ios-icon-trailing` | The icon for Apple's platforms, used in place of `icon` |
 | `loading` | Shows a spinner and takes no clicks |
 | `disabled` | Calls nothing |
 | `font` | A font of your app, see [Fonts of your own](text-and-images#fonts-of-your-own) |
