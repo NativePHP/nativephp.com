@@ -57,6 +57,20 @@ class BackfillPluginCategoriesTest extends TestCase
         $this->assertSame([PluginCategory::Media], $plugin->fresh()->categories->all());
     }
 
+    public function test_assigns_ui_and_animation_category_from_matching_keyword(): void
+    {
+        $plugin = Plugin::factory()->create([
+            'name' => 'acme/lottie-views',
+            'repository_url' => 'https://github.com/acme/lottie-views',
+            'description' => 'Render Lottie animations in your NativePHP app.',
+            'categories' => null,
+        ]);
+
+        $this->artisan('plugins:backfill-categories')->assertSuccessful();
+
+        $this->assertSame([PluginCategory::UiAndAnimation], $plugin->fresh()->categories->all());
+    }
+
     public function test_dry_run_does_not_persist_proposed_categories(): void
     {
         $plugin = Plugin::factory()->create([
