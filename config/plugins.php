@@ -66,6 +66,11 @@ return [
             'offline sync', 'offline-sync', 'file picker', 'file-picker',
             'contacts', 'calendar', 'geolocation', 'maps', 'health',
         ],
+        PluginCategory::UiAndAnimation->value => [
+            'animation', 'lottie', 'transition', 'gesture', 'ui kit', 'ui-kit',
+            'ui component', 'ui-component', 'bottom sheet', 'bottom-sheet',
+            'shimmer', 'confetti',
+        ],
     ],
 
 ];
