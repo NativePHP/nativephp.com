@@ -53,6 +53,8 @@ A row places its children from left to right, and `items-*` aligns them top, cen
 
 The `flex-1` on the name takes the room that is left, which pushes the role to the right edge.
 
+A [split view](split-views-and-sidebars) places its panes side by side too, and lets the user drag the line between them.
+
 ## Stack
 
 A stack lays its children on top of each other, the first at the back. Without a class, each layer is centered in the stack. `items-start` puts the layers in the top left corner and `items-end` in the bottom right.
@@ -118,6 +120,8 @@ A divider is a thin line in the system's separator color. It runs across a colum
 </native:column>
 ```
 @endverbatim
+
+To draw a line between every child of a column, use [`divide-y`](layout-classes#lines-between-children) on the column.
 
 ## Moving and animating
 
