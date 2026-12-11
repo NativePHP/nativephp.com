@@ -60,7 +60,7 @@ The `justify-*` classes divide the room a container has to spare, so the contain
 
 A [stack](layout#stack) has no line, so `items-*` places its layers instead.
 
-`flex-row` and `flex-col` set the direction of a [pressable](buttons#pressable) and of a [gesture area](gestures#gesture-area). A column and a row keep their own direction.
+`flex-row` and `flex-col` set the direction of a [pressable](buttons#pressable), a [gesture area](gestures#gesture-area) and a [split view](split-views-and-sidebars#stacking-and-nesting). A column and a row keep their own direction.
 
 ## Colors
 
@@ -86,6 +86,31 @@ A slash sets the opacity of the color alone: `bg-indigo-500/20`.
 
 An element with rounded corners clips its children to them. Desktop draws one border width and one radius all around an element. A border on one side, such as `border-b`, is drawn on every side, and a radius on some corners, such as `rounded-t-lg`, rounds none of them. A [text input](text-inputs#the-box-of-an-input) is the exception: it draws each side and each corner as its classes say.
 
+## Lines between children
+
+`divide-y` on a column draws a line between its children, and `divide-x` does the same in a row, as in Tailwind. Use them for lines between rows, as a border on one side is drawn all around an element:
+
+@verbatim
+```blade
+<native:column class="w-full divide-y divide-zinc-200 dark:divide-zinc-700">
+    @foreach ($invoice->lines as $line)
+        <native:row class="w-full justify-between py-2">
+            <native:text>{{ $line->description }}</native:text>
+            <native:text>{{ $line->amount }}</native:text>
+        </native:row>
+    @endforeach
+</native:column>
+```
+@endverbatim
+
+| Classes | What they set |
+|---|---|
+| `divide-x`, `divide-x-0`, `divide-x-2`, `divide-x-4`, `divide-x-8`, `divide-x-[1.5]` | The thickness of the lines in a row, in points. `divide-x` is 1, and `divide-x-0` draws none |
+| `divide-y`, `divide-y-0`, `divide-y-2`, `divide-y-4`, `divide-y-8`, `divide-y-[1.5]` | The same, in a column |
+| `divide-zinc-200`, `divide-indigo-500/20`, `divide-[#E4E4E7]` | The color of the lines, from the same [colors](#colors) as `bg-*` |
+
+Without a color, the lines have the system's separator color, as a [divider](layout#divider) does. In a [split view](split-views-and-sidebars#dividers), the same classes style the dividers the user drags.
+
 ## Text
 
 | Classes | What they set |
@@ -108,7 +133,7 @@ An element with rounded corners clips its children to them. Desktop draws one bo
 
 ## The dark appearance
 
-The `dark:` prefix applies a class in the dark appearance. It works on the background, text and border colors and on the classes for showing and hiding. [Styling](../components/styling#dark-mode) shows how to use it.
+The `dark:` prefix applies a class in the dark appearance. It works on the background, text, border and divider colors, and on the classes for showing and hiding. [Styling](../components/styling#dark-mode) shows how to use it.
 
 ## Under a hidden title bar
 
