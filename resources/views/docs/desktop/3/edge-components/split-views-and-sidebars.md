@@ -668,6 +668,34 @@ A map above a list of places, with a grabber in place of the line. The handle sp
 ```
 @endverbatim
 
+## Recipe: a before and after reveal
+
+A photo in black and white on the left and in color on the right, in a rounded box under a heading. Dragging the round handle reveals more of one and less of the other. A split view need not fill a window, so this is the same element as the [mail window's](#recipe-a-mail-window-with-three-columns), with a size of its own:
+
+@verbatim
+```blade
+<native:column class="p-8 gap-4">
+    <native:text class="text-xl font-semibold">The harbor, restored</native:text>
+
+    <native:split-view class="w-[640] h-[400] rounded-xl divide-x-2 divide-white">
+        <native:pane width="320" min-width="0" class="items-start">
+            <native:image src="photos/harbor-bw.jpg" class="w-[640] h-[400]" fit="cover" />
+        </native:pane>
+
+        <native:split-handle class="w-8 h-8 rounded-full bg-white items-center justify-center">
+            <native:icon name="arrow.left.and.right" :size="16" class="text-zinc-700" />
+        </native:split-handle>
+
+        <native:pane min-width="0" class="items-end">
+            <native:image src="photos/harbor.jpg" class="w-[640] h-[400]" fit="cover" />
+        </native:pane>
+    </native:split-view>
+</native:column>
+```
+@endverbatim
+
+Each pane holds the photo at the full size of the split view, so the photo stays where it is while the pane narrows and cuts it off. `items-start` keeps the left photo against the left edge, `items-end` keeps the right one against the right edge, and `min-width="0"` lets the user drag either pane away completely. The black and white photo is a second file beside the color one.
+
 ## Reference
 
 ### Split view
