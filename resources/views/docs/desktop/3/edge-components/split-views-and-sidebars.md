@@ -8,7 +8,7 @@ A `<native:split-view>` places its `<native:pane>` elements side by side, and th
 @verbatim
 ```blade
 <native:split-view>
-    <native:pane sidebar width="220" min-width="180" max-width="320" collapsible>
+    <native:pane sidebar width="220" min-width="180" max-width="320">
         <native:sidebar-item url="/notes" icon="doc.text">All notes</native:sidebar-item>
         <native:sidebar-item url="/notes/starred" icon="star">Starred</native:sidebar-item>
         <native:sidebar-item url="/notes/deleted" icon="trash">Recently deleted</native:sidebar-item>
@@ -52,7 +52,7 @@ A split view fills the room it is given: the whole window when it is the outermo
 @verbatim
 ```blade
 <native:split-view>
-    <native:pane sidebar width="220" collapsible>
+    <native:pane sidebar width="220">
         ...
     </native:pane>
 
@@ -77,7 +77,7 @@ With `collapsible`, the user may collapse a pane by dragging its divider past th
 
 ## A window's sidebar
 
-When a split view is the outermost element of the view a window shows, you may mark its first pane `sidebar`. The window draws that pane as the sidebar of a Mac app, with the translucent sidebar material. The user shows and hides it with Show Sidebar in the View menu, with Control-Command-S, or with the sidebar button in the title bar. It collapses by itself when the window gets too narrow for its panes.
+When a split view is the outermost element of the view a window shows, you may mark its first pane `sidebar`. The window draws that pane as the sidebar of a Mac app, with the translucent sidebar material. A sidebar can always be collapsed, so it needs no `collapsible`. The user shows and hides it with Show Sidebar in the View menu, with Control-Command-S, or with the sidebar button in the title bar. It collapses by itself when the window gets too narrow for its panes, and comes back as the window widens.
 
 Under a hidden title bar, the sidebar's material runs up to the top edge of the window, and its content starts below the window's buttons.
 
@@ -109,12 +109,14 @@ A `<native:sidebar-item>` is a row of a Mac sidebar. The text between its tags i
 ```
 @endverbatim
 
-An item is active when its `url` is the path its window shows. `:active` overrides that, such as for a Projects row that stays active while the window shows one project:
+A `badge` of 0 is hidden, so a row with nothing unread shows no count.
+
+An item is active when the window shows its `url` or a path below it, so an item for `/invoices` is also active on `/invoices/12`. An item for `/` is active on `/` alone. `:active` overrides that, such as for an Inbox row that stays active while the window shows one of its messages:
 
 @verbatim
 ```blade
-{{-- In the view of one project, at /projects/{project}: --}}
-<native:sidebar-item url="/projects" icon="folder" :active="true">Projects</native:sidebar-item>
+{{-- In the view of one message, at /messages/{message}: --}}
+<native:sidebar-item url="/" icon="tray" :active="$message->mailbox === 'inbox'">Inbox</native:sidebar-item>
 ```
 @endverbatim
 
@@ -137,17 +139,17 @@ Every element that draws its own row or box works this way: its attributes are s
 
 ## Sidebar groups
 
-A `<native:sidebar-group>` gathers items under a `heading`, with an `icon` if you like. The user clicks the heading to fold the group open and closed, and `expanded` opens it from the start. Groups may nest:
+A `<native:sidebar-group>` gathers items under a `heading`, with an `icon` if you like. A group starts open, and the user clicks the heading to fold it closed and open again. `:expanded="false"` starts it closed. Groups may nest:
 
 @verbatim
 ```blade
-<native:sidebar-group heading="Favorites" expanded>
+<native:sidebar-group heading="Favorites">
     <native:sidebar-item url="/inbox" icon="tray">Inbox</native:sidebar-item>
     <native:sidebar-item url="/flagged" icon="flag">Flagged</native:sidebar-item>
 </native:sidebar-group>
 
-<native:sidebar-group heading="Projects" icon="folder" expanded>
-    <native:sidebar-group heading="Atlas" icon="folder">
+<native:sidebar-group heading="Projects" icon="folder">
+    <native:sidebar-group heading="Atlas" icon="folder" :expanded="false">
         <native:sidebar-item url="/projects/atlas/tasks" icon="checklist">Tasks</native:sidebar-item>
         <native:sidebar-item url="/projects/atlas/files" icon="doc">Files</native:sidebar-item>
     </native:sidebar-group>
@@ -235,6 +237,8 @@ Route::window('main', function () {
 
 In such a window, a split view without an `id` starts from the sizes of its panes each time. With `APP_DEBUG` on, your log names it, so you can give it one.
 
+Whether a pane is collapsed is remembered only while its `collapsed` is unbound. A pane with `:collapsed` or `native:model` collapses as your property says.
+
 ## Responding to a resize or a collapse
 
 `@resize` on a pane calls your method when the user stops dragging a divider beside it, with the pane's new width, or its height in a stacked split view:
@@ -256,7 +260,7 @@ public function listResized(float $width): void
 }
 ```
 
-On a `collapsible` pane, `:collapsed` collapses the pane or shows it, and `@change` hands your method the new state each time the user collapses or shows it. Keep the two in step, as with an [accordion](disclosure-and-paging#accordions):
+On a pane that can be collapsed, `:collapsed` collapses the pane or shows it. `@change` calls your method with `true` when the user collapses the pane, and with `false` when they show it. Keep the two in step, as with an [accordion](disclosure-and-paging#accordions):
 
 @verbatim
 ```blade
@@ -275,7 +279,17 @@ public function consoleToggled(bool $collapsed): void
 }
 ```
 
-[Actions](../components/actions) shows how to pass a method values of your own.
+`native:model` does both in one attribute, so you write no method. The property is `true` while the pane is collapsed:
+
+@verbatim
+```blade
+<native:pane height="160" collapsible native:model="consoleHidden">
+    ...
+</native:pane>
+```
+@endverbatim
+
+[Data Binding](../components/data-binding) covers `native:model`, and [Actions](../components/actions) shows how to pass a method values of your own.
 
 ## Recipe: a mail window with three columns
 
@@ -331,8 +345,8 @@ class Mailbox extends NativeComponent
 @verbatim
 ```blade
 <native:split-view id="mail">
-    <native:pane sidebar width="200" min-width="160" max-width="280" collapsible>
-        <native:sidebar-group heading="Mailboxes" expanded>
+    <native:pane sidebar width="200" min-width="160" max-width="280">
+        <native:sidebar-group heading="Mailboxes">
             <native:sidebar-item url="/" icon="tray" :badge="$this->unread">Inbox</native:sidebar-item>
             <native:sidebar-item url="/mailboxes/drafts" icon="doc">Drafts</native:sidebar-item>
             <native:sidebar-item url="/mailboxes/sent" icon="paperplane">Sent</native:sidebar-item>
@@ -414,7 +428,7 @@ class Notes extends NativeComponent
 @verbatim
 ```blade
 <native:split-view id="notes">
-    <native:pane sidebar width="240" min-width="200" max-width="320" collapsible>
+    <native:pane sidebar width="240" min-width="200" max-width="320">
         <native:input
             native:model.debounce.300ms="search"
             icon="search"
@@ -423,12 +437,12 @@ class Notes extends NativeComponent
         />
 
         <native:scroll-view class="flex-1">
-            <native:sidebar-group heading="Library" expanded>
+            <native:sidebar-group heading="Library">
                 <native:sidebar-item url="/folders/all" icon="doc.text">All notes</native:sidebar-item>
                 <native:sidebar-item url="/folders/starred" icon="star">Starred</native:sidebar-item>
             </native:sidebar-group>
 
-            <native:sidebar-group heading="Folders" expanded>
+            <native:sidebar-group heading="Folders">
                 @foreach ($this->folders as $folder)
                     <native:sidebar-item
                         native:key="{{ $folder->id }}"
@@ -498,11 +512,6 @@ class QueryEditor extends NativeComponent
     {
         $this->consoleHidden = ! $this->consoleHidden;
     }
-
-    public function consoleToggled(bool $collapsed): void
-    {
-        $this->consoleHidden = $collapsed;
-    }
 }
 ```
 
@@ -517,7 +526,7 @@ class QueryEditor extends NativeComponent
         </native:button>
     </native:row>
 
-    <native:split-view class="flex-col flex-1">
+    <native:split-view id="query" class="flex-col flex-1">
         <native:pane min-height="160">
             <native:textarea native:model="sql" variant="bare" class="h-full p-4" />
         </native:pane>
@@ -526,8 +535,7 @@ class QueryEditor extends NativeComponent
             height="180"
             min-height="80"
             collapsible
-            :collapsed="$consoleHidden"
-            @change="consoleToggled"
+            native:model="consoleHidden"
             class="p-3 bg-zinc-50 dark:bg-zinc-900"
         >
             <native:scroll-view class="flex-1 gap-1">
@@ -540,6 +548,8 @@ class QueryEditor extends NativeComponent
 </native:column>
 ```
 @endverbatim
+
+`native:model` keeps `$consoleHidden` in step with the console, whether the user hides it with the button or by dragging its divider.
 
 ## Recipe: an inspector you can hide
 
@@ -589,7 +599,7 @@ class Tasks extends NativeComponent
 
 @verbatim
 ```blade
-<native:split-view>
+<native:split-view id="tasks">
     <native:pane min-width="320">
         <native:row class="items-center px-4 py-2">
             <native:text class="text-lg font-semibold">Today</native:text>
@@ -712,12 +722,12 @@ Each pane holds the photo at the full size of the split view, so the photo stays
 | `width`, `height` | The size it starts at, in points. `height` is for a stacked pane |
 | `min-width`, `max-width`, `min-height`, `max-height` | The sizes the user may drag it between |
 | `resizable` | `false` keeps it at its size |
-| `collapsible` | Lets the user collapse it |
-| `collapsed` | Collapses a collapsible pane, or shows it |
+| `collapsible` | Lets the user collapse it. A sidebar can be collapsed without it |
+| `collapsed` | Collapses the pane, or shows it. `native:model` may bind it |
 | `sidebar` | Draws the first pane as the window's sidebar |
 | `inspector` | Draws the last pane as the window's inspector |
 | `@resize` | Calls your method with its new width or height when a drag ends |
-| `@change` | Calls your method with its new state when the user collapses or shows it |
+| `@change` | Calls your method with `true` when the user collapses it, and `false` when they show it |
 
 ### Split handle
 
@@ -728,9 +738,9 @@ A split handle takes classes and elements, which are its look.
 | Attribute | |
 |---|---|
 | The text between the tags | The label |
-| `url` | The path a click navigates to, which also marks the item active |
+| `url` | The path a click navigates to. The item is active on it and on the paths below it |
 | `icon` | An icon before the label |
-| `badge` | A count after the label |
+| `badge` | A count after the label, hidden when it is 0 |
 | `active` | Marks the item active, or not, whatever path the window shows |
 
 ### Sidebar group
@@ -739,4 +749,4 @@ A split handle takes classes and elements, which are its look.
 |---|---|
 | `heading` | The text above its items |
 | `icon` | An icon before the heading |
-| `expanded` | Shows its items from the start |
+| `expanded` | `false` starts the group closed |
