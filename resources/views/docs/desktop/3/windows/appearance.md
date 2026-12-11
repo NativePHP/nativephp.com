@@ -41,7 +41,7 @@ To resize an open window, call `Window::resize($width, $height, $key)`.
 
 `position($x, $y)` places the window's top-left corner, in points from the top left of the primary display. To move an open window, call `Window::position($x, $y, $animated, $key)`.
 
-`rememberState()` saves the window's size and position when the user moves it, under its key. The next time the window opens, also after a relaunch, it opens where the user left it.
+`rememberState()` saves the window's size and position when the user moves it, under its key. The next time the window opens, also after a relaunch, it opens where the user left it. It also remembers the dividers of the window's [split views](../edge-components/split-views-and-sidebars#remembering-the-dividers).
 
 ## Title bar
 
@@ -72,6 +72,27 @@ The element is padded down by the height of the title bar: 28 points, or 52 with
 The window's buttons sit within the first 80 points from the left, so an element to the right of them, such as a panel of artwork, may start at the top edge.
 
 The main window shows no title from the start, but its component stays below the title bar until you declare one of the hidden styles for it.
+
+## Sidebar
+
+A window gets its sidebar from the view it shows. Make a [split view](../edge-components/split-views-and-sidebars) the outermost element of the view, and mark its first pane `sidebar`:
+
+@verbatim
+```blade
+<native:split-view>
+    <native:pane sidebar width="220" min-width="180" collapsible>
+        <native:sidebar-item url="/inbox" icon="tray">Inbox</native:sidebar-item>
+        <native:sidebar-item url="/archive" icon="archivebox">Archive</native:sidebar-item>
+    </native:pane>
+
+    <native:pane class="p-6">
+        ...
+    </native:pane>
+</native:split-view>
+```
+@endverbatim
+
+The window draws it as the sidebar of a Mac app, which the user shows and hides from the View menu, with Control-Command-S or with the sidebar button in the title bar. Under a hidden title bar, the sidebar's material runs up to the top edge, and its content starts below the window's buttons, so it needs no `safe-area-top`.
 
 ## Traffic lights
 
