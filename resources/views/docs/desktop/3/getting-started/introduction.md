@@ -84,6 +84,7 @@ If you are coming from NativePHP for Desktop v2: an [upgrade guide](../getting-s
 | Build a component and handle a click | [Components](../components/components), [Actions](../components/actions) |
 | Lay out a component and style it | [Layout](../edge-components/layout), [Styling](../components/styling) |
 | Add buttons, fields, toggles and lists | [Buttons](../edge-components/buttons), [Text Inputs](../edge-components/text-inputs), [Choices](../edge-components/choices), [Lists](../edge-components/lists) |
+| Give a window a sidebar, or panes the user resizes | [Split Views and Sidebars](../edge-components/split-views-and-sidebars) |
 | Move between components | [Routing](../components/routing), [Navigation](../components/navigation) |
 | Open more than one window | [Opening Windows](../windows/opening-windows), [Declaring Windows](../windows/declaring-windows) |
 | Give my app a menu | [Menus](../desktop-features/menus) |
