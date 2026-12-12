@@ -87,19 +87,40 @@ This works in any window, whichever component it shows. A pane marked `sidebar` 
 
 A sidebar pane holds any elements: a search field above the rows, the rows in a [scroll view](scroll-views) so that they scroll on their own, and buttons in a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
 
-When the rows lead to several components, each of them draws the split view. Keep the sidebar pane in a [partial](../components/templates#partials) and include it in each of their views:
+### A layout for several components
+
+When the rows lead to several components, each of them draws the split view. Rather than writing it out in every view, you may put the whole split view in a Blade component, with the component's content in its last pane:
 
 @verbatim
 ```blade
-<native:split-view>
-    @include('native.partials.sidebar')
+{{-- resources/views/components/layouts/app.blade.php --}}
+<native:split-view id="sidebar">
+    <native:pane sidebar width="220" min-width="180" max-width="320">
+        <native:sidebar-item url="/notes" icon="doc.text">All notes</native:sidebar-item>
+        <native:sidebar-item url="/notes/starred" icon="star">Starred</native:sidebar-item>
+        <native:sidebar-item url="/notes/deleted" icon="trash">Recently deleted</native:sidebar-item>
+    </native:pane>
 
     <native:pane>
-        {{-- this component's content --}}
+        {{ $slot }}
     </native:pane>
 </native:split-view>
 ```
 @endverbatim
+
+Each component's view then wraps its content in the layout:
+
+@verbatim
+```blade
+<x-layouts.app>
+    <native:list>
+        {{-- this component's notes --}}
+    </native:list>
+</x-layouts.app>
+```
+@endverbatim
+
+The sidebar now lives in one file, and adding a row adds it for every component. Each component still draws its own copy of the split view, so give it an `id`: the sidebar then keeps the width the user gave it as they move between components in that window. [Remembering the dividers](#remembering-the-dividers) keeps it after a relaunch too.
 
 ## Sidebar items
 
@@ -241,7 +262,7 @@ Route::window('main', function () {
 ```
 @endverbatim
 
-In such a window, a split view without an `id` starts from the sizes of its panes each time. With `APP_DEBUG` on, your log names it, so you can give it one.
+In any window, a split view with an `id` keeps its dividers while the app runs, so a split view that several components draw, such as a [layout](#a-layout-for-several-components), stays as the user left it. In a window with `rememberState()`, a split view without an `id` starts from the sizes of its panes each time. With `APP_DEBUG` on, your log names it, so you can give it one.
 
 Whether a pane is collapsed is remembered only while its `collapsed` is unbound. A pane with `:collapsed` or `native:model` collapses as your property says.
 
