@@ -1,6 +1,6 @@
 ---
 title: Beta Status
-order: 7
+order: 8
 ---
 
 ## Where things stand

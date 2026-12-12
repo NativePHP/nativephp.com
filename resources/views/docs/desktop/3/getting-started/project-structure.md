@@ -101,10 +101,11 @@ A running app does not write into your project. It keeps its storage folder, its
 ~/Library/Application Support/<app id>/
 ```
 
-A build made by `native:run` adds `.dev` to the app id, so `com.example.uptime` becomes `com.example.uptime.dev`. That way a development build never shares its data with a released copy of your app on the same machine. See [Development](../getting-started/development) for the logs and [Databases](../data/databases) for the database.
+A build made by `native:run` adds `.dev` to the app id, so `com.example.uptime` becomes `com.example.uptime.dev`. That way a development build never shares its data with a released copy of your app on the same machine. See [Debugging](../getting-started/debugging#logs) for the logs and [Databases](../data/databases) for the database.
 
 ## See also
 
 - [Configuration](../getting-started/configuration): the options in `config/native/desktop.php`.
-- [Development](../getting-started/development): running your app, hot reload and the logs.
+- [Development](../getting-started/development): running your app and hot reload.
+- [Debugging](../getting-started/debugging): the error screen, dumps and the logs.
 - [Declaring Windows](../windows/declaring-windows): what goes in `routes/desktop.php`.
