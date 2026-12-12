@@ -635,16 +635,19 @@ A map above a list of places, with a grabber in place of the line. The handle sp
 
 ## Recipe: a before and after reveal
 
+<x-docs.gallery-window name="split-reveal" alt="The Ring Nebula in black and white on the left and in color on the right, with a round handle on the line between them" />
+<p class="not-prose -mt-6 mb-6 text-center text-xs text-gray-500 dark:text-gray-400">Image: ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson. Cropped, with a black and white copy.</p>
+
 A photo in black and white on the left and in color on the right, in a box under a heading. Dragging the round handle reveals more of one and less of the other. A split view need not fill a window, so this is the same element as the [mail window's](#recipe-a-mail-window-with-three-columns), with a size of its own:
 
 @verbatim
 ```blade
 <native:column>
-    <native:text>The harbor, restored</native:text>
+    <native:text>The Ring Nebula, in color</native:text>
 
     <native:split-view class="w-[640] h-[400] divide-x-2 divide-white">
         <native:pane width="320" min-width="0" class="items-start">
-            <native:image src="photos/harbor-bw.jpg" class="w-[640] h-[400]" fit="cover" />
+            <native:image src="photos/ring-nebula-bw.jpg" class="w-[640] h-[400]" fit="cover" />
         </native:pane>
 
         <native:split-handle class="w-8 h-8 rounded-full bg-white items-center justify-center">
@@ -652,7 +655,7 @@ A photo in black and white on the left and in color on the right, in a box under
         </native:split-handle>
 
         <native:pane min-width="0" class="items-end">
-            <native:image src="photos/harbor.jpg" class="w-[640] h-[400]" fit="cover" />
+            <native:image src="photos/ring-nebula.jpg" class="w-[640] h-[400]" fit="cover" />
         </native:pane>
     </native:split-view>
 </native:column>
