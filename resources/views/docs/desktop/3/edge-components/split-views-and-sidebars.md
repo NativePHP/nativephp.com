@@ -21,6 +21,8 @@ A `<native:split-view>` places its `<native:pane>` elements side by side, and th
 ```
 @endverbatim
 
+<x-docs.gallery-window name="split-sidebar" alt="A notes window with All notes, Starred and Recently deleted in its sidebar, and All notes selected" />
+
 ## Panes
 
 A pane lays out its children as a column does, and takes the same classes, such as `p-*`, `gap-*` and `bg-*`. `width` is the width a pane starts at, in points, and `min-width` and `max-width` hold it between two sizes while the user drags:
@@ -133,6 +135,8 @@ An item keeps the look and behavior of a Mac sidebar row, whatever it holds: its
 ```
 @endverbatim
 
+<x-docs.gallery-window name="split-items" alt="A chat window whose sidebar has Inbox and Flagged with their counts, and people with an avatar and a status dot, with Maya selected" />
+
 Elements in the default colors follow the row's highlight, so the name turns white on the active row. Colors you set stay as they are, as the status dot does.
 
 Every element that draws its own row or box works this way: its attributes are shortcuts for its usual contents, and the elements you put inside it replace them.
@@ -213,6 +217,8 @@ A `<native:split-handle>` between two panes gives their divider a look of your o
 ```
 @endverbatim
 
+<x-docs.gallery-window name="split-handle" alt="A book with its chapters on the left and a chapter on the right, and a small round handle on the divider between them" />
+
 The line stays under the handle. `divide-x-0`, or `divide-y-0` in a stacked split view, hides it, so the handle alone shows where to drag.
 
 A handle may also sit inside a pane, such as in the header of a console. There it drags the divider at that pane's edge.
@@ -292,6 +298,8 @@ public function consoleToggled(bool $collapsed): void
 [Data Binding](../components/data-binding) covers `native:model`, and [Actions](../components/actions) shows how to pass a method values of your own.
 
 ## Recipe: a mail window with three columns
+
+<x-docs.gallery-window name="split-mail" alt="A mail window with the mailboxes in its sidebar, the messages of the inbox, and the selected message on the right" />
 
 Mailboxes in the sidebar, the messages of one mailbox beside them, and the message the user picks on the right. The window remembers how wide the user made each column:
 
@@ -379,6 +387,8 @@ class Mailbox extends NativeComponent
 
 ## Recipe: a sidebar with search and a footer
 
+<x-docs.gallery-window name="split-search" alt="A notes window whose sidebar has a search field, the folders with their counts, and a New folder button at the bottom" />
+
 A notes app whose sidebar has a field that filters the folders, the folders in a scroll view, and a footer with a button for a new folder:
 
 ```php
@@ -450,6 +460,8 @@ The search field and the footer stay in place while the folders scroll between t
 
 ## Recipe: an editor with a console that collapses
 
+<x-docs.gallery-window name="split-console" alt="A query editor with a Run button, a query, and a console of results under it" />
+
 A query editor with the console under it. Each run writes a line to the console and shows it, and the user hides it again with a button or by dragging its divider down:
 
 ```php
@@ -515,6 +527,8 @@ class QueryEditor extends NativeComponent
 `native:model` keeps `$consoleHidden` in step with the console, whether the user hides it with the button or by dragging its divider.
 
 ## Recipe: an inspector you can hide
+
+<x-docs.gallery-window name="split-inspector" alt="A list of the day's tasks, with the details of the selected task in an inspector on the right" />
 
 A task list with the details of the selected task in an inspector. A button above the list shows and hides it, and selecting a task shows it again:
 
@@ -596,6 +610,8 @@ class Tasks extends NativeComponent
 @endverbatim
 
 ## Recipe: a divider with a handle of its own
+
+<x-docs.gallery-window name="split-places" alt="A map above a list of nearby places, with a small grabber on the edge between them" />
 
 A map above a list of places, with a grabber in place of the line. The handle spans the width of the window and is 16 points tall, so the user may grab it anywhere along the edge of the list:
 
