@@ -57,6 +57,6 @@ Each tile pairs an [icon](../edge-components/text-and-images#icons) and a large 
 
 ## Menu bar panel
 
-<x-docs.gallery-window name="menubar-panel" alt="A focus timer in a menu bar panel, with a dial of dots around the time left, buttons to pause and skip, and the sessions finished today" />
+<x-docs.gallery-window name="menubar-panel" alt="A focus timer in a panel under its icon in the menu bar, with a dial of dots around the time left, buttons to pause and skip, and the sessions finished today" />
 
 A [menu bar item](../desktop-features/menu-bar-apps#a-panel) shows this panel under its icon, in the Mac's popover material from `vibrancy('popover')`. The dial is a [canvas](../edge-components/shapes-and-canvas#canvas) of sixty [circles](../edge-components/shapes-and-canvas#rects-and-circles), with the time in `font-rounded` laid over it by a [stack](../layout/stacks#stack). The two buttons are [pressables](../edge-components/buttons#pressable) with a fill of their own. [Menu Bar Apps](../desktop-features/menu-bar-apps#recipe-a-focus-timer) has a recipe for a simpler timer.
