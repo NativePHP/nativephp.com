@@ -48,6 +48,7 @@ In a development build with `APP_DEBUG` on, every menu bar of your app has a Dev
 | Item | Key | What it does |
 |---|---|---|
 | Show Dumps | | Opens the [dump window](#the-dump-window) |
+| NativePHP Documentation | | Opens these docs in your browser |
 | Reload Screen | Command-R | Starts the window's component over, so `mount()` runs again. Only while the window shows the error screen |
 | Copy Error as Markdown | Option-Command-C | Copies the error, as **Copy as Markdown** does. Only while the window shows the error screen |
 
