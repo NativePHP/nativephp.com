@@ -85,8 +85,8 @@ A window gets its sidebar from the view it shows. Make a [split view](../edge-co
         <native:sidebar-item url="/archive" icon="archivebox">Archive</native:sidebar-item>
     </native:pane>
 
-    <native:pane class="p-6">
-        ...
+    <native:pane>
+        {{-- the mailbox --}}
     </native:pane>
 </native:split-view>
 ```
