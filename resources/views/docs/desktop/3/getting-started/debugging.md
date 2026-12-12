@@ -86,7 +86,7 @@ Click a triangle to open a part, or use the arrow keys, and Option-click it to o
 
 To copy, select lines and press Command-C, and they are copied as text, indented as they show. You may also right-click a line for **Copy**, or a header for **Copy Location**, which copies its file and line.
 
-A dump is cut short where it gets large, so a big object costs your app little: after 2,500 items, and after 10,000 characters of a string. The window shows where it cut, such as "… 25 more".
+A dump is cut short where it gets large, so a big object costs your app little: after 2,500 items, at 20 levels deep, and after 10,000 characters of a string. The window shows where it cut, such as "… 25 more".
 
 ### Searching and clearing
 
@@ -132,7 +132,7 @@ A large dump is cut short, as in the dump window. **Continue** renders your comp
 
 With `APP_DEBUG` off, `dd()` shows the plain "Something went wrong" screen, with nothing of the dump and nothing to copy. So a `dd()` you forgot never shows its data to your users.
 
-In a job, a scheduled run or the work of an async task, `dd()` works as it does in Laravel: it writes its dump to `/tmp/nphp-stderr.log` and stops, as `exit()` does, which ends that work. Use `dump()` there instead. In a PHP child, `dd()` writes to the child's output and the child exits.
+In a job, a scheduled run or the work of an async task, `dd()` writes its dump to `/tmp/nphp-stderr.log` and calls `exit()`, which ends the PHP that runs that work, so the work stops there. Use `dump()` in those places instead. In a PHP child, `dd()` writes to the child's output and the child exits.
 
 ## Where output goes
 
