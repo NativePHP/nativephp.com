@@ -87,4 +87,4 @@ Each window shows one component at a time, with its own instance. The components
 - [Events](events): reacting to what happens elsewhere in your app.
 - [Validation](validation) and [Lifecycle Hooks](lifecycle-hooks).
 
-To show a component in a window of its own, see [Opening Windows](../windows/opening-windows). For every element you can put in a view, see [Elements](../edge-components/layout).
+To show a component in a window of its own, see [Opening Windows](../windows/opening-windows). For every element you can put in a view, see [Layout](../layout/stacks) and [Elements](../edge-components/gallery).

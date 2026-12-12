@@ -42,7 +42,7 @@ The text goes between the tags. It wraps onto as many lines as it needs, and its
 ```
 @endverbatim
 
-Without classes, text is 14 points in the system font, in the system's text color, which follows the light and the dark appearance. The classes are listed in [Layout Classes](layout-classes#text).
+Without classes, text is 14 points in the system font, in the system's text color, which follows the light and the dark appearance. The classes are listed in [Layout Classes](../layout/layout-classes#text).
 
 ### Fonts of your own
 
@@ -94,7 +94,7 @@ An image from the web shows a small spinner while it loads. An image that cannot
 
 `alt` is what VoiceOver reads for the image.
 
-To show one image in the light appearance and another in the dark, give each a display class. See [Showing and hiding](layout-classes#showing-and-hiding).
+To show one image in the light appearance and another in the dark, give each a display class. See [Showing and hiding](../layout/layout-classes#showing-and-hiding).
 
 ## Icons
 

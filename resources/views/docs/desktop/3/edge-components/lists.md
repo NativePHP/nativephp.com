@@ -168,7 +168,7 @@ public function showRange(int $first, int $last): void
 | `lazy-grid` | Cells in columns |
 | `virtual-list` | Any number of rows, of which you send the ones near the view alone |
 
-A [scroll view](layout#scroll-view) draws every child, so keep it for a page of content.
+A [scroll view](../layout/scroll-views) draws every child, so keep it for a page of content.
 
 ## Lazy stacks
 
@@ -243,7 +243,7 @@ class Contacts extends NativeComponent
 
 ## Refreshing
 
-A Mac has no pull to refresh, so put a button that loads the content again above a list or a [scroll view](layout#scroll-view).
+A Mac has no pull to refresh, so put a button that loads the content again above a list or a [scroll view](../layout/scroll-views).
 
 ## What desktop ignores
 

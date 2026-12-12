@@ -41,7 +41,7 @@ To resize an open window, call `Window::resize($width, $height, $key)`.
 
 `position($x, $y)` places the window's top-left corner, in points from the top left of the primary display. To move an open window, call `Window::position($x, $y, $animated, $key)`.
 
-`rememberState()` saves the window's size and position when the user moves it, under its key. The next time the window opens, also after a relaunch, it opens where the user left it. It also remembers the dividers of the window's [split views](../edge-components/split-views-and-sidebars#remembering-the-dividers).
+`rememberState()` saves the window's size and position when the user moves it, under its key. The next time the window opens, also after a relaunch, it opens where the user left it. It also remembers the dividers of the window's [split views](../layout/split-views-and-sidebars#remembering-the-dividers).
 
 ## Title bar
 
@@ -75,7 +75,7 @@ The main window shows no title from the start, but its component stays below the
 
 ## Sidebar
 
-A window gets its sidebar from the view it shows. Make a [split view](../edge-components/split-views-and-sidebars) the outermost element of the view, and mark its first pane `sidebar`:
+A window gets its sidebar from the view it shows. Make a [split view](../layout/split-views-and-sidebars) the outermost element of the view, and mark its first pane `sidebar`:
 
 @verbatim
 ```blade

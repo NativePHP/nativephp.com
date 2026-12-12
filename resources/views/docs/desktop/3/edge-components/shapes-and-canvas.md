@@ -62,7 +62,7 @@ A canvas is an area with its own coordinates, in points from its top left corner
 ```
 @endverbatim
 
-Any other child of a canvas sits in its top left corner. A canvas takes the transforms and the animation a column takes, see [Moving and animating](layout#moving-and-animating).
+Any other child of a canvas sits in its top left corner. A canvas takes the transforms and the animation a column takes, see [Moving and Animating](../layout/moving-and-animating).
 
 ## Lines
 

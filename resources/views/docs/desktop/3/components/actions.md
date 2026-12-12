@@ -102,7 +102,7 @@ public function picked(string $field, string $value): void
 }
 ```
 
-The events of each element are on its page under [Elements](../edge-components/layout). To keep a property in step with an input, use [`native:model`](data-binding) instead of an `@change` method.
+The events of each element are on its page under [Layout](../layout/stacks) and [Elements](../edge-components/gallery). To keep a property in step with an input, use [`native:model`](data-binding) instead of an `@change` method.
 
 ## Which methods a view may call
 

@@ -1,4 +1,4 @@
 ---
 title: Desktop Features
-order: 6
+order: 7
 ---

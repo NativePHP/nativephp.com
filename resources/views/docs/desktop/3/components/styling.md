@@ -16,7 +16,7 @@ You style a component with Tailwind classes in the `class` attribute of its elem
 ```
 @endverbatim
 
-The classes that apply to layout, such as `flex-row`, `gap-4` and `items-center`, are on [Layout Classes](../edge-components/layout-classes), which lists every class the Mac draws.
+The classes that apply to layout, such as `flex-row`, `gap-4` and `items-center`, are on [Layout Classes](../layout/layout-classes), which lists every class the Mac draws.
 
 ## Sizes and arbitrary values
 

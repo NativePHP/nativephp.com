@@ -36,7 +36,7 @@ Declare the property with the type of the value its element sends:
 | `input`, `textarea` and the other text inputs | A string |
 | `slider` | A float. See [Sliders](../edge-components/values-and-dates#sliders) for its rounding |
 | `date-picker` | A string |
-| `pane` | Whether it is collapsed, as a boolean. See [Split Views and Sidebars](../edge-components/split-views-and-sidebars#responding-to-a-resize-or-a-collapse) |
+| `pane` | Whether it is collapsed, as a boolean. See [Split Views and Sidebars](../layout/split-views-and-sidebars#responding-to-a-resize-or-a-collapse) |
 
 ## When the property is updated
 

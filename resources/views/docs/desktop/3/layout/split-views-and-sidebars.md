@@ -1,6 +1,6 @@
 ---
 title: Split Views and Sidebars
-order: 25
+order: 40
 ---
 
 A `<native:split-view>` places its `<native:pane>` elements side by side, and the user drags the divider between two panes to resize them. Its first pane may be your window's sidebar:
@@ -85,7 +85,7 @@ Under a hidden title bar, the sidebar's material runs up to the top edge of the 
 
 This works in any window, whichever component it shows. A pane marked `sidebar` anywhere else, such as in a nested split view or on a pane that is not the first, fails to render with an error that says where it belongs.
 
-A sidebar pane holds any elements: a search field above the rows, the rows in a [scroll view](layout#scroll-view) so that they scroll on their own, and buttons in a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
+A sidebar pane holds any elements: a search field above the rows, the rows in a [scroll view](scroll-views) so that they scroll on their own, and buttons in a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
 
 When the rows lead to several components, each of them draws the split view. Keep the sidebar pane in a [partial](../components/templates#partials) and include it in each of their views:
 
@@ -266,7 +266,7 @@ public function listResized(float $width): void
 }
 ```
 
-On a pane that can be collapsed, `:collapsed` collapses the pane or shows it. `@change` calls your method with `true` when the user collapses the pane, and with `false` when they show it. Keep the two in step, as with an [accordion](disclosure-and-paging#accordions):
+On a pane that can be collapsed, `:collapsed` collapses the pane or shows it. `@change` calls your method with `true` when the user collapses the pane, and with `false` when they show it. Keep the two in step, as with an [accordion](../edge-components/disclosure-and-paging#accordions):
 
 @verbatim
 ```blade

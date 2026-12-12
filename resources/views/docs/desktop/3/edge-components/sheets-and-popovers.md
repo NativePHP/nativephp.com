@@ -65,7 +65,7 @@ A close from your own code does not call `@dismiss`. Everything that is open clo
 
 <x-docs.element-shot name="popover" alt="A popover with label colors and a toggle, pointing at a Label button, as macOS draws it" />
 
-A popover points at the [stack](layout#stack) it is in. `placement` puts it above the stack with `top`, or below it with `bottom`:
+A popover points at the [stack](../layout/stacks#stack) it is in. `placement` puts it above the stack with `top`, or below it with `bottom`:
 
 @verbatim
 ```blade
@@ -89,7 +89,7 @@ A popover is as large as its content, and scrolls what does not fit on the scree
 
 ## Panes that slide in and out
 
-For a panel that slides in from the edge of a window and back, such as details beside a list or a console under an editor, use a pane of a [split view](split-views-and-sidebars) that can be collapsed. [An inspector you can hide](split-views-and-sidebars#recipe-an-inspector-you-can-hide) and [an editor with a console that collapses](split-views-and-sidebars#recipe-an-editor-with-a-console-that-collapses) build both.
+For a panel that slides in from the edge of a window and back, such as details beside a list or a console under an editor, use a pane of a [split view](../layout/split-views-and-sidebars) that can be collapsed. [An inspector you can hide](../layout/split-views-and-sidebars#recipe-an-inspector-you-can-hide) and [an editor with a console that collapses](../layout/split-views-and-sidebars#recipe-an-editor-with-a-console-that-collapses) build both.
 
 ## Emoji pickers
 

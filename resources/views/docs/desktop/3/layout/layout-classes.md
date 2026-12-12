@@ -58,9 +58,9 @@ The `justify-*` classes divide the room a container has to spare, so the contain
 ```
 @endverbatim
 
-A [stack](layout#stack) has no line, so `items-*` places its layers instead.
+A [stack](stacks#stack) has no line, so `items-*` places its layers instead.
 
-`flex-row` and `flex-col` set the direction of a [pressable](buttons#pressable), a [gesture area](gestures#gesture-area) and a [split view](split-views-and-sidebars#stacking-and-nesting). A column and a row keep their own direction.
+`flex-row` and `flex-col` set the direction of a [pressable](../edge-components/buttons#pressable), a [gesture area](../edge-components/gestures#gesture-area) and a [split view](split-views-and-sidebars#stacking-and-nesting). A column and a row keep their own direction.
 
 ## Colors
 
@@ -84,7 +84,7 @@ A slash sets the opacity of the color alone: `bg-indigo-500/20`.
 | `rounded`, `rounded-none`, `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl`, `rounded-full`, `rounded-[10]` | The radius of the corners |
 | `opacity-*` | The opacity of the element and what is in it: `opacity-50` |
 
-An element with rounded corners clips its children to them. Desktop draws one border width and one radius all around an element. A border on one side, such as `border-b`, is drawn on every side, and a radius on some corners, such as `rounded-t-lg`, rounds none of them. A [text input](text-inputs#the-box-of-an-input) is the exception: it draws each side and each corner as its classes say.
+An element with rounded corners clips its children to them. Desktop draws one border width and one radius all around an element. A border on one side, such as `border-b`, is drawn on every side, and a radius on some corners, such as `rounded-t-lg`, rounds none of them. A [text input](../edge-components/text-inputs#the-box-of-an-input) is the exception: it draws each side and each corner as its classes say.
 
 ## Lines between children
 
@@ -106,7 +106,7 @@ An element with rounded corners clips its children to them. Desktop draws one bo
 | `divide-y`, `divide-y-0`, `divide-y-2`, `divide-y-4`, `divide-y-8`, `divide-y-[1.5]` | The same, in a column |
 | `divide-zinc-200`, `divide-indigo-500/20`, `divide-[#E4E4E7]` | The color of the lines, from the same [colors](#colors) as `bg-*` |
 
-Without a color, the lines have the system's separator color, as a [divider](layout#divider) does. In a [split view](split-views-and-sidebars#dividers), the same classes style the dividers the user drags.
+Without a color, the lines have the system's separator color, as a [divider](stacks#divider) does. In a [split view](split-views-and-sidebars#dividers), the same classes style the dividers the user drags.
 
 ## Text
 
@@ -118,7 +118,7 @@ Without a color, the lines have the system's separator color, as a [divider](lay
 | `italic`, `not-italic` | The style |
 | `text-left`, `text-center`, `text-right` | How lines of text align |
 
-[Text and Images](text-and-images#text) shows how to use a font of your own.
+[Text and Images](../edge-components/text-and-images#text) shows how to use a font of your own.
 
 ## Images
 
@@ -145,7 +145,7 @@ Desktop reads these classes and draws nothing for them. They raise no error:
 | `shadow-*`, `glow-*`, `blur-*`, `glass`, `bg-gradient-to-*`, `bg-linear-to-*`, `from-*`, `via-*`, `to-*` | Shadows, glows, blurs, glass and gradients |
 | `border-dashed`, `border-dotted` | A border is drawn solid |
 | `min-w-*`, `max-w-*`, `min-h-*`, `max-h-*`, `aspect-*` | Use `w-*` and `h-*` |
-| `absolute`, `relative`, `inset-*`, `top-*`, `right-*`, `bottom-*`, `left-*` | Use a [stack](layout#stack) to lay one element over another |
+| `absolute`, `relative`, `inset-*`, `top-*`, `right-*`, `bottom-*`, `left-*` | Use a [stack](stacks#stack) to lay one element over another |
 | `self-*`, `flex-wrap`, `shrink`, `items-stretch` | `items-stretch` aligns as `items-start` |
 | `sm:`, `md:`, `lg:`, `xl:` and `2xl:` | A class with a breakpoint prefix |
 | `underline`, `line-through`, `uppercase`, `lowercase`, `capitalize`, `tracking-*`, `leading-*`, `text-outline`, `select-text` | |

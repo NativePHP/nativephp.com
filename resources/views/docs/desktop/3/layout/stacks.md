@@ -1,9 +1,9 @@
 ---
-title: Layout
+title: Stacks
 order: 20
 ---
 
-A component's view is built from containers that place their children: a column, a row, a stack and a scroll view. You size and space them with [layout classes](layout-classes):
+A component's view is built from containers that place their children: a column, a row, a stack and a [scroll view](scroll-views). You size and space them with [layout classes](layout-classes):
 
 @verbatim
 ```blade
@@ -73,23 +73,7 @@ To place one layer in a corner of its own, give that layer the stack's full size
 ```
 @endverbatim
 
-A stack is also what a [popover](sheets-and-popovers#popovers) points at.
-
-## Scroll view
-
-A scroll view is a column that scrolls when its content is taller than the scroll view. It takes the room it is given, so give it `flex-1` in a column, or a height:
-
-@verbatim
-```blade
-<native:scroll-view class="flex-1 p-4 gap-2">
-    ...
-</native:scroll-view>
-```
-@endverbatim
-
-With `horizontal` it is a row that scrolls sideways. `:shows-indicators="false"` hides its scroll bars.
-
-A scroll view draws every child, so it suits a page of content. For a long list, or one that changes often, use a [list](lists) or a lazy stack, which draw the rows near the view alone.
+A stack is also what a [popover](../edge-components/sheets-and-popovers#popovers) points at.
 
 ## Spacer
 
@@ -122,36 +106,6 @@ A divider is a thin line in the system's separator color. It runs across a colum
 @endverbatim
 
 To draw a line between every child of a column, use [`divide-y`](layout-classes#lines-between-children) on the column.
-
-## Moving and animating
-
-A column, a row, a stack, a scroll view, a pressable and a canvas take transforms: `:scale`, `:rotate` (in degrees), `:translate-x` and `:translate-y` (in points). With `animate-duration`, in milliseconds, a change of a transform or of the opacity animates:
-
-@verbatim
-```blade
-<native:column
-    class="p-4 rounded-xl bg-white"
-    :translate-y="$expanded ? 0 : 12"
-    animate-duration="250"
-    animate-easing="ease-out"
->
-    ...
-</native:column>
-```
-@endverbatim
-
-`animate-easing` is `linear`, `ease-in`, `ease-out`, `ease-in-out` (the default) or `spring`, and `animate-delay` waits that many milliseconds first. With `animate-loop`, the element moves back and forth between its normal state and its transforms for as long as it is shown:
-
-@verbatim
-```blade
-<native:column
-    class="w-3 h-3 rounded-full bg-green-500"
-    :scale="1.4"
-    animate-loop
-    animate-duration="800"
-/>
-```
-@endverbatim
 
 ## Building a layout in PHP
 

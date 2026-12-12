@@ -70,7 +70,7 @@ An element takes its options as attributes. A plain attribute is a string. Prefi
 ```
 @endverbatim
 
-Attributes that start with `@` call your component: `@press="refresh"` runs the `refresh()` method on a click. [Actions](actions) covers those, and [Data Binding](data-binding) covers `native:model`. The attributes of each element are on its page under [Elements](../edge-components/layout).
+Attributes that start with `@` call your component: `@press="refresh"` runs the `refresh()` method on a click. [Actions](actions) covers those, and [Data Binding](data-binding) covers `native:model`. The attributes of each element are on its page under [Layout](../layout/stacks) and [Elements](../edge-components/gallery).
 
 ## Partials
 
