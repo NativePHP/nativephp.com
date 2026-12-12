@@ -1,6 +1,6 @@
 ---
 title: Debugging
-order: 7
+order: 8
 ---
 
 Your app runs on its own, outside your terminal, so what it prints does not show up there. This page covers what your app gives you to find out what it is doing: the error screen, the Develop menu, the dump window, `dd()` and the logs.

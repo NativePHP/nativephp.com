@@ -1,6 +1,6 @@
 ---
 title: Upgrade Guide
-order: 9
+order: 10
 ---
 
 ## Coming later
