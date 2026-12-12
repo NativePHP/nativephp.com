@@ -92,12 +92,9 @@ An element with rounded corners clips its children to them. Desktop draws one bo
 
 @verbatim
 ```blade
-<native:column class="w-full divide-y divide-zinc-200 dark:divide-zinc-700">
+<native:column class="divide-y divide-zinc-200">
     @foreach ($invoice->lines as $line)
-        <native:row class="w-full justify-between py-2">
-            <native:text>{{ $line->description }}</native:text>
-            <native:text>{{ $line->amount }}</native:text>
-        </native:row>
+        <native:text>{{ $line->description }}</native:text>
     @endforeach
 </native:column>
 ```
