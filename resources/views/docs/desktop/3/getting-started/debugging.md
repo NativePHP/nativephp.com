@@ -69,7 +69,9 @@ Each dump starts with a header: the file and line that called `dump()` on the le
 app/NativeComponents/OrderSummary.php:42           main · OrderSummary  14:02:11
 ```
 
-Where it came from is the window and your component's class. A `dump()` in a class your component calls, such as a service, still names your component. A dump from a Blade view is named by its `.blade.php` file. A dump that no component made reads "App", and the dumps of [background work](#where-output-goes) read "Job", "Schedule" or "Async task".
+Where it came from is the window and your component's class. A `dump()` in a class your component calls, such as a service, still names your component. A dump from a Blade view is named by its `.blade.php` file. A dump that no component made reads "App", and the dumps of [background work](#where-output-goes) read "Job", "Schedule" or "Async task". A PHP child's dumps read "PHP child" and the child's alias, such as "PHP child · sync-orders", and those of a page in a web view read "Web view".
+
+A `dump()` made right in the closure you hand to an async task shows no file and no line, as the task runs a copy of that closure's code and not one of your app's files. Its origin still says "Async task".
 
 `dump($order, $total)` shows as two dumps, labelled 1 and 2, and `dump(total: $total)` keeps its name as its label.
 
@@ -92,8 +94,8 @@ A dump is cut short where it gets large, so a big object costs your app little: 
 
 The bar along the top of the window holds:
 
-- **Search**, which matches the keys, values and class names in each dump, and the file, window and component it came from.
-- **All Origins**, a list of the places your dumps came from, to show the dumps of one window and component.
+- **Search**, which matches the keys, values and class names in each dump, and where it came from: its file, window and component, or "Job", "Schedule", "Async task", a PHP child's alias or "Web view".
+- **All Origins**, a list of the places your dumps came from, to show only the dumps of one window and component, of your jobs, of one PHP child, and so on.
 - **Keep on Top**, which keeps the dump window above your other windows while you use your app.
 - **Clear**, which empties the window.
 
@@ -111,17 +113,22 @@ The window lists the newest 200 dumps, and loads older ones as you scroll to the
 
 The dump window shows each `dump()` in your app's PHP once your first component has booted: in `mount()`, while a component renders, in a Blade view, an action, a poll or an event, and in the callbacks of menus, dialogs, notifications and async tasks. It also shows the dumps of jobs, scheduled runs and the work of async tasks.
 
-These go elsewhere:
+Two places keep their dumps where they were, and send a copy to the dump window as well:
 
-- A `dump()` that runs before your first component boots, such as one in a service provider, goes to `/tmp/nphp-stderr.log` (see [Logs](#logs)).
-- A `dump()` in a PHP child goes to the child's output, which your app hears as `MessageReceived` events. See [Child Processes](../background-work/child-processes#responding).
-- A `dump()` in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) shows in that page.
+- A `dump()` in a PHP child still goes to the child's output, which your app hears as `MessageReceived` events, so what your app hears does not change. See [Child Processes](../background-work/child-processes#responding). The copy needs Laravel booted in the child, as `ChildProcess::artisan()` boots it, so a `php()` script that never boots Laravel sends none.
+- A `dump()` in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) still shows in that page.
 
-With `APP_DEBUG` off, a `dump()` that would show in the dump window is dropped. It is written nowhere.
+A `dump()` that runs before your first component boots, such as one in a service provider, goes to `/tmp/nphp-stderr.log` (see [Logs](#logs)).
+
+With `APP_DEBUG` off, a `dump()` that would show in the dump window is dropped, and so is the copy of a PHP child or a page. It is written nowhere.
 
 ## Stopping with `dd()`
 
-`dd()` in a component stops your code and shows its dump in that component's window, in the shape of the error screen, with blue where the error screen has red. It shows:
+`dd()` goes where `dump()` goes, and then stops your code. Its values show in the dump window marked "dd()" beside the file and line, so you can see where your code stopped.
+
+### In a component
+
+`dd()` in a component stops your code and shows its dump in that component's window, in the shape of the error screen, with blue where the error screen has red. The dump window gets a copy of each value too. The `dd()` screen shows:
 
 - "dd() in OrderSummary", and what it dumped: the type of its value, such as `array:3` or `App\Models\Order`, or how many values it was given, such as "3 values".
 - Where `dd()` was called, as a path and a line in your project, and the versions of SuperNative Desktop, Laravel and PHP.
@@ -132,7 +139,23 @@ A large dump is cut short, as in the dump window. **Continue** renders your comp
 
 With `APP_DEBUG` off, `dd()` shows the plain "Something went wrong" screen, with nothing of the dump and nothing to copy. So a `dd()` you forgot never shows its data to your users.
 
-In a job, a scheduled run or the work of an async task, `dd()` writes its dump to `/tmp/nphp-stderr.log` and calls `exit()`, which ends the PHP that runs that work, so the work stops there. Use `dump()` in those places instead. In a PHP child, `dd()` writes to the child's output and the child exits.
+### In background work
+
+In a job, a scheduled run or the work of an async task, the dump window is the only place `dd()` sends its values, and then that work stops. Nothing is written to `/tmp/nphp-stderr.log` or to Laravel's log. The `dd()` screen is only for a `dd()` in a component's own code, so an async task you start from a component does not show it: the task does not run in the component.
+
+An async task that `dd()` stopped ends in its `failed()` callback, with this message:
+
+```
+dd() stopped the async task. Its value is in the dump window: choose Show Dumps in the Develop menu.
+```
+
+With `APP_DEBUG` off, its values are dropped and the message is "dd() stopped the async task." alone.
+
+A job that `dd()` stopped did not finish, so Laravel takes it up again once the connection's `retry_after` has passed, 90 seconds by default. With Laravel's default of one try, it then lands in `failed_jobs` without running again. With a higher `$tries`, it runs again from the start, and you see its dump once more on each try.
+
+### In a PHP child or a web view
+
+In a PHP child, `dd()` still writes its values to the child's output, and the child exits, as before. In a page in a web view, `dd()` ends the request. Both send a copy of the values to the dump window, and neither shows the `dd()` screen.
 
 ## Where output goes
 
@@ -144,8 +167,8 @@ Jobs, scheduled runs, async tasks and PHP children each run in a PHP of their ow
 | A [job](../background-work/jobs) | The dump window, as "Job" | `/tmp/nphp-stderr.log` |
 | A [scheduled run](../background-work/scheduling) | The dump window, as "Schedule" | A closure's goes to `/tmp/nphp-stderr.log`. A `command()` entry writes to the file you name with `sendOutputTo()` or `appendOutputTo()`, and without one its output is dropped |
 | The work of an [async task](../background-work/async-tasks) | The dump window, as "Async task" | `/tmp/nphp-stderr.log`. It is never part of the task's result |
-| A [PHP child](../background-work/child-processes) | The child's output | The child's output, as `MessageReceived` events, and `ErrorReceived` for what it writes to stderr |
-| A [page in a web view](../edge-components/web-view#a-page-of-your-app) | The page | The page |
+| A [PHP child](../background-work/child-processes) | The child's output, and a copy in the dump window, as "PHP child" and its alias | The child's output, as `MessageReceived` events, and `ErrorReceived` for what it writes to stderr |
+| A [page in a web view](../edge-components/web-view#a-page-of-your-app) | The page, and a copy in the dump window, as "Web view" | The page |
 
 Laravel's `Log` works in each of them. See [Logs](#logs) for where it writes.
 
@@ -173,7 +196,7 @@ The app's native side writes here as it starts your app's PHP, prepares its data
 
 ## Pages in a web view
 
-A [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) is answered by Laravel's HTTP kernel, as a request from a browser is. A `dump()` in it shows in the page, and an exception shows as Laravel shows it in a browser, so with `APP_DEBUG` on you see Laravel's exception page. A page has no web inspector or console.
+A [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) is answered by Laravel's HTTP kernel, as a request from a browser is. A `dump()` in it shows in the page, with a copy in the [dump window](#the-dump-window), and an exception shows as Laravel shows it in a browser, so with `APP_DEBUG` on you see Laravel's exception page. A page has no web inspector or console.
 
 ## Your setup
 
