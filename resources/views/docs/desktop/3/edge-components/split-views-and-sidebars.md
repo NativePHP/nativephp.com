@@ -14,8 +14,8 @@ A `<native:split-view>` places its `<native:pane>` elements side by side, and th
         <native:sidebar-item url="/notes/deleted" icon="trash">Recently deleted</native:sidebar-item>
     </native:pane>
 
-    <native:pane class="p-6">
-        <native:text class="text-xl font-semibold">All notes</native:text>
+    <native:pane>
+        {{-- the notes --}}
     </native:pane>
 </native:split-view>
 ```
@@ -29,11 +29,11 @@ A pane lays out its children as a column does, and takes the same classes, such 
 ```blade
 <native:split-view>
     <native:pane width="280" min-width="220" max-width="400">
-        ...
+        {{-- the list --}}
     </native:pane>
 
-    <native:pane min-width="360" class="p-6">
-        ...
+    <native:pane min-width="360">
+        {{-- the details --}}
     </native:pane>
 </native:split-view>
 ```
@@ -53,17 +53,17 @@ A split view fills the room it is given: the whole window when it is the outermo
 ```blade
 <native:split-view>
     <native:pane sidebar width="220">
-        ...
+        {{-- the files --}}
     </native:pane>
 
     <native:pane>
         <native:split-view class="flex-col">
             <native:pane min-height="200">
-                ...
+                {{-- the editor --}}
             </native:pane>
 
             <native:pane height="160" min-height="80" collapsible>
-                ...
+                {{-- the console --}}
             </native:pane>
         </native:split-view>
     </native:pane>
@@ -92,8 +92,8 @@ When the rows lead to several components, each of them draws the split view. Kee
 <native:split-view>
     @include('native.partials.sidebar')
 
-    <native:pane class="p-6">
-        ...
+    <native:pane>
+        {{-- this component's content --}}
     </native:pane>
 </native:split-view>
 ```
@@ -125,7 +125,7 @@ An item keeps the look and behavior of a Mac sidebar row, whatever it holds: its
 @verbatim
 ```blade
 <native:sidebar-item url="/people/{{ $person->id }}">
-    <native:image :src="$person->avatar" class="w-5 h-5 rounded-full" />
+    <native:image :src="$person->avatar" class="w-5 h-5" />
     <native:text>{{ $person->name }}</native:text>
     <native:spacer />
     <native:circle class="w-2 h-2 {{ $person->online ? 'bg-green-500' : 'bg-zinc-400' }}" />
@@ -164,12 +164,12 @@ In a split view that is the outermost element of a window's view, you may mark t
 @verbatim
 ```blade
 <native:split-view>
-    <native:pane class="p-6">
-        ...
+    <native:pane>
+        {{-- the document --}}
     </native:pane>
 
     <native:pane inspector width="260" min-width="220" collapsible>
-        ...
+        {{-- its details --}}
     </native:pane>
 </native:split-view>
 ```
@@ -183,8 +183,8 @@ Without a class, each divider is the thin divider of macOS. The `divide-*` class
 
 @verbatim
 ```blade
-<native:split-view class="divide-x-2 divide-zinc-200 dark:divide-zinc-700">
-    ...
+<native:split-view class="divide-x-2 divide-zinc-200">
+    {{-- the panes --}}
 </native:split-view>
 ```
 @endverbatim
@@ -201,13 +201,13 @@ A `<native:split-handle>` between two panes gives their divider a look of your o
 ```blade
 <native:split-view>
     <native:pane width="320">
-        ...
+        {{-- the list --}}
     </native:pane>
 
-    <native:split-handle class="w-1.5 h-10 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+    <native:split-handle class="w-1.5 h-10 rounded-full bg-zinc-300" />
 
     <native:pane>
-        ...
+        {{-- the details --}}
     </native:pane>
 </native:split-view>
 ```
@@ -230,7 +230,7 @@ Route::window('main', function () {
 @verbatim
 ```blade
 <native:split-view id="mail">
-    ...
+    {{-- the panes --}}
 </native:split-view>
 ```
 @endverbatim
@@ -246,7 +246,7 @@ Whether a pane is collapsed is remembered only while its `collapsed` is unbound.
 @verbatim
 ```blade
 <native:pane width="300" min-width="220" @resize="listResized">
-    ...
+    {{-- the list --}}
 </native:pane>
 ```
 @endverbatim
@@ -265,7 +265,7 @@ On a pane that can be collapsed, `:collapsed` collapses the pane or shows it. `@
 @verbatim
 ```blade
 <native:pane height="160" collapsible :collapsed="$consoleHidden" @change="consoleToggled">
-    ...
+    {{-- the console --}}
 </native:pane>
 ```
 @endverbatim
@@ -284,7 +284,7 @@ public function consoleToggled(bool $collapsed): void
 @verbatim
 ```blade
 <native:pane height="160" collapsible native:model="consoleHidden">
-    ...
+    {{-- the console --}}
 </native:pane>
 ```
 @endverbatim
@@ -302,7 +302,7 @@ use Illuminate\Support\Facades\Route;
 Route::window('main', function () {
     Route::native('/', Mailbox::class);
     Route::native('/mailboxes/{mailbox}', Mailbox::class);
-})->width(1100)->height(700)->rememberState();
+})->rememberState();
 ```
 
 ```php
@@ -359,27 +359,18 @@ class Mailbox extends NativeComponent
             @foreach ($this->messages as $message)
                 <native:list-item
                     native:key="{{ $message->id }}"
-                    headline="{{ $message->sender }}"
-                    supporting="{{ $message->subject }}"
-                    trailingText="{{ $message->created_at->format('H:i') }}"
+                    headline="{{ $message->subject }}"
                     @press="open({{ $message->id }})"
                 />
             @endforeach
         </native:list>
     </native:pane>
 
-    <native:pane min-width="360" class="p-6 gap-2">
+    <native:pane min-width="360">
         @if ($this->message)
-            <native:text class="text-xl font-semibold">{{ $this->message->subject }}</native:text>
-            <native:text class="text-sm text-zinc-500">{{ $this->message->sender }}</native:text>
-
-            <native:scroll-view class="flex-1 mt-4">
-                <native:text>{{ $this->message->body }}</native:text>
-            </native:scroll-view>
+            {{-- the message --}}
         @else
-            <native:column class="flex-1 items-center justify-center">
-                <native:text class="text-zinc-500">No message selected</native:text>
-            </native:column>
+            <native:text>No message selected</native:text>
         @endif
     </native:pane>
 </native:split-view>
@@ -395,7 +386,6 @@ use App\Models\Folder;
 use Illuminate\Database\Eloquent\Collection;
 use SuperNative\Core\Attributes\Computed;
 use SuperNative\Core\Edge\NativeComponent;
-use SuperNative\Desktop\Facades\Window;
 
 class Notes extends NativeComponent
 {
@@ -417,11 +407,6 @@ class Notes extends NativeComponent
 
         $this->navigate("/folders/{$folder->slug}");
     }
-
-    public function openSettings(): void
-    {
-        Window::open('settings');
-    }
 }
 ```
 
@@ -429,12 +414,7 @@ class Notes extends NativeComponent
 ```blade
 <native:split-view id="notes">
     <native:pane sidebar width="240" min-width="200" max-width="320">
-        <native:input
-            native:model.debounce.300ms="search"
-            icon="search"
-            placeholder="Search folders"
-            class="mx-3 mb-2"
-        />
+        <native:input native:model.debounce.300ms="search" placeholder="Search folders" />
 
         <native:scroll-view class="flex-1">
             <native:sidebar-group heading="Library">
@@ -456,21 +436,11 @@ class Notes extends NativeComponent
             </native:sidebar-group>
         </native:scroll-view>
 
-        <native:row class="items-center px-3 py-2">
-            <native:button variant="ghost" size="sm" icon="add" @press="createFolder">New folder</native:button>
-            <native:spacer />
-            <native:button
-                variant="ghost"
-                size="sm"
-                icon="settings"
-                a11y-label="Settings"
-                @press="openSettings"
-            />
-        </native:row>
+        <native:button icon="add" @press="createFolder">New folder</native:button>
     </native:pane>
 
-    <native:pane class="p-6">
-        ...
+    <native:pane>
+        {{-- the notes of the folder --}}
     </native:pane>
 </native:split-view>
 ```
@@ -518,29 +488,22 @@ class QueryEditor extends NativeComponent
 @verbatim
 ```blade
 <native:column class="h-full">
-    <native:row class="items-center gap-2 px-4 py-2">
-        <native:button size="sm" icon="play.fill" @press="run">Run</native:button>
-        <native:spacer />
-        <native:button variant="ghost" size="sm" icon="terminal" @press="toggleConsole">
+    <native:row>
+        <native:button @press="run">Run</native:button>
+        <native:button @press="toggleConsole">
             {{ $consoleHidden ? 'Show console' : 'Hide console' }}
         </native:button>
     </native:row>
 
     <native:split-view id="query" class="flex-col flex-1">
         <native:pane min-height="160">
-            <native:textarea native:model="sql" variant="bare" class="h-full p-4" />
+            <native:textarea native:model="sql" class="h-full" />
         </native:pane>
 
-        <native:pane
-            height="180"
-            min-height="80"
-            collapsible
-            native:model="consoleHidden"
-            class="p-3 bg-zinc-50 dark:bg-zinc-900"
-        >
-            <native:scroll-view class="flex-1 gap-1">
+        <native:pane height="180" min-height="80" collapsible native:model="consoleHidden">
+            <native:scroll-view class="flex-1">
                 @foreach ($lines as $line)
-                    <native:text class="text-xs font-mono">{{ $line }}</native:text>
+                    <native:text>{{ $line }}</native:text>
                 @endforeach
             </native:scroll-view>
         </native:pane>
@@ -601,24 +564,13 @@ class Tasks extends NativeComponent
 ```blade
 <native:split-view id="tasks">
     <native:pane min-width="320">
-        <native:row class="items-center px-4 py-2">
-            <native:text class="text-lg font-semibold">Today</native:text>
-            <native:spacer />
-            <native:button
-                variant="ghost"
-                icon="info"
-                a11y-label="Show or hide the details"
-                @press="toggleInspector"
-            />
-        </native:row>
+        <native:button @press="toggleInspector">Details</native:button>
 
         <native:list class="flex-1">
             @foreach ($this->tasks as $task)
                 <native:list-item
                     native:key="{{ $task->id }}"
                     headline="{{ $task->title }}"
-                    supporting="{{ $task->project }}"
-                    trailingText="{{ $task->due_at->format('H:i') }}"
                     @press="select({{ $task->id }})"
                 />
             @endforeach
@@ -629,18 +581,14 @@ class Tasks extends NativeComponent
         inspector
         width="280"
         min-width="240"
-        max-width="400"
         collapsible
         :collapsed="$inspectorHidden"
         @change="inspectorToggled"
-        class="p-4 gap-3"
     >
         @if ($this->task)
-            <native:text class="text-lg font-semibold">{{ $this->task->title }}</native:text>
-            <native:text class="text-sm text-zinc-500">Due at {{ $this->task->due_at->format('H:i') }}</native:text>
-            <native:text>{{ $this->task->notes }}</native:text>
+            {{-- the task's details --}}
         @else
-            <native:text class="text-zinc-500">No task selected</native:text>
+            <native:text>No task selected</native:text>
         @endif
     </native:pane>
 </native:split-view>
@@ -649,7 +597,7 @@ class Tasks extends NativeComponent
 
 ## Recipe: a divider with a handle of its own
 
-A map above a list of places, with a grabber in place of the line. The handle spans the width of the window and is as tall as the grabber's strip, so the user may grab it anywhere along the edge of the list:
+A map above a list of places, with a grabber in place of the line. The handle spans the width of the window and is 16 points tall, so the user may grab it anywhere along the edge of the list:
 
 @verbatim
 ```blade
@@ -658,21 +606,12 @@ A map above a list of places, with a grabber in place of the line. The handle sp
         <native:image src="img/map.png" class="w-full h-full" fit="cover" />
     </native:pane>
 
-    <native:split-handle class="w-full h-4 items-center justify-center bg-white dark:bg-zinc-900">
-        <native:rect class="w-9 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+    <native:split-handle class="w-full h-4 items-center justify-center">
+        <native:rect class="w-9 h-1 rounded-full bg-zinc-300" />
     </native:split-handle>
 
-    <native:pane height="280" min-height="120" class="bg-white dark:bg-zinc-900">
-        <native:list class="flex-1" transparent>
-            @foreach ($places as $place)
-                <native:list-item
-                    native:key="{{ $place->id }}"
-                    headline="{{ $place->name }}"
-                    supporting="{{ $place->address }}"
-                    trailingText="{{ $place->distance }}"
-                />
-            @endforeach
-        </native:list>
+    <native:pane height="280" min-height="120">
+        {{-- the list of places --}}
     </native:pane>
 </native:split-view>
 ```
@@ -680,20 +619,20 @@ A map above a list of places, with a grabber in place of the line. The handle sp
 
 ## Recipe: a before and after reveal
 
-A photo in black and white on the left and in color on the right, in a rounded box under a heading. Dragging the round handle reveals more of one and less of the other. A split view need not fill a window, so this is the same element as the [mail window's](#recipe-a-mail-window-with-three-columns), with a size of its own:
+A photo in black and white on the left and in color on the right, in a box under a heading. Dragging the round handle reveals more of one and less of the other. A split view need not fill a window, so this is the same element as the [mail window's](#recipe-a-mail-window-with-three-columns), with a size of its own:
 
 @verbatim
 ```blade
-<native:column class="p-8 gap-4">
-    <native:text class="text-xl font-semibold">The harbor, restored</native:text>
+<native:column>
+    <native:text>The harbor, restored</native:text>
 
-    <native:split-view class="w-[640] h-[400] rounded-xl divide-x-2 divide-white">
+    <native:split-view class="w-[640] h-[400] divide-x-2 divide-white">
         <native:pane width="320" min-width="0" class="items-start">
             <native:image src="photos/harbor-bw.jpg" class="w-[640] h-[400]" fit="cover" />
         </native:pane>
 
         <native:split-handle class="w-8 h-8 rounded-full bg-white items-center justify-center">
-            <native:icon name="arrow.left.and.right" :size="16" class="text-zinc-700" />
+            <native:icon name="arrow.left.and.right" />
         </native:split-handle>
 
         <native:pane min-width="0" class="items-end">
