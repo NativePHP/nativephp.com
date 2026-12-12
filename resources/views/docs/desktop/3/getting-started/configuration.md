@@ -126,5 +126,6 @@ Hot reload only ever runs in a build made by `native:run`. See [Development](../
 ## See also
 
 - [Project Structure](../getting-started/project-structure): the files of a SuperNative Desktop app.
-- [Development](../getting-started/development): running your app, hot reload and the logs.
+- [Development](../getting-started/development): running your app and hot reload.
+- [Debugging](../getting-started/debugging): the error screen, dumps and the logs.
 - [Declaring Windows](../windows/declaring-windows): a window's own size and title bar.
