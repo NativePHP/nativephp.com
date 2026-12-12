@@ -54,3 +54,9 @@ The command palette is a [modal](../edge-components/sheets-and-popovers) open ov
 <x-docs.gallery-window name="stats" alt="A stats view in a style of its own, with tiles of figures, a bar chart of daily users and a list of top screens" />
 
 Each tile pairs an [icon](../edge-components/text-and-images#icons) and a large figure with a [badge](../edge-components/text-and-images#badges) for the change, or with a [progress bar](../edge-components/values-and-dates#progress-bars) for the goal, and the chart is a [canvas](../edge-components/shapes-and-canvas#canvas) of rects and [lines](../edge-components/shapes-and-canvas#lines). The header keeps the system's own [activity indicator](../edge-components/values-and-dates#activity-indicators), [button group](../edge-components/choices#button-groups-and-tab-rows) and [date picker](../edge-components/values-and-dates#date-pickers) on a page with a style of its own.
+
+## Menu bar panel
+
+<x-docs.gallery-window name="menubar-panel" alt="A focus timer in a menu bar panel, with a dial of dots around the time left, buttons to pause and skip, and the sessions finished today" />
+
+A [menu bar item](../desktop-features/menu-bar-apps#a-panel) shows this panel under its icon, in the Mac's popover material from `vibrancy('popover')`. The dial is a [canvas](../edge-components/shapes-and-canvas#canvas) of sixty [circles](../edge-components/shapes-and-canvas#rects-and-circles), with the time in `font-rounded` laid over it by a [stack](../layout/stacks#stack). The two buttons are [pressables](../edge-components/buttons#pressable) with a fill of their own. [Menu Bar Apps](../desktop-features/menu-bar-apps#recipe-a-focus-timer) has a recipe for a simpler timer.
