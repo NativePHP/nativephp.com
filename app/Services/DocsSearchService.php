@@ -92,8 +92,8 @@ class DocsSearchService
         }
 
         // The Layout section documents elements too, such as the column
-        // and the split view, so its pages count as element pages, as
-        // the pages of the Elements section and of its folders do.
+        // and the split view, so its pages are element pages too, as
+        // the pages of Elements and of the folders within it are.
         return collect($this->getAllPages($platform, $version))
             ->filter(fn ($page) => in_array($page['section'], ['edge-components', 'layout'], true)
                 || str_starts_with($page['section'], 'edge-components/'))
