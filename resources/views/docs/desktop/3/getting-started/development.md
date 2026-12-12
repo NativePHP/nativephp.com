@@ -40,27 +40,9 @@ The watcher looks at `app`, `resources`, `routes` and `config`. You may change t
 
 Menus and menu bar items come back after a reload, with their callbacks. A window keeps the size and position it has, so a size you change in `routes/desktop.php` shows the next time that window opens.
 
-## The error screen
+## Errors, dumps and logs
 
-When your component throws in `mount()`, while rendering or in an action, its window shows an error screen in place of your component, and the exception goes to Laravel's exception handler as usual. With `APP_DEBUG` on, the error screen shows the exception and its stack trace. With it off, the user sees a short message and a way back. The other windows keep working.
-
-`dd()` in a component shows the dump in that window. `dump()` writes to `logs/edge-nav.log` in your app's storage folder, without stopping your code.
-
-## Logs
-
-Your app runs on its own, outside your terminal, so its output does not go there. Look in these files instead.
-
-### `laravel.log`
-
-Laravel's log, as `Log::info()` writes it, sits in the `logs` folder of your app's [data folder](../getting-started/project-structure#where-your-app-keeps-its-data). That folder is named after the build's app id, so on macOS, for the development build of `com.example.uptime`, you may follow the log with:
-
-```shell
-tail -f ~/Library/Application\ Support/com.example.uptime.dev/logs/laravel.log
-```
-
-### `/tmp/nphp-stderr.log`
-
-This file holds what your app's PHP writes to its output, PHP's own errors, and what the app's native side reports.
+When something goes wrong, see [Debugging](../getting-started/debugging) for the error screen, the Develop menu, the dump window, `dd()` and your app's logs.
 
 ## Artisan on your machine
 
@@ -89,6 +71,7 @@ See [Databases](../data/databases).
 
 ## See also
 
+- [Debugging](../getting-started/debugging): the error screen, dumps and the logs.
 - [Project Structure](../getting-started/project-structure): where your app keeps its data.
 - [Configuration](../getting-started/configuration): the `hot_reload` options and the rest.
 - [Databases](../data/databases): `native:db` and your app's own database.
