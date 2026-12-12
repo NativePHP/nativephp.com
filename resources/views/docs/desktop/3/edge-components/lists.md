@@ -241,14 +241,14 @@ class Contacts extends NativeComponent
 
 `scrollVirtualListTo($index)` moves the window to a row, and `:auto-scroll-to="$virtualScrollTo"` scrolls the list there. If you write the rows in the list yourself, in place of an `item`, give each a `native:key`. Without one, a row is known by its place, and what the user typed in it stays at that place as the window moves.
 
-## Refreshable
+## Refreshing
 
-A refreshable scrolls its content on desktop and never calls `on-refresh`, so give the component a button that refreshes it.
+A Mac has no pull to refresh, so put a button that loads the content again above a list or a [scroll view](layout#scroll-view).
 
 ## What desktop ignores
 
 | Element | Attribute | Why |
 |---|---|---|
-| `list`, `refreshable` | `on-refresh`, `@refresh` | Desktop has no pull to refresh. One line in the log says so |
+| `list` | `on-refresh`, `@refresh` | Desktop has no pull to refresh. One line in the log says so |
 
 A list has no selection of its own, and its rows cannot be reordered or moved through with the arrow keys.
