@@ -60,3 +60,9 @@ Each tile pairs an [icon](../edge-components/text-and-images#icons) and a large 
 <x-docs.gallery-window name="menubar-panel" alt="A focus timer in a panel under its icon in the menu bar, with a dial of dots around the time left, buttons to pause and skip, and the sessions finished today" />
 
 A [menu bar item](../desktop-features/menu-bar-apps#a-panel) shows this panel under its icon, in the Mac's popover material from `vibrancy('popover')`. The dial is a [canvas](../edge-components/shapes-and-canvas#canvas) of sixty [circles](../edge-components/shapes-and-canvas#rects-and-circles), with the time in `font-rounded` laid over it by a [stack](../layout/stacks#stack). The two buttons are [pressables](../edge-components/buttons#pressable) with a fill of their own. [Menu Bar Apps](../desktop-features/menu-bar-apps#recipe-a-focus-timer) has a recipe for a simpler timer.
+
+## Menu bar menu
+
+<x-docs.gallery-window name="menubar-menu" alt="The menu of a builds item, open under its icon in the menu bar, with headings, items with icons and shortcuts, a submenu, recent builds with a line of detail under each, and check marks" />
+
+A [menu bar item](../desktop-features/menu-bar-apps#a-menu) may open a [menu](../desktop-features/menus) in place of a panel. This one is a menu class with a `heading()` over each group, items with an `icon()` and a `hotkey()`, a `submenu()`, a `sublabel()` under each build, two `checkbox()` items and the Quit [role](../desktop-features/menus#roles). The Mac draws it in the light or dark look of the menu bar, so it looks and works as every other menu does.
