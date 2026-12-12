@@ -61,6 +61,8 @@ When one of your menus already uses Command-R, your item keeps that key, and Rel
 
 In a development build with `APP_DEBUG` on, each `dump()` in your app shows in the dump window, with the newest at the top. Choose **Show Dumps** from the Develop menu to open it. The window never opens on its own, and Show Dumps has no key. While the window is closed, the menu item counts the dumps you have not seen yet, such as "Show Dumps (3)".
 
+<x-docs.gallery-window name="dump-window" alt="The dump window, listing dumps from a job, a component, a schedule run and a PHP child, each with its file and line, where it came from and the time, and a dd() mark on the dumps that dd() made" />
+
 ### What a dump shows
 
 Each dump starts with a header: the file and line that called `dump()` on the left, and where it came from and the time on the right:
