@@ -51,9 +51,9 @@ The command palette is a [modal](../edge-components/sheets-and-popovers) open ov
 
 ## Stats
 
-<x-docs.gallery-window name="stats" alt="A stats view in a style of its own, with tiles of figures, a bar chart of daily users and a list of top screens" />
+<x-docs.gallery-window name="stats" alt="A stats view with tiles of figures, a bar chart of daily users and a list of top screens" />
 
-Each tile pairs an [icon](../edge-components/text-and-images#icons) and a large figure with a [badge](../edge-components/text-and-images#badges) for the change, or with a [progress bar](../edge-components/values-and-dates#progress-bars) for the goal, and the chart is a [canvas](../edge-components/shapes-and-canvas#canvas) of rects and [lines](../edge-components/shapes-and-canvas#lines). The header keeps the system's own [activity indicator](../edge-components/values-and-dates#activity-indicators), [button group](../edge-components/choices#button-groups-and-tab-rows) and [date picker](../edge-components/values-and-dates#date-pickers) on a page with a style of its own.
+Each tile pairs an [icon](../edge-components/text-and-images#icons) and a large figure with a [badge](../edge-components/text-and-images#badges) for the change, or with a [progress bar](../edge-components/values-and-dates#progress-bars) for the goal, and the chart is a [canvas](../edge-components/shapes-and-canvas#canvas) of rects and [lines](../edge-components/shapes-and-canvas#lines). The range buttons and the day stepper in the header are [pressables](../edge-components/buttons#pressable) in the page's colours.
 
 ## Menu bar panel
 
