@@ -7,6 +7,14 @@ order: 1
 
 SuperNative Desktop lets you build a desktop app with Laravel. Your app's PHP runs inside the app itself, and its components are drawn with the operating system's own controls, so your app looks and behaves like every other app on the machine. There is no web server, no browser and no JavaScript to write.
 
+<div class="not-prose my-10 grid grid-cols-3 items-center gap-4 *:my-0">
+<x-docs.gallery-window sizes="(min-width: 1024px) 210px, 33vw" name="reader" alt="A reader in three columns: a list of feeds, a list of articles and the open article" href="../edge-components/gallery#reader" />
+<x-docs.gallery-window sizes="(min-width: 1024px) 210px, 33vw" name="board" alt="A project board in a style of its own, with columns of cards that carry labels, progress and avatars" href="../edge-components/gallery#project-board" />
+<x-docs.gallery-window sizes="(min-width: 1024px) 210px, 33vw" name="stats" alt="A stats view in a style of its own, with tiles of figures, a bar chart of daily users and a list of top screens" href="../edge-components/gallery#stats" />
+</div>
+
+Each of these windows is drawn by the Mac from a Blade view. The [Gallery](../edge-components/gallery) shows them and more, with the elements each one is built from.
+
 A component is a PHP class with a Blade view, much like a Livewire component. Public properties hold its state, methods handle what the user does, and the view is rendered again whenever the state changes:
 
 ```php
