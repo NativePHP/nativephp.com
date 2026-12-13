@@ -5,7 +5,7 @@ order: 4
 
 ## Introduction
 
-Much of a desktop app is waiting for the user: a click on a menu item, a press of an alert's button, a reply to a notification. SuperNative Desktop gives you the same ways to respond to all of them. This page explains each one, and each feature page shows which ways its feature takes.
+A click on a menu item, a press of an alert's button and a reply to a notification all take the same ways to respond. Each feature page shows which ways its feature takes.
 
 | Way | Best for |
 |---|---|
@@ -30,7 +30,7 @@ public function confirmDelete(): void
 }
 ```
 
-The closure lives in the memory of your app's PHP. If the component that asked goes away before the user answers, the dialog closes and nothing runs. Notifications take no closures, as a click on one may come after your app has quit and started again. Give them a class.
+If the component that asked goes away before the user answers, the dialog closes and nothing runs. Notifications take no closures, as a click on one may come after your app has quit and started again. Give them a class.
 
 ## A callback class
 
@@ -68,13 +68,13 @@ Notification::title('Build failed')
     ->action('Retry', RetryBuild::class);
 ```
 
-A class name is the one callback that lasts through a restart, and the one that crosses from a job, a task or a child process without being copied. The class is built fresh when the answer arrives.
+A class name is the one callback that lasts through a restart, and that crosses from a job, a task or a child process without being copied. The class is built fresh when the answer arrives.
 
 <aside>
 
 #### Keep callback classes out of app/Listeners
 
-Laravel's event discovery registers each class in `app/Listeners` as a listener of the event its `handle()` takes. A callback class there would also run for every answer of that kind, from every notification or dialog. `native:make-callback` writes to `app/Callbacks` for that reason.
+Laravel's event discovery registers each class in `app/Listeners` as a listener of the event its `handle()` takes, so a callback class there would run for every answer of that kind, from every notification or dialog.
 
 </aside>
 
@@ -108,15 +108,13 @@ class RetryClicked implements BroadcastsGlobally
 }
 ```
 
-You may remove the values you do not need. The class implements `BroadcastsGlobally`, so Laravel's listeners hear it, and so does the component of every open window. Pass `--plain` to leave the marker out, for an event that only your listeners should hear.
+You may remove the values you do not need. The class implements `BroadcastsGlobally`, so Laravel's listeners hear it, and so does the component of every open window. An event without it reaches Laravel's listeners only: pass `--plain` to leave the marker out.
 
 You may fire such an event from your code too, as any Laravel event:
 
 ```php
 ImportFinished::dispatch($import->id, $rows);
 ```
-
-An event without `BroadcastsGlobally` reaches Laravel's listeners only, and never a component.
 
 ## On a component
 
@@ -151,7 +149,7 @@ public function buildClicked(): void
 }
 ```
 
-`#[On]` hears your events that implement `BroadcastsGlobally`, and the events of the desktop: window events, child process events, system events, notification events, dialog answers, menu clicks, and the files and links your app is opened with. A window event reaches the component of that window, unless `when` names another window. [Events](../components/events) has the rules of `when` and of how a handler is called.
+`#[On]` hears your events that implement `BroadcastsGlobally`, and the events of the desktop: window, child process, system and notification events, dialog answers, menu clicks, and the files and links your app is opened with. A window event reaches the component of that window, unless `when` names another window. See [Events](../components/events) for the rest of the rules.
 
 ## A Laravel listener
 
@@ -171,7 +169,7 @@ A listener for an event of the desktop, such as a click or an answer, runs with 
 
 ## From a job, a task or a child process
 
-A job, an async task and a child process each run in a PHP apart from your windows. You respond there in the same ways, with these differences:
+A job, an async task and a child process each run in a PHP apart from your windows. You respond there in the same ways, except:
 
 - A dialog or a menu asked for there is shown by the app's PHP, and its callbacks run there. A closure crosses as a copy, so prefer a callback class or an event class.
 - A notification shown there takes classes, as everywhere. Its clicks arrive in the app's PHP, also after the job has ended.
