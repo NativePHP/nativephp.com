@@ -46,7 +46,7 @@ class Reports extends NativeComponent
 </native:column>
 ```
 
-`dispatch()` returns at once. Your handler ends, the component draws the spinner, and the work runs on its own. When it is done, `finished()` runs in your component, so it may set state with `$this` like any other handler.
+`dispatch()` returns at once. Your handler ends, the component draws the spinner, and the work runs in the background. When it is done, `finished()` runs in your component, so it may set state with `$this` like any other handler.
 
 <x-docs.diagrams.async-task />
 
@@ -103,7 +103,7 @@ The result travels back as JSON, so return scalars and arrays. An object arrives
 
 ## Running several at once
 
-`AsyncTask::all()` runs each closure as a task of its own, side by side, and tells you once:
+`AsyncTask::all()` runs each closure as a separate task, side by side, and tells you once:
 
 ```php
 AsyncTask::all([
@@ -223,7 +223,7 @@ public function progressed(int $import, int $done, int $total): void
 <native:progress-bar :value="$progress" />
 ```
 
-The events reach your components in the order the task fired them, and all of them before its `finished()`. Every open window hears them, so a component picks out its own task by a value in the event. Your `Event::listen` listeners hear them too.
+The events reach your components in the order the task fired them, and all of them before its `finished()`. Every open window hears them, so a component picks out the task it dispatched by a value in the event. Your `Event::listen` listeners hear them too.
 
 ## From jobs, scheduled tasks and child processes
 
@@ -233,13 +233,13 @@ The work itself always runs inside your app, on a task worker thread. From a chi
 
 <x-docs.diagrams.async-task-child />
 
-A task cannot dispatch tasks of its own.
+A task cannot dispatch tasks.
 
 ## Things to keep in mind
 
-- **Tasks take turns.** Your components run up to four tasks at once, fewer on a computer with fewer than eight cores. Jobs and child processes have limits of their own, so they never keep a component's task waiting. The rest wait in line, oldest first.
+- **Tasks take turns.** Your components run up to four tasks at once, fewer on a computer with fewer than eight cores. Jobs and child processes have separate limits, so they never keep a component's task waiting. The rest wait in line, oldest first.
 - **A task's PHP is reused.** Each task runs in a PHP that ran earlier tasks, so a static property, a singleton or an `ini_set()` that one task leaves behind is there in the next. Put back what you change, and never count on what another task left.
-- **The database is shared.** A task uses your app's database through a connection of its own. Commit before long work, and keep transactions short.
+- **The database is shared.** A task uses your app's database through a separate connection. Commit before long work, and keep transactions short.
 - **Facades behave as in a child process.** `Window::open()` is carried to the app, and `Window::current()` throws. See [Where Your Code Runs](../the-basics/where-your-code-runs).
 - **`echo` is no part of the result.** Return what the component needs. Laravel's log works as usual.
 - **A quit drops every task**, and so does a hot reload that reloads your PHP. No callback runs for them.

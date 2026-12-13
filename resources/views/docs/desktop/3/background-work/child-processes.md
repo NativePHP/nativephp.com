@@ -3,7 +3,7 @@ title: Child Processes
 order: 600
 ---
 
-A child process runs another program beside your app, such as a dev server, a log tail or a PHP script of your own. Your app starts it under an alias, reads its output line by line, hands each line to you as an event, and stops it when your app quits:
+A child process runs another program beside your app, such as a dev server, a log tail or a PHP script from your app. Your app starts it under an alias, reads its output line by line, hands each line to you as an event, and stops it when your app quits:
 
 ```php
 use SuperNative\Desktop\Facades\ChildProcess;
@@ -39,7 +39,7 @@ When the program cannot start, nothing throws. `start()` returns a process whose
 
 ## Running PHP
 
-`php()` runs a PHP script from your app with your app's own PHP, and `artisan()` runs one of your artisan commands:
+`php()` runs a PHP script from your app with your app's PHP, and `artisan()` runs one of your artisan commands:
 
 ```php
 ChildProcess::php(
@@ -71,9 +71,9 @@ A process you get back is a snapshot, with public `pid`, `alias`, `cmd`, `cwd`, 
 
 `message()` writes to the program's stdin exactly as given, with no newline added. That is the way to send something to a child: events fired in your app never reach one.
 
-`stop()` asks the program to stop, and returns at once. The programs it started are asked as well, and whatever has not stopped five seconds later is killed. For a program that stops its own children in order, such as a supervisor, pass `handlesOwnShutdown: true` to `start()`, and only the program itself is asked.
+`stop()` asks the program to stop, and returns at once. The programs it started are asked as well, and whatever has not stopped five seconds later is killed. For a program that stops its children in order, such as a supervisor, pass `handlesOwnShutdown: true` to `start()`, and only the program itself is asked.
 
-`restart()` starts the program again with the settings it was last started with. Pass `persistent: true` to `start()` and the app restarts the program by itself one second after it exits, until you stop it.
+`restart()` starts the program again with the settings it was last started with. Pass `persistent: true` to `start()` and the app restarts the program one second after it exits, until you stop it.
 
 When your app quits, it stops every child and waits for them, up to twelve seconds. A hot reload leaves children running. A PHP child keeps the code it started with, so call `restart()` to give it your changes.
 
@@ -121,11 +121,11 @@ class LogViewer extends NativeComponent
 }
 ```
 
-The component draws once for each batch of lines, however many lines the batch holds. A PHP child may also fire events of its own. See [Events from a PHP child](#events-from-a-php-child).
+The component draws once for each batch of lines, however many lines the batch holds. A PHP child may also fire other events. See [Events from a PHP child](#events-from-a-php-child).
 
 ## Events from a PHP child
 
-A PHP child boots your Laravel app in a process of its own. An event it fires stays in that process, and only the child's own listeners hear it. To tell your app and its windows, fire an event that implements `BroadcastsGlobally`:
+A PHP child boots your Laravel app in a separate process. An event it fires stays in that process, and only the child's listeners hear it. To tell your app and its windows, fire an event that implements `BroadcastsGlobally`:
 
 ```php
 namespace App\Events;
@@ -158,7 +158,7 @@ public function handle(): void
 }
 ```
 
-The child sends the event to the app's PHP and goes on at once, without waiting for your listeners. Its own listeners for the event don't run. In the app, the event is dispatched again: your listeners run, and then the component of every open window hears it with `#[On]`, as [Broadcasting](../digging-deeper/broadcasting#how-it-reaches-your-windows) describes. A model the event carries with `SerializesModels` is fetched again from the database, as in a queued job.
+The child sends the event to the app's PHP and goes on at once, without waiting for your listeners. The child's listeners for the event don't run. In the app, the event is dispatched again: your listeners run, and then the component of every open window hears it with `#[On]`, as [Broadcasting](../digging-deeper/broadcasting#how-it-reaches-your-windows) describes. A model the event carries with `SerializesModels` is fetched again from the database, as in a queued job.
 
 Register your listeners as usual, in a service provider. The child boots that provider too, but skips its listeners for a marked event, so each listener runs once, in the app.
 
@@ -167,8 +167,8 @@ A few things to keep in mind:
 - Events from one child reach the app in the order the child fired them.
 - An event that implements `ShouldDispatchAfterCommit` waits until the child's database transaction commits, and is dropped when it rolls back. Without it, a marked event is sent at once, so the app may not see the rows of an open transaction yet.
 - Don't fire a marked event from a service provider. Your app and every PHP child boot your providers, so the app would hear the event once from each of them.
-- Laravel's own events and model events, such as `saved`, stay in the child.
-- An event that cannot be sent stays in the child, and the child's own listeners run.
+- The events Laravel fires, and model events, such as `saved`, stay in the child.
+- An event that cannot be sent stays in the child, and the child's listeners run.
 
 ## Filtering output with middleware
 
