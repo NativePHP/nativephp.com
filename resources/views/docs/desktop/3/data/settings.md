@@ -57,13 +57,13 @@ Settings::set('auth.token', $token)->encrypt();
 Settings::get('auth.token');       // the token, decrypted
 ```
 
-`get()` decrypts it for you. Encryption covers the whole top-level key: everything under `auth` is encrypted, and stays encrypted, so a later `set()` into it is encrypted as well. Keep secrets under a separate top-level key. Once you `forget('auth')`, the key starts over as a plain one.
+Encryption covers the whole top-level key: everything under `auth` is encrypted, and stays so for later writes until you `forget('auth')`. Keep secrets under a top-level key of their own.
 
-The write happens at the end of the `set()` statement, so chain `encrypt()` onto that same statement. Calling `encrypt()` on a setting that was already written throws a `LogicException`. See [Security](../digging-deeper/security) for what encryption protects.
+Chain `encrypt()` onto the `set()` statement itself, as the write happens at its end. `encrypt()` on a setting already written throws a `LogicException`. See [Security](../digging-deeper/security) for what encryption protects.
 
 ## Many writes at once
 
-Each `set()` is a write to your database. If you would like several to share one write, you may wrap them in a transaction:
+Each `set()` is a write to your database. To share one write, you may wrap several in a transaction:
 
 ```php
 use Illuminate\Support\Facades\DB;
@@ -74,7 +74,7 @@ DB::transaction(function () use ($width, $height) {
 });
 ```
 
-Settings are for preferences. A value that grows with use, such as a history or a log, belongs in a separate table or file. A setting larger than one megabyte is still written, and a line in `/tmp/nphp-stderr.log` names its key. You may change that size with `settings.max_row_bytes` in `config/native/desktop.php`.
+Settings are for preferences. A value that grows with use, such as a history, belongs in a table or a file. A setting larger than one megabyte, or `settings.max_row_bytes`, is still written, with a line in `/tmp/nphp-stderr.log`.
 
 ## Responding to changes
 
@@ -90,9 +90,9 @@ Event::listen(function (SettingChanged $event) {
 });
 ```
 
-`key` is the top-level key, and `value` is everything under it. It is `null` once the key is forgotten, and for an encrypted setting, so a listener never sees a secret. `clear()` fires once for each key it removed. A `set()` of the value already stored fires nothing.
+`value` is everything under the top-level key, and `null` once the key is forgotten or for an encrypted setting. `clear()` fires once for each key it removed, and a `set()` of the value already stored fires nothing.
 
-The event fires in the PHP that wrote the setting, and a component's `#[On]` does not hear it. To tell your components, you may fire an event from a listener, such as a `ThemeChanged` that implements `BroadcastsGlobally`:
+The event fires in the PHP that wrote the setting, and a component's `#[On]` does not hear it. To tell your components, fire an event that implements `BroadcastsGlobally` from a listener:
 
 ```php
 Event::listen(function (SettingChanged $event) {
@@ -106,11 +106,11 @@ See [Responding to Events](../the-basics/responding-to-events).
 
 ## Outside the app's PHP
 
-`Settings` works in [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes), on the same settings. A change one of them makes is read by the app's next `get()`. `SettingChanged` fires only where the write happened.
+`Settings` works in [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes), on the same settings, and the app's next `get()` reads their changes.
 
 ## The settings table
 
-Settings live in a `_nativephp_settings` table. `native:install` adds its migration to your app. You may also publish it yourself:
+Settings live in a `_nativephp_settings` table, whose migration `native:install` adds. You may also publish it yourself:
 
 ```shell
 php artisan vendor:publish --tag=native-desktop-migrations
@@ -120,7 +120,7 @@ Since the table lives beside your tables, `migrate:fresh` and `php artisan nativ
 
 ## Testing
 
-`Settings::fake()` keeps settings in memory, by the same rules as the real store. No table is needed:
+`Settings::fake()` keeps settings in memory, by the same rules as the real store:
 
 ```php
 use SuperNative\Desktop\Facades\Settings;
@@ -136,4 +136,4 @@ it('remembers the theme', function () {
 
 The fake has `assertSet()`, which takes a key and an optional value, `assertForgotten()` and `assertEncrypted()`.
 
-If your tests use the real store with `RefreshDatabase`, call `Settings::fake()` or `SuperNative\Desktop\Settings\Settings::reset()` in your setup. Settings keep what they read in memory, and that would survive the rollback between tests. See [Fakes](../testing/fakes).
+If your tests use the real store with `RefreshDatabase`, call `Settings::fake()` or `SuperNative\Desktop\Settings\Settings::reset()` in your setup, as settings keep what they read in memory past the rollback. See [Fakes](../testing/fakes).

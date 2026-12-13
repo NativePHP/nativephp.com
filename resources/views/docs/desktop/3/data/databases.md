@@ -17,15 +17,13 @@ Inside your app, the default connection is `sqlite`, and it points at a file in 
 ~/Library/Application Support/<bundle id>/database/database.sqlite
 ```
 
-This is so whatever your `.env` says, since a desktop app has no database server to reach. The app creates the file when it is missing. Your project's database, the one your `.env` names, is never touched by the app.
-
-Every PHP of your app opens this same file: your components, [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes). A row one of them writes, the others read.
+This is so whatever your `.env` says, and the app never touches your project's database. Every PHP of your app opens this same file: your components, [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes).
 
 ## Migrations
 
-Your app runs your migrations as it launches: the first time, and again whenever you ship a new version. A development build runs them at every launch. So a user who updates your app gets your new tables before your code first touches them.
+Your app runs your migrations as it launches: the first time, and again whenever you ship a new version. A development build runs them at every launch.
 
-A migration that fails is logged, and the app starts without it. It is tried again at the next launch. Keep migrations quick: one that has not finished after five minutes stops the launch.
+A migration that fails is logged, the app starts without it, and it is tried again at the next launch. Keep migrations quick: one that has not finished after five minutes stops the launch.
 
 ## Your development database
 
@@ -39,15 +37,7 @@ php artisan native:db seed DemoSeeder    # db:seed with the seeder you name
 php artisan native:db wipe               # drop every table
 ```
 
-Each action runs the Laravel command of the same name, so what it does and what it prints are Laravel's. It names the file first:
-
-```
-   INFO  Using the app's development database:
-
-  /Users/you/Library/Application Support/com.example.notes.dev/database/database.sqlite
-```
-
-The options you know from Laravel's commands work where they belong:
+Each action runs the Laravel command of the same name, and takes its options:
 
 | Action | Options |
 |---|---|
@@ -56,15 +46,13 @@ The options you know from Laravel's commands work where they belong:
 | `seed` | a seeder class, or `--class=`, and `--force` |
 | `wipe` | `--drop-views`, `--force` |
 
-The database exists once your app has launched in development, see [Development](../getting-started/development). Before that, the command says so and changes nothing.
+The database exists once your app has launched in development, see [Development](../getting-started/development). While your app runs, `migrate` and `seed` work as usual. `fresh` and `wipe` ask first, as your app would keep running against tables that are gone, so quit the app first, or pass `--force` and restart it afterwards.
 
-While your app runs, `migrate` and `seed` work as usual, and the app sees the new rows on its next query. `fresh` and `wipe` ask first, since your components, workers and schedule would keep running against tables that are gone. Quit the app first, or pass `--force` and restart it afterwards.
-
-Inside your app, use Laravel's commands, such as `Artisan::call('migrate')`. They already work on the app's database.
+Inside your app, use Laravel's commands, such as `Artisan::call('migrate')`.
 
 ## One file, many writers
 
-Since several PHPs write the one file at once, SuperNative Desktop sets up the SQLite connection for it:
+Since several PHPs write the one file at once, the SQLite connection is set up for it:
 
 | Setting | Value | What it does |
 |---|---|---|
@@ -73,11 +61,9 @@ Since several PHPs write the one file at once, SuperNative Desktop sets up the S
 | `busy_timeout` | `5000` | A write waits up to 5 seconds for another one to finish |
 | `transaction_mode` | `IMMEDIATE` | A transaction takes the write lock as it begins |
 
-A value your `config/database.php` sets for one of these keys is replaced inside the app, and your log gets a warning that says which.
+A value your `config/database.php` sets for one of these keys is replaced inside the app, with a warning in your log.
 
-A transaction holds the write lock from its first line to its commit, and every other write in your app waits for it. Keep transactions short, and commit before slow work. A write that waits longer than 5 seconds fails with "database is locked".
-
-Next to the database, SQLite keeps a `database.sqlite-wal` and a `database.sqlite-shm` file. The newest commits can still be in the `-wal` file while the app runs, so quit the app before you copy the database.
+A transaction holds the write lock until its commit, and every other write in your app waits for it, so keep transactions short. A write that waits longer than 5 seconds fails with "database is locked". The newest commits can sit in the `database.sqlite-wal` file beside the database while the app runs, so quit the app before you copy the database.
 
 ## Things to keep in mind
 
