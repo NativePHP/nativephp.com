@@ -343,6 +343,10 @@ A breakpoint prefix applies a class from a window width up, as on the web: a cla
 
 A breakpoint combines with `dark:` in either order: `md:dark:bg-zinc-900`. Breakpoints apply from a width up only, so write `flex md:hidden` rather than `max-md:flex`.
 
+## Platform prefixes
+
+A class with `macos:` applies on the Mac only, and one with `ios:` or `android:` on that platform only, so one view can serve all three: `p-4 macos:p-6`.
+
 ## Not supported
 
 Desktop does not support these classes. They raise no error:
@@ -357,5 +361,4 @@ Desktop does not support these classes. They raise no error:
 | `dark:` on any other class, such as `dark:text-lg`, `dark:font-bold`, `dark:border-2`, `dark:shadow-lg` or `dark:from-*` | [Dark mode](#dark-mode) lists the classes it works on |
 | `dark:text-*` on a button | A button ignores it |
 | `hover:`, `focus:` and the other state prefixes | |
-| `ios:`, `android:` | A class for another platform is skipped on the Mac |
 | `bg-theme-*`, `text-theme-*`, `border-theme-*` | Mobile's theme colors. Desktop has no theme to take them from |
