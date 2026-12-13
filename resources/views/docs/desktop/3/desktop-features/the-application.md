@@ -35,7 +35,7 @@ AppShell::show();
 AppShell::isHidden();
 ```
 
-Use `show()` after you called `hide()`, and `focus()` everywhere else. An app that is behind another app is not hidden, so `show()` leaves it there, where `focus()` brings it forward.
+Use `show()` after a call to `hide()`, and `focus()` everywhere else. An app that is behind another app is not hidden, so `show()` leaves it there, where `focus()` brings it forward.
 
 ## The version and the process
 
