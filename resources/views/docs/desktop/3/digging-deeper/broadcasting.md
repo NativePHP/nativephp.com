@@ -3,9 +3,7 @@ title: Broadcasting
 order: 100
 ---
 
-Events in your app are Laravel events. Fire one, and the listeners you registered hear it in the PHP that fired it, as in any Laravel app. For that, an event needs nothing more.
-
-Add the `BroadcastsGlobally` interface only to an event your windows should hear. A marked event reaches the component of every open window, wherever it was fired: in the app's PHP that draws the windows, or in a job, a scheduled task, an async task or a child process beside it:
+Events in your app are Laravel events, heard by the listeners in the PHP that fired them. Add the `BroadcastsGlobally` interface to an event your windows should hear. A marked event reaches the component of every open window, wherever it was fired: in a component, or in a job, a scheduled task, an async task or a child process:
 
 ```php
 namespace App\Events;
@@ -45,7 +43,7 @@ public function finished(Import $import, int $rows): void
 
 <x-docs.diagrams.broadcasting />
 
-To write an event class, you may use Laravel's `make:event` and add the marker. For an event that a notification, a dialog or a menu item dispatches when the user answers, `native:make-event` writes the class with the marker and the values of the answer:
+You may write the class with Laravel's `make:event` and add the marker. For an event that a notification, a dialog or a menu item dispatches, `native:make-event` writes the class with the marker and the values of the answer:
 
 ```shell
 php artisan native:make-event RetryClicked --for=NotificationActionClicked
@@ -55,7 +53,7 @@ php artisan native:make-event RetryClicked --for=NotificationActionClicked
 
 ## Between windows
 
-Each window has a separate component. A marked event fired in one of them reaches the component of every open window, the one that fired it included. So a settings window may tell the main window that something changed:
+A marked event fired in one window reaches the component of every open window, its own included, so a settings window may tell the main window that something changed:
 
 ```php
 // In the Settings component
@@ -82,11 +80,11 @@ public function intervalChanged(int $interval): void
 }
 ```
 
-A hidden or a minimized window hears it too. A window that opens later hears nothing of it, and neither does a nested component. In a handler, `Window::current()` is the window the handler's component is in.
+A hidden or a minimized window hears it too. A window that opens later hears nothing of it, and neither does a nested component.
 
 ## From jobs, tasks and child processes
 
-A marked event fired in a job, a scheduled task, the work of an async task or a PHP child process is sent to the app's PHP. Your listeners run there, and the component of every open window hears it. The code that fired it goes on at once, without waiting for the app:
+A marked event fired in a job, a scheduled task, the work of an async task or a PHP child process is sent to the app's PHP, where your listeners run and every open window hears it. The code that fired it goes on at once:
 
 ```php
 use App\Events\ImportFinished;
@@ -109,17 +107,15 @@ class RunImport implements ShouldQueue
 }
 ```
 
-This is how an async task reports its progress. The app hears the events of one task in the order the task fired them, and all of them before that task's `finished()`. See [Async Tasks](../background-work/async-tasks#progress).
-
-An event that cannot be sent to the app stays where it was fired. Its listeners run there, and the log gets one warning for its class and the reason.
+This is how an async task reports its progress, see [Async Tasks](../background-work/async-tasks#progress). An event that cannot be sent to the app stays where it was fired, its listeners run there, and the log gets a warning.
 
 ## How it reaches your windows
 
-Wherever it was fired, a marked event ends up in the app's PHP, on the main thread that draws the windows. From there it reaches your components in these steps:
+Wherever it was fired, a marked event ends up in the app's PHP:
 
-1. **Your listeners run.** Laravel dispatches the event as usual, and its listeners run at once. A slow listener holds up every window, so give heavy work to a listener that implements `ShouldQueue`, which a [job worker](../background-work/jobs) runs.
-2. **Each window's handlers run.** Once the code that fired the event has returned, at the start of the next turn of the app's loop, the component of every open window calls its `#[On]` handlers for the event. A handler never runs inside `event()`.
-3. **Each window renders once.** Fifty events call a handler fifty times, and its window renders once. A window with no handler for the event, or whose `when` filter misses, does not render.
+1. **Your listeners run** at once. A slow listener holds up every window, so give heavy work to a listener that implements `ShouldQueue`, which a [job worker](../background-work/jobs) runs.
+2. **Each window's handlers run** once the code that fired the event has returned, never inside `event()`.
+3. **Each window renders once**, however many events its handlers took. A window with no handler for the event, or whose `when` filter misses, does not render.
 
 ## Who hears what
 
@@ -141,7 +137,7 @@ use SuperNative\Desktop\Facades\ChildProcess;
 ChildProcess::message("reload\n", 'worker');
 ```
 
-A job and an async task hear nothing from the app once they run either. Give them what they need when you dispatch them.
+A job and an async task hear nothing from the app once they run either, so give them what they need when you dispatch them.
 
 ## Things to know
 
