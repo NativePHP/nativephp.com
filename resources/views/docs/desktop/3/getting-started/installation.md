@@ -18,9 +18,9 @@ You will need:
 - PHP 8.4 or later, and Composer
 - A Laravel 12 or 13 app
 
-You do not need Node or npm. A component is drawn with the platform's own controls, so there are no assets to build.
+You do not need Node or npm. A component is drawn with the platform's controls, so there are no assets to build.
 
-Each platform also needs tools of its own. SuperNative Desktop builds apps for macOS, on a Mac, and Windows and Linux are coming.
+Each platform also needs its own tools. SuperNative Desktop builds apps for macOS, on a Mac, and Windows and Linux are coming.
 
 ### macOS
 

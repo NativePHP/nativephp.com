@@ -3,9 +3,9 @@ title: What You Can Build
 order: 2
 ---
 
-Everything in these windows is built from the [elements](../edge-components/text-and-images) and [layouts](../layout/stacks) in these docs, with [layout classes](../layout/layout-classes) and no web view. The controls are the Mac's own, and the rest is rows, columns, dividers and classes.
+Everything in these windows is built from the [elements](../edge-components/text-and-images) and [layouts](../layout/stacks) in these docs, with [layout classes](../layout/layout-classes) and no web view. The controls are native Mac controls, and the rest is rows, columns, dividers and classes.
 
-Most windows keep the look of the Mac, and the board and the stats show that the look is yours to set. Every window works in light and dark, and follows the appearance you read these docs in.
+Most windows keep the look of the Mac. The board and the stats show that you may set a different look. Every window works in light and dark, and follows the appearance you read these docs in.
 
 ## Settings
 
@@ -33,9 +33,9 @@ A [button group](../edge-components/choices#button-groups-and-tab-rows) and a se
 
 ## Project board
 
-<x-docs.gallery-window name="board" alt="A project board in a style of its own, with columns of cards that carry labels, progress and avatars" />
+<x-docs.gallery-window name="board" alt="A project board in a custom style, with columns of cards that carry labels, progress and avatars" />
 
-The board takes its warm page, columns with round corners, white cards and heavier type from [classes](../layout/layout-classes), and "New card" is a [pressable](../edge-components/buttons#pressable) in the board's own colors. Each card holds labels made of [text](../edge-components/text-and-images#text) with a tint and round corners, a [progress bar](../edge-components/values-and-dates#progress-bars) in the board's orange and round avatars, and each column counts its cards with a [badge](../edge-components/text-and-images#badges).
+The board takes its warm page, columns with round corners, white cards and heavier type from [classes](../layout/layout-classes), and "New card" is a [pressable](../edge-components/buttons#pressable) in the board's colors. Each card holds labels made of [text](../edge-components/text-and-images#text) with a tint and round corners, a [progress bar](../edge-components/values-and-dates#progress-bars) in the board's orange and round avatars, and each column counts its cards with a [badge](../edge-components/text-and-images#badges).
 
 ## Inspector
 
@@ -57,12 +57,12 @@ Each tile pairs an [icon](../edge-components/text-and-images#icons) and a large 
 
 ## Menu bar panel
 
-<x-docs.gallery-window name="menubar-panel" alt="A focus timer in a panel under its icon in the menu bar, with a dial of dots around the time left, buttons to pause and skip, and the sessions finished today" />
+<x-docs.gallery-window name="menubar-panel" alt="A focus timer in a panel under its icon in the menu bar, with a dial of dots around the time left, buttons to pause and skip, and today's finished sessions" />
 
-A [menu bar item](../desktop-features/menu-bar-apps#a-panel) shows this panel under its icon, in the Mac's popover material from `vibrancy('popover')`. The dial is a [canvas](../edge-components/shapes-and-canvas#canvas) of sixty [circles](../edge-components/shapes-and-canvas#rects-and-circles), with the time in `font-rounded` laid over it by a [stack](../layout/stacks#stack). The two buttons are [pressables](../edge-components/buttons#pressable) with a fill of their own. [Menu Bar Apps](../desktop-features/menu-bar-apps#recipe-a-focus-timer) has a recipe for a simpler timer.
+A [menu bar item](../desktop-features/menu-bar-apps#a-panel) shows this panel under its icon, in the Mac's popover material from `vibrancy('popover')`. The dial is a [canvas](../edge-components/shapes-and-canvas#canvas) of sixty [circles](../edge-components/shapes-and-canvas#rects-and-circles), with the time in `font-rounded` laid over it by a [stack](../layout/stacks#stack). The two buttons are [pressables](../edge-components/buttons#pressable) with a fill. [Menu Bar Apps](../desktop-features/menu-bar-apps#recipe-a-focus-timer) has a recipe for a simpler timer.
 
 ## Menu bar menu
 
 <x-docs.gallery-window name="menubar-menu" alt="The menu of a builds item, open under its icon in the menu bar, with headings, items with icons and shortcuts, a submenu, recent builds with a line of detail under each, and check marks" />
 
-A [menu bar item](../desktop-features/menu-bar-apps#a-menu) may open a [menu](../desktop-features/menus) in place of a panel. This one is a menu class with a `heading()` over each group, items with an `icon()` and a `hotkey()`, a `submenu()`, a `sublabel()` under each build, two `checkbox()` items and the Quit [role](../desktop-features/menus#roles). The Mac draws it in the light or dark look of the menu bar, so it looks and works as every other menu does.
+A [menu bar item](../desktop-features/menu-bar-apps#a-menu) may open a [menu](../desktop-features/menus) in place of a panel. This one is a menu class with a `heading()` over each group, items with an `icon()` and a `hotkey()`, a `submenu()`, a `sublabel()` under each build, two `checkbox()` items and the Quit [role](../desktop-features/menus#roles). The Mac draws it in the light or dark look of the menu bar.

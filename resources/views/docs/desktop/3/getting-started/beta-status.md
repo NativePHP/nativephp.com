@@ -24,7 +24,7 @@ Sponsors help us reach the stable release, and Windows and Linux, sooner. If Sup
 - **Windows.** Several windows at once, each declared with its components, its size and its title bar, and window events.
 - **The desktop.** Menus, menu bar apps, the Dock and its progress bar, dialogs and alerts, notifications, the clipboard, global shortcuts, displays, system information and power events, deep links and the files your app opens.
 - **Background work.** Async tasks, Laravel's `Concurrency`, jobs, the scheduler and child processes.
-- **Data.** Your app's own SQLite database, settings, encrypted settings and the user's folders as disks.
+- **Data.** Your app's SQLite database, settings, encrypted settings and the user's folders as disks.
 - **Events.** One way to respond to a click or an answer, and events that reach every window from any part of your app.
 - **Testing.** A fake for most facades, and for async tasks.
 
