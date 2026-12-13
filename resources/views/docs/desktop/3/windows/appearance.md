@@ -18,7 +18,7 @@ Route::window('notes', ['/notes'])
 Window::get('notes')->title('Notes: Shopping list');
 ```
 
-Both take the same settings, listed in the [reference](#reference) at the end of this page.
+Both take the same settings, listed in the [reference](#reference).
 
 ## Size
 
@@ -33,15 +33,13 @@ Route::window('about', ['/about'])
     ->resizable(false);
 ```
 
-The `window` options of your [configuration](../getting-started/configuration#window-size) hold the defaults, including a smallest size of 760 by 560 points for any window that sets no minimum. A window that should be smaller sets `minWidth()` and `minHeight()`, as above.
-
-To resize an open window, call `Window::resize($width, $height, $key)`.
+A window that sets no minimum is at least 760 by 560 points, from the `window` options of your [configuration](../getting-started/configuration#window-size), so a smaller window sets `minWidth()` and `minHeight()`, as above. To resize an open window, call `Window::resize($width, $height, $key)`.
 
 ## Position
 
 `position($x, $y)` places the window's top-left corner, in points from the top left of the primary display. To move an open window, call `Window::position($x, $y, $animated, $key)`.
 
-`rememberState()` saves the window's size and position when the user moves it, under its key. The next time the window opens, also after a relaunch, it opens where the user left it. It also remembers the dividers of the window's [split views](../layout/split-views-and-sidebars#remembering-the-dividers).
+`rememberState()` saves the window's size and position under its key, so the window opens where the user left it, also after a relaunch. It remembers the dividers of the window's [split views](../layout/split-views-and-sidebars#remembering-the-dividers) too.
 
 ## Title bar
 
@@ -57,7 +55,7 @@ To resize an open window, call `Window::resize($width, $height, $key)`.
 
 ### Under a hidden title bar
 
-A component under a hidden title bar runs up to the window's top edge, so its backgrounds reach the top of the window. To keep its content clear of the window's buttons, add the `safe-area-top` class to the element that holds the content:
+A component under a hidden title bar runs up to the window's top edge. To keep its content clear of the window's buttons, add the `safe-area-top` class to the element that holds the content:
 
 @verbatim
 ```blade
@@ -67,7 +65,7 @@ A component under a hidden title bar runs up to the window's top edge, so its ba
 ```
 @endverbatim
 
-The element is padded down by the height of the title bar: 28 points, or 52 with `titleBarHiddenInset()`. Its background still reaches the top edge. In a window that shows its title bar the padding is zero, so the same component works in both. The `safe-area` class does the same at the top, and an element you build in PHP may call `safeAreaTop()`.
+The element is padded down by the height of the title bar, 28 points or 52 with `titleBarHiddenInset()`, and its background still reaches the top edge. In a window that shows its title bar the padding is zero, so the same component works in both. The `safe-area` class does the same, and an element you build in PHP may call `safeAreaTop()`.
 
 The window's buttons sit within the first 80 points from the left, so an element to the right of them, such as a panel of artwork, may start at the top edge.
 
@@ -92,7 +90,7 @@ A window gets its sidebar from the view it shows. Make a [split view](../layout/
 ```
 @endverbatim
 
-The window draws it as a native sidebar, which the user shows and hides from the View menu, with Control-Command-S or with the sidebar button in the title bar. Under a hidden title bar, the sidebar's material runs up to the top edge, and its content starts below the window's buttons, so it needs no `safe-area-top`.
+The window draws it as a native sidebar, which the user shows and hides from the View menu, with Control-Command-S or with the sidebar button in the title bar. Under a hidden title bar, the sidebar needs no `safe-area-top`.
 
 ## Traffic lights
 
@@ -110,7 +108,7 @@ Route::window('player', ['/player'])
 
 ## Frameless and transparent windows
 
-`frameless()` removes the window's frame and title bar. The component fills the whole window, and you draw anything the user should drag or close it with. `invisibleFrameless()` also makes it transparent, without a shadow and unable to take focus, for an overlay that never takes the keyboard.
+`frameless()` removes the window's frame and title bar, so you draw anything the user should drag or close it with. `invisibleFrameless()` also makes it transparent, without a shadow and unable to take focus, for an overlay that never takes the keyboard.
 
 `transparent()` paints nothing behind the component, so the parts of your view without a background show what is behind the window. `backgroundColor()` paints a color behind the component instead, written as `#RGB`, `#RRGGBB` or `#AARRGGBB`. `hasShadow(false)` removes the window's shadow.
 

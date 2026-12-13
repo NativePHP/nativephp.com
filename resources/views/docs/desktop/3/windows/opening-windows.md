@@ -15,7 +15,7 @@ Every window has a key, here `settings`. The key is how you address the window a
 
 ## The windows your app starts with
 
-Nothing opens a window until you open one. The windows your app starts with are opened in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`, which `native:install` writes for you:
+Nothing opens a window until you open one. Open the windows your app starts with in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`:
 
 ```php
 namespace App\Providers;
@@ -58,11 +58,9 @@ A path that no component claims throws a `ScreenNotFoundException`, which names 
 - An open key with a path shows that component in the window, as a [navigation](../components/navigation) would, and brings the window forward. Going back returns to the component it showed before.
 - An open key with no path, or with the path it already shows, brings the window forward and leaves its component as it is.
 
-So `Window::open('settings')` from a menu item opens the settings window the first time, and brings it forward after that.
-
 ## The window handle
 
-`open()` returns a `SuperNative\Desktop\Window\Window`. Each setter on it applies to the window straight away, so you may change a window that has been open for an hour:
+`open()` returns a `SuperNative\Desktop\Window\Window`. Each setter on it applies to the window straight away:
 
 ```php
 $window = Window::open('settings');
@@ -92,9 +90,9 @@ Window::position(100, 100, true, 'settings');
 Window::close('settings');
 ```
 
-Each returns a boolean. A key that is not open answers `false` and does nothing, so closing a window the user has already closed is harmless.
+Each returns a boolean, and a key that is not open answers `false` and does nothing.
 
-With no key, the method acts on the current window: the window whose component is handling the current click or event. `Window::current()` returns its handle. Outside such a handler there is no current window, and a call without a key throws a `NoCurrentWindowException`:
+With no key, the method acts on the current window: the window whose component is handling the current click or event. `Window::current()` returns its handle. Outside such a handler, a call without a key throws a `NoCurrentWindowException`:
 
 ```php
 public function done(): void
@@ -126,23 +124,21 @@ Window::route('invoices.show', $invoice, focus: false);
 
 ## Closing the main window
 
-Closing the main window, from PHP or with its close button, leaves your app running. The window comes back with `Window::open()`, with `Window::navigate()` or `Window::route()` to a component it owns, and when the user clicks your app in the Dock while none of its windows shows. It comes back with a new instance of its component.
-
-`AppShell::quit()` quits the app, and so do Command-Q and the Quit item of the app menu.
+Closing the main window leaves your app running. The window comes back, with a new instance of its component, on `Window::open()`, on `Window::navigate()` or `Window::route()` to a component it owns, and when the user clicks your app in the Dock while none of its windows shows. `AppShell::quit()` quits the app.
 
 ## Bringing a window forward
 
-A window that opens, shows or takes focus asks macOS to bring your app forward with it, and macOS weighs that against what the user is doing. A window opened from a menu, a menu bar item, the Dock menu or a global shortcut comes forward. A window opened by code while the user works in another app, from a job or a timer, opens behind that app.
+A window opened from a menu, a menu bar item, the Dock menu or a global shortcut comes forward. A window opened by code while the user works in another app, such as from a job or a timer, opens behind that app, as macOS decides.
 
-To ask for the user's attention without taking it, bounce the Dock icon with `Dock::bounce()` or send a [notification](../desktop-features/notifications). To bring the app forward regardless, call `AppShell::focus()`. Use it sparingly, as it takes the keyboard from the app the user is typing in.
+To ask for the user's attention, bounce the Dock icon with `Dock::bounce()` or send a [notification](../desktop-features/notifications). `AppShell::focus()` brings your app forward regardless. Use it sparingly, as it takes the keyboard from the app the user is typing in.
 
 ## From a job, a task or a child process
 
-The `Window` facade works from a [job](../background-work/jobs), an [async task](../background-work/async-tasks) and a PHP [child process](../background-work/child-processes). Each call runs in your app, which answers it. None of them handles a window's event, so `Window::current()` throws there, and every call names its window by key.
+The `Window` facade works from a [job](../background-work/jobs), an [async task](../background-work/async-tasks) and a PHP [child process](../background-work/child-processes), where each call runs in your app. There is no current window there, so `Window::current()` throws and every call names its window by key.
 
 ## Testing
 
-`Window::fake()` replaces the window layer with a recorder. Nothing opens, and you assert on what your code asked for:
+`Window::fake()` records what your code asks for, and opens nothing:
 
 ```php
 use SuperNative\Desktop\Facades\Window;

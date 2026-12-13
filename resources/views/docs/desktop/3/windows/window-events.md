@@ -3,7 +3,7 @@ title: Window Events
 order: 4
 ---
 
-SuperNative Desktop fires an event when a window opens, takes focus, changes size or closes. A component hears the events of its window with `#[On]`, and code anywhere in your app hears all of them with Laravel's `Event::listen()`:
+A component hears the events of its window, such as a change of focus or size, with `#[On]`, and code anywhere in your app hears all of them with Laravel's `Event::listen()`:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -21,8 +21,6 @@ class Inbox extends NativeComponent
     }
 }
 ```
-
-[Responding to Events](../the-basics/responding-to-events) covers the ways to respond to an event in general.
 
 ## The events
 
@@ -44,7 +42,7 @@ A window that opens fires `WindowShown`, then `WindowFocused`. A click on a wind
 
 ## In a component
 
-A handler with no window in its `when` filter hears the events of the component's window. To hear another window's events, name it by `id` in the filter. The handler then hears that window from any window:
+A handler hears the events of the component's window. To hear another window's events, name it by `id` in the `when` filter:
 
 ```php
 // The settings window closed, whichever window this component is in.
@@ -67,9 +65,7 @@ public function resized(int $width, int $height): void
 
 A filter on another property, such as `when: ['width' => 800]`, names no window, so that handler still hears only the component's window. Inside any handler, `Window::current()` is the window the component is in, and `$id` is the window the event is about.
 
-A component never hears its own window close, as the component leaves the window first. Put that cleanup in [`unmount()`](../components/lifecycle-hooks#unmount). A component that names another window in its filter hears that window close, once the code that closed it has returned.
-
-Only a window whose handler ran renders again, so switching between windows costs nothing for components that do not listen.
+A component never hears its own window close, as the component leaves the window first. Put that cleanup in [`unmount()`](../components/lifecycle-hooks#unmount).
 
 ## With a listener
 
@@ -88,9 +84,7 @@ Event::listen(function (WindowClosed $event) {
 
 A listener runs outside every component, so a `Window` call without a key has no current window there. Pass the key the event carries, as in `Window::focus($event->id)`.
 
-`$reloading` is `true` when the window closed for a reload during development. The window stays on screen and comes back, so skip anything you would only do for a real close.
-
-Closing the main window leaves your app running, and `WindowClosed` fires for `main` like any other window.
+`$reloading` is `true` when the window closed for a reload during development, and comes back, so skip anything you would only do for a real close. `WindowClosed` fires for `main` like any other window.
 
 ## Reading a window's state
 
@@ -104,11 +98,11 @@ $state = Window::get('settings')->state();
 //  'fullscreen' => false, 'alwaysOnTop' => false]
 ```
 
-Positions are in points from the top left of the primary display, and the size is the size of the content. For a single answer, `Window::isOpen($key)` and `Window::isFocused($key)` are shorter, and `Window::all()` lists the open windows.
+Positions are in points from the top left of the primary display, and the size is the size of the content. For a single answer, `Window::isOpen($key)` and `Window::isFocused($key)` are shorter.
 
 ## Recipe: pausing a poll while the window is in the background
 
-A dashboard that polls a server need not do so while the user works elsewhere. [`skipRender()`](../components/actions#skipping-the-render) keeps the window as it is on a poll that does nothing:
+A dashboard need not poll a server while the user works elsewhere. [`skipRender()`](../components/actions#skipping-the-render) keeps the window as it is on a poll that does nothing:
 
 ```php
 use SuperNative\Core\Attributes\On;
