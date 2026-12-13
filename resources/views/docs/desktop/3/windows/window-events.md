@@ -3,7 +3,7 @@ title: Window Events
 order: 4
 ---
 
-SuperNative Desktop fires an event when a window opens, takes focus, changes size or closes. A component hears the events of its own window with `#[On]`, and code anywhere in your app hears all of them with Laravel's `Event::listen()`:
+SuperNative Desktop fires an event when a window opens, takes focus, changes size or closes. A component hears the events of its window with `#[On]`, and code anywhere in your app hears all of them with Laravel's `Event::listen()`:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -44,7 +44,7 @@ A window that opens fires `WindowShown`, then `WindowFocused`. A click on a wind
 
 ## In a component
 
-A handler with no window in its `when` filter hears the events of its own window. To hear another window's events, name it by `id` in the filter. The handler then hears that window from any window:
+A handler with no window in its `when` filter hears the events of the component's window. To hear another window's events, name it by `id` in the filter. The handler then hears that window from any window:
 
 ```php
 // The settings window closed, whichever window this component is in.
@@ -65,7 +65,7 @@ public function resized(int $width, int $height): void
 }
 ```
 
-A filter on another property, such as `when: ['width' => 800]`, names no window, so that handler still hears its own window alone. Inside any handler, `Window::current()` is the window the component is in, and `$id` is the window the event is about.
+A filter on another property, such as `when: ['width' => 800]`, names no window, so that handler still hears only the component's window. Inside any handler, `Window::current()` is the window the component is in, and `$id` is the window the event is about.
 
 A component never hears its own window close, as the component leaves the window first. Put that cleanup in [`unmount()`](../components/lifecycle-hooks#unmount). A component that names another window in its filter hears that window close, once the code that closed it has returned.
 

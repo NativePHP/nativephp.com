@@ -35,7 +35,7 @@ With no arguments, `Window::open()` opens the main window. Its key is `main`, an
 
 ## Keys and paths
 
-Pass a path as the second argument to show another component than the key's own:
+Pass a path as the second argument to show another component:
 
 ```php
 Window::open('preferences', '/settings/general');
@@ -126,7 +126,7 @@ Window::route('invoices.show', $invoice, focus: false);
 
 ## Closing the main window
 
-Closing the main window, from PHP or with its close button, leaves your app running, as macOS apps do. The window comes back with `Window::open()`, with `Window::navigate()` or `Window::route()` to a component it owns, and when the user clicks your app in the Dock while none of its windows shows. It comes back with a new instance of its component.
+Closing the main window, from PHP or with its close button, leaves your app running. The window comes back with `Window::open()`, with `Window::navigate()` or `Window::route()` to a component it owns, and when the user clicks your app in the Dock while none of its windows shows. It comes back with a new instance of its component.
 
 `AppShell::quit()` quits the app, and so do Command-Q and the Quit item of the app menu.
 
