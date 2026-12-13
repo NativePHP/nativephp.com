@@ -27,6 +27,8 @@ With `APP_DEBUG` on, the error screen shows what you need to fix the error:
 - The stack trace. The first frame in your code shows the lines around it. Each run of frames from your `vendor` folder is folded into one row, such as "12 vendor frames", which you may open.
 - Your component's class, the path it was opened at, and its window.
 
+<x-docs.gallery-window name="error-screen" alt="The error screen for an ErrorException in OrderSummary, Attempt to read property number on null, at app/NativeComponents/OrderSummary.php line 25, with the versions, the stack trace showing the lines around the call and two folded runs of vendor frames, and the screen's class, path and window" />
+
 Every path is relative to your project, so you may open `app/NativeComponents/OrderSummary.php:42` in your editor as it is. A frame in a compiled Blade view is named by its `.blade.php` file and line.
 
 **Copy as Markdown**, in the top bar, copies the error to your clipboard, ready to paste into a coding agent or an issue. It follows the shape of the Markdown that Laravel's exception page copies, with a section on your component where Laravel's has the request.
