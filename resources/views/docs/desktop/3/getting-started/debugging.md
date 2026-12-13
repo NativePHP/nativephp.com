@@ -116,7 +116,7 @@ The window lists the newest 200 dumps, and loads older ones as you scroll to the
 
 The dump window shows each `dump()` in your app's PHP once your first component has booted: in `mount()`, while a component renders, in a Blade view, an action, a poll or an event, and in the callbacks of menus, dialogs, notifications and async tasks. It also shows the dumps of jobs, scheduled runs and the work of async tasks.
 
-Two places keep their dumps where they were, and send a copy to the dump window as well:
+These places keep their dumps where they were, and send a copy to the dump window as well:
 
 - A `dump()` in a PHP child still goes to the child's output, which your app hears as `MessageReceived` events, so what your app hears does not change. See [Child Processes](../background-work/child-processes#responding). The copy needs Laravel booted in the child, as `ChildProcess::artisan()` boots it, so a `php()` script that never boots Laravel sends none.
 - A `dump()` in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) still shows in that page.
