@@ -3,11 +3,11 @@ title: Agent Access
 order: 9
 ---
 
-Agent Access lets your coding agent, such as Claude Code, Cursor or Codex, read your app while it runs: its dumps, the error screen each window shows, its windows, its logs and its database. It works through [Laravel Boost](https://laravel.com/docs/boost), which gives your agent a debugging skill for desktop apps and Boost's own MCP server.
+Agent Access lets your coding agent, such as Claude Code, Cursor or Codex, read your app while it runs: its dumps, the error screen each window shows, its windows, its logs and its database. It works through [Laravel Boost](https://laravel.com/docs/boost), which gives your agent a debugging skill for desktop apps and Boost's MCP server.
 
 ## Turning it on
 
-In a development build with `APP_DEBUG` on, choose **Agent Access…** from the [Develop menu](../getting-started/debugging#the-develop-menu). The window lists what is left to set up: installing Boost, setting it up for your agents and keeping the debugging skill up to date. Each step has a button that asks before it runs the command in your project, and a **Copy** button if you would rather run it in a terminal.
+In a development build with `APP_DEBUG` on, choose **Agent Access** from the [Develop menu](../getting-started/debugging#the-develop-menu). The window lists what is left to set up: installing Boost, setting it up for your agents with the debugging skill, and keeping that skill up to date. Each step has a button that asks before it runs the command in your project, and a **Copy** button if you would rather run it in a terminal.
 
 <x-docs.gallery-window name="agent-access" alt="The Agent Access window, with the Let agents read this app switch on and when an agent last asked, the Setup steps for Laravel Boost, the agents it is set up for and the desktop debugging skill, each marked done, and what agents can read: dumps, errors and windows, the logs, the database and the release build" />
 
@@ -35,7 +35,7 @@ The debugging skill teaches your agent these commands, which it runs from your p
 
 You may run them yourself too. To watch dumps as they come in, run `php artisan native:dumps --follow` in a second terminal.
 
-Your app keeps its data in a SQLite file of its own, not in your project's database. Boost's `database-schema` and `database-query` tools read it through the `nativephp` connection, which only reads.
+Your app keeps its data in a separate SQLite file, not in your project's database. Boost's `database-schema` and `database-query` tools read it through the `nativephp` connection, which only reads.
 
 When your Mac also has a release build of your app, `native:logs --release` reads its logs and the `nativephp_release` connection reads its database.
 
