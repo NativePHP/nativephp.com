@@ -3,7 +3,7 @@ title: Files and Links
 order: 1100
 ---
 
-Your app may open links in the user's other apps, open and reveal files, and move files to the Trash. It may also be the app that opens a file type or a link scheme of its own.
+Your app may open links in the user's other apps, open and reveal files, and move files to the Trash. It may also be the app that opens a file type or a link scheme.
 
 ```php
 use SuperNative\Desktop\Facades\AppShell;
@@ -55,11 +55,11 @@ if (! AppShell::trashFile(storage_path('exports/old.csv'))) {
 local.WARNING: AppShell::trashFile() could not act on /Users/me/app/storage/exports/old.csv: “old.csv” doesn’t exist.
 ```
 
-A mistake in your own code throws an `InvalidArgumentException` before anything happens: a URL without a scheme, such as `'nativephp.com'`, or a path that is relative or starts with `~`. `Browser::open()` answers `false` for a `file:` URL, and points you to `openFile()`.
+A mistake in your code throws an `InvalidArgumentException` before anything happens: a URL without a scheme, such as `'nativephp.com'`, or a path that is relative or starts with `~`. `Browser::open()` answers `false` for a `file:` URL, and points you to `openFile()`.
 
 ## Opening files and links with your app
 
-Your app may open its own link scheme, such as `atlas://projects/7`, and its own file types. Name them in `config/native/desktop.php`:
+Your app may open links with your scheme, such as `atlas://projects/7`, and your file types. Name them in `config/native/desktop.php`:
 
 ```php
 'deeplink_scheme' => env('NATIVEPHP_DEEPLINK_SCHEME'),   // 'atlas', without '://'

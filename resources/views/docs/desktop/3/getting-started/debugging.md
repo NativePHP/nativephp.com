@@ -3,7 +3,7 @@ title: Debugging
 order: 8
 ---
 
-Your app runs on its own, outside your terminal, so what it prints does not show up there. This page covers what your app gives you to find out what it is doing: the error screen, the Develop menu, the dump window, `dd()` and the logs.
+Your app runs outside your terminal, so what it prints does not show up there. This page covers what your app gives you to find out what it is doing: the error screen, the Develop menu, the dump window, `dd()` and the logs.
 
 ## The error screen
 
@@ -19,13 +19,15 @@ With `APP_DEBUG` off, the error screen says "Something went wrong" and "Please t
 
 ### With `APP_DEBUG` on
 
-With `APP_DEBUG` on, the error screen shows what you need to fix the error, as Laravel's exception page does:
+With `APP_DEBUG` on, the error screen shows what you need to fix the error:
 
 - The exception's class, the component that threw it, and the message.
-- Where it happened in your own code, as a path and a line. When the exception was thrown in a package, a second line says where.
+- Where it happened in your code, as a path and a line. When the exception was thrown in a package, a second line says where.
 - The versions of SuperNative Desktop, Laravel and PHP.
-- The stack trace. The first frame in your own code shows the lines around it. Each run of frames from your `vendor` folder is folded into one row, such as "12 vendor frames", which you may open.
+- The stack trace. The first frame in your code shows the lines around it. Each run of frames from your `vendor` folder is folded into one row, such as "12 vendor frames", which you may open.
 - Your component's class, the path it was opened at, and its window.
+
+<x-docs.gallery-window name="error-screen" alt="The error screen for an ErrorException in OrderSummary, Attempt to read property number on null, at app/NativeComponents/OrderSummary.php line 25, with the versions, the stack trace showing the lines around the call and two folded runs of vendor frames, and the screen's class, path and window" />
 
 Every path is relative to your project, so you may open `app/NativeComponents/OrderSummary.php:42` in your editor as it is. A frame in a compiled Blade view is named by its `.blade.php` file and line.
 
@@ -35,7 +37,7 @@ Every path is relative to your project, so you may open `app/NativeComponents/Or
 
 **Try again** renders your component again, which is enough for an error in a render or an action. It does not run `mount()` again. For an error in `mount()`, choose **Reload Screen** from the [Develop menu](#the-develop-menu), or press Command-R. It starts the window's component over at the same path, so `mount()` runs again. The components below it in the window stay where they are.
 
-Run `native:watch` while you fix the error. Without it, your app runs its own copy of your project, so a fix you save does not reach it, and Reload Screen shows the same error again. The error screen's bottom bar reminds you of this while the Develop menu is there.
+Run `native:watch` while you fix the error. Without it, your app runs a copy of your project, so a fix you save does not reach it, and Reload Screen shows the same error again. The error screen's bottom bar reminds you of this while the Develop menu is there.
 
 ### With hot reload
 
@@ -43,7 +45,7 @@ While `native:watch` runs, saving a Blade view tries each error screen again, as
 
 ## The Develop menu
 
-In a development build with `APP_DEBUG` on, every menu bar of your app has a Develop menu, named as Safari names its own. It is always the last menu, after Help:
+In a development build with `APP_DEBUG` on, every menu bar of your app has a Develop menu. It is always the last menu, after Help:
 
 | Item | Key | What it does |
 |---|---|---|
@@ -54,13 +56,13 @@ In a development build with `APP_DEBUG` on, every menu bar of your app has a Dev
 
 A development build is one that `native:run` makes. With `APP_DEBUG` off, your app has no Develop menu.
 
-The Develop menu is added to the menu you set with `AppShell::menu()`, to the menu of each window that has its own, and to the standard menus of an app that sets none. Your own menus do not change, and the Dock menu and the menus of [menu bar items](../desktop-features/menu-bar-apps) stay as you set them. A click in the Develop menu never reaches your app: no callback runs, and no `MenuItemClicked` event fires.
+The Develop menu is added to the menu you set with `AppShell::menu()`, to the menu of each window that has one, and to the standard menus of an app that sets none. Your menus do not change, and the Dock menu and the menus of [menu bar items](../desktop-features/menu-bar-apps) stay as you set them. A click in the Develop menu never reaches your app: no callback runs, and no `MenuItemClicked` event fires.
 
 When one of your menus already uses Command-R, your item keeps that key, and Reload Screen has none. The same goes for Option-Command-C.
 
 ## The dump window
 
-In a development build with `APP_DEBUG` on, each `dump()` in your app shows in the dump window, with the newest at the top. Choose **Show Dumps** from the Develop menu to open it. The window never opens on its own, and Show Dumps has no key. While the window is closed, the menu item counts the dumps you have not seen yet, such as "Show Dumps (3)".
+In a development build with `APP_DEBUG` on, each `dump()` in your app shows in the dump window, with the newest at the top. Choose **Show Dumps** from the Develop menu to open it. The window never opens automatically, and Show Dumps has no key. While the window is closed, the menu item counts the dumps you have not seen yet, such as "Show Dumps (3)".
 
 <x-docs.gallery-window name="dump-window" alt="The dump window, listing dumps from a job, a component, a schedule run and a PHP child, each with its file and line, where it came from and the time, and a dd() mark on the dumps that dd() made" />
 
@@ -116,7 +118,7 @@ The window lists the newest 200 dumps, and loads older ones as you scroll to the
 
 The dump window shows each `dump()` in your app's PHP once your first component has booted: in `mount()`, while a component renders, in a Blade view, an action, a poll or an event, and in the callbacks of menus, dialogs, notifications and async tasks. It also shows the dumps of jobs, scheduled runs and the work of async tasks.
 
-Two places keep their dumps where they were, and send a copy to the dump window as well:
+These places keep their dumps where they were, and send a copy to the dump window as well:
 
 - A `dump()` in a PHP child still goes to the child's output, which your app hears as `MessageReceived` events, so what your app hears does not change. See [Child Processes](../background-work/child-processes#responding). The copy needs Laravel booted in the child, as `ChildProcess::artisan()` boots it, so a `php()` script that never boots Laravel sends none.
 - A `dump()` in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) still shows in that page.
@@ -135,7 +137,7 @@ With `APP_DEBUG` off, a `dump()` that would show in the dump window is dropped, 
 
 - "dd() in OrderSummary", and what it dumped: the type of its value, such as `array:3` or `App\Models\Order`, or how many values it was given, such as "3 values".
 - Where `dd()` was called, as a path and a line in your project, and the versions of SuperNative Desktop, Laravel and PHP.
-- **Called from**: the lines around the call, with its own line marked, and the function it was called in.
+- **Called from**: the lines around the call, with the call's line marked, and the function it was called in.
 - **Dump**: each value as a tree, with every level open. With more than one value, each is named by its place, or by its name for `dd(total: $total)`.
 
 A large dump is cut short, as in the dump window. **Continue** renders your component again, **Go back** is there as on the error screen, and **Copy as Markdown** copies the dump.
@@ -144,7 +146,7 @@ With `APP_DEBUG` off, `dd()` shows the plain "Something went wrong" screen, with
 
 ### In background work
 
-In a job, a scheduled run or the work of an async task, the dump window is the only place `dd()` sends its values, and then that work stops. Nothing is written to `/tmp/nphp-stderr.log` or to Laravel's log. The `dd()` screen is only for a `dd()` in a component's own code, so an async task you start from a component does not show it: the task does not run in the component.
+In a job, a scheduled run or the work of an async task, the dump window is the only place `dd()` sends its values, and then that work stops. Nothing is written to `/tmp/nphp-stderr.log` or to Laravel's log. The `dd()` screen is only for a `dd()` in a component's code, so an async task you start from a component does not show it: the task does not run in the component.
 
 An async task that `dd()` stopped ends in its `failed()` callback, with this message:
 
@@ -158,11 +160,11 @@ A job that `dd()` stopped did not finish, so Laravel takes it up again once the 
 
 ### In a PHP child or a web view
 
-In a PHP child, `dd()` still writes its values to the child's output, and the child exits, as before. In a page in a web view, `dd()` ends the request. Both send a copy of the values to the dump window, and neither shows the `dd()` screen.
+In a PHP child, `dd()` still writes its values to the child's output, and the child exits. In a page in a web view, `dd()` ends the request. Both send a copy of the values to the dump window, and neither shows the `dd()` screen.
 
 ## Where output goes
 
-Jobs, scheduled runs, async tasks and PHP children each run in a PHP of their own, and a page in a web view answers like a request in a browser. So what they print goes to different places:
+Jobs, scheduled runs, async tasks and PHP children each run in a separate PHP, and a page in a web view answers like a request in a browser. So what they print goes to different places:
 
 | Where the code runs | `dump()` | `echo` and other output |
 |---|---|---|
@@ -191,7 +193,7 @@ Your components, pages in web views, jobs, scheduled runs, async tasks and the c
 
 ### `/tmp/nphp-stderr.log`
 
-This file holds what your app's PHP writes to its output, PHP's own errors, and what the app's native side reports.
+This file holds what your app's PHP writes to its output, PHP's errors, and what the app's native side reports.
 
 ### `/tmp/nphp-swift.log`
 

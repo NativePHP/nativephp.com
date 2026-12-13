@@ -21,7 +21,7 @@ A list scrolls its rows, and a `list-item` looks like a row of a list in macOS:
 ```
 @endverbatim
 
-Give every row a `native:key`, so it stays the same row when others come and go. Any element can be a row: a list item, a column, or a pressable of your own.
+Give every row a `native:key`, so it stays the same row when others come and go. Any element can be a row: a list item, a column, or a pressable.
 
 ## List items
 
@@ -172,7 +172,7 @@ A [scroll view](../layout/scroll-views) draws every child, so keep it for a page
 
 ## Lazy stacks
 
-A lazy stack is a scrolling column that builds the rows in view and near it. It has no lines, actions or events of its own. With a key on each row, a row that is added above the view moves nothing the user looks at, which suits a feed of events. `content-padding` pads the content inside the area that scrolls:
+A lazy stack is a scrolling column that builds the rows in view and near it. It has no lines, actions or events. With a key on each row, a row that is added above the view moves nothing the user looks at, which suits a feed of events. `content-padding` pads the content inside the area that scrolls:
 
 @verbatim
 ```blade
@@ -251,4 +251,4 @@ A Mac has no pull to refresh, so put a button that loads the content again above
 |---|---|---|
 | `list` | `on-refresh`, `@refresh` | Desktop has no pull to refresh. One line in the log says so |
 
-A list has no selection of its own, and its rows cannot be reordered or moved through with the arrow keys.
+A list has no selection, and its rows cannot be reordered or moved through with the arrow keys.

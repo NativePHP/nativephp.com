@@ -138,4 +138,4 @@ The dialog and notification fakes can also answer for the user, which runs your 
 
 ## Code that runs elsewhere
 
-In the app, a job, a scheduled task, an async task and a child process each run in a PHP of their own. In a test they all run in the test's PHP, so the fakes you set catch their facade calls too. [Background Work](background-work) shows how to test each of them.
+In the app, a job, a scheduled task, an async task and a child process each run in a separate PHP. In a test they all run in the test's PHP, so the fakes you set catch their facade calls too. [Background Work](background-work) shows how to test each of them.

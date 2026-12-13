@@ -3,7 +3,7 @@ title: Nested Components
 order: 7
 ---
 
-A component may mount other components inside its view. A nested component is a component like any other, with a view, properties and actions of its own. It takes props from the tag that mounts it, keeps its own state between renders, and tells its parent what happened with events. Use one for a part that repeats and has behavior, such as a row, a card or a chip.
+A component may mount other components inside its view. A nested component is a component like any other, with a view, properties and actions. It takes props from the tag that mounts it, keeps its state between renders, and tells its parent what happened with events. Use one for a part that repeats and has behavior, such as a row, a card or a chip.
 
 ```php
 namespace App\NativeComponents;
@@ -86,7 +86,7 @@ The attributes of the tag set the component's public properties of the same name
 - A colon passes a PHP expression. A plain attribute passes a string, cast to the property's type, so `level="3"` sets `public int $level` to `3`.
 - An attribute with no matching public property is ignored.
 
-Props are set again on every render of the parent, so the component always shows the parent's current data. Its other public properties are its own state.
+Props are set again on every render of the parent, so the component always shows the parent's current data. Its other public properties hold its state.
 
 ## Keys and state
 
@@ -135,13 +135,13 @@ A component's view calls that component. `@press="toggle"` runs the component's 
 
 A nested component may call `$this->navigate()`, `back()` and `replace()`. They act on the window it is in, so it needs no knowledge of where that is.
 
-Events from elsewhere in your app, such as a window event or an event of your own that implements `BroadcastsGlobally`, reach the window's component and not the ones nested in it. Listen there and pass what a nested component needs down as a prop.
+Events from elsewhere in your app, such as a window event or one of your events that implements `BroadcastsGlobally`, reach the window's component and not the ones nested in it. Listen there and pass what a nested component needs down as a prop.
 
 ## Lifecycle
 
 A component's `mount()` runs when its key first appears in the parent's view, after its props are set. Its `unmount()` runs when the key is gone from the parent's view, and when the window's component leaves the window.
 
-A nested component renders as part of the window's component, so it has no timers of its own: `#[Poll]` on a nested component does nothing. Use [`native:poll`](state#polling) in its view instead.
+A nested component renders as part of the window's component, so it has no timers: `#[Poll]` on a nested component does nothing. Use [`native:poll`](state#polling) in its view instead.
 
 ## Skipping unchanged components
 
@@ -174,4 +174,4 @@ Content between a component's tags is refused with a `ComponentSlotNotSupportedE
 
 ## Components and partials
 
-Use a nested component for a part with state or actions of its own. For shared markup with neither, a Blade `@@include` is enough and costs less, see [Templates](templates#partials).
+Use a nested component for a part with state or actions. For shared markup with neither, a Blade `@@include` is enough and costs less, see [Templates](templates#partials).

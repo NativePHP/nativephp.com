@@ -5,7 +5,7 @@ order: 100
 
 Events in your app are Laravel events. Fire one, and the listeners you registered hear it in the PHP that fired it, as in any Laravel app. For that, an event needs nothing more.
 
-Add the `BroadcastsGlobally` interface only to an event your windows should hear. A marked event reaches the component of every open window, wherever it was fired: in the app's own PHP that draws the windows, or in a job, a scheduled task, an async task or a child process beside it:
+Add the `BroadcastsGlobally` interface only to an event your windows should hear. A marked event reaches the component of every open window, wherever it was fired: in the app's PHP that draws the windows, or in a job, a scheduled task, an async task or a child process beside it:
 
 ```php
 namespace App\Events;
@@ -55,7 +55,7 @@ php artisan native:make-event RetryClicked --for=NotificationActionClicked
 
 ## Between windows
 
-Each window has its own component. A marked event fired in one of them reaches the component of every open window, the one that fired it included. So a settings window may tell the main window that something changed:
+Each window has a separate component. A marked event fired in one of them reaches the component of every open window, the one that fired it included. So a settings window may tell the main window that something changed:
 
 ```php
 // In the Settings component
@@ -82,7 +82,7 @@ public function intervalChanged(int $interval): void
 }
 ```
 
-A hidden or a minimized window hears it too. A window that opens later hears nothing of it, and neither does a nested component. In a handler, `Window::current()` is the handler's own window.
+A hidden or a minimized window hears it too. A window that opens later hears nothing of it, and neither does a nested component. In a handler, `Window::current()` is the window the handler's component is in.
 
 ## From jobs, tasks and child processes
 
@@ -115,7 +115,7 @@ An event that cannot be sent to the app stays where it was fired. Its listeners 
 
 ## How it reaches your windows
 
-Wherever it was fired, a marked event ends up in the app's PHP, on the main thread that draws the windows. From there it reaches your components in three steps:
+Wherever it was fired, a marked event ends up in the app's PHP, on the main thread that draws the windows. From there it reaches your components in these steps:
 
 1. **Your listeners run.** Laravel dispatches the event as usual, and its listeners run at once. A slow listener holds up every window, so give heavy work to a listener that implements `ShouldQueue`, which a [job worker](../background-work/jobs) runs.
 2. **Each window's handlers run.** Once the code that fired the event has returned, at the start of the next turn of the app's loop, the component of every open window calls its `#[On]` handlers for the event. A handler never runs inside `event()`.

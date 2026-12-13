@@ -5,7 +5,7 @@ order: 5
 
 ## Introduction
 
-A SuperNative Desktop app is a Laravel app with a few files of its own. This page walks through them in the order you meet them, and shows where your app keeps its data once it runs. Most of these files are the same on every platform, and the page says so where one is not.
+A SuperNative Desktop app is a Laravel app with a few extra files. This page walks through them in the order you meet them, and shows where your app keeps its data once it runs. Most of these files are the same on every platform, and the page says so where one is not.
 
 ```
 app/
@@ -45,7 +45,7 @@ The installer writes this provider for you. Its `boot()` runs when your app star
 
 ### `app/Providers/NativeServiceProvider.php`
 
-The installer writes this provider too, as NativePHP for Mobile does. Its `plugins()` lists the plugins that are compiled into your app, and `native:plugin:register` adds to it. See [Plugins](../digging-deeper/plugins#using-a-plugin).
+The installer writes this provider too. Its `plugins()` lists the plugins that are compiled into your app, and `native:plugin:register` adds to it. See [Plugins](../digging-deeper/plugins#using-a-plugin).
 
 ### `public/icon.png`
 
@@ -65,7 +65,7 @@ The PHP version your app is built with. The installer notes it here when it down
 
 ### `config/native/desktop.php`
 
-Your app's settings. The package brings its own defaults, so this file only appears once you publish it. See [Configuration](../getting-started/configuration).
+Your app's settings. The package comes with defaults, so this file only appears once you publish it. See [Configuration](../getting-started/configuration).
 
 ### `app/Callbacks/`
 
@@ -77,13 +77,13 @@ Your events, including those `native:make-event` writes. An event that implement
 
 ### `database/migrations/`
 
-Your migrations, and the one for [settings](../data/settings) that the installer publishes. Your app runs them on its own database as it launches. See [Databases](../data/databases).
+Your migrations, and the one for [settings](../data/settings) that the installer publishes. Your app runs them on its database as it launches. See [Databases](../data/databases).
 
 ## Your app's name and icon
 
 Your app takes its name from `APP_NAME`, as `config('app.name')` reads it. Each `native:install` and `native:run` names the app after it, so an app named `Uptime` is called `Uptime` wherever the system shows it.
 
-Your app's icon is `public/icon.png`, a square PNG of at least 1024 by 1024 pixels, which the build turns into the platform's own icon format. The image is used as you draw it. Without the file, or with one that does not fit, your app keeps the system's stock app icon, and `native:run` prints a line that says what to add. A new icon shows after your next `native:run`.
+Your app's icon is `public/icon.png`, a square PNG of at least 1024 by 1024 pixels, which the build turns into the platform's icon format. The image is used as you draw it. Without the file, or with one that does not fit, your app keeps the system's stock app icon, and `native:run` prints a line that says what to add. A new icon shows after your next `native:run`.
 
 <x-docs.badge label="macOS" /> An app named `Uptime` builds as `Uptime.app`, and the Dock, the Finder, the app switcher and the app's menu all say `Uptime`. Characters a file name cannot hold, such as `/`, `:` and `$`, are left out of the file name. Give your icon the rounded shape and the transparent margin of a Mac app icon, as Apple's app icon template does. A `public/icon.icns` is used as it is, in place of `public/icon.png`, so if you would like to tune the small sizes by hand, you may make it yourself from a folder of PNGs with Apple's `iconutil`:
 

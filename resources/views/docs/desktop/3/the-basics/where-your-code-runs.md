@@ -5,7 +5,7 @@ order: 3
 
 ## Introduction
 
-Your app runs PHP in more than one place. Your components run in the app's PHP, which draws every window. Jobs, scheduled tasks, async tasks and child processes each run in a PHP of their own. They share your app's database and storage folder, and nothing that lives in memory. This page shows what you may call in each.
+Your app runs PHP in more than one place. Your components run in the app's PHP, which draws every window. Jobs, scheduled tasks, async tasks and child processes each run in a separate PHP. They share your app's database and storage folder, and nothing that lives in memory. This page shows what you may call in each.
 
 <x-docs.diagrams.where-code-runs />
 
@@ -19,15 +19,15 @@ Laravel's `defer()` runs at the end of the click, event or timer that called it,
 
 ## Jobs, scheduled tasks and async tasks
 
-A [job](../background-work/jobs) runs on a job worker, a [scheduled task](../background-work/scheduling) on a thread of the scheduler, and the work of an [async task](../background-work/async-tasks) on a task worker. Each runs inside your app, with a PHP of its own, so none of them holds up your windows.
+A [job](../background-work/jobs) runs on a job worker, a [scheduled task](../background-work/scheduling) on a thread of the scheduler, and the work of an [async task](../background-work/async-tasks) on a task worker. Each runs inside your app, with a separate PHP, so none of them holds up your windows.
 
-A job and a scheduled task may dispatch async tasks of their own, and an async task may not. See [Async Tasks](../background-work/async-tasks#from-jobs-scheduled-tasks-and-child-processes).
+A job and a scheduled task may dispatch async tasks, and an async task may not. See [Async Tasks](../background-work/async-tasks#from-jobs-scheduled-tasks-and-child-processes).
 
 The work of an async task is a `static` closure, or a class with a `handle()` method, as it runs in another PHP and cannot share `$this` with your component.
 
 ## Child processes
 
-A [child process](../background-work/child-processes) is a process of its own, started with `ChildProcess::start()` for any program, or with `ChildProcess::php()` and `ChildProcess::artisan()` for PHP. A PHP child runs the PHP inside your app and opens your app's database. It may dispatch async tasks too.
+A [child process](../background-work/child-processes) is a separate process, started with `ChildProcess::start()` for any program, or with `ChildProcess::php()` and `ChildProcess::artisan()` for PHP. A PHP child runs the PHP inside your app and opens your app's database. It may dispatch async tasks too.
 
 ## Calls that run in the app's PHP
 
@@ -57,7 +57,7 @@ What you may call in each place:
 
 | | A component | A job | A scheduled task | An async task | A child process |
 |---|---|---|---|---|---|
-| Runs in | The app's PHP | A job worker, inside your app | A thread inside your app | A worker inside your app | A process of its own |
+| Runs in | The app's PHP | A job worker, inside your app | A thread inside your app | A worker inside your app | A separate process |
 | Holds up your windows while it runs | Yes | No | No | No | No |
 | Models, the cache, files, HTTP, `Settings` | Yes | Yes | Yes | Yes | Yes |
 | `Notification`, `Clipboard`, `Dock`, `System`, `AppShell`, `GlobalShortcut`, `ChildProcess` | Yes | Yes | Yes | Yes | Yes |

@@ -3,7 +3,7 @@ title: Jobs
 order: 400
 ---
 
-Laravel's [jobs](https://laravel.com/docs/queues) run inside your app, on workers beside your app's own PHP. A job waits in your app's database until a worker takes it, so it survives a quit, and Laravel's retries and failed jobs work as you know them. A slow job never holds a window up.
+Laravel's [jobs](https://laravel.com/docs/queues) run inside your app, on workers beside your app's PHP. A job waits in your app's database until a worker takes it, so it survives a quit, and Laravel's retries and failed jobs work as you know them. A slow job never holds a window up.
 
 <x-docs.diagrams.jobs />
 
@@ -42,11 +42,11 @@ Then uncomment the `default` worker under `queue_workers`:
 ],
 ```
 
-The workers start by themselves once your first window has drawn, and stop when the app quits. There is no command to run and nothing to supervise.
+The workers start once your first window has drawn, and stop when the app quits. There is no command to run and nothing to supervise.
 
 ## Configuring workers
 
-Each entry under `queue_workers` is a worker, under a name of your own. A job dispatched without `onQueue()` goes to `default`. For jobs you send elsewhere, add a worker that lists that name:
+Each entry under `queue_workers` is a worker, under a name you choose. A job dispatched without `onQueue()` goes to `default`. For jobs you send elsewhere, add a worker that lists that name:
 
 ```php
 'queue_workers' => [
@@ -153,11 +153,11 @@ If you need the results before the next line, you may call `wait()` on a group. 
 
 ## The jobs tables
 
-The package brings migrations for `jobs`, `job_batches` and `failed_jobs`. They run inside the app, at launch, and only add a table your app does not have yet. `php artisan native:db migrate` runs them on your development build's database too, see [Databases](../data/databases). Under a plain `php artisan migrate` they do not run, so keep Laravel's own jobs migration if you would like the tables in your project's database as well.
+The package brings migrations for `jobs`, `job_batches` and `failed_jobs`. They run inside the app, at launch, and only add a table your app does not have yet. `php artisan native:db migrate` runs them on your development build's database too, see [Databases](../data/databases). Under a plain `php artisan migrate` they do not run, so keep Laravel's jobs migration if you would like the tables in your project's database as well.
 
 ## Testing
 
-Outside your app, jobs behave as Laravel documents, so you may test them with Laravel's own fakes:
+Outside your app, jobs behave as Laravel documents, so you may test them with Laravel's fakes:
 
 ```php
 use App\Jobs\SyncProjects;
@@ -185,5 +185,5 @@ The keys of a worker under `queue_workers`:
 | `timeout` | `60` | Seconds a job may take before it is logged as slow. It is not enforced |
 | `sleep` | `3` | Seconds the worker waits after finding no job |
 | `threads` | `1` | How many workers run with this entry's settings |
-| `tries` | Laravel's default | As `--tries`. A job's own `$tries` wins |
-| `backoff` | Laravel's default | As `--backoff`. A job's own `$backoff` wins |
+| `tries` | Laravel's default | As `--tries`. A job's `$tries` wins |
+| `backoff` | Laravel's default | As `--backoff`. A job's `$backoff` wins |

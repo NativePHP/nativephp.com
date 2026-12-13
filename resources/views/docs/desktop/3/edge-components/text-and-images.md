@@ -5,7 +5,7 @@ order: 30
 
 To see the elements together in finished windows, see [What You Can Build](../getting-started/what-you-can-build).
 
-Text, images, icons and badges show content and take no input of their own. Each of them may answer a click with `@press`, as any element does:
+Text, images, icons and badges show content and take no input. Each of them may answer a click with `@press`, as any element does:
 
 @verbatim
 ```blade
@@ -48,7 +48,7 @@ Without classes, text is 14 points in the system font, in the system's text colo
 
 ### Fonts of your own
 
-If you would like to use a font of your own, put its `.ttf`, `.otf` or `.ttc` file in your app's `resources/fonts` folder and name it, without the extension, in the `font` attribute:
+If you would like to use a custom font, put its `.ttf`, `.otf` or `.ttc` file in your app's `resources/fonts` folder and name it, without the extension, in the `font` attribute:
 
 @verbatim
 ```blade
@@ -100,7 +100,7 @@ To show one image in the light appearance and another in the dark, give each a d
 
 ## Icons
 
-An icon draws a symbol by its `name`. You may use the name of a Material icon, such as `home`, `settings`, `search` or `arrow_back`, and desktop draws the SF Symbol that matches it. A name with a dot, such as `car.side.fill`, is an SF Symbol of its own:
+An icon draws a symbol by its `name`. You may use the name of a Material icon, such as `home`, `settings`, `search` or `arrow_back`, and desktop draws the SF Symbol that matches it. A name with a dot, such as `car.side.fill`, is the name of an SF Symbol:
 
 @verbatim
 ```blade
@@ -128,7 +128,7 @@ A badge is a small pill with a count or a word, for unread messages or a status:
 ```
 @endverbatim
 
-A count above 99 shows as `99+`. `label` shows a word in place of the count. The `variant` colors the badge: red by default, the system's accent color with `primary` or `accent`, and green with `success`. A `bg-*` class paints a background of your own in place of the variant's.
+A count above 99 shows as `99+`. `label` shows a word in place of the count. The `variant` colors the badge: red by default, the system's accent color with `primary` or `accent`, and green with `success`. A `bg-*` class replaces the variant's background.
 
 ## What desktop ignores
 
@@ -137,4 +137,4 @@ Desktop draws nothing for these. They raise no error:
 | Element | Attribute |
 |---|---|
 | `text` | `max-lines`, `min-scale`, `underline`, `line-through`, `text-transform`, `letter-spacing`, `line-height`, and the classes for them |
-| `text` | A `<native:text>` inside another. The outer text then draws nothing, so give each style a text of its own, side by side in a row |
+| `text` | A `<native:text>` inside another. The outer text then draws nothing, so give each style a separate text, side by side in a row |

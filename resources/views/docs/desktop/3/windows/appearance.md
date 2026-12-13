@@ -33,7 +33,7 @@ Route::window('about', ['/about'])
     ->resizable(false);
 ```
 
-The `window` options of your [configuration](../getting-started/configuration#window-size) hold the defaults, including a smallest size of 760 by 560 points for any window that sets no minimum of its own. A window that should be smaller sets its own `minWidth()` and `minHeight()`, as above.
+The `window` options of your [configuration](../getting-started/configuration#window-size) hold the defaults, including a smallest size of 760 by 560 points for any window that sets no minimum. A window that should be smaller sets `minWidth()` and `minHeight()`, as above.
 
 To resize an open window, call `Window::resize($width, $height, $key)`.
 
@@ -92,7 +92,7 @@ A window gets its sidebar from the view it shows. Make a [split view](../layout/
 ```
 @endverbatim
 
-The window draws it as the sidebar of a Mac app, which the user shows and hides from the View menu, with Control-Command-S or with the sidebar button in the title bar. Under a hidden title bar, the sidebar's material runs up to the top edge, and its content starts below the window's buttons, so it needs no `safe-area-top`.
+The window draws it as a native sidebar, which the user shows and hides from the View menu, with Control-Command-S or with the sidebar button in the title bar. Under a hidden title bar, the sidebar's material runs up to the top edge, and its content starts below the window's buttons, so it needs no `safe-area-top`.
 
 ## Traffic lights
 
@@ -128,7 +128,7 @@ On the main window, `frameless()` also means the window cannot take keyboard foc
 
 <x-docs.badge label="macOS" />
 
-`vibrancy()` puts a translucent macOS material behind the component, which blurs what is behind the window, as in Finder's sidebar. It makes the window transparent:
+`vibrancy()` puts a translucent macOS material behind the component, which blurs what is behind the window. It makes the window transparent:
 
 ```php
 Route::window('palette', ['/palette'])

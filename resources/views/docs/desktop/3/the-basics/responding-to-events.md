@@ -10,7 +10,7 @@ Much of a desktop app is waiting for the user: a click on a menu item, a press o
 | Way | Best for |
 |---|---|
 | [A closure](#a-closure) | Changing the state of the component that asked |
-| [A callback class](#a-callback-class) | Work with a name of its own, and answers that may come after a restart |
+| [A callback class](#a-callback-class) | Work with a name, and answers that may come after a restart |
 | [An event class](#an-event-class) | Letting every window, and your listeners, know |
 | [`#[On]` on a component](#on-a-component) | Updating a component when something happens anywhere in your app |
 | [A Laravel listener](#a-laravel-listener) | Reacting across your whole app, whoever asked |
@@ -110,7 +110,7 @@ class RetryClicked implements BroadcastsGlobally
 
 You may remove the values you do not need. The class implements `BroadcastsGlobally`, so Laravel's listeners hear it, and so does the component of every open window. Pass `--plain` to leave the marker out, for an event that only your listeners should hear.
 
-You may fire such an event from your own code too, as any Laravel event:
+You may fire such an event from your code too, as any Laravel event:
 
 ```php
 ImportFinished::dispatch($import->id, $rows);
@@ -171,7 +171,7 @@ A listener for an event of the desktop, such as a click or an answer, runs with 
 
 ## From a job, a task or a child process
 
-A job, an async task and a child process each run in a PHP of their own, apart from your windows. You respond there in the same ways, with these differences:
+A job, an async task and a child process each run in a PHP apart from your windows. You respond there in the same ways, with these differences:
 
 - A dialog or a menu asked for there is shown by the app's PHP, and its callbacks run there. A closure crosses as a copy, so prefer a callback class or an event class.
 - A notification shown there takes classes, as everywhere. Its clicks arrive in the app's PHP, also after the job has ended.

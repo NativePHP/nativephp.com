@@ -3,7 +3,7 @@ title: Background Work
 order: 300
 ---
 
-In a test nothing runs in the background. Async tasks, jobs, scheduled tasks and child processes all run in the test's own PHP, one step after another, so the [fakes](fakes) you set catch their facade calls too.
+In a test nothing runs in the background. Async tasks, jobs, scheduled tasks and child processes all run in the test's PHP, one step after another, so the [fakes](fakes) you set catch their facade calls too.
 
 ## Async tasks
 
@@ -99,7 +99,7 @@ What a closure throws is thrown as in the app, and a closure that uses `$this` r
 
 ## Jobs
 
-A job is a Laravel job, so Laravel's own [testing helpers](https://laravel.com/docs/mocking#bus-fake) work as usual. To test what a job does, run its `handle()` method in the test. The facades it calls reach your fakes:
+A job is a Laravel job, so Laravel's [testing helpers](https://laravel.com/docs/mocking#bus-fake) work as usual. To test what a job does, run its `handle()` method in the test. The facades it calls reach your fakes:
 
 ```php
 use App\Jobs\SyncProjects;

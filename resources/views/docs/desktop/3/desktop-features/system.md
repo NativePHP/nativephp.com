@@ -35,7 +35,7 @@ System::region();     // 'NL', or '' when the locale has no region
 System::timezone();   // 'Europe/Amsterdam'
 ```
 
-They leave your app's own locale and timezone alone. If you would like the app to follow the user, set them in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`, which [runs once as your app starts](../the-basics/app-lifecycle#the-provider):
+They leave your app's locale and timezone alone. If you would like the app to follow the user, set them in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`, which [runs once as your app starts](../the-basics/app-lifecycle#the-provider):
 
 ```php
 namespace App\Providers;
@@ -65,7 +65,7 @@ System::isDarkMode();
 System::isLightMode();
 ```
 
-These answer what the system shows, whatever look your app is held to. To hold the app to one look, see [The Application](the-application#theme). A component that styles itself with `dark:` classes follows the look on its own.
+These answer what the system shows, whatever look your app is held to. To hold the app to one look, see [The Application](the-application#theme). A component that styles itself with `dark:` classes follows the look.
 
 ## Idle time
 

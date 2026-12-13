@@ -90,7 +90,7 @@ Dock::hide();
 Dock::show();
 ```
 
-After `hide()`, the windows stay on screen and the app can still be used, but it has no menu bar of its own. A `hide()` that comes within a second of a `show()` is dropped, with a warning in the log, as macOS can end up with two icons otherwise.
+After `hide()`, the windows stay on screen and the app can still be used, but it has no app menu in the menu bar. A `hide()` that comes within a second of a `show()` is dropped, with a warning in the log, as macOS can end up with two icons otherwise.
 
 Without a Dock icon, the user cannot click the Dock to bring a closed window back. Give such an app a [menu bar item](menu-bar-apps), or keep a window open.
 

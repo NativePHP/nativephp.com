@@ -48,4 +48,4 @@ A child process runs another program beside your app, such as a dev server, `rsy
 
 ## What they have in common
 
-Async tasks, jobs, scheduled tasks and PHP child processes each run your PHP outside the app's own PHP, with a Laravel of their own. They share your app's database and storage folder, and nothing that lives in memory. [Where Your Code Runs](../the-basics/where-your-code-runs) shows what each of them may call, and [Responding to Events](../the-basics/responding-to-events#from-a-job-a-task-or-a-child-process) how each tells your components that something happened.
+Async tasks, jobs, scheduled tasks and PHP child processes each run your PHP outside the app's PHP, and each boots Laravel separately. They share your app's database and storage folder, and nothing that lives in memory. [Where Your Code Runs](../the-basics/where-your-code-runs) shows what each of them may call, and [Responding to Events](../the-basics/responding-to-events#from-a-job-a-task-or-a-child-process) how each tells your components that something happened.

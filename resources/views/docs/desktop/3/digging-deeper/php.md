@@ -3,11 +3,11 @@ title: PHP
 order: 300
 ---
 
-Your app carries its own PHP, built into the app itself. There is no `php` program inside it and nothing for the user to install. That PHP runs your components, your web view pages, your async tasks, your jobs, your scheduled tasks and your PHP child processes.
+Your app has PHP built in. There is no `php` program inside it and nothing for the user to install. That PHP runs your components, your web view pages, your async tasks, your jobs, your scheduled tasks and your PHP child processes.
 
 ## The PHP version
 
-`php artisan native:install mac` picks the PHP version for your app. It takes the minor version your own machine runs, such as 8.4, or the nearest one there is a build of, and writes the exact version into `nativephp.lock` at the root of your project:
+`php artisan native:install mac` picks the PHP version for your app. It takes the minor version your machine runs, such as 8.4, or the nearest one there is a build of, and writes the exact version into `nativephp.lock` at the root of your project:
 
 ```json
 {
@@ -67,11 +67,11 @@ class NativeAppServiceProvider
 }
 ```
 
-Your settings come after the app's own, so yours win. Every PHP of your app starts with them: the app's own, every web view's, every async task's, and every PHP child's. That includes settings `ini_set()` cannot change, such as `max_input_vars`.
+Your settings come after the app's defaults, so yours win. Every PHP of your app starts with them: the app's PHP, every web view's, every async task's, and every PHP child's. That includes settings `ini_set()` cannot change, such as `max_input_vars`.
 
 `native:run` writes the settings into the app when it builds it. A hot reload does not read `phpIni()` again, so run `native:run` once more after you change it.
 
-A key is the name of a setting. A value is a string, a number or a bool, and `true` becomes `1`. PHP reads most values the way it reads them in a `php.ini`, so a few characters mean something there: `;` starts a comment, and `&`, `|` and `^` are operators. Put such a value in quotes of its own:
+A key is the name of a setting. A value is a string, a number or a bool, and `true` becomes `1`. PHP reads most values the way it reads them in a `php.ini`, so a few characters mean something there: `;` starts a comment, and `&`, `|` and `^` are operators. Put such a value in quotes:
 
 ```php
 'user_agent' => '"Invoicer (Mac; build 42)"',
@@ -97,7 +97,7 @@ A process's settings show in the system's process list, so they are no place for
 
 ### Jobs
 
-Each job worker has a `memory_limit` of its own, set in the `queue_workers` entry of `config/native/desktop.php`. See [Jobs](../background-work/jobs).
+Each job worker has a separate `memory_limit`, set in the `queue_workers` entry of `config/native/desktop.php`. See [Jobs](../background-work/jobs).
 
 ## HTTPS certificates
 

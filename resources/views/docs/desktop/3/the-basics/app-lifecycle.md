@@ -78,11 +78,11 @@ class NativeAppServiceProvider
 }
 ```
 
-Set the `dock` option to `never` as well, so your app has no Dock icon. It has no menu of its own in the menu bar then either, so give `StatusMenu` a Quit item. See [Menu Bar Apps](../desktop-features/menu-bar-apps).
+Set the `dock` option to `never` as well, so your app has no Dock icon. It then has no app menu in the menu bar either, so give `StatusMenu` a Quit item. See [Menu Bar Apps](../desktop-features/menu-bar-apps).
 
 ## Closing windows
 
-Closing the main window does not quit your app, as macOS apps go. The app keeps running with no window open, and your job workers, schedule and child processes keep running with it.
+Closing the main window does not quit your app. The app keeps running with no window open, and your job workers, schedule and child processes keep running with it.
 
 A click on the Dock icon while no window is visible opens the main window again, on the `default_window` component. With a window visible, the click only brings your app to the front. `Window::open()` brings the main window back as well. See [Opening Windows](../windows/opening-windows).
 
@@ -100,4 +100,4 @@ When the Mac shuts down or the user logs out, the `Shutdown` event fires first. 
 
 ## During development
 
-A hot reload replaces your app's PHP and keeps your windows open. Menus and menu bar items come back on their own, but `boot()` does not run again and `ApplicationBooted` does not fire, so run `native:run` again when you change `boot()`. See [Development](../getting-started/development).
+A hot reload replaces your app's PHP and keeps your windows open. Menus and menu bar items come back automatically, but `boot()` does not run again and `ApplicationBooted` does not fire, so run `native:run` again when you change `boot()`. See [Development](../getting-started/development).

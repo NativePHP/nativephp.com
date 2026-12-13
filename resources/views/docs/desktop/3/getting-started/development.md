@@ -46,9 +46,9 @@ When something goes wrong, see [Debugging](../getting-started/debugging) for the
 
 ## Artisan on your machine
 
-Commands you run in your terminal, `tinker` included, run on the PHP of your machine, outside your app. The desktop facades have no app to talk to there, and a job you dispatch from there goes to your project's own job connection and never reaches your app.
+Commands you run in your terminal, `tinker` included, run on the PHP of your machine, outside your app. The desktop facades have no app to talk to there, and a job you dispatch from there goes to your project's job connection and never reaches your app.
 
-To work on your app's own database, use `native:db`, which runs Laravel's database commands on the database of your development build:
+To work on your app's database, use `native:db`, which runs Laravel's database commands on the database of your development build:
 
 ```shell
 php artisan native:db migrate
@@ -74,4 +74,4 @@ See [Databases](../data/databases).
 - [Debugging](../getting-started/debugging): the error screen, dumps and the logs.
 - [Project Structure](../getting-started/project-structure): where your app keeps its data.
 - [Configuration](../getting-started/configuration): the `hot_reload` options and the rest.
-- [Databases](../data/databases): `native:db` and your app's own database.
+- [Databases](../data/databases): `native:db` and your app's database.

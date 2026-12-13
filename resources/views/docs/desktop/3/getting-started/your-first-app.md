@@ -96,7 +96,7 @@ Read more: [Components](../components/components), [Declaring Windows](../window
 
 ## An element and an action
 
-Elements are the platform's own controls, written as Blade tags. Add a field and a button to the view:
+Elements are the platform's controls, written as Blade tags. Add a field and a button to the view:
 
 @verbatim
 ```blade
@@ -186,7 +186,7 @@ class Uptime extends NativeComponent
 }
 ```
 
-The work runs in a PHP of its own, so it is a `static` closure that captures the values it needs, such as `$url`. The `finished` and `failed` callbacks run in your component. Give the button a spinner while the check runs:
+The work runs in a separate PHP, so it is a `static` closure that captures the values it needs, such as `$url`. The `finished` and `failed` callbacks run in your component. Give the button a spinner while the check runs:
 
 @verbatim
 ```blade
@@ -317,7 +317,7 @@ class Uptime extends NativeComponent
 }
 ```
 
-Settings live in your app's own database, so they are still there after a restart.
+Settings live in your app's database, so they are still there after a restart.
 
 Read more: [Settings](../data/settings).
 

@@ -84,7 +84,7 @@ Blade's `@@include` works in a component's view, and the partial may use the sam
 ```
 @endverbatim
 
-A partial shares the component it is included in, so its `@press` calls that component. When a part of a view needs state or methods of its own, make it a [nested component](nested-components) instead.
+A partial shares the component it is included in, so its `@press` calls that component. When a part of a view needs state or methods, make it a [nested component](nested-components) instead.
 
 ## Building elements in PHP
 

@@ -3,7 +3,7 @@ title: Databases
 order: 100
 ---
 
-Your app keeps its data in a SQLite database of its own, on the user's computer. Eloquent, migrations and the query builder work as you know them, and there is nothing to configure:
+Your app keeps its data in a SQLite database on the user's computer. Eloquent, migrations and the query builder work as you know them, and there is nothing to configure:
 
 ```php
 $notes = Note::latest()->take(20)->get();
@@ -17,7 +17,7 @@ Inside your app, the default connection is `sqlite`, and it points at a file in 
 ~/Library/Application Support/<bundle id>/database/database.sqlite
 ```
 
-This is so whatever your `.env` says, since a desktop app has no database server to reach. The app creates the file when it is missing. Your project's own database, the one your `.env` names, is never touched by the app.
+This is so whatever your `.env` says, since a desktop app has no database server to reach. The app creates the file when it is missing. Your project's database, the one your `.env` names, is never touched by the app.
 
 Every PHP of your app opens this same file: your components, [async tasks](../background-work/async-tasks), [jobs](../background-work/jobs), [scheduled tasks](../background-work/scheduling) and [PHP child processes](../background-work/child-processes). A row one of them writes, the others read.
 
@@ -39,7 +39,7 @@ php artisan native:db seed DemoSeeder    # db:seed with the seeder you name
 php artisan native:db wipe               # drop every table
 ```
 
-Each action runs Laravel's own command, so what it does and what it prints are Laravel's. It names the file first:
+Each action runs the Laravel command of the same name, so what it does and what it prints are Laravel's. It names the file first:
 
 ```
    INFO  Using the app's development database:
@@ -60,7 +60,7 @@ The database exists once your app has launched in development, see [Development]
 
 While your app runs, `migrate` and `seed` work as usual, and the app sees the new rows on its next query. `fresh` and `wipe` ask first, since your components, workers and schedule would keep running against tables that are gone. Quit the app first, or pass `--force` and restart it afterwards.
 
-Inside your app, use Laravel's own commands, such as `Artisan::call('migrate')`. They already work on the app's database.
+Inside your app, use Laravel's commands, such as `Artisan::call('migrate')`. They already work on the app's database.
 
 ## One file, many writers
 
@@ -81,7 +81,7 @@ Next to the database, SQLite keeps a `database.sqlite-wal` and a `database.sqlit
 
 ## Things to keep in mind
 
-- **Settings live in the same database.** `migrate:fresh` and `native:db fresh` drop the [settings](settings) table along with your own.
+- **Settings live in the same database.** `migrate:fresh` and `native:db fresh` drop the [settings](settings) table along with your tables.
 - **The jobs tables come with the package.** `jobs`, `job_batches` and `failed_jobs` are created at launch, when your app has none. See [Jobs](../background-work/jobs#the-jobs-tables).
 
 ## Testing

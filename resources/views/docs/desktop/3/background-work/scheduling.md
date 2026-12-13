@@ -13,7 +13,7 @@ Schedule::job(new SyncProjects)->everyFiveMinutes();
 Schedule::command('reports:send')->dailyAt('09:00');
 ```
 
-The app runs it by itself. There is no cron entry to add, no `schedule:work` to start and no config key to set.
+The app runs it. There is no cron entry to add, no `schedule:work` to start and no config key to set.
 
 ## How it runs
 
@@ -82,7 +82,7 @@ The app keeps the overlap lock in memory, so a quit or a crash never leaves one 
 
 Nothing stops a run that never ends. For long work, you may let the entry dispatch a job instead. `Schedule::job()` with a job that implements `ShouldQueue` hands the work to a [worker](jobs), and the run is over in milliseconds.
 
-`runInBackground()` works for `command()` and `exec()` entries, and gives the entry a PHP of its own.
+`runInBackground()` works for `command()` and `exec()` entries, and gives the entry a separate PHP.
 
 ### Work that runs all the time
 
@@ -111,7 +111,7 @@ With `persistent: true`, the app starts the command again one second after it ex
 
 ## Commands and programs
 
-`Schedule::command()` runs the artisan command inside the run's own PHP. An `exit()` or a fatal error in the command ends that run, so later entries of that minute do not run. A command that calls `chdir()`, `putenv()` or `setlocale()` changes them for your whole app.
+`Schedule::command()` runs the artisan command inside the run's PHP. An `exit()` or a fatal error in the command ends that run, so later entries of that minute do not run. A command that calls `chdir()`, `putenv()` or `setlocale()` changes them for your whole app.
 
 `Schedule::exec()` starts a program. An app opened from the Dock or the Finder has a short `PATH`, so give the program its full path:
 
@@ -148,4 +148,4 @@ You may dispatch [async tasks](async-tasks) from a scheduled task, and call [`Co
 
 ## Testing
 
-The schedule has no fake of its own. Test the job or the command an entry runs, as Laravel documents.
+The schedule has no fake. Test the job or the command an entry runs, as Laravel documents.

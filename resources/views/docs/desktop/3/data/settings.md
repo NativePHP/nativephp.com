@@ -3,7 +3,7 @@ title: Settings
 order: 200
 ---
 
-The `Settings` facade keeps your app's preferences, such as a theme, a window size or a sign-in token, in your app's own [database](databases):
+The `Settings` facade keeps your app's preferences, such as a theme, a window size or a sign-in token, in your app's [database](databases):
 
 ```php
 use SuperNative\Desktop\Facades\Settings;
@@ -57,7 +57,7 @@ Settings::set('auth.token', $token)->encrypt();
 Settings::get('auth.token');       // the token, decrypted
 ```
 
-`get()` decrypts it for you. Encryption covers the whole top-level key: everything under `auth` is encrypted, and stays encrypted, so a later `set()` into it is encrypted as well. Keep secrets under a top-level key of their own. Once you `forget('auth')`, the key starts over as a plain one.
+`get()` decrypts it for you. Encryption covers the whole top-level key: everything under `auth` is encrypted, and stays encrypted, so a later `set()` into it is encrypted as well. Keep secrets under a separate top-level key. Once you `forget('auth')`, the key starts over as a plain one.
 
 The write happens at the end of the `set()` statement, so chain `encrypt()` onto that same statement. Calling `encrypt()` on a setting that was already written throws a `LogicException`. See [Security](../digging-deeper/security) for what encryption protects.
 
@@ -74,7 +74,7 @@ DB::transaction(function () use ($width, $height) {
 });
 ```
 
-Settings are for preferences. A value that grows with use, such as a history or a log, belongs in a table or a file of its own. A setting larger than one megabyte is still written, and a line in `/tmp/nphp-stderr.log` names its key. You may change that size with `settings.max_row_bytes` in `config/native/desktop.php`.
+Settings are for preferences. A value that grows with use, such as a history or a log, belongs in a separate table or file. A setting larger than one megabyte is still written, and a line in `/tmp/nphp-stderr.log` names its key. You may change that size with `settings.max_row_bytes` in `config/native/desktop.php`.
 
 ## Responding to changes
 
@@ -92,7 +92,7 @@ Event::listen(function (SettingChanged $event) {
 
 `key` is the top-level key, and `value` is everything under it. It is `null` once the key is forgotten, and for an encrypted setting, so a listener never sees a secret. `clear()` fires once for each key it removed. A `set()` of the value already stored fires nothing.
 
-The event fires in the PHP that wrote the setting, and a component's `#[On]` does not hear it. To tell your components, you may fire an event of your own from a listener, such as a `ThemeChanged` that implements `BroadcastsGlobally`:
+The event fires in the PHP that wrote the setting, and a component's `#[On]` does not hear it. To tell your components, you may fire an event from a listener, such as a `ThemeChanged` that implements `BroadcastsGlobally`:
 
 ```php
 Event::listen(function (SettingChanged $event) {
@@ -116,7 +116,7 @@ Settings live in a `_nativephp_settings` table. `native:install` adds its migrat
 php artisan vendor:publish --tag=native-desktop-migrations
 ```
 
-Since the table lives beside your own, `migrate:fresh` and `php artisan native:db fresh` drop your settings too.
+Since the table lives beside your tables, `migrate:fresh` and `php artisan native:db fresh` drop your settings too.
 
 ## Testing
 

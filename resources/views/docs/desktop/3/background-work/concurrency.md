@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Concurrency;
 
 <x-docs.diagrams.concurrency />
 
-There is nothing to configure. Inside your app, SuperNative Desktop makes its own driver the default, and `Concurrency::driver('process')` and `driver('fork')` reach it as well. `Concurrency::driver('sync')` stays Laravel's, and runs the closures one after another.
+There is nothing to configure. Inside your app, SuperNative Desktop's driver is the default, and `Concurrency::driver('process')` and `driver('fork')` reach it as well. `Concurrency::driver('sync')` stays Laravel's, and runs the closures one after another.
 
 ## In a component
 
@@ -90,7 +90,7 @@ When a closure throws, `run()` waits for the others and then throws an exception
 
 ## Timeouts
 
-Each closure has 60 seconds. You may pass a timeout of your own, in seconds or as a `CarbonInterval`:
+Each closure has 60 seconds. You may pass a timeout, in seconds or as a `CarbonInterval`:
 
 ```php
 Concurrency::run($closures, 10);
@@ -112,7 +112,7 @@ A job or a child process does not wait for deferred closures as it ends.
 
 ## How many run at once
 
-The closures take turns with your other async tasks. From your components, up to four run at once, fewer on a computer with fewer than eight cores. Jobs and child processes have smaller limits of their own. The rest wait in line. See [Async Tasks](async-tasks#things-to-keep-in-mind).
+The closures take turns with your other async tasks. From your components, up to four run at once, fewer on a computer with fewer than eight cores. Jobs and child processes have separate, smaller limits. The rest wait in line. See [Async Tasks](async-tasks#things-to-keep-in-mind).
 
 ## Where it cannot run
 
@@ -120,7 +120,7 @@ The closures take turns with your other async tasks. From your components, up to
 
 Outside your app, as under `php artisan` in your terminal, they throw as well, since async tasks only run inside the app. To run your code there, you may set `CONCURRENCY_DRIVER=sync` in your `.env`. Inside the app the driver stays SuperNative Desktop's.
 
-Laravel's `background` job connection uses `Concurrency::defer()` behind the scenes. Inside your app, a job sent with `->onConnection('background')` goes to your app's database, and a [worker](jobs) runs it like any other job.
+Laravel's `background` job connection uses `Concurrency::defer()`. Inside your app, a job sent with `->onConnection('background')` goes to your app's database, and a [worker](jobs) runs it like any other job.
 
 ## Testing
 

@@ -5,7 +5,7 @@ order: 6
 
 ## Introduction
 
-A new app needs no configuration. The package brings its own defaults, and the installer writes your app's id to `.env`. You only need `config/native/desktop.php` when you would like to change a default. To publish it, run:
+A new app needs no configuration. The package comes with defaults, and the installer writes your app's id to `.env`. You only need `config/native/desktop.php` when you would like to change a default. To publish it, run:
 
 ```shell
 php artisan vendor:publish --tag=native-desktop-config

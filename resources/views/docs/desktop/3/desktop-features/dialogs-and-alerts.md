@@ -93,7 +93,7 @@ Dialog::alert('Delete project?', 'This cannot be undone.')->asSheet();
 Dialog::pickFiles()->asSheet('settings');
 ```
 
-Use a sheet for anything about one window. A sheet holds up its own window only, where an alert on its own holds up every window of the app until it is answered. A window shows one sheet at a time, and the next one waits its turn.
+Use a sheet for anything about one window. A sheet holds up only its window, where an alert that is not a sheet holds up every window of the app until it is answered. A window shows one sheet at a time, and the next one waits its turn.
 
 ## Ids and data
 
@@ -129,7 +129,7 @@ Call `show()` yourself whenever the dialog lives longer than one statement. It t
 
 ## Responding
 
-Every place that takes a callback takes a closure, an invokable object, a callable array, a callback class or an event class. Besides a button's own callback, each answer has a method: `buttonPressed()`, `pathsSelected()` and `cancelled()`.
+Every place that takes a callback takes a closure, an invokable object, a callable array, a callback class or an event class. Besides a button's callback, each answer has a method: `buttonPressed()`, `pathsSelected()` and `cancelled()`.
 
 ```php
 use App\Callbacks\ConfirmImport;
@@ -179,7 +179,7 @@ public function deleteAbandoned(): void
 | `PathsSelected` | `paths`, `id`, `data`, and `path()` | The user confirmed a panel |
 | `Cancelled` | `id`, `data` | A panel was cancelled, or a sheet's window closed |
 
-A press runs the button's own callback, then `buttonPressed()`, then Laravel's listeners, then the component. `event()` on an alert fires a class of your own in place of `ButtonPressed`. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
+A press runs the button's callback, then `buttonPressed()`, then Laravel's listeners, then the component. `event()` on an alert fires your event class in place of `ButtonPressed`. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
 
 ### Who owns a dialog
 
