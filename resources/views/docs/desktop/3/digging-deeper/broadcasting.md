@@ -5,7 +5,7 @@ order: 100
 
 Events in your app are Laravel events. Fire one, and the listeners you registered hear it in the PHP that fired it, as in any Laravel app. For that, an event needs nothing more.
 
-Add the `BroadcastsGlobally` interface only to an event your windows should hear. A marked event reaches the component of every open window, wherever it was fired: in the app's own PHP that draws the windows, or in a job, a scheduled task, an async task or a child process beside it:
+Add the `BroadcastsGlobally` interface only to an event your windows should hear. A marked event reaches the component of every open window, wherever it was fired: in the app's PHP that draws the windows, or in a job, a scheduled task, an async task or a child process beside it:
 
 ```php
 namespace App\Events;
@@ -55,7 +55,7 @@ php artisan native:make-event RetryClicked --for=NotificationActionClicked
 
 ## Between windows
 
-Each window has its own component. A marked event fired in one of them reaches the component of every open window, the one that fired it included. So a settings window may tell the main window that something changed:
+Each window has a separate component. A marked event fired in one of them reaches the component of every open window, the one that fired it included. So a settings window may tell the main window that something changed:
 
 ```php
 // In the Settings component
@@ -82,7 +82,7 @@ public function intervalChanged(int $interval): void
 }
 ```
 
-A hidden or a minimized window hears it too. A window that opens later hears nothing of it, and neither does a nested component. In a handler, `Window::current()` is the handler's own window.
+A hidden or a minimized window hears it too. A window that opens later hears nothing of it, and neither does a nested component. In a handler, `Window::current()` is the window the handler's component is in.
 
 ## From jobs, tasks and child processes
 

@@ -27,7 +27,7 @@ php artisan native:plugin:register acme/scanner
 php artisan native:run mac
 ```
 
-Only the plugins your app lists are compiled into it, so a package that another package pulls in never adds native code on its own. The list is `plugins()` in `app/Providers/NativeServiceProvider.php`, the same file NativePHP for Mobile uses. `native:install` writes the file, and `native:plugin:register` adds a plugin's service provider to it:
+Only the plugins your app lists are compiled into it, so a package that another package pulls in never adds native code. The list is `plugins()` in `app/Providers/NativeServiceProvider.php`, the same file NativePHP for Mobile uses. `native:install` writes the file, and `native:plugin:register` adds a plugin's service provider to it:
 
 ```php
 public function plugins(): array
@@ -51,7 +51,7 @@ A plugin is a Laravel package with the Composer type `nativephp-plugin`, or `nat
 }
 ```
 
-Its manifest is `nativephp.json` at the package's root. It has the same shape as a mobile plugin's, with a section of its own for the Mac:
+Its manifest is `nativephp.json` at the package's root. It has the same shape as a mobile plugin's, with a separate section for the Mac:
 
 | Key | What it holds |
 |---|---|
@@ -63,7 +63,7 @@ Its manifest is `nativephp.json` at the package's root. It has the same shape as
 | `macos.sources` | The Swift files and folders to compile into the app, by name |
 | `macos.source_path` | Where those files are, when they are not in `resources/macos` |
 
-An entry under `macos` replaces a top-level entry with the same `name` or `type`, so the Mac may answer a shared function with Swift of its own. Keep what only the Mac has under `macos`: NativePHP for Mobile leaves out a plugin whose top-level functions lack an iOS or Android class, so a Mac-only function there would cost the plugin its phones.
+An entry under `macos` replaces a top-level entry with the same `name` or `type`, so the Mac may answer a shared function with different Swift. Keep what only the Mac has under `macos`: NativePHP for Mobile leaves out a plugin whose top-level functions lack an iOS or Android class, so a Mac-only function there would leave the plugin out on phones.
 
 The entries under `macos.info_plist` are added to your app's Info.plist when it is built. Where your app already has an entry, such as its name or its URL scheme, your app's value stays.
 
@@ -90,7 +90,7 @@ class AcmeScanFunction: BridgeFunction {
 
 The `BridgeFunction` protocol is the one mobile plugins use, so a function written for iOS compiles on the Mac, as long as the APIs it calls are there.
 
-On the PHP side, call it with `nativephp_call()`, which takes the name and the parameters as JSON and answers JSON. Wrap the call in a facade of your own, so apps never call it directly:
+On the PHP side, call it with `nativephp_call()`, which takes the name and the parameters as JSON and answers JSON. Wrap the call in a facade, so apps never call it directly:
 
 ```php
 namespace Acme\Scanner;
@@ -110,7 +110,7 @@ A bridge function also answers in a job, an async task and a child process.
 
 ## Elements
 
-A plugin may bring an element type of its own, or draw a type such as `chip` or `button` in its own way. The layout and text types, such as `column` and `text`, are always drawn by the app. Declare the element in the manifest, with its PHP class and its Mac view:
+A plugin may bring a new element type, or draw a type such as `chip` or `button` differently. The layout and text types, such as `column` and `text`, are always drawn by the app. Declare the element in the manifest, with its PHP class and its Mac view:
 
 ```json
 {
@@ -148,7 +148,7 @@ An event sent without a `surface` goes to the main window, whichever window it c
 
 ## A facade that works from a job
 
-In a job, an async task or a child process, a facade call runs in that PHP. When your facade needs the app's own PHP, such as one that keeps state for the components, mark the methods that must run there. A call to one of them is carried to the app's PHP, and its result comes back:
+In a job, an async task or a child process, a facade call runs in that PHP. When your facade needs the app's PHP, such as one that keeps state for the components, mark the methods that must run there. A call to one of them is carried to the app's PHP, and its result comes back:
 
 ```php
 use Illuminate\Support\Facades\Facade;

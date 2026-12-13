@@ -10,7 +10,7 @@ A desktop app runs on a machine you do not control, as the user who opened it, w
 Everything your app needs to run travels inside it: your code, your `vendor` folder and your `.env` file. A user who opens the app's folder can read all of it. So treat every value in the app as public:
 
 - Keep secrets that only your server should know, such as a payment provider's secret key or your cloud credentials, out of the app's `.env`. Put them on your server, and let the app call your server.
-- Give each user a token of their own, for example after they log in, and let it expire. A token that one install leaks then opens one account, not all of them.
+- Give each user a separate token, for example after they log in, and let it expire. A token that one install leaks then opens one account, not all of them.
 - Always talk to your servers over HTTPS, and leave certificate checks on. PHP in your app checks every certificate, so never reach for `Http::withoutVerifying()` to get past an error.
 
 A build made with `native:run` carries your `.env` as it stands, and the SQLite files in your project's `database` folder too. Keep that in mind before you share one. To leave files out of the app, list them in `cleanup_exclude_files` in `config/native/desktop.php`:
@@ -115,7 +115,7 @@ A command is never run through a shell. If you start one yourself, as `['sh', '-
 
 ## Pages of your app in a web view
 
-A [web view](../edge-components/web-view) may show a page of your own app, served by your app's Laravel. Script on that page can reach the routes of your app, so protect them as you protect a website: with `auth` middleware, with `@csrf` in your forms, and with validation of every request.
+A [web view](../edge-components/web-view) may show a page of your app, served by your app's Laravel. Script on that page can reach the routes of your app, so protect them as you protect a website: with `auth` middleware, with `@csrf` in your forms, and with validation of every request.
 
 A web view that shows a page from the internet runs that site's script once you turn on `javascript`. Turn it on only for sites you trust.
 
