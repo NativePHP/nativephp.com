@@ -79,13 +79,13 @@ With `collapsible`, the user may collapse a pane by dragging its divider past th
 
 ## A window's sidebar
 
-When a split view is the outermost element of the view a window shows, you may mark its first pane `sidebar`. The window draws that pane as the sidebar of a Mac app, with the translucent sidebar material. A sidebar can always be collapsed, so it needs no `collapsible`. The user shows and hides it with Show Sidebar in the View menu, with Control-Command-S, or with the sidebar button in the title bar. It collapses by itself when the window gets too narrow for its panes, and comes back as the window widens.
+When a split view is the outermost element of the view a window shows, you may mark its first pane `sidebar`. The window draws that pane as a native sidebar, with the translucent sidebar material. A sidebar can always be collapsed, so it needs no `collapsible`. The user shows and hides it with Show Sidebar in the View menu, with Control-Command-S, or with the sidebar button in the title bar. It collapses when the window gets too narrow for its panes, and comes back as the window widens.
 
 Under a hidden title bar, the sidebar's material runs up to the top edge of the window, and its content starts below the window's buttons.
 
 This works in any window, whichever component it shows. A pane marked `sidebar` anywhere else, such as in a nested split view or on a pane that is not the first, fails to render with an error that says where it belongs.
 
-A sidebar pane holds any elements: a search field above the rows, the rows in a [scroll view](scroll-views) so that they scroll on their own, and buttons in a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
+A sidebar pane holds any elements: a search field above the rows, the rows in a [scroll view](scroll-views) so that only they scroll, and buttons in a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
 
 ### A layout for several components
 
@@ -120,7 +120,7 @@ Each component's view then wraps its content in the layout:
 ```
 @endverbatim
 
-The sidebar now lives in one file, and adding a row adds it for every component. Each component still draws its own copy of the split view, so give it an `id`: the sidebar then keeps the width the user gave it as they move between components in that window. [Remembering the dividers](#remembering-the-dividers) keeps it after a relaunch too.
+The sidebar now lives in one file, and adding a row adds it for every component. Each component still draws a copy of the split view, so give it an `id`: the sidebar then keeps the width the user gave it as they move between components in that window. [Remembering the dividers](#remembering-the-dividers) keeps it after a relaunch too.
 
 ## Sidebar items
 
@@ -184,7 +184,7 @@ A `<native:sidebar-group>` gathers items under a `heading`, with an `icon` if yo
 
 ## An inspector
 
-In a split view that is the outermost element of a window's view, you may mark the last pane `inspector`. The window draws it as the inspector of a Mac app, on its trailing edge:
+In a split view that is the outermost element of a window's view, you may mark the last pane `inspector`. The window draws it as a native inspector, on its trailing edge:
 
 @verbatim
 ```blade
@@ -220,7 +220,7 @@ A `border-*` class on a pane draws a border inside that pane, as on any element.
 
 ## Split handles
 
-A `<native:split-handle>` between two panes gives their divider a look of your own. It lies over the divider, centered on its line, and its classes and the elements inside it are what the user sees. The user may grab the divider anywhere on the handle, so a handle wider than the line also widens the area to grab:
+A `<native:split-handle>` between two panes gives their divider a custom look. It lies over the divider, centered on its line, and its classes and the elements inside it are what the user sees. The user may grab the divider anywhere on the handle, so a handle wider than the line also widens the area to grab:
 
 @verbatim
 ```blade
@@ -316,7 +316,7 @@ public function consoleToggled(bool $collapsed): void
 ```
 @endverbatim
 
-[Data Binding](../components/data-binding) covers `native:model`, and [Actions](../components/actions) shows how to pass a method values of your own.
+[Data Binding](../components/data-binding) covers `native:model`, and [Actions](../components/actions) shows how to pass a method arguments.
 
 ## Recipe: a mail window with three columns
 
@@ -659,7 +659,7 @@ A map above a list of places, with a grabber in place of the line. The handle sp
 <x-docs.gallery-window name="split-reveal" alt="The Ring Nebula in black and white on the left and in color on the right, with a round handle on the line between them" />
 <p class="not-prose -mt-6 mb-6 text-center text-xs text-gray-500 dark:text-gray-400">Image: ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson. Cropped, with a black and white copy.</p>
 
-A photo in black and white on the left and in color on the right, in a box under a heading. Dragging the round handle reveals more of one and less of the other. A split view need not fill a window, so this is the same element as the [mail window's](#recipe-a-mail-window-with-three-columns), with a size of its own:
+A photo in black and white on the left and in color on the right, in a box under a heading. Dragging the round handle reveals more of one and less of the other. A split view need not fill a window, so this is the same element as the [mail window's](#recipe-a-mail-window-with-three-columns), with a fixed size:
 
 @verbatim
 ```blade

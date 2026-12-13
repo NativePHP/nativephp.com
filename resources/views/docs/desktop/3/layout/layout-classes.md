@@ -47,7 +47,7 @@ A fraction such as `w-1/2`, or a percentage such as `w-[50%]`, takes the full wi
 
 `items-start`, `items-center` and `items-end` align the children across the line: horizontally in a column, vertically in a row. `justify-start`, `justify-center`, `justify-end`, `justify-between`, `justify-around` and `justify-evenly` place them along it.
 
-The `justify-*` classes divide the room a container has to spare, so the container needs room of its own: give a row `w-full` or `flex-1`, and a column `h-full` or `flex-1`.
+The `justify-*` classes divide the room a container has to spare, so the container needs room to spare: give a row `w-full` or `flex-1`, and a column `h-full` or `flex-1`.
 
 @verbatim
 ```blade
@@ -60,7 +60,7 @@ The `justify-*` classes divide the room a container has to spare, so the contain
 
 A [stack](stacks#stack) has no line, so `items-*` places its layers instead.
 
-`flex-row` and `flex-col` set the direction of a [pressable](../edge-components/buttons#pressable), a [gesture area](../edge-components/gestures#gesture-area) and a [split view](split-views-and-sidebars#stacking-and-nesting). A column and a row keep their own direction.
+`flex-row` and `flex-col` set the direction of a [pressable](../edge-components/buttons#pressable), a [gesture area](../edge-components/gestures#gesture-area) and a [split view](split-views-and-sidebars#stacking-and-nesting). A column and a row keep their direction.
 
 ## Colors
 
@@ -118,7 +118,7 @@ Without a color, the lines have the system's separator color, as a [divider](sta
 | `italic`, `not-italic` | The style |
 | `text-left`, `text-center`, `text-right` | How lines of text align |
 
-[Text and Images](../edge-components/text-and-images#text) shows how to use a font of your own.
+[Text and Images](../edge-components/text-and-images#text) shows how to use a custom font.
 
 ## Images
 
