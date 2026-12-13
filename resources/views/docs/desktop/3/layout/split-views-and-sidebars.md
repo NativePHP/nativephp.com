@@ -214,7 +214,7 @@ Without a class, each divider is the thin divider of macOS. The `divide-*` class
 ```
 @endverbatim
 
-What a class leaves out keeps the system's look. A thickness with no color has the system's separator color, and a color with no thickness has the system's thickness. [Layout Classes](layout-classes#lines-between-children) lists every `divide-*` class.
+What a class leaves out keeps the system's look. A thickness with no color has the system's separator color, and a color with no thickness has the system's thickness. [Tailwind](tailwind#lines-between-children) lists every `divide-*` class.
 
 A `border-*` class on a pane draws a border inside that pane, as on any element. To change the line between two panes, use `divide-*`.
 

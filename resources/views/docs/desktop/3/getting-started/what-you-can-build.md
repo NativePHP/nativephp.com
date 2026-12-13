@@ -3,7 +3,7 @@ title: What You Can Build
 order: 2
 ---
 
-Everything in these windows is built from the [elements](../edge-components/text-and-images) and [layouts](../layout/stacks) in these docs, with [layout classes](../layout/layout-classes) and no web view. The controls are native Mac controls, and the rest is rows, columns, dividers and classes.
+Everything in these windows is built from the [elements](../edge-components/text-and-images) and [layouts](../layout/stacks) in these docs, with [Tailwind classes](../layout/tailwind) and no web view. The controls are native Mac controls, and the rest is rows, columns, dividers and classes.
 
 Most windows keep the look of the Mac. The board and the stats show that you may set a different look. Every window works in light and dark, and follows the appearance you read these docs in.
 
@@ -35,7 +35,7 @@ A [button group](../edge-components/choices#button-groups-and-tab-rows) and a se
 
 <x-docs.gallery-window name="board" alt="A project board in a custom style, with columns of cards that carry labels, progress and avatars" />
 
-The board takes its warm page, columns with round corners, white cards and heavier type from [classes](../layout/layout-classes), and "New card" is a [pressable](../edge-components/buttons#pressable) in the board's colors. Each card holds labels made of [text](../edge-components/text-and-images#text) with a tint and round corners, a [progress bar](../edge-components/values-and-dates#progress-bars) in the board's orange and round avatars, and each column counts its cards with a [badge](../edge-components/text-and-images#badges).
+The board takes its warm page, columns with round corners, white cards and heavier type from [classes](../layout/tailwind), and "New card" is a [pressable](../edge-components/buttons#pressable) in the board's colors. Each card holds labels made of [text](../edge-components/text-and-images#text) with a tint and round corners, a [progress bar](../edge-components/values-and-dates#progress-bars) in the board's orange and round avatars, and each column counts its cards with a [badge](../edge-components/text-and-images#badges).
 
 ## Inspector
 

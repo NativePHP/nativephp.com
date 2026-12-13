@@ -3,7 +3,7 @@ title: Stacks
 order: 20
 ---
 
-A component's view is built from containers that place their children: a column, a row, a stack and a [scroll view](scroll-views). You size and space them with [layout classes](layout-classes):
+A component's view is built from containers that place their children: a column, a row, a stack and a [scroll view](scroll-views). You size and space them with [Tailwind classes](tailwind):
 
 @verbatim
 ```blade
@@ -105,7 +105,7 @@ A divider is a thin line in the system's separator color. It runs across a colum
 ```
 @endverbatim
 
-To draw a line between every child of a column, use [`divide-y`](layout-classes#lines-between-children) on the column.
+To draw a line between every child of a column, use [`divide-y`](tailwind#lines-between-children) on the column.
 
 ## Building a layout in PHP
 
