@@ -83,7 +83,7 @@ expect($build->fresh()->status)->toBe('retrying');
 | `Notification` | `reply(string $text, ?string $id = null)` | A reply typed into the notification |
 | `Notification` | `close(?string $id = null)` | A close by the user |
 
-- With no id, an answer goes to the one of its kind that has waited longest.
+- With no id, an answer goes to the one that has waited longest: an alert for `pressButton()`, a file panel for `select()`, and either for `cancel()`.
 - Your callbacks run first, in the app's order, then your listeners, and `Event::fake()` records the answer's event.
 - A second answer, or a button that is not there, fails the test.
 - The first exception a callback or a listener throws reaches your test.
