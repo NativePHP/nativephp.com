@@ -74,7 +74,7 @@ DB::transaction(function () use ($width, $height) {
 });
 ```
 
-Settings are for preferences. A value that grows with use, such as a history, belongs in a table or a file. A setting larger than one megabyte, or `settings.max_row_bytes`, is still written, with a line in `/tmp/nphp-stderr.log`.
+Settings are for preferences. A value that grows with use, such as a history, belongs in a table or a file. A setting larger than `settings.max_row_bytes`, one megabyte by default, is still written, and a line in `/tmp/nphp-stderr.log` names its key.
 
 ## Responding to changes
 

@@ -27,7 +27,7 @@ Storage::disk('downloads')->exists('export.csv');
 | `app_data` | `~/Library/Application Support`, where every app keeps its data |
 | `user_data` | A folder for your app, inside its storage folder |
 
-Each disk is a `local` disk with `throw` off, so a read or a write that fails returns `null` or `false`. These names are reserved: a disk of your own under one of them is replaced inside the app.
+Each disk is a `local` disk with `throw` off, so a read or a write that fails returns `null` or `false`, and a listing leaves symbolic links out. These names are reserved: a disk of your own under one of them is replaced inside the app.
 
 ## Your app's own files
 
