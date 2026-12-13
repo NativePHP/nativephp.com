@@ -3,7 +3,7 @@ title: Child Processes
 order: 600
 ---
 
-A child process runs another program beside your app, such as a dev server, a log tail or a PHP script from your app. Your app starts it under an alias, reads its output line by line, hands each line to you as an event, and stops it when your app quits:
+A child process runs another program beside your app, such as a dev server, a log tail or a PHP script. Your app starts it under an alias, hands you its output line by line as events, and stops it when your app quits:
 
 ```php
 use SuperNative\Desktop\Facades\ChildProcess;
@@ -18,7 +18,7 @@ ChildProcess::start(
 
 ## Starting a program
 
-`start()` takes the command and an alias of your choosing. Pass the command as an array, one element per argument. Nothing goes through a shell, so pipes and `$VARIABLES` mean nothing. Use `['sh', '-c', '...']` when you need one:
+`start()` takes the command, as an array with one element per argument, and an alias of your choosing. Nothing goes through a shell, so pipes and `$VARIABLES` mean nothing. Use `['sh', '-c', '...']` when you need one:
 
 ```php
 $server = ChildProcess::start(
@@ -33,9 +33,9 @@ $server->pid;
 
 The working directory defaults to `base_path()`, and must be an absolute path. While a process runs under an alias, `start()` with that alias returns the running process and starts nothing.
 
-An app opened from the Dock or the Finder gets a short `PATH`, without Homebrew or nvm. So give a program its full path, or pass a `PATH` that has it in `env`, as above. A key you set to `null` in `env` is removed. Your `.env` does not reach the program, so pass any key it needs in `env` as well.
+An app opened from the Dock or the Finder gets a short `PATH`, without Homebrew or nvm, so give a program its full path, or pass a `PATH` in `env`, as above. Your `.env` does not reach the program either, so pass any key it needs in `env`. A key set to `null` is removed.
 
-When the program cannot start, nothing throws. `start()` returns a process whose `pid` is `null`, your log gets a warning with the reason, and a `StartupError` event follows.
+When the program cannot start, nothing throws: `start()` returns a process whose `pid` is `null`, your log gets the reason, and a `StartupError` event follows.
 
 ## Running PHP
 
@@ -51,11 +51,9 @@ ChildProcess::php(
 ChildProcess::artisan(['reports:build', '--month=3'], 'reports');
 ```
 
-The script must be part of your app, inside the folder `base_path()` points at. A file in your storage folder or elsewhere on disk is refused with a `StartupError`.
+The script must be inside the folder `base_path()` points at. Anything else is refused with a `StartupError`.
 
-A PHP child opens your app's database and gets its [storage disks](../data/files), so models and `Settings` work as they do in the app. Your app has no `php` binary, so code that starts `php` itself, such as `exec('php artisan ...')` or Symfony's `PhpProcess`, fails inside your app. Use `php()` or `artisan()` instead.
-
-Facades work in a PHP child as they do in a job: `Window::open()` is carried to the app and answered there. See [Where Your Code Runs](../the-basics/where-your-code-runs).
+A PHP child opens your app's database and gets its [storage disks](../data/files), so models and `Settings` work as they do in the app. Your app has no `php` binary, so code that starts `php` itself, such as `exec('php artisan ...')` or Symfony's `PhpProcess`, fails inside your app. Facades work as they do in a job, see [Where Your Code Runs](../the-basics/where-your-code-runs).
 
 ## Managing processes
 
@@ -67,15 +65,15 @@ ChildProcess::restart('vite');
 ChildProcess::stop('vite');
 ```
 
-A process you get back is a snapshot, with public `pid`, `alias`, `cmd`, `cwd`, `env` and `persistent` properties. Ask again for fresh state.
+A process you get back is a snapshot, with public `pid`, `alias`, `cmd`, `cwd`, `env` and `persistent` properties.
 
-`message()` writes to the program's stdin exactly as given, with no newline added. That is the way to send something to a child: events fired in your app never reach one.
+`message()` writes to the program's stdin as given, with no newline added. It is the only way to send something to a child: events fired in your app never reach one.
 
-`stop()` asks the program to stop, and returns at once. The programs it started are asked as well, and whatever has not stopped five seconds later is killed. For a program that stops its children in order, such as a supervisor, pass `handlesOwnShutdown: true` to `start()`, and only the program itself is asked.
+`stop()` asks the program and the programs it started to stop, returns at once, and kills whatever is still running five seconds later. For a program that stops its own children, such as a supervisor, pass `handlesOwnShutdown: true` to `start()`, and only the program itself is asked.
 
-`restart()` starts the program again with the settings it was last started with. Pass `persistent: true` to `start()` and the app restarts the program one second after it exits, until you stop it.
+`restart()` starts the program again with its last settings. With `persistent: true`, the app restarts the program one second after it exits, until you stop it.
 
-When your app quits, it stops every child and waits for them, up to twelve seconds. A hot reload leaves children running. A PHP child keeps the code it started with, so call `restart()` to give it your changes.
+When your app quits, it stops every child and waits for them, up to twelve seconds. A hot reload leaves children running with the code they started with, so call `restart()` to give a PHP child your changes.
 
 ## Responding
 
@@ -89,7 +87,7 @@ A child process fires these events, all in `SuperNative\Desktop\ChildProcess\Eve
 | `ProcessExited` | `alias`, `code`, `pid` | The program exited |
 | `StartupError` | `alias`, `error` | The program could not start |
 
-Each line arrives with its newline. A line without one, such as a prompt, arrives after 100 ms without more output. Listen for them as for any Laravel event:
+Each line arrives with its newline. A line without one, such as a prompt, arrives after 100 ms of quiet. Listen for them as for any Laravel event:
 
 ```php
 use Illuminate\Support\Facades\Event;
@@ -121,11 +119,11 @@ class LogViewer extends NativeComponent
 }
 ```
 
-The component draws once for each batch of lines, however many lines the batch holds. A PHP child may also fire other events. See [Events from a PHP child](#events-from-a-php-child).
+A PHP child may also fire events of your own. See [Events from a PHP child](#events-from-a-php-child).
 
 ## Events from a PHP child
 
-A PHP child boots your Laravel app in a separate process. An event it fires stays in that process, and only the child's listeners hear it. To tell your app and its windows, fire an event that implements `BroadcastsGlobally`:
+An event a PHP child fires stays in the child. To tell your app and its windows, fire an event that implements `BroadcastsGlobally`:
 
 ```php
 namespace App\Events;
@@ -158,21 +156,17 @@ public function handle(): void
 }
 ```
 
-The child sends the event to the app's PHP and goes on at once, without waiting for your listeners. The child's listeners for the event don't run. In the app, the event is dispatched again: your listeners run, and then the component of every open window hears it with `#[On]`, as [Broadcasting](../digging-deeper/broadcasting#how-it-reaches-your-windows) describes. A model the event carries with `SerializesModels` is fetched again from the database, as in a queued job.
-
-Register your listeners as usual, in a service provider. The child boots that provider too, but skips its listeners for a marked event, so each listener runs once, in the app.
-
-A few things to keep in mind:
+The child sends the event to the app and goes on at once. Your listeners run once, in the app and not in the child, and then the component of every open window hears it, as [Broadcasting](../digging-deeper/broadcasting#how-it-reaches-your-windows) describes. A model the event carries with `SerializesModels` is fetched again from the database.
 
 - Events from one child reach the app in the order the child fired them.
-- An event that implements `ShouldDispatchAfterCommit` waits until the child's database transaction commits, and is dropped when it rolls back. Without it, a marked event is sent at once, so the app may not see the rows of an open transaction yet.
-- Don't fire a marked event from a service provider. Your app and every PHP child boot your providers, so the app would hear the event once from each of them.
-- The events Laravel fires, and model events, such as `saved`, stay in the child.
+- An event that implements `ShouldDispatchAfterCommit` waits until the child's transaction commits, and is dropped when it rolls back. Without it, the app may not see the rows of an open transaction yet.
+- Don't fire a marked event from a service provider: your app and every PHP child boot your providers, so the app would hear it once from each.
+- The events Laravel fires, and model events such as `saved`, stay in the child.
 - An event that cannot be sent stays in the child, and the child's listeners run.
 
 ## Filtering output with middleware
 
-A busy program sends your app a lot of lines, and you may only want a few of them. Output middleware picks those lines before they become events, so the rest cost your app nothing:
+Output middleware picks the lines you want from a busy program before they become events, so the rest cost your app nothing:
 
 ```php
 use App\ChildProcess\DevServerWarnings;
@@ -202,17 +196,13 @@ class DevServerWarnings
 }
 ```
 
-`$type` is `'out'` or `'err'`. Pass class names: a closure or an object throws an `InvalidArgumentException`. The container builds each class once for each run of the program, so its constructor may ask for services.
+`$type` is `'out'` or `'err'`. Pass class names: a closure or an object throws an `InvalidArgumentException`. The container builds each class once for each run of the program.
 
-A middleware runs on a PHP thread inside your app, and sees every line the program prints. Keep it to string work, and do slow work in a listener on the lines it passes on. When a middleware throws, its batch is dropped, never passed on unfiltered, and the first failure is reported as a `MiddlewareFailedException`.
+A middleware sees every line the program prints, so keep it to string work, and do slow work in a listener. When a middleware throws, its batch is dropped, and the first failure is reported as a `MiddlewareFailedException`.
 
 ## Async tasks in a child process
 
-A PHP child may dispatch [async tasks](async-tasks), and call [`Concurrency::run()`](concurrency) as well. Before the child exits, it waits for the tasks that are still running and runs their callbacks. In an artisan command, `$this` in a callback is the command, so a callback may write to its output.
-
-The work of each task runs inside your app, on a task worker thread, never in the child. Only its callbacks run in the child:
-
-<x-docs.diagrams.async-task-child />
+A PHP child may dispatch [async tasks](async-tasks), and call [`Concurrency::run()`](concurrency) as well. The work runs inside your app, and the callbacks in the child, where `$this` is the command. Before the child exits, it waits for its tasks and runs their callbacks.
 
 A child that runs an endless loop never exits, so call `wait()` in the loop, once a round of work is done:
 
@@ -240,7 +230,7 @@ public function handle(): void
 }
 ```
 
-When a task fails with no `failed()` callback, or a callback throws, the child reports the exception and exits with 1. A child you stop does not wait, and the callbacks of its tasks never run.
+When a task fails with no `failed()` callback, or a callback throws, the child reports the exception and exits with 1. A child you stop does not wait for its tasks.
 
 ## Testing
 
@@ -260,7 +250,7 @@ it('starts the dev server', function () {
 });
 ```
 
-The fake has `assertStarted()`, `assertPhp()`, `assertArtisan()`, `assertMessage()`, `assertGet()`, `assertStop()`, `assertRestart()` and `assertNothingStarted()`. A closure you pass gets the recorded call as named arguments. The fake runs no middleware. See [Fakes](../testing/fakes).
+The fake has `assertStarted()`, `assertPhp()`, `assertArtisan()`, `assertMessage()`, `assertGet()`, `assertStop()`, `assertRestart()` and `assertNothingStarted()`. A closure gets the recorded call as named arguments. The fake runs no middleware. See [Fakes](../testing/fakes).
 
 ## Reference
 

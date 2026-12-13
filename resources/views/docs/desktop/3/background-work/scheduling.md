@@ -13,21 +13,19 @@ Schedule::job(new SyncProjects)->everyFiveMinutes();
 Schedule::command('reports:send')->dailyAt('09:00');
 ```
 
-The app runs it. There is no cron entry to add, no `schedule:work` to start and no config key to set.
+There is no cron entry to add and no `schedule:work` to start.
 
 ## How it runs
 
-Each minute in which an entry is due, the app starts a fresh PHP, boots your Laravel, runs `schedule:run` once and lets that PHP go. An app whose schedule is empty never starts one.
+Each minute in which an entry is due, the app boots your Laravel in a fresh PHP and runs `schedule:run` once.
 
 <x-docs.diagrams.scheduling />
 
-Nothing carries over from one run to the next, as with cron: no statics, no singletons. A run shares your app's database and storage folder, so models, `Settings` and the cache work as usual.
+Nothing in memory carries over from one run to the next, as with cron. A run shares your app's database and storage folder, so models, `Settings` and the cache work as usual.
 
 ## When the app is closed
 
-A minute that passes while your app is closed, or while the computer sleeps, gets no run. There is no catch-up, as with Laravel on a server.
-
-So a `daily()` entry, which runs at midnight, may never run on a laptop that sleeps every night. Pick a time when your app is likely to be open, or run the entry more often and let it check whether its work is due:
+A minute that passes while your app is closed, or while the computer sleeps, gets no run, and there is no catch-up. So a `daily()` entry, which runs at midnight, may never run on a laptop that sleeps every night. Pick a time when your app is likely to be open, or run the entry more often and let it check whether its work is due:
 
 ```php
 use App\Jobs\BackUpNotes;
@@ -38,11 +36,9 @@ Schedule::job(new BackUpNotes)->hourly()->when(
 );
 ```
 
-When the computer wakes, the app starts a run at the next minute, which works out what is due from there.
-
 ## Entries that depend on a setting
 
-The app reads your schedule once, as it boots. An entry inside an `if` in `routes/console.php` is only there when that boot ran the `if`. So register every entry, always, and let Laravel's filters decide when each one runs. They run when the entry is due:
+The app reads your schedule once, as it boots, so an entry inside an `if` in `routes/console.php` depends on how that boot went. Register every entry, always, and let Laravel's filters decide when each one runs:
 
 ```php
 use SuperNative\Desktop\Facades\Settings;
@@ -68,25 +64,25 @@ Schedule::command('telescope:prune')
 
 ## The time zone
 
-The schedule runs in the user's time zone, so `dailyAt('09:00')` runs at nine where the user is, and follows the computer to another time zone. If you would like another one, set `app.schedule_timezone` in your config. Your `app.timezone`, and the dates your app stores, are left alone.
+The schedule runs in the user's time zone, so `dailyAt('09:00')` runs at nine where the user is. To use another one, set `app.schedule_timezone` in your config. Your `app.timezone` is left alone.
 
 ## Long-running entries
 
-Runs stack, as they do with cron. An entry that takes longer than its interval runs more than once at a time, unless you add `withoutOverlapping()`:
+As with cron, an entry that takes longer than its interval runs more than once at a time, unless you add `withoutOverlapping()`:
 
 ```php
 Schedule::command('reports:build')->hourly()->withoutOverlapping();
 ```
 
-The app keeps the overlap lock in memory, so a quit or a crash never leaves one behind, and any cache store works. When an entry without `withoutOverlapping()` starts while it is still running, your log gets a warning, once per launch.
+The overlap lock lives in memory, so a quit or a crash never leaves one behind, and any cache store works.
 
-Nothing stops a run that never ends. For long work, you may let the entry dispatch a job instead. `Schedule::job()` with a job that implements `ShouldQueue` hands the work to a [worker](jobs), and the run is over in milliseconds.
+Nothing stops a run that never ends. For long work, `Schedule::job()` with a job that implements `ShouldQueue` hands the work to a [worker](jobs), and the run is over at once.
 
 `runInBackground()` works for `command()` and `exec()` entries, and gives the entry a separate PHP.
 
 ### Work that runs all the time
 
-An entry such as `everyMinute()->withoutOverlapping()`, whose work is often still going when the next minute comes, is work that wants to run all the time. Each minute starts a new thread and boots your Laravel, only to find the lock taken. A [child process](child-processes) that loops suits such work better. It boots once, and runs for as long as your app is open:
+An entry such as `everyMinute()->withoutOverlapping()`, whose work is often still going when the next minute comes, boots your Laravel each minute only to find the lock taken. A [child process](child-processes) that loops suits such work better, as it boots once:
 
 ```php
 public function handle(): void
@@ -107,7 +103,7 @@ use SuperNative\Desktop\Facades\ChildProcess;
 ChildProcess::artisan('feeds:watch', 'feeds', persistent: true);
 ```
 
-With `persistent: true`, the app starts the command again one second after it exits, so a crash costs one round. A loop keeps its PHP and its memory from one round to the next, so let go of what a round no longer needs.
+With `persistent: true`, the app starts the command again one second after it exits. A loop keeps its memory from one round to the next, so let go of what a round no longer needs.
 
 ## Commands and programs
 
@@ -134,17 +130,17 @@ public function pauseSchedule(): void
 }
 ```
 
-A pause takes effect at the next minute. `schedule:interrupt` does nothing to the app's runs. Run from your terminal, `schedule:pause`, `schedule:run` and `schedule:work` act on your project's database and cache, and leave the app alone.
+A pause takes effect at the next minute. `schedule:interrupt` does nothing to the app's runs, and the schedule commands you run from your terminal leave the app alone.
 
 ## Responding
 
-Laravel's `ScheduledTaskStarting`, `ScheduledTaskFinished`, `ScheduledTaskFailed` and `ScheduledTaskSkipped` fire in the run's PHP, so their listeners run there. To let your components know, fire an event that implements `BroadcastsGlobally` from the entry or a listener. Every open window's component hears it with `#[On]`. See [Responding to Events](../the-basics/responding-to-events).
+Laravel's `ScheduledTaskStarting`, `ScheduledTaskFinished`, `ScheduledTaskFailed` and `ScheduledTaskSkipped` fire in the run's PHP, so their listeners run there. To let your components know, fire an event that implements `BroadcastsGlobally` from the entry or a listener. See [Responding to Events](../the-basics/responding-to-events).
 
 Facades work in a scheduled task as they do in a [job](jobs#facades-in-a-job). See [Where Your Code Runs](../the-basics/where-your-code-runs).
 
 ## Async tasks in a scheduled task
 
-You may dispatch [async tasks](async-tasks) from a scheduled task, and call [`Concurrency::run()`](concurrency) there. Before the run ends, it waits for the tasks that are still running and runs their callbacks. An exception a callback throws then is reported to your log.
+You may dispatch [async tasks](async-tasks) from a scheduled task, and call [`Concurrency::run()`](concurrency) there. Before the run ends, it waits for its tasks and runs their callbacks, and reports an exception a callback throws to your log.
 
 ## Testing
 
