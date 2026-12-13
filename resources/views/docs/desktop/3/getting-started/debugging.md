@@ -21,7 +21,7 @@ Keep `native:watch` running while you fix the error. Without it, your app runs a
 
 ## The Develop menu
 
-A development build, which `native:run` makes, has a Develop menu at the end of its menu bar while `APP_DEBUG` is on. It opens the [dump window](#the-dump-window) and these docs. While a window shows the error screen, it also has **Reload Screen** (Command-R) and **Copy as Markdown** (Command-C).
+A development build, which `native:run` makes, has a Develop menu at the end of its menu bar while `APP_DEBUG` is on. It opens the [dump window](#the-dump-window), [Agent Access](../getting-started/agent-access) and these docs. While a window shows the error screen, it also has **Reload Screen** (Command-R) and **Copy as Markdown** (Command-C).
 
 ## The dump window
 
