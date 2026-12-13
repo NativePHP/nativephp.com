@@ -3,7 +3,7 @@ title: Web View
 order: 110
 ---
 
-A web view shows a web page inside your component. It may show an address, HTML that you write in the tag, or a page of your own app:
+A web view shows a web page inside your component. It may show an address, HTML that you write in the tag, or a page of your app:
 
 @verbatim
 ```blade
@@ -56,7 +56,7 @@ What you write between the tags is HTML, and Blade fills it in as usual. A tag i
 
 ## A page of your app
 
-With `php`, the web view asks your app's own Laravel for the route in `src`. There is no web server: the web view asks for `php://127.0.0.1/reports`, and your app answers from its PHP. The page may be plain Blade, Livewire, or a page with JavaScript of its own, and it always runs JavaScript:
+With `php`, the web view asks your app's Laravel for the route in `src`. There is no web server: the web view asks for `php://127.0.0.1/reports`, and your app answers from its PHP. The page may be plain Blade, Livewire, or a page with JavaScript, and it always runs JavaScript:
 
 ```php
 // routes/web.php
@@ -87,11 +87,11 @@ A download is saved in the user's Downloads folder, and the page stays where it 
 
 ### What a page cannot use
 
-A page runs in a PHP of its own, apart from the PHP that runs your components. These do not work in a page:
+A page runs in a PHP apart from the one that runs your components. These do not work in a page:
 
 - `Window` and the other calls that need your components' PHP, such as `MenuBar` and the menus of `Dock` and `AppShell`. In a page they throw a `SuperNative\Desktop\Forwarding\Exceptions\CalledFromPageException` that says so. A `Dialog`, an async task and `Concurrency` refuse as well.
 - Native events in a page, `window.Native`, and sending your components an event that implements `BroadcastsGlobally` from a page.
-- A page in a window of its own, `window.open()`, and a link with `target="_blank"` to a page of your app.
+- A page in a separate window, `window.open()`, and a link with `target="_blank"` to a page of your app.
 - Vite's dev server, a page that reloads after you save a file, and the web inspector and console.
 - A streamed response, such as `wire:stream` or server-sent events. The page gets the whole response at once.
 

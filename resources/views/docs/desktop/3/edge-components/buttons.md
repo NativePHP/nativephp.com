@@ -23,7 +23,7 @@ class EditInvoice extends NativeComponent
 }
 ```
 
-If you need a button with a look of your own, use a [pressable](#pressable).
+If you need a button with a custom look, use a [pressable](#pressable).
 
 ## Variants and sizes
 

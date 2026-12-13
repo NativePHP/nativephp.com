@@ -59,7 +59,7 @@ A [dialog](../desktop-features/dialogs-and-alerts) that you open while a modal s
 
 `@dismiss` is called when the user closes a modal or a popover. A popover closes at once. A modal stays until your handler sets `visible` to false, so you may first ask the user something, such as whether to drop their changes, with an [alert](../desktop-features/dialogs-and-alerts).
 
-A close from your own code does not call `@dismiss`. Everything that is open closes when its component navigates away, also without `@dismiss`. The user may quit your app while a modal is open, and a quit does not call it either.
+A close from your code does not call `@dismiss`. Everything that is open closes when its component navigates away, also without `@dismiss`. The user may quit your app while a modal is open, and a quit does not call it either.
 
 ## Popovers
 
@@ -85,7 +85,7 @@ A popover points at the [stack](../layout/stacks#stack) it is in. `placement` pu
 ```
 @endverbatim
 
-A popover is as large as its content, and scrolls what does not fit on the screen. A list in a popover is 250 points tall, unless it has a height of its own, such as `h-96`. Any other `placement` throws an `InvalidArgumentException`.
+A popover is as large as its content, and scrolls what does not fit on the screen. A list in a popover is 250 points tall, unless you give it a height, such as `h-96`. Any other `placement` throws an `InvalidArgumentException`.
 
 ## Panes that slide in and out
 

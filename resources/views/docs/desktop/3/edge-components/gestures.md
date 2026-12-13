@@ -31,11 +31,11 @@ The method runs on the component's instance in the window the user clicked in. V
 | `@hold` | Over and over, for as long as the element is held |
 | `@release` | A hold ends |
 
-A [pressable](buttons#pressable) is the element to use for a control of your own: with one of these events, it grows a little under the pointer, takes the keyboard focus, and VoiceOver reads it as a button. A column, a row, a text or an icon with a `@press` answers the click without any of that.
+A [pressable](buttons#pressable) is the element to use for a custom control: with one of these events, it grows a little under the pointer, takes the keyboard focus, and VoiceOver reads it as a button. A column, a row, a text or an icon with a `@press` answers the click without any of that.
 
 ## Elements that take the click themselves
 
-A button and a chip call `@press` themselves, from the mouse, the keyboard and VoiceOver, and take no other event on this page. A toggle, a checkbox, a radio group, a select, a button group, a tab row, a text input, a slider, a date picker and a web view use the click for what they do, so they call none of these events. Use their `@change` in its place. A list item calls `@press` for a click on the row, beside its own controls.
+A button and a chip call `@press` themselves, from the mouse, the keyboard and VoiceOver, and take no other event on this page. A toggle, a checkbox, a radio group, a select, a button group, a tab row, a text input, a slider, a date picker and a web view use the click for what they do, so they call none of these events. Use their `@change` in its place. A list item calls `@press` for a click on the row, beside its controls.
 
 ## Holding
 
