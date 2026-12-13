@@ -75,7 +75,7 @@ Outside a component, `Window::route('invoices.show', $invoice)` shows a named co
 
 ## Which window shows a component
 
-A component in no window group opens in the window that navigates to it, or in the window you open on its path. To keep a set of components in a window of their own, wrap them in a `Route::window()` group:
+A component in no window group opens in the window that navigates to it, or in the window you open on its path. To keep a set of components in a separate window, wrap them in a `Route::window()` group:
 
 ```php
 Route::window('settings', function () {

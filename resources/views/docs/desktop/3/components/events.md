@@ -3,7 +3,7 @@ title: Events
 order: 10
 ---
 
-A component reacts to things that happen outside its own view with `#[On]`: an import that finished in a job, a window that took focus, a notification the user clicked, or a nested component that changed. The handler updates the component's state, and the component renders again.
+A component reacts to things that happen outside its view with `#[On]`: an import that finished in a job, a window that took focus, a notification the user clicked, or a nested component that changed. The handler updates the component's state, and the component renders again.
 
 ```php
 use App\Events\ImportFinished;
@@ -26,7 +26,7 @@ class Imports extends NativeComponent
 
 ## Your own events
 
-An event class of your own reaches components when it implements `BroadcastsGlobally`. You may generate one:
+An event class you write reaches components when it implements `BroadcastsGlobally`. You may generate one:
 
 ```shell
 php artisan native:make-event ImportFinished
@@ -96,7 +96,7 @@ A component whose filters all miss is not called, and does not render for that e
 
 ## Events of the app and its windows
 
-SuperNative Desktop fires events of its own, and a component hears them the same way. Among them:
+SuperNative Desktop fires events too, and a component hears them the same way. Among them:
 
 | Events | Namespace | See |
 |---|---|---|
@@ -129,7 +129,7 @@ These events reach the window's component, and not the ones nested in it. It han
 
 ## Component events
 
-The components in a window talk to each other with events of their own, named with a string. A component sends one with `emit()` or `dispatch()`, and a method hears it with a string `#[On]`:
+The components in a window talk to each other with events named with a string. A component sends one with `emit()` or `dispatch()`, and a method hears it with a string `#[On]`:
 
 ```php
 use SuperNative\Core\Attributes\On;
@@ -162,7 +162,7 @@ $this->dispatch('draft-saved')->self();
 $this->dispatch('task-archived', id: $this->taskId)->to(TaskCounter::class);
 ```
 
-`to()` also takes a component instance, to reach that one component. The names `self`, `to` and `component` are read as the destination, so give your own values other names.
+`to()` also takes a component instance, to reach that one component. The names `self`, `to` and `component` are read as the destination, so give your values other names.
 
 A listener for a component event may be `protected`. Component events stay in the window they were sent in.
 

@@ -31,7 +31,7 @@ Only public properties reach the view, and only public properties can be bound t
 
 ## Locked properties
 
-A view may set a public property: an input bound with [`native:model`](data-binding) writes to it, and so does `@press="$invoiceId = 5"`. For a property that must only change in your own code, such as an id, add `#[Locked]`:
+A view may set a public property: an input bound with [`native:model`](data-binding) writes to it, and so does `@press="$invoiceId = 5"`. For a property that must only change in your code, such as an id, add `#[Locked]`:
 
 ```php
 use SuperNative\Core\Attributes\Locked;
@@ -123,7 +123,7 @@ A view may ask for a render on an interval with `native:poll` on any element. It
 ```
 @endverbatim
 
-Each window polls on its own intervals, and a window renders only when one of its own timers is due. A component stops polling while it shows the error screen. On a [nested component](nested-components), use `native:poll` in its view, as only the window's component runs `#[Poll]`.
+Each window polls separately, and a window renders only when one of its timers is due. A component stops polling while it shows the error screen. On a [nested component](nested-components), use `native:poll` in its view, as only the window's component runs `#[Poll]`.
 
 A poll that only starts work in the background changes nothing the view shows. Mark it [`#[Renderless]`](actions#skipping-the-render) to save the render.
 

@@ -3,7 +3,7 @@ title: Validation
 order: 11
 ---
 
-A component validates its own state with Laravel's validator. Add the `ValidatesInput` trait, return your rules from `rules()`, and call `$this->validate()`. The rules check the component's public properties. When one fails, the messages go into an error bag, the component renders again, and each input shows the error of its field.
+A component validates its state with Laravel's validator. Add the `ValidatesInput` trait, return your rules from `rules()`, and call `$this->validate()`. The rules check the component's public properties. When one fails, the messages go into an error bag, the component renders again, and each input shows the error of its field.
 
 ```php
 namespace App\NativeComponents;
@@ -132,7 +132,7 @@ public function updatedEmail(): void
 
 Pair it with `native:model.blur` or `.debounce`, so the field is not checked on every keystroke. A wildcard rule such as `items.*.name` applies to `validateOnly('items.0.name')`.
 
-Both methods take rules, messages and attribute names of their own, which replace the ones of the component for that call:
+Both methods take rules, messages and attribute names, which replace the ones of the component for that call:
 
 ```php
 $this->validate(
@@ -176,4 +176,4 @@ A failed validation is kept in the bag, and the component renders again, when it
 
 Anywhere else, such as in `mount()`, a `ValidationException` shows the error screen like any other exception. Check the data yourself there, and use `addError()`.
 
-Each component keeps the errors of its own handlers. A [nested component](nested-components) that validates needs the trait itself, and its view shows its own errors. A handler on a component without the trait sends a failed validation to the error screen.
+Each component keeps the errors of its handlers. A [nested component](nested-components) that validates needs the trait itself, and its errors show in its view. A handler on a component without the trait sends a failed validation to the error screen.

@@ -59,7 +59,7 @@ The name is `updated` and the property in studly case, so `$sortOrder` calls `up
 
 For a binding into an array, such as `native:model="address.city"`, the property's hooks get the key as a second argument, and a hook with the full name runs too: `updatedAddress($value, 'city')` and `updatedAddressCity($value, 'city')`.
 
-The hooks run for changes the view makes. A property your own code assigns calls no hook.
+The hooks run for changes the view makes. A property your code assigns calls no hook.
 
 ## unmount()
 
@@ -80,7 +80,7 @@ During development, a hot reload of your app's PHP unmounts every open component
 
 ## Loading slowly
 
-When `mount()` takes a while, mark the class `#[Lazy]`. The window then shows a placeholder at once, and the component replaces it when `mount()` returns. The default placeholder is a spinner in the middle of the window. Return your own from `placeholder()`:
+When `mount()` takes a while, mark the class `#[Lazy]`. The window then shows a placeholder at once, and the component replaces it when `mount()` returns. The default placeholder is a spinner in the middle of the window. Return a different one from `placeholder()`:
 
 ```php
 use Illuminate\View\View;

@@ -42,7 +42,7 @@ Colors take the names of Tailwind's palette, such as `bg-slate-100` or `text-ind
 ```
 @endverbatim
 
-A control that draws its own box, such as a button, a toggle or a select, keeps the look of macOS and ignores a background, a border and padding in its classes. Margin, width and height work on every element. For a button with a look of your own, use a `<native:pressable>`, see [Buttons](../edge-components/buttons).
+A control that draws its own box, such as a button, a toggle or a select, keeps the look of macOS and ignores a background, a border and padding in its classes. Margin, width and height work on every element. For a button with a custom look, use a `<native:pressable>`, see [Buttons](../edge-components/buttons).
 
 ## Changing classes with state
 

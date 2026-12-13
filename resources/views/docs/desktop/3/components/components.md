@@ -82,9 +82,9 @@ Each window shows one component at a time, with its own instance. The components
 - [Styling](styling): Tailwind classes, colors and dark mode.
 - [Actions](actions) and [State](state): the methods and properties of a component.
 - [Data Binding](data-binding): inputs that write to a property as the user types.
-- [Nested Components](nested-components): reusable parts with state of their own.
+- [Nested Components](nested-components): reusable parts that hold state.
 - [Routing](routing) and [Navigation](navigation): paths, parameters and moving between components.
 - [Events](events): reacting to what happens elsewhere in your app.
 - [Validation](validation) and [Lifecycle Hooks](lifecycle-hooks).
 
-To show a component in a window of its own, see [Opening Windows](../windows/opening-windows). For every element you can put in a view, see [Layout](../layout/stacks) and [Elements](../edge-components/text-and-images).
+To show a component in another window, see [Opening Windows](../windows/opening-windows). For every element you can put in a view, see [Layout](../layout/stacks) and [Elements](../edge-components/text-and-images).

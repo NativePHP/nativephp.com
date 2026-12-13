@@ -3,7 +3,7 @@ title: Navigation
 order: 9
 ---
 
-A window moves from component to component the way Finder or Mail does: forward to a new component, and back to the one before. Each window keeps its own history, so going back in one window leaves the others where they are. From a component, call `navigate()`:
+A window moves from component to component: forward to a new component, and back to the one before. Each window keeps its history, so going back in one window leaves the others where they are. From a component, call `navigate()`:
 
 ```php
 public function open(int $id): void
