@@ -41,11 +41,9 @@ A pane lays out its children as a column does, and takes the same classes, such 
 ```
 @endverbatim
 
-A pane without a `width` takes the room the other panes leave, and shares it with any other pane without one. As the window is resized, those panes grow and shrink, and the panes with a `width` keep theirs.
+Panes without a `width` share the room the other panes leave, and grow and shrink with the window. `:resizable="false"` keeps a pane at its size.
 
-The user may resize any pane. `:resizable="false"` keeps a pane at its size, so the divider at its edge stays where it is.
-
-A split view fills the room it is given: the whole window when it is the outermost element of your view, and the whole pane when it is the only element in one. Beside other elements in a column, give it `flex-1`.
+A split view fills the window when it is the outermost element of your view, and a pane when it is the only element in one. Beside other elements in a column, give it `flex-1`.
 
 ## Stacking and nesting
 
@@ -75,21 +73,17 @@ A split view fills the room it is given: the whole window when it is the outermo
 
 ## Collapsing a pane
 
-With `collapsible`, the user may collapse a pane by dragging its divider past the pane's smallest size, and show it again by dragging the divider back out. Your component may collapse and show it too, see [Responding to a resize or a collapse](#responding-to-a-resize-or-a-collapse).
+With `collapsible`, the user may collapse a pane by dragging its divider past the pane's smallest size. Your component may collapse and show it too, see [Responding to a resize or a collapse](#responding-to-a-resize-or-a-collapse).
 
 ## A window's sidebar
 
-When a split view is the outermost element of the view a window shows, you may mark its first pane `sidebar`. The window draws that pane as a native sidebar, with the translucent sidebar material. A sidebar can always be collapsed, so it needs no `collapsible`. The user shows and hides it with Show Sidebar in the View menu, with Control-Command-S, or with the sidebar button in the title bar. It collapses when the window gets too narrow for its panes, and comes back as the window widens.
+When a split view is the outermost element of a window's view, you may mark its first pane `sidebar`, and the window draws it as a native sidebar. A sidebar can always be collapsed, without `collapsible`: the user hides it from the View menu, with Control-Command-S or with the sidebar button in the title bar, and it collapses when the window gets too narrow. A pane marked `sidebar` anywhere else fails to render.
 
-Under a hidden title bar, the sidebar's material runs up to the top edge of the window, and its content starts below the window's buttons.
-
-This works in any window, whichever component it shows. A pane marked `sidebar` anywhere else, such as in a nested split view or on a pane that is not the first, fails to render with an error that says where it belongs.
-
-A sidebar pane holds any elements: a search field above the rows, the rows in a [scroll view](scroll-views) so that only they scroll, and buttons in a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
+A sidebar pane holds any elements, such as a search field, rows in a [scroll view](scroll-views) and a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
 
 ### A layout for several components
 
-When the rows lead to several components, each of them draws the split view. Rather than writing it out in every view, you may put the whole split view in a Blade component, with the component's content in its last pane:
+When the rows lead to several components, each of them draws the split view. You may put the split view in a Blade component, with each component's content in its last pane:
 
 @verbatim
 ```blade
@@ -120,11 +114,11 @@ Each component's view then wraps its content in the layout:
 ```
 @endverbatim
 
-The sidebar now lives in one file, and adding a row adds it for every component. Each component still draws a copy of the split view, so give it an `id`: the sidebar then keeps the width the user gave it as they move between components in that window. [Remembering the dividers](#remembering-the-dividers) keeps it after a relaunch too.
+Give the split view an `id`, so the sidebar keeps the width the user gave it as they move between components. [Remembering the dividers](#remembering-the-dividers) keeps it after a relaunch too.
 
 ## Sidebar items
 
-A `<native:sidebar-item>` is a row of a Mac sidebar. The text between its tags is the label, `icon` and `badge` fill the rest of the row, and a click navigates the window to its `url`, as a [link](../components/navigation#navigating-from-the-view) does:
+A `<native:sidebar-item>` is a row of a Mac sidebar, with a label, an `icon` and a `badge`. A click navigates the window to its `url`, as a [link](../components/navigation#navigating-from-the-view) does:
 
 @verbatim
 ```blade
@@ -132,9 +126,7 @@ A `<native:sidebar-item>` is a row of a Mac sidebar. The text between its tags i
 ```
 @endverbatim
 
-A `badge` of 0 is hidden, so a row with nothing unread shows no count.
-
-An item is active when the window shows its `url` or a path below it, so an item for `/invoices` is also active on `/invoices/12`. An item for `/` is active on `/` alone. `:active` overrides that, such as for an Inbox row that stays active while the window shows one of its messages:
+A `badge` of 0 is hidden. An item is active when the window shows its `url` or a path below it, so an item for `/invoices` is also active on `/invoices/12`. An item for `/` is active on `/` alone. `:active` overrides that:
 
 @verbatim
 ```blade
@@ -143,7 +135,7 @@ An item is active when the window shows its `url` or a path below it, so an item
 ```
 @endverbatim
 
-An item keeps the look and behavior of a Mac sidebar row, whatever it holds: its height and insets, the highlight in the system's accent color that turns gray while the window is in the background, hover, keyboard focus and VoiceOver. Elements you put inside it take the place of the label, the icon and the badge, in a row:
+Elements you put inside an item take the place of the label, the icon and the badge, in a row, and the item keeps the look and behavior of a sidebar row:
 
 @verbatim
 ```blade
@@ -158,13 +150,11 @@ An item keeps the look and behavior of a Mac sidebar row, whatever it holds: its
 
 <x-docs.gallery-window name="split-items" alt="A chat window whose sidebar has Inbox and Flagged with their counts, and people with an avatar and a status dot, with Maya selected" />
 
-Elements in the default colors follow the row's highlight, so the name turns white on the active row. Colors you set stay as they are, as the status dot does.
-
-Every element that draws its own row or box works this way: its attributes are shortcuts for its usual contents, and the elements you put inside it replace them.
+Elements in the default colors follow the row's highlight, and colors you set stay as they are.
 
 ## Sidebar groups
 
-A `<native:sidebar-group>` gathers items under a `heading`, with an `icon` if you like. A group starts open, and the user clicks the heading to fold it closed and open again. `:expanded="false"` starts it closed. Groups may nest:
+A `<native:sidebar-group>` gathers items under a `heading`, with an optional `icon`. The user clicks the heading to fold it, and `:expanded="false"` starts it closed. Groups may nest:
 
 @verbatim
 ```blade
@@ -184,7 +174,7 @@ A `<native:sidebar-group>` gathers items under a `heading`, with an `icon` if yo
 
 ## An inspector
 
-In a split view that is the outermost element of a window's view, you may mark the last pane `inspector`. The window draws it as a native inspector, on its trailing edge:
+In a split view that is the outermost element of a window's view, you may mark the last pane `inspector`, and the window draws it as a native inspector:
 
 @verbatim
 ```blade
@@ -200,11 +190,11 @@ In a split view that is the outermost element of a window's view, you may mark t
 ```
 @endverbatim
 
-A split view may have a sidebar and an inspector at once. A pane marked `inspector` anywhere else fails to render, as a misplaced sidebar does.
+A split view may have a sidebar and an inspector at once. A pane marked `inspector` anywhere else fails to render.
 
 ## Dividers
 
-Without a class, each divider is the thin divider of macOS. The `divide-*` classes on a split view restyle all of its dividers, as Tailwind's `divide-x` and `divide-y` do: `divide-x-2` sets the thickness, a color such as `divide-zinc-200` sets the color, and `divide-x-0` hides the line. A stacked split view takes the same classes with `divide-y`:
+The `divide-*` classes on a split view restyle all of its dividers: `divide-x-2` sets the thickness, a color such as `divide-zinc-200` sets the color, and `divide-x-0` hides the line. A stacked split view takes `divide-y`:
 
 @verbatim
 ```blade
@@ -216,11 +206,11 @@ Without a class, each divider is the thin divider of macOS. The `divide-*` class
 
 What a class leaves out keeps the system's look. A thickness with no color has the system's separator color, and a color with no thickness has the system's thickness. [Layout Classes](layout-classes#lines-between-children) lists every `divide-*` class.
 
-A `border-*` class on a pane draws a border inside that pane, as on any element. To change the line between two panes, use `divide-*`.
+A `border-*` class on a pane draws a border inside that pane, not on the line between two panes.
 
 ## Split handles
 
-A `<native:split-handle>` between two panes gives their divider a custom look. It lies over the divider, centered on its line, and its classes and the elements inside it are what the user sees. The user may grab the divider anywhere on the handle, so a handle wider than the line also widens the area to grab:
+A `<native:split-handle>` between two panes gives their divider a custom look, drawn from its classes and the elements inside it. The user may grab the divider anywhere on the handle:
 
 @verbatim
 ```blade
@@ -240,13 +230,11 @@ A `<native:split-handle>` between two panes gives their divider a custom look. I
 
 <x-docs.gallery-window name="split-handle" alt="A book with its chapters on the left and a chapter on the right, and a small round handle on the divider between them" />
 
-The line stays under the handle. `divide-x-0`, or `divide-y-0` in a stacked split view, hides it, so the handle alone shows where to drag.
-
-A handle may also sit inside a pane, such as in the header of a console. There it drags the divider at that pane's edge.
+The line stays under the handle unless `divide-x-0` or `divide-y-0` hides it. A handle may also sit inside a pane, such as in the header of a console, where it drags the divider at that pane's edge.
 
 ## Remembering the dividers
 
-A window declared with `rememberState()` remembers where the user left the dividers of its split views, and which panes they collapsed, also after a relaunch. A split view needs an `id`, unique in its window, to be remembered:
+A window declared with `rememberState()` remembers where the user left the dividers of its split views, and which panes they collapsed, also after a relaunch. Each split view needs an `id`, unique in its window:
 
 ```php
 Route::window('main', function () {
@@ -262,9 +250,7 @@ Route::window('main', function () {
 ```
 @endverbatim
 
-In any window, a split view with an `id` keeps its dividers while the app runs, so a split view that several components draw, such as a [layout](#a-layout-for-several-components), stays as the user left it. In a window with `rememberState()`, a split view without an `id` starts from the sizes of its panes each time. With `APP_DEBUG` on, your log names it, so you can give it one.
-
-Whether a pane is collapsed is remembered only while its `collapsed` is unbound. A pane with `:collapsed` or `native:model` collapses as your property says.
+In any window, a split view with an `id` keeps its dividers while the app runs. With `APP_DEBUG` on, your log names a split view without an `id` in a window with `rememberState()`. A pane with `:collapsed` or `native:model` collapses as your property says, and is not remembered.
 
 ## Responding to a resize or a collapse
 
@@ -287,7 +273,7 @@ public function listResized(float $width): void
 }
 ```
 
-On a pane that can be collapsed, `:collapsed` collapses the pane or shows it. `@change` calls your method with `true` when the user collapses the pane, and with `false` when they show it. Keep the two in step, as with an [accordion](../edge-components/disclosure-and-paging#accordions):
+On a pane that can be collapsed, `:collapsed` collapses the pane or shows it, and `@change` calls your method with `true` when the user collapses it and `false` when they show it:
 
 @verbatim
 ```blade
@@ -306,7 +292,7 @@ public function consoleToggled(bool $collapsed): void
 }
 ```
 
-`native:model` does both in one attribute, so you write no method. The property is `true` while the pane is collapsed:
+`native:model` does both, so you write no method. The property is `true` while the pane is collapsed:
 
 @verbatim
 ```blade
@@ -316,13 +302,11 @@ public function consoleToggled(bool $collapsed): void
 ```
 @endverbatim
 
-[Data Binding](../components/data-binding) covers `native:model`, and [Actions](../components/actions) shows how to pass a method arguments.
-
 ## Recipe: a mail window with three columns
 
 <x-docs.gallery-window name="split-mail" alt="A mail window with the mailboxes in its sidebar, the messages of the inbox, and the selected message on the right" />
 
-Mailboxes in the sidebar, the messages of one mailbox beside them, and the message the user picks on the right. The window remembers how wide the user made each column:
+Mailboxes in the sidebar, the messages of one mailbox, and the message the user picks. The window remembers how wide the user made each column:
 
 ```php
 use App\NativeComponents\Mailbox;
@@ -410,7 +394,7 @@ class Mailbox extends NativeComponent
 
 <x-docs.gallery-window name="split-search" alt="A notes window whose sidebar has a search field, the folders with their counts, and a New folder button at the bottom" />
 
-A notes app whose sidebar has a field that filters the folders, the folders in a scroll view, and a footer with a button for a new folder:
+A sidebar with a field that filters the folders, the folders in a scroll view, and a footer button. Only the folders scroll:
 
 ```php
 use App\Models\Folder;
@@ -477,13 +461,11 @@ class Notes extends NativeComponent
 ```
 @endverbatim
 
-The search field and the footer stay in place while the folders scroll between them.
-
 ## Recipe: an editor with a console that collapses
 
 <x-docs.gallery-window name="split-console" alt="A query editor with a Run button, a query, and a console of results under it" />
 
-A query editor with the console under it. Each run writes a line to the console and shows it, and the user hides it again with a button or by dragging its divider down:
+Each run writes a line to the console and shows it. `native:model` keeps `$consoleHidden` in step, whether the user hides the console with the button or by dragging its divider:
 
 ```php
 use Illuminate\Database\QueryException;
@@ -545,13 +527,11 @@ class QueryEditor extends NativeComponent
 ```
 @endverbatim
 
-`native:model` keeps `$consoleHidden` in step with the console, whether the user hides it with the button or by dragging its divider.
-
 ## Recipe: an inspector you can hide
 
 <x-docs.gallery-window name="split-inspector" alt="A list of the day's tasks, with the details of the selected task in an inspector on the right" />
 
-A task list with the details of the selected task in an inspector. A button above the list shows and hides it, and selecting a task shows it again:
+A button above the list shows and hides the inspector, and selecting a task shows it again:
 
 ```php
 use App\Models\Task;
@@ -634,7 +614,7 @@ class Tasks extends NativeComponent
 
 <x-docs.gallery-window name="split-places" alt="A map above a list of nearby places, with a small grabber on the edge between them" />
 
-A map above a list of places, with a grabber in place of the line. The handle spans the width of the window and is 16 points tall, so the user may grab it anywhere along the edge of the list:
+A map above a list of places, with a grabber in place of the line. The handle spans the width of the window, so the user may grab it anywhere along the edge of the list:
 
 @verbatim
 ```blade
@@ -659,7 +639,7 @@ A map above a list of places, with a grabber in place of the line. The handle sp
 <x-docs.gallery-window name="split-reveal" alt="The Ring Nebula in black and white on the left and in color on the right, with a round handle on the line between them" />
 <p class="not-prose -mt-6 mb-6 text-center text-xs text-gray-500 dark:text-gray-400">Image: ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson. Cropped, with a black and white copy.</p>
 
-A photo in black and white on the left and in color on the right, in a box under a heading. Dragging the round handle reveals more of one and less of the other. A split view need not fill a window, so this is the same element as the [mail window's](#recipe-a-mail-window-with-three-columns), with a fixed size:
+Dragging the round handle reveals more of one photo and less of the other. A split view need not fill a window, so this one has a fixed size:
 
 @verbatim
 ```blade
@@ -683,7 +663,7 @@ A photo in black and white on the left and in color on the right, in a box under
 ```
 @endverbatim
 
-Each pane holds the photo at the full size of the split view, so the photo stays where it is while the pane narrows and cuts it off. `items-start` keeps the left photo against the left edge, `items-end` keeps the right one against the right edge, and `min-width="0"` lets the user drag either pane away completely. The black and white photo is a second file beside the color one.
+Each pane holds the photo at the full size of the split view, so the photo stays put while the pane narrows and cuts it off. `items-start` and `items-end` pin each photo to its outer edge, and `min-width="0"` lets the user drag either pane away completely.
 
 ## Reference
 
