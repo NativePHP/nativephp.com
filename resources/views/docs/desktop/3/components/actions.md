@@ -106,7 +106,7 @@ The events of each element are on its page under [Layout](../layout/stacks) and 
 
 ## Which methods a view may call
 
-A view may call any public method of your component, except the ones that belong to the framework: `mount()`, `render()`, the `updating` and `updated` hooks, and the methods of `NativeComponent` itself. Make a method `protected` or `private` to keep it from the view. With `APP_DEBUG` on, a view that names a method which does not exist, or which it may not call, shows the error screen when the user clicks.
+A view may call any public method of your component, except `mount()`, `render()`, the `updating` and `updated` hooks, and the methods of `NativeComponent` itself. Make a method `protected` or `private` to keep it from the view. With `APP_DEBUG` on, a call to a method that does not exist, or that the view may not call, shows the error screen.
 
 ## Skipping the render
 
@@ -142,11 +142,11 @@ public function save(): void
 }
 ```
 
-With `APP_DEBUG` on, a method that keeps rendering a frame identical to the one on screen is named once in your log, so you can find the methods that would benefit from the attribute.
+With `APP_DEBUG` on, your log names a method that keeps rendering a frame identical to the one on screen.
 
 ## Slow work
 
-An action runs in your app's PHP, which every window shares, so a slow action holds up all of them. `$this->async()` runs a closure in the background and hands its result back to the component:
+A slow action holds up every window. `$this->async()` runs a closure in the background and hands its result back to the component:
 
 ```php
 public function export(): void

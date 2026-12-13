@@ -3,7 +3,7 @@ title: Lifecycle Hooks
 order: 12
 ---
 
-A component has a few methods that SuperNative Desktop calls at set moments: when a window starts to show it, when the view changes one of its properties, and when it leaves its window. Define the ones you need.
+A component may define methods that run at set moments:
 
 | Hook | Runs |
 |---|---|
@@ -35,7 +35,7 @@ An exception in `mount()` shows the error screen in the window.
 
 ## Going back
 
-Each time a window shows a component, it makes a new instance and calls `mount()`. That includes going [back](navigation#going-back) to a component: it is mounted again with the same route parameters and data, and the rest of its state starts over. If a component has to look as the user left it, keep what matters in the database or in [Settings](../data/settings), and read it back in `mount()`.
+Each time a window shows a component, it makes a new instance and calls `mount()`, also when you go [back](navigation#going-back) to it. The route parameters and data are the same, and the rest of its state starts over. To show a component as the user left it, keep what matters in the database or in [Settings](../data/settings), and read it back in `mount()`.
 
 ## Updating and updated
 
@@ -63,7 +63,7 @@ The hooks run for changes the view makes. A property your code assigns calls no 
 
 ## unmount()
 
-`unmount()` runs when the component leaves its window: when the window navigates to another component, goes back or replaces it, when the window closes, and when the app quits. Release what the component holds here. Call the parent method, which unmounts the component's nested components:
+`unmount()` runs when the component leaves its window: on a navigation, when the window closes, and when the app quits. Release what the component holds here, and call the parent method, which unmounts its nested components:
 
 ```php
 public function unmount(): void
@@ -74,13 +74,11 @@ public function unmount(): void
 }
 ```
 
-A component does not hear its own window's `WindowClosed` event, as it is unmounted before the window closes. Clean up in `unmount()`.
-
-During development, a hot reload of your app's PHP unmounts every open component and mounts it again.
+A component does not hear its own window's `WindowClosed` event, as it is unmounted first. A hot reload of your app's PHP unmounts every open component and mounts it again.
 
 ## Loading slowly
 
-When `mount()` takes a while, mark the class `#[Lazy]`. The window then shows a placeholder at once, and the component replaces it when `mount()` returns. The default placeholder is a spinner in the middle of the window. Return a different one from `placeholder()`:
+When `mount()` takes a while, mark the class `#[Lazy]`. The window shows a placeholder, a spinner by default, until `mount()` returns. Return a different one from `placeholder()`:
 
 ```php
 use Illuminate\View\View;
@@ -106,7 +104,7 @@ class Dashboard extends NativeComponent
 
 <aside>
 
-`#[Lazy]` still runs `mount()` in your app's PHP, so the component does not respond until it returns, and other windows wait too. To keep the app responsive, render the component straight away and load the slow part in an [async task](../background-work/async-tasks):
+`#[Lazy]` still runs `mount()` in your app's PHP, so every window waits until it returns. To keep the app responsive, render the component straight away and load the slow part in an [async task](../background-work/async-tasks):
 
 ```php
 public ?array $stats = null;
@@ -124,4 +122,4 @@ The view shows a loading state while `$stats` is `null`, and the component rende
 
 ## Nested components
 
-A [nested component](nested-components) has the same hooks. Its `mount()` runs when it first appears in its parent's view, after its props are set, and its `unmount()` runs when it disappears from that view or when the window's component leaves the window.
+A [nested component](nested-components#lifecycle) has the same hooks.
