@@ -3,7 +3,7 @@ title: Publishing
 order: 100
 ---
 
-SuperNative Desktop builds your app for your own Mac. Building a copy you can hand to your users is coming.
+SuperNative Desktop builds your app for your Mac. Building a copy you can hand to your users is coming.
 
 ## What you can build
 
@@ -31,4 +31,4 @@ These are not built yet:
 
 - A release build of your app, to hand to your users.
 - Signing and notarizing, so your users' Macs open your app without a warning.
-- Updates, so a new version reaches your users by itself.
+- Updates, so a new version reaches your users automatically.
