@@ -3,7 +3,7 @@ title: Gestures
 order: 130
 ---
 
-Any element may answer the mouse. An event attribute names a public method of your component, which runs when the user clicks, double clicks or holds the element:
+Any element may answer the mouse. An event attribute names a public method of your component:
 
 @verbatim
 ```blade
@@ -17,7 +17,7 @@ Any element may answer the mouse. An event attribute names a public method of yo
 ```
 @endverbatim
 
-The method runs on the component's instance in the window the user clicked in. Values you write in the call are handed to it, and an event that carries a value, such as the `$speed` of `@hold`, adds it after them. See [Actions](../components/actions).
+Values you write in the call are handed to the method, and an event that carries a value, such as the `$speed` of `@hold`, adds it after them. See [Actions](../components/actions).
 
 ## The events
 
@@ -31,15 +31,15 @@ The method runs on the component's instance in the window the user clicked in. V
 | `@hold` | Over and over, for as long as the element is held |
 | `@release` | A hold ends |
 
-A [pressable](buttons#pressable) is the element to use for a custom control: with one of these events, it grows a little under the pointer, takes the keyboard focus, and VoiceOver reads it as a button. A column, a row, a text or an icon with a `@press` answers the click without any of that.
+A [pressable](buttons#pressable) is the element to use for a custom control: with one of these events, it takes the keyboard focus and VoiceOver reads it as a button. A column, a row, a text or an icon with a `@press` only answers the click.
 
 ## Elements that take the click themselves
 
-A button and a chip call `@press` themselves, from the mouse, the keyboard and VoiceOver, and take no other event on this page. A toggle, a checkbox, a radio group, a select, a button group, a tab row, a text input, a slider, a date picker and a web view use the click for what they do, so they call none of these events. Use their `@change` in its place. A list item calls `@press` for a click on the row, beside its controls.
+A button and a chip take `@press` and no other event on this page. A toggle, a checkbox, a radio group, a select, a button group, a tab row, a text input, a slider, a date picker and a web view use the click for what they do, so they call none of these events: use their `@change`. A list item calls `@press` for a click on the row, beside its controls.
 
 ## Holding
 
-`@hold` repeats for as long as the user holds the element, so it suits a button that steps a value. The first event comes the moment the element is pressed, so a quick click is one step. The events come 2 a second at first, 4 a second after five seconds, 8 after seven and 16 after nine. Each carries a `$speed` of 1/8, 1/4, 1/2 or 1 to match, so your method may take bigger steps as the hold goes on:
+`@hold` repeats for as long as the user holds the element, starting the moment it is pressed, so a quick click is one step. The events speed up from 2 a second to 16 a second over nine seconds, and each carries a `$speed` of 1/8, 1/4, 1/2 or 1 to match, so your method may take bigger steps as the hold goes on:
 
 @verbatim
 ```blade
@@ -68,9 +68,7 @@ public function saveQuantity(): void
 }
 ```
 
-A hold ends when the user lets go, drags the pointer off the element, or the element goes away, and `@release` is called once for every hold that started. `@pressUp` is likewise called once after every `@pressDown`.
-
-From the keyboard, Space or Return on a focused pressable sends what one click sends: its `@press`, or a down, a hold at the first speed, an up and a release.
+A hold ends when the user lets go, drags the pointer off the element, or the element goes away. `@release` is called once for every hold that started, and `@pressUp` once after every `@pressDown`. From the keyboard, Space or Return on a focused pressable sends what one click sends.
 
 ## Gesture area
 

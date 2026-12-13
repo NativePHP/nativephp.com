@@ -47,11 +47,11 @@ A control on a side calls the method `on-leading-change` or `on-trailing-change`
 ```
 @endverbatim
 
-A click on the row itself calls its `@press`. A `disabled` row calls nothing, and runs none of its actions. `:trailing-menu` puts a menu on the trailing side, which opens while a click on the rest of the row still calls `@press`. It takes the items a [menu](../desktop-features/menus) takes.
+A click on the row calls its `@press`, and a `disabled` row calls nothing. `:trailing-menu` puts a menu on the trailing side, with the items a [menu](../desktop-features/menus) takes, while a click on the rest of the row still calls `@press`.
 
 ## Row actions
 
-The actions of a row are behind a swipe with two fingers, and in the menu a right click on the row opens:
+The actions of a row show on a two-finger swipe, and in the menu a right click opens:
 
 @verbatim
 ```blade
@@ -131,7 +131,7 @@ With `:auto-scroll-to="$index"` the list scrolls to the row at that index, once 
 
 ### Placeholders for rows far away
 
-A long list may send a `list-placeholder` in place of each row that is far from the view, with the key of the real row. The placeholder is as tall as the row was when the list drew it, so nothing moves. The list measures its rows while it has `on-visible-range`, which also tells your component which rows are near:
+A long list may send a `list-placeholder`, with the key of the real row, in place of each row far from the view. The placeholder keeps the height the row had, so nothing moves. The list measures its rows while it has `on-visible-range`, which also tells your component which rows are near:
 
 @verbatim
 ```blade
@@ -172,7 +172,7 @@ A [scroll view](../layout/scroll-views) draws every child, so keep it for a page
 
 ## Lazy stacks
 
-A lazy stack is a scrolling column that builds the rows in view and near it. It has no lines, actions or events. With a key on each row, a row that is added above the view moves nothing the user looks at, which suits a feed of events. `content-padding` pads the content inside the area that scrolls:
+A lazy stack is a scrolling column that builds only the rows in view and near it, with no lines, actions or events. With a key on each row, a row added above the view moves nothing the user looks at. `content-padding` pads the content inside the area that scrolls:
 
 @verbatim
 ```blade
@@ -239,16 +239,10 @@ class Contacts extends NativeComponent
 }
 ```
 
-`scrollVirtualListTo($index)` moves the window to a row, and `:auto-scroll-to="$virtualScrollTo"` scrolls the list there. If you write the rows in the list yourself, in place of an `item`, give each a `native:key`. Without one, a row is known by its place, and what the user typed in it stays at that place as the window moves.
-
-## Refreshing
-
-A Mac has no pull to refresh, so put a button that loads the content again above a list or a [scroll view](../layout/scroll-views).
+`scrollVirtualListTo($index)` moves the window to a row, and `:auto-scroll-to="$virtualScrollTo"` scrolls the list there. If you write the rows yourself, in place of an `item`, give each a `native:key`, or what the user typed in a row stays at its place as the window moves.
 
 ## What desktop ignores
 
-| Element | Attribute | Why |
-|---|---|---|
-| `list` | `on-refresh`, `@refresh` | Desktop has no pull to refresh. One line in the log says so |
+A Mac has no pull to refresh, so a list ignores `on-refresh` and `@refresh`, with one line in the log. Put a button that loads the content again above the list instead.
 
 A list has no selection, and its rows cannot be reordered or moved through with the arrow keys.
