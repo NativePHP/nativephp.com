@@ -173,7 +173,7 @@ public function openLog(array $data): void
 
 A closure throws an `InvalidArgumentException`, because it could not survive a relaunch.
 
-After your class, the notification's own event fires for Laravel's listeners and for the component of every open window that listens. These events live in `SuperNative\Desktop\Notification\Events`:
+After your class, the notification's event fires for Laravel's listeners and for the component of every open window that listens. These events live in `SuperNative\Desktop\Notification\Events`:
 
 | Event | Properties |
 |---|---|
@@ -260,4 +260,4 @@ $fake->pressAction('Retry');
 expect($build->fresh()->status)->toBe('retrying');
 ```
 
-`click()`, `pressAction($action)`, `reply($text)` and `close()` answer for the user, and `denied()`, `withPermission()` and `active()` set the scene. [Fakes](../testing/fakes#answering-for-the-user) explains how an answer runs. The assertions are `assertShown()`, `assertShownTimes()`, `assertNothingShown()`, `assertRemoved()`, `assertRemovedAll()` and `assertPermissionRequested()`. See [Fakes](../testing/fakes).
+`click()`, `pressAction($action)`, `reply($text)` and `close()` answer for the user, and `denied()`, `withPermission()` and `active()` set up the fake. [Fakes](../testing/fakes#answering-for-the-user) explains how an answer runs. The assertions are `assertShown()`, `assertShownTimes()`, `assertNothingShown()`, `assertRemoved()`, `assertRemovedAll()` and `assertPermissionRequested()`. See [Fakes](../testing/fakes).

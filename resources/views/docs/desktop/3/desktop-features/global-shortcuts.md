@@ -41,7 +41,7 @@ A combo is modifiers and one key, joined with `+`. Letter case and order do not 
 | `Alt`, `Option` | Option |
 | `Shift` | Shift |
 
-The keys are `A` to `Z`, `0` to `9`, signs such as `,` or `/`, `F1` to `F20`, `Space`, `Tab`, `Return`, `Escape`, `Backspace`, `Delete`, `Insert`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown` and `Plus`. A letter or a sign is the key that types it in the keyboard layout in use when you register. A key on its own works too, such as `'F13'`.
+The keys are `A` to `Z`, `0` to `9`, signs such as `,` or `/`, `F1` to `F20`, `Space`, `Tab`, `Return`, `Escape`, `Backspace`, `Delete`, `Insert`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown` and `Plus`. A letter or a sign is the key that types it in the keyboard layout in use when you register. A key without modifiers works too, such as `'F13'`.
 
 Media keys, `PrintScreen`, `Numlock`, `Scrolllock`, `F21` to `F24` and `AltGr` cannot be registered on a Mac.
 
@@ -101,7 +101,7 @@ Shortcuts last until your app quits, so register them again in `boot()` at each 
 
 ## Responding
 
-A press dispatches your event to Laravel's listeners first. Then the component of every open window with an `#[On]` handler for it hears the event, with that handler's own window as the current window:
+A press dispatches your event to Laravel's listeners first. Then the component of every open window with an `#[On]` handler for it hears the event, with that component's window as the current window:
 
 ```php
 use App\Events\OpenQuickEntry;

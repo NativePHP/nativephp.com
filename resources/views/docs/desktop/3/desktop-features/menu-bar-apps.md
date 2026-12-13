@@ -119,7 +119,7 @@ A file whose name ends in `Template`, such as `tasksTemplate.png`, is colored by
 
 ## Without a Dock icon
 
-An app that lives in the menu bar usually has no Dock icon. Set the `dock` option in `config/native/desktop.php` to `never`, and see [Dock](dock) for the other modes. An app without a Dock icon has no menu bar of its own either, so give one of the item's menus a Quit item:
+An app that lives in the menu bar usually has no Dock icon. Set the `dock` option in `config/native/desktop.php` to `never`, and see [Dock](dock) for the other modes. An app without a Dock icon has no app menu in the menu bar either, so give one of the item's menus a Quit item:
 
 ```php
 $this->role(MenuRole::Quit);
@@ -143,7 +143,7 @@ A left click fires `MenuBarClicked`, a right click fires `MenuBarRightClicked`, 
 php artisan native:make-callback ToggleKeepAwake --for='SuperNative\Desktop\MenuBar\Events\MenuBarClicked'
 ```
 
-After the callback, Laravel's listeners hear the event, and then the item's own panel component. No other component hears it:
+After the callback, Laravel's listeners hear the event, and then the item's panel component. No other component hears it:
 
 ```php
 use SuperNative\Core\Attributes\On;

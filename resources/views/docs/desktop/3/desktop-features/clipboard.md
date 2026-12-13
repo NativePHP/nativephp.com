@@ -19,7 +19,7 @@ $pasted = Clipboard::text();
 
 ## HTML
 
-`html($html)` copies the HTML together with a plain text version of it. Paste into Mail or Pages and the formatting comes along. Paste into Terminal or a search field and the words arrive:
+`html($html)` copies the HTML together with a plain text version of it. Mail and Pages paste the formatting, and Terminal or a search field pastes the plain text:
 
 ```php
 Clipboard::html('<p>Order <b>#1042</b> shipped</p><p>Arrives Friday</p>');

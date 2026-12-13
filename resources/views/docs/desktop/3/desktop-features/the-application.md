@@ -35,7 +35,7 @@ AppShell::show();
 AppShell::isHidden();
 ```
 
-Use `show()` after your own `hide()`, and `focus()` everywhere else. An app that is behind another app is not hidden, so `show()` leaves it there, where `focus()` brings it forward.
+Use `show()` after you called `hide()`, and `focus()` everywhere else. An app that is behind another app is not hidden, so `show()` leaves it there, where `focus()` brings it forward.
 
 ## The version and the process
 
@@ -59,7 +59,7 @@ AppShell::recentDocuments();   // a list of full paths
 AppShell::clearRecentDocuments();
 ```
 
-A file your app opens is not added on its own. Call `addRecentDocument()` from your `OpenFile` listener when you want it there. See [Files and Links](files-and-links).
+A file your app opens is not added automatically. Call `addRecentDocument()` from your `OpenFile` listener when you want it there. See [Files and Links](files-and-links).
 
 ## Opening at login
 
@@ -90,7 +90,7 @@ An app that is always dark calls `theme('dark')` in `boot()`, so its first windo
 
 ## The app's menu
 
-`AppShell::menu()` sets the menu the menu bar shows while the key window has no menu of its own, and `AppShell::refreshMenu()` builds it again:
+`AppShell::menu()` sets the menu the menu bar shows while the key window has no menu, and `AppShell::refreshMenu()` builds it again:
 
 ```php
 AppShell::menu(AppMenu::class);

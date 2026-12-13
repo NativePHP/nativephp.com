@@ -3,7 +3,7 @@ title: Menus
 order: 100
 ---
 
-Menus fill the menu bar at the top of the screen, a window's own menu, the Dock icon, a menu bar item and the elements of your components. You build a menu once, as a class, and hand it to each place that shows it.
+Menus fill the menu bar at the top of the screen, a window's menu, the Dock icon, a menu bar item and the elements of your components. You build a menu once, as a class, and hand it to each place that shows it.
 
 ```php
 namespace App\Menus;
@@ -83,7 +83,7 @@ $menu->heading('Help');
 $menu->link('Documentation', 'https://nativephp.com/docs')->openInBrowser();
 ```
 
-A `checkbox()` flips its own check mark. The `radio()` items next to each other, up to a separator, form a group, and a click turns one on and the others off. The click carries the new state as `$checked`.
+A `checkbox()` flips its check mark. The `radio()` items next to each other, up to a separator, form a group, and a click turns one on and the others off. The click carries the new state as `$checked`.
 
 The [reference](#reference) below lists every item and option.
 
@@ -101,7 +101,7 @@ $menu->link('Documentation', 'https://nativephp.com/docs')->openInBrowser();
 
 ### Roles
 
-A role is an item the platform builds and runs itself, such as Copy, or a whole standard menu, such as Edit. Its click never reaches your app, so it works while PHP is busy. A label replaces the platform's own:
+A role is an item the platform builds and runs itself, such as Copy, or a whole standard menu, such as Edit. Its click never reaches your app, so it works while PHP is busy. A label replaces the platform's label:
 
 ```php
 $menu->role(MenuRole::Copy);
@@ -112,7 +112,7 @@ The whole menus are `AppMenu`, `FileMenu`, `EditMenu`, `ViewMenu`, `WindowMenu` 
 
 ### Menu classes and closures
 
-Pass a menu class by its name and the container builds it, so its constructor may ask for services. If the menu needs values of its own, build it yourself: `new ProjectMenu($project)`. A menu class also nests in another menu: `$menu->submenu('Atlas', new ProjectMenu($atlas))`.
+Pass a menu class by its name and the container builds it, so its constructor may ask for services. If the menu needs other values, build it yourself: `new ProjectMenu($project)`. A menu class also nests in another menu: `$menu->submenu('Atlas', new ProjectMenu($atlas))`.
 
 Every place takes a closure that returns a menu as well. A window's closure is handed the window:
 
@@ -132,11 +132,11 @@ If you prefer to build in one expression, the `Menu` facade has a helper for eac
 
 ### The app's menu
 
-`AppShell::menu()` sets the menu the bar shows while the key window has no menu of its own, and while no window is open. Call it once, in `boot()`. `AppShell::menu(null)` takes it away.
+`AppShell::menu()` sets the menu the bar shows while the key window has no menu, and while no window is open. Call it once, in `boot()`. `AppShell::menu(null)` takes it away.
 
 ### A window's menu
 
-Declare a window's own menu on its group in `routes/desktop.php`. The bar shows it while that window is key:
+Declare a window's menu on its group in `routes/desktop.php`. The bar shows it while that window is key:
 
 ```php
 Route::window('editor', function () {
@@ -258,7 +258,7 @@ public function openProject(array $data): void
 }
 ```
 
-While a callback of the bar, the Dock or a menu bar item runs, the key window is the current window, so `Window::resize(640, 480)` acts on it. `event()` on an item replaces `MenuItemClicked` with a class of your own. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
+While a callback of the bar, the Dock or a menu bar item runs, the key window is the current window, so `Window::resize(640, 480)` acts on it. `event()` on an item replaces `MenuItemClicked` with your event class. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
 
 ### From a job, a task or a child process
 
@@ -330,7 +330,7 @@ $file = collect((new AppMenu)->toArray())->firstWhere('label', 'File');
 expect(array_column($file['items'], 'label'))->toContain('Atlas');
 ```
 
-No fake clicks an item. Test a callback class on its own, and call a component's `#[On]` method yourself. See [Fakes](../testing/fakes).
+No fake clicks an item. Test a callback class directly, and call a component's `#[On]` method yourself. See [Fakes](../testing/fakes).
 
 ## Reference
 
