@@ -63,6 +63,7 @@ class ShowDocumentationController extends Controller
         $canonicalUrl = app(DocsVersionService::class)->determineCanonicalUrl(
             platform: $platform,
             page: $page,
+            version: $version,
         );
 
         SEOMeta::setCanonical($canonicalUrl);

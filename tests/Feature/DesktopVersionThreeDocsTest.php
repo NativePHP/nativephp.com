@@ -1,0 +1,70 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class DesktopVersionThreeDocsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['torchlight.token' => 'test-token']);
+        Http::fake([
+            '*' => Http::response(['blocks' => []], 200),
+        ]);
+    }
+
+    public function test_every_getting_started_and_basics_page_renders(): void
+    {
+        foreach (glob(resource_path('views/docs/desktop/3/{getting-started,the-basics}/*.md'), GLOB_BRACE) as $file) {
+            if (basename($file) === '_index.md') {
+                continue;
+            }
+
+            $page = basename(dirname($file)).'/'.basename($file, '.md');
+
+            $this->get("/docs/desktop/3/{$page}")->assertOk();
+        }
+    }
+
+    public function test_a_v3_page_is_labelled_beta_and_points_at_the_stable_version(): void
+    {
+        $this->get('/docs/desktop/3/getting-started/introduction')
+            ->assertOk()
+            ->assertSee('pre-release documentation')
+            ->assertSee('Version 3.x (beta)')
+            ->assertSee('/docs/desktop/2/getting-started/introduction');
+    }
+
+    public function test_a_v3_page_names_itself_as_canonical(): void
+    {
+        $this->get('/docs/desktop/3/getting-started/beta-status')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.url('/docs/desktop/3/getting-started/beta-status').'"', false);
+    }
+
+    public function test_the_beta_notice_maps_a_renamed_page_to_its_v2_page(): void
+    {
+        $this->get('/docs/desktop/3/getting-started/beta-status')
+            ->assertOk()
+            ->assertSee('/docs/desktop/2/getting-started/status');
+    }
+
+    public function test_a_v2_slug_on_v3_redirects_to_its_v3_page(): void
+    {
+        $this->get('/docs/desktop/3/getting-started/status')
+            ->assertRedirect('/docs/desktop/3/getting-started/beta-status');
+    }
+
+    public function test_unversioned_desktop_docs_still_go_to_v2(): void
+    {
+        $this->get('/docs/desktop')
+            ->assertRedirect('/docs/desktop/2/getting-started/introduction');
+    }
+}
