@@ -16,7 +16,7 @@ AppShell::showInFolder(storage_path('exports/report.pdf'));
 
 ## Opening a link
 
-`Browser::open()` hands a URL to the app the user has set as the default for its scheme: a browser for `https://`, a mail app for `mailto:`, Slack for `slack://`. `AppShell::openExternal()` is the same call under another name:
+`Browser::open()` hands a URL to the user's default app for its scheme: a browser for `https://`, a mail app for `mailto:`, Slack for `slack://`. `AppShell::openExternal()` is the same call:
 
 ```php
 Browser::open('https://nativephp.com');
@@ -39,11 +39,11 @@ AppShell::openFile(storage_path('exports/report.pdf'));
 AppShell::trashFile(storage_path('exports/old.csv'));
 ```
 
-Each path must be absolute, so build it with `storage_path()` or `base_path()`. Opening a file does not add it to the app's recent documents. Call `AppShell::addRecentDocument()` as well when you want it there.
+Each path must be absolute, so build it with `storage_path()` or `base_path()`. To add a file to the app's recent documents, call `AppShell::addRecentDocument()`.
 
 ## When a call fails
 
-Every call above answers `true` when it worked and `false` when the system refused. A refusal never throws: the reason goes to Laravel's log as a warning, so the call can sit in a button's handler without a `try`:
+Every call above answers `true` when it worked and `false` when the system refused, with the reason in Laravel's log as a warning. A refusal never throws:
 
 ```php
 if (! AppShell::trashFile(storage_path('exports/old.csv'))) {
@@ -51,11 +51,7 @@ if (! AppShell::trashFile(storage_path('exports/old.csv'))) {
 }
 ```
 
-```
-local.WARNING: AppShell::trashFile() could not act on /Users/me/app/storage/exports/old.csv: “old.csv” doesn’t exist.
-```
-
-A mistake in your code throws an `InvalidArgumentException` before anything happens: a URL without a scheme, such as `'nativephp.com'`, or a path that is relative or starts with `~`. `Browser::open()` answers `false` for a `file:` URL, and points you to `openFile()`.
+A mistake in your code throws an `InvalidArgumentException`: a URL without a scheme, such as `'nativephp.com'`, or a path that is relative or starts with `~`. `Browser::open()` answers `false` for a `file:` URL: use `openFile()`.
 
 ## Opening files and links with your app
 
@@ -69,7 +65,7 @@ Your app may open links with your scheme, such as `atlas://projects/7`, and your
 
 `document_types` takes file extensions, with or without the dot, and type identifiers such as `public.json`. Both options are written into the app when it is built, so run `php artisan native:run` again after you change them.
 
-A link with your scheme fires `OpenedFromURL`, and a file opened from Finder or dropped on the Dock icon fires `OpenFile`. A file or a link that starts the app waits until the app has finished starting, so it arrives after `ApplicationBooted`.
+A link with your scheme fires `OpenedFromURL`, and a file opened from Finder or dropped on the Dock icon fires `OpenFile`. A file or a link that starts the app arrives after `ApplicationBooted`.
 
 ## Responding
 
@@ -93,7 +89,7 @@ public function openLink(string $url): void
 }
 ```
 
-A listener in a service provider hears them while no window is open, too. [Responding to Events](../the-basics/responding-to-events) explains listeners and components in full.
+A listener in a service provider hears them while no window is open, too.
 
 ### From a job, a task or a child process
 
@@ -121,7 +117,7 @@ Event::listen(function (OpenFile $event) {
 
 ## Testing
 
-`Browser::fake()` and `AppShell::fake()` record each call, answer `true`, and reach nothing on your computer. A mistake in your code still throws on the fakes:
+`Browser::fake()` and `AppShell::fake()` record each call and answer `true`. A mistake in your code still throws on the fakes:
 
 ```php
 use SuperNative\Desktop\Facades\AppShell;

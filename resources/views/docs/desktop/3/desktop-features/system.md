@@ -3,7 +3,7 @@ title: System
 order: 900
 ---
 
-The `System` facade answers questions about the computer and its user: the platform, the locale and timezone, the light or dark look, how long the user has been away, how hot the machine runs and where its power comes from. Its events tell your app when those change.
+The `System` facade answers questions about the computer and its user: the platform, the locale and timezone, the light or dark look, idle time, heat and power. Its events tell your app when those change.
 
 ```php
 use SuperNative\Desktop\Facades\System;
@@ -35,7 +35,7 @@ System::region();     // 'NL', or '' when the locale has no region
 System::timezone();   // 'Europe/Amsterdam'
 ```
 
-They leave your app's locale and timezone alone. If you would like the app to follow the user, set them in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`, which [runs once as your app starts](../the-basics/app-lifecycle#the-provider):
+They leave your app's locale and timezone alone. If you would like the app to follow the user, set them in the [`boot()` method](../the-basics/app-lifecycle#the-provider) of your `NativeAppServiceProvider`:
 
 ```php
 namespace App\Providers;
@@ -65,7 +65,7 @@ System::isDarkMode();
 System::isLightMode();
 ```
 
-These answer what the system shows, whatever look your app is held to. To hold the app to one look, see [The Application](the-application#theme). A component that styles itself with `dark:` classes follows the look.
+These answer what the system shows, whatever look your app is held to. To hold the app to one look, see [The Application](the-application#theme).
 
 ## Idle time
 
@@ -129,15 +129,15 @@ public function locked(): void
 }
 ```
 
-The events start outside your PHP, so an app with no window open hears them too, through `Event::listen`. [Responding to Events](../the-basics/responding-to-events) explains listeners and components in full.
+An app with no window open hears them too, through `Event::listen`.
 
 ### Shutdown
 
-`Shutdown` fires before the app quits for a logout, a restart or a shutdown. Its listeners run before your app's PHP stops, but only for a few seconds, so keep them to quick work such as writing a file or a row. Opening a window there waits until the process ends. `AppShell::quit()`, Command-Q and the Quit menu item do not fire it.
+`Shutdown` fires before the app quits for a logout, a restart or a shutdown. Its listeners get only a few seconds, so keep them to quick work such as writing a file or a row. `AppShell::quit()`, Command-Q and the Quit menu item do not fire it.
 
 ### From a job, a task or a child process
 
-The methods work the same from a job, an async task and a child process. The events arrive in the app only. A child process that needs to know asks the methods, or the app tells it with `ChildProcess::message()`. See [Child Processes](../background-work/child-processes).
+The methods work the same from a job, an async task and a child process. The events arrive in the app only, so a child process that needs to know asks the methods, or the app tells it with [`ChildProcess::message()`](../background-work/child-processes).
 
 ## Recipe: pausing sync on battery
 

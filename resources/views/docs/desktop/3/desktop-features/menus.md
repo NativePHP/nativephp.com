@@ -61,7 +61,7 @@ php artisan native:make-callback CreateProject --for=MenuItemClicked
 
 ## Building a menu
 
-A menu is a `MenuBuilder`. Each call adds an item and returns it, so you chain the item's options onto it. Write one item per line, as you write the columns of a migration:
+A menu is a `MenuBuilder`. Each call adds an item and returns it, so you chain the item's options onto it:
 
 ```php
 use SuperNative\Desktop\Menu\MenuBuilder;
@@ -83,9 +83,7 @@ $menu->heading('Help');
 $menu->link('Documentation', 'https://nativephp.com/docs')->openInBrowser();
 ```
 
-A `checkbox()` flips its check mark. The `radio()` items next to each other, up to a separator, form a group, and a click turns one on and the others off. The click carries the new state as `$checked`.
-
-The [reference](#reference) below lists every item and option.
+A `checkbox()` flips its check mark. The `radio()` items next to each other, up to a separator, form a group, and a click turns one on and the others off. The click carries the new state as `$checked`. The [reference](#reference) lists every item and option.
 
 ### Links
 
@@ -112,9 +110,7 @@ The whole menus are `AppMenu`, `FileMenu`, `EditMenu`, `ViewMenu`, `WindowMenu` 
 
 ### Menu classes and closures
 
-Pass a menu class by its name and the container builds it, so its constructor may ask for services. If the menu needs other values, build it yourself: `new ProjectMenu($project)`. A menu class also nests in another menu: `$menu->submenu('Atlas', new ProjectMenu($atlas))`.
-
-Every place takes a closure that returns a menu as well. A window's closure is handed the window:
+Pass a menu class by its name and the container builds it, so its constructor may ask for services. If the menu needs other values, build it yourself: `new ProjectMenu($project)`. A menu class also nests in another menu: `$menu->submenu('Atlas', new ProjectMenu($atlas))`. Every place also takes a closure that returns a menu, and a window's closure is handed the window:
 
 ```php
 use SuperNative\Desktop\Window\Window;
@@ -132,11 +128,11 @@ If you prefer to build in one expression, the `Menu` facade has a helper for eac
 
 ### The app's menu
 
-`AppShell::menu()` sets the menu the bar shows while the key window has no menu, and while no window is open. Call it once, in `boot()`. `AppShell::menu(null)` takes it away.
+`AppShell::menu()` sets the menu the bar shows while the key window has no menu of its own, or no window is open. Call it once, in `boot()`. `AppShell::menu(null)` takes it away.
 
 ### A window's menu
 
-Declare a window's menu on its group in `routes/desktop.php`. The bar shows it while that window is key:
+Declare a window's menu on its group in `routes/desktop.php`, and the bar shows it while that window is key:
 
 ```php
 Route::window('editor', function () {
@@ -191,7 +187,7 @@ The callback runs as a handler of the component that drew the element, so `$this
 
 ## Changing a menu
 
-A menu changes by being built again in full. `refreshMenu()` builds a class name or a closure again and sends the result:
+To change a menu, build it again. `refreshMenu()` builds a class name or a closure again:
 
 ```php
 AppShell::refreshMenu();
@@ -200,7 +196,7 @@ Window::refreshMenu('editor');
 MenuBar::refreshMenu('tasks');
 ```
 
-A `MenuBuilder` object you passed is sent again as it was, so give a menu that changes as a class name or a closure. The app's menu is also built again when it takes over the bar, and a window's menu each time its window gets focus.
+A `MenuBuilder` object is sent again as it was, so give a menu that changes as a class name or a closure. The app's menu is also built again when it takes over the bar, and a window's menu each time its window gets focus.
 
 ## Responding to clicks
 
@@ -262,7 +258,7 @@ While a callback of the bar, the Dock or a menu bar item runs, the key window is
 
 ### From a job, a task or a child process
 
-`AppShell::menu()`, `Dock::menu()`, `Window::menu()` and each `refreshMenu()` work from a job, an async task and a child process too. They run in the app's PHP, so the callbacks live there and a click runs them there. A class name crosses as it is, and a closure crosses as a copy, so prefer a class name.
+`AppShell::menu()`, `Dock::menu()`, `Window::menu()` and each `refreshMenu()` work from a job, an async task and a child process too. They run in the app's PHP, where the callbacks then live. A closure crosses as a copy, so prefer a class name.
 
 ## Recipe: recent projects
 

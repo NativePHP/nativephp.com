@@ -5,7 +5,7 @@ order: 300
 
 <x-docs.badge label="macOS" />
 
-The Dock icon is where your app asks for the user's attention and shows its state: a badge, a bounce, another image or a progress bar. On a platform without a Dock, these calls do nothing.
+The Dock icon shows your app's state and asks for the user's attention, with a badge, a bounce, another image or a progress bar. On a platform without a Dock, these calls do nothing.
 
 ```php
 use SuperNative\Desktop\Facades\Dock;
@@ -17,7 +17,7 @@ Dock::badge('1');
 
 ## Badges
 
-`badge()` puts a short label on the icon. `null` or an empty string clears it:
+`badge()` puts a short label on the icon, and needs no permission from the user. `null` or an empty string clears it:
 
 ```php
 Dock::badge('5');
@@ -25,11 +25,9 @@ Dock::badge('New');
 Dock::badge(null);
 ```
 
-A badge needs no permission from the user.
-
 ## Bouncing
 
-`bounce()` asks for the user's attention by bouncing the icon. An informational bounce lasts one second. A critical one lasts until the user comes back to the app:
+`bounce()` bounces the icon. An informational bounce lasts one second, and a critical one lasts until the user comes back to the app:
 
 ```php
 use SuperNative\Desktop\Dock\Enums\DockBounce;
@@ -39,13 +37,7 @@ Dock::bounce('critical');
 Dock::bounce(DockBounce::Critical);
 ```
 
-macOS ignores a bounce while your app is in front, so the icon only bounces when the user is working in another app. `cancelBounce()` cancels every bounce that is still open, for when the user dealt with the matter some other way:
-
-```php
-Dock::cancelBounce();
-```
-
-Any type other than `informational` or `critical` throws an `InvalidArgumentException`.
+macOS ignores a bounce while your app is in front. `Dock::cancelBounce()` cancels every bounce still open. Any type other than `informational` or `critical` throws an `InvalidArgumentException`.
 
 ## Changing the icon
 
@@ -58,7 +50,7 @@ Dock::icon(resource_path('icons/recording.png'));   // a full path
 Dock::resetIcon();
 ```
 
-The file may be any image macOS reads, such as PNG, JPEG, TIFF or ICNS. A file that is missing or holds no image changes nothing, and the reason goes to Laravel's log as a warning. A string that is no path to an image, such as `'bolt'`, throws an `InvalidArgumentException`.
+The file may be any image macOS reads, such as PNG, JPEG, TIFF or ICNS. A file that is missing or holds no image changes nothing and logs a warning. A string that is no path to an image, such as `'bolt'`, throws an `InvalidArgumentException`.
 
 ## Showing progress
 
@@ -78,7 +70,7 @@ foreach ($files as $file) {
 $bar->finish();
 ```
 
-`advance($step = 1)` moves the bar on, and `setProgress($step)` moves it to a step. Both send at most one update every tenth of a second, so a loop may call them on every pass. `finish()` takes the bar away. The app has one Dock icon, so it has one bar, and the badge keeps showing beside it.
+`advance($step = 1)` moves the bar on, and `setProgress($step)` moves it to a step. Both send at most one update every tenth of a second, so a loop may call them on every pass. `finish()` takes the bar away. The app has one bar, and the badge keeps showing beside it.
 
 ## Hiding the icon
 
@@ -90,9 +82,7 @@ Dock::hide();
 Dock::show();
 ```
 
-After `hide()`, the windows stay on screen and the app can still be used, but it has no app menu in the menu bar. A `hide()` that comes within a second of a `show()` is dropped, with a warning in the log, as macOS can end up with two icons otherwise.
-
-Without a Dock icon, the user cannot click the Dock to bring a closed window back. Give such an app a [menu bar item](menu-bar-apps), or keep a window open.
+After `hide()`, the windows stay and work, but the app has no app menu in the menu bar, and the user cannot click the Dock to bring a closed window back. Give such an app a [menu bar item](menu-bar-apps), or keep a window open. A `hide()` within a second of a `show()` is dropped, with a warning in the log.
 
 ## Dock modes
 
@@ -108,7 +98,7 @@ The `dock` option in `config/native/desktop.php` says when the app has a Dock ic
 | `never` | Never. The app lives in the menu bar |
 | `with-windows` | While one of its windows is open. A menu bar panel does not count |
 
-The mode is written into the app when it is built, so run `php artisan native:run` again after you change it. With `never`, the icon does not flash up at launch, as it would with `Dock::hide()` in `boot()`. `Dock::show()` and `Dock::hide()` still work on top of each mode.
+The mode is written into the app when it is built, so run `php artisan native:run` again after you change it. With `never`, the icon does not flash up at launch, as it would with `Dock::hide()` in `boot()`. `Dock::show()` and `Dock::hide()` work on top of each mode.
 
 ## The Dock menu
 
@@ -132,7 +122,7 @@ Dock::when($recording, fn ($dock) => $dock->icon('icons/recording.png'));
 
 ## Responding
 
-A click on an item of the Dock menu runs the item's callback, then fires `MenuItemClicked` for Laravel's listeners and for the component of the key window, as a click in the menu bar does:
+A click on an item of the Dock menu runs the item's callback and fires `MenuItemClicked`, as a click in the menu bar does:
 
 ```php
 use SuperNative\Desktop\Menu\MenuBuilder;
@@ -146,15 +136,15 @@ class DockMenu extends MenuBuilder
 }
 ```
 
-You may generate the callback class with `php artisan native:make-callback CreateNote --for=MenuItemClicked`. See [Menus](menus#responding-to-clicks) for every form a callback can take, and [Responding to Events](../the-basics/responding-to-events).
+See [Menus](menus#responding-to-clicks) for every form a callback can take.
 
 ### From a job, a task or a child process
 
-Every `Dock` call works from a job, an async task and a child process. `menu()` and `refreshMenu()` run in the app's PHP, so the menu's callbacks live there. A `ProgressBar` set from a child process stays up after that child exits, until something calls `finish()`.
+Every `Dock` call works from a job, an async task and a child process. `menu()` and `refreshMenu()` run in the app's PHP, where the menu's callbacks then live. A `ProgressBar` set from a child process stays up after that child exits, until something calls `finish()`.
 
 ## Recipe: an export that waits for the user
 
-A job exports a report. When it finishes, the icon bounces and shows a badge until the user comes back to the window:
+When a job finishes an export, the icon bounces and shows a badge until the user comes back to the window:
 
 ```php
 use Illuminate\Contracts\Queue\ShouldQueue;
