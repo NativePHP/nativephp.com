@@ -3,7 +3,7 @@ title: Fakes
 order: 200
 ---
 
-A fake stands in for a facade during a test. It records each call, answers the way the app would, and gives you assertions on what it recorded. Call `fake()` on the facade to swap it in. The method returns the fake, so you may script it and read its records:
+A fake stands in for a facade during a test. It records each call, answers the way the app would, and gives you assertions. `fake()` on the facade swaps it in and returns the fake, so you may script it and read its records:
 
 ```php
 use SuperNative\Desktop\Facades\Clipboard;
@@ -19,11 +19,11 @@ it('copies the invite link', function () {
 });
 ```
 
-A fake follows the rules of the facade it replaces. A mistake that throws in the app throws in a test too, such as a URL with no scheme for `Browser::open()`, or a setting on a window that is not open. Nothing is shown and nothing reaches the operating system.
+A mistake that throws in the app throws on the fake too, such as a URL with no scheme for `Browser::open()`, or a setting on a window that is not open.
 
 ## Answering for the user
 
-A dialog or a notification waits for the user, and its callbacks run when they answer. The `Dialog` and `Notification` fakes let your test answer in the user's place. Take a component that asks before it deletes a project:
+The `Dialog` and `Notification` fakes let your test answer in the user's place, which runs your callbacks. Take a component that asks before it deletes a project:
 
 ```php
 use App\Models\Project;
@@ -37,7 +37,7 @@ public function confirmDelete(Project $project): void
 }
 ```
 
-The test shows the alert, checks it, and presses the button:
+The test checks the alert and presses the button:
 
 ```php
 use App\Models\Project;
@@ -83,17 +83,15 @@ expect($build->fresh()->status)->toBe('retrying');
 | `Notification` | `reply(string $text, ?string $id = null)` | A reply typed into the notification |
 | `Notification` | `close(?string $id = null)` | A close by the user |
 
-Each answer works as it does in the app:
-
-- With no id, it answers the one of its kind that has waited longest: `pressButton()` an alert, `select()` a file panel, and `cancel()` a dialog of either kind.
-- Your callbacks run first, in the app's order. Then the answer's event goes through Laravel's dispatcher, so your listeners run and `Event::fake()` records it.
-- An answer is given once. A second answer, or a button that is not there, fails the test.
-- The first exception a callback or a listener throws reaches your test. Later ones are reported.
+- With no id, an answer goes to the one of its kind that has waited longest.
+- Your callbacks run first, in the app's order, then your listeners, and `Event::fake()` records the answer's event.
+- A second answer, or a button that is not there, fails the test.
+- The first exception a callback or a listener throws reaches your test.
 - No `#[On]` method runs, as the fake has no components. Call it yourself to test it.
 
 ## Scripting what the app would say
 
-Some fakes can be told what to answer before your code asks:
+Some fakes can be told what to answer:
 
 | Call | Effect |
 |---|---|
@@ -107,7 +105,7 @@ Some fakes can be told what to answer before your code asks:
 
 ## The assertions
 
-Every fake keeps its records in public properties as well, such as `$fake->shown`, for an `expect()` the assertions do not cover.
+Every fake also keeps its records in public properties, such as `$fake->shown`.
 
 | Fake | Assertions |
 |---|---|
@@ -123,11 +121,11 @@ Every fake keeps its records in public properties as well, such as `$fake->shown
 | `ChildProcess` | See [Background Work](background-work#child-processes) |
 | `AsyncTask` | See [Background Work](background-work#async-tasks) |
 
-A `$matching` closure is given one recorded dialog or notification as an array, and returns whether it counts. A dialog has its `title`, its `kind` and its `data`, and a notification its `title`, `message`, `actions` and `data`, among others. The feature pages list every key.
+A `$matching` closure is given one recorded dialog or notification as an array, such as its `title` and `data`, and returns whether it counts.
 
 ### Windows
 
-The fake starts with `main` open, so a path that `main` shows is recorded as a navigation. It routes `Window::navigate()` and `Window::route()` by your `Route::window()` declarations, as the app does, and records the settings a declared window opens with. Each setting on a handle is recorded with its values, as `$fake->applied` shows:
+The fake starts with `main` open, routes `Window::navigate()` and `Window::route()` by your `Route::window()` declarations, and records each setting with its values:
 
 ```php
 Window::fake();
@@ -140,19 +138,19 @@ Window::assertApplied('settings', 'title', ['title' => 'Preferences']);
 
 ### Dialogs
 
-`assertShown()`, `assertShownAsSheet()`, `assertShownTimes()` and `assertNothingShown()` count every kind of dialog. Give `kind` as `open`, `save` or `alert` to count one kind. A sheet needs a window, so pair the dialog fake with `Window::fake()->handling('main')`.
+`assertShown()`, `assertShownAsSheet()`, `assertShownTimes()` and `assertNothingShown()` count every kind of dialog, unless you give `kind` as `open`, `save` or `alert`. A sheet needs a window, so pair the dialog fake with `Window::fake()->handling('main')`.
 
 ### Settings
 
-The settings live in memory, with no table, and read back by the rules of the real store. `assertSet()` with a value compares it strictly. If your tests use the real store with `RefreshDatabase`, call `Settings::fake()` or `SuperNative\Desktop\Settings\Settings::reset()` in your setup, so no test reads the values of the one before.
+The settings live in memory and read back by the rules of the real store. `assertSet()` with a value compares it strictly. If your tests use the real store with `RefreshDatabase`, call `Settings::fake()` or `SuperNative\Desktop\Settings\Settings::reset()` in your setup.
 
 ### System
 
-The fake answers `Unknown` for the idle state, `0` for the idle time, `Normal` for the thermal state and `false` for the battery. The other `System` calls, such as the locale and the platform checks, stay the real ones.
+The fake answers `Unknown` for the idle state, `0` for the idle time, `Normal` for the thermal state and `false` for the battery. The locale and the platform checks stay real.
 
 ### AppShell and Browser
 
-`AppShell::fake()` covers `showInFolder()`, `openFile()`, `trashFile()` and `openExternal()`, and answers `true` for each. The rest of `AppShell`, such as `quit()`, stays the real one.
+`AppShell::fake()` covers `showInFolder()`, `openFile()`, `trashFile()` and `openExternal()`, and answers `true` for each. The rest of `AppShell`, such as `quit()`, stays real.
 
 ## Facades without a fake
 
