@@ -96,7 +96,7 @@ A component whose filters all miss is not called, and does not render for that e
 
 ## Events of the app and its windows
 
-A component hears the desktop's own events the same way. Among them:
+A component hears the desktop's events the same way. Among them:
 
 | Events | Namespace | See |
 |---|---|---|

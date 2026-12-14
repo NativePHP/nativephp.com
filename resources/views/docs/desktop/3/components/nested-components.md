@@ -131,7 +131,7 @@ public function anyTaskToggled(string $title, bool $done): void
 
 ## Inside a component
 
-A nested component's view calls the nested component, and its `$this->navigate()`, `back()` and `replace()` act on the window it is in.
+A nested component's view calls the nested component: `@press` runs its methods, and `native:model` binds its properties and runs its hooks. Its `$this->navigate()`, `back()` and `replace()` act on the window it is in.
 
 Events from elsewhere in your app, such as a window event or one of your events that implements `BroadcastsGlobally`, reach the window's component and not the ones nested in it. Listen there and pass what a nested component needs down as a prop.
 

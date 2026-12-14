@@ -3,7 +3,7 @@ title: Routing
 order: 8
 ---
 
-Every component has a path, which you give it with `Route::native()` in `routes/desktop.php`. Windows and links show a component by its path:
+Every component has a path, which you give it with `Route::native()` in `routes/desktop.php`. Windows show a component by its path, and links use paths too:
 
 ```php
 use App\NativeComponents\InvoiceList;
@@ -71,7 +71,7 @@ Chain `name()` to give a component a name, then build its path with `$this->rout
 $this->navigate($this->route('invoices.show', $invoice));
 ```
 
-Outside a component, `Window::route('invoices.show', $invoice)` shows a named component in the window that owns it, as [`Window::navigate()`](navigation#navigating-from-outside-a-component) does with a path, and a window handle takes `$window->route()`. Laravel's `route()` helper does not know a component's name, as a component has no HTTP route.
+Outside a component, `Window::route('invoices.show', $invoice)` shows a named component in the window that owns it, as [`Window::navigate()`](navigation#navigating-from-outside-a-component) does with a path, and a window handle has `$window->route()`. Laravel's `route()` helper does not know a component's name, as a component has no HTTP route.
 
 ## Which window shows a component
 

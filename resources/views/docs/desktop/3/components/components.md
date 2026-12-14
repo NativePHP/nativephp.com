@@ -3,7 +3,7 @@ title: Components
 order: 1
 ---
 
-A component is what a window shows: a PHP class with a Blade view, much like a Livewire component. Public properties hold its state, public methods run when the user clicks, types or chooses, and the view, drawn with native controls, renders again whenever the state changes.
+A component is what a window shows: a PHP class with a Blade view, like a Livewire component. Public properties hold its state, public methods run when the user clicks, types or chooses, and the view, drawn with native controls, renders again whenever the state changes.
 
 ## Your first component
 

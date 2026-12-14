@@ -74,7 +74,7 @@ public function unmount(): void
 }
 ```
 
-A component does not hear its own window's `WindowClosed` event, as it is unmounted first. A hot reload of your app's PHP unmounts every open component and mounts it again.
+A component does not hear its window's `WindowClosed` event, as it is unmounted first. A hot reload of your app's PHP unmounts every open component and mounts it again.
 
 ## Loading slowly
 
