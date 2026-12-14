@@ -57,7 +57,7 @@ Settings::set('auth.token', $token)->encrypt();
 Settings::get('auth.token');       // the token, decrypted
 ```
 
-Encryption covers the whole top-level key: everything under `auth` is encrypted, and stays so for later writes until you `forget('auth')`. Keep secrets under a top-level key of their own.
+Encryption covers the whole top-level key: everything under `auth` is encrypted, and so is every later write under it, until you `forget('auth')`. Keep secrets under a separate top-level key.
 
 Chain `encrypt()` onto the `set()` statement itself, as the write happens at its end. `encrypt()` on a setting already written throws a `LogicException`. See [Security](../digging-deeper/security) for what encryption protects.
 

@@ -27,7 +27,7 @@ Storage::disk('downloads')->exists('export.csv');
 | `app_data` | `~/Library/Application Support`, where every app keeps its data |
 | `user_data` | A folder for your app, inside its storage folder |
 
-Each disk is a `local` disk with `throw` off, so a read or a write that fails returns `null` or `false`, and a listing leaves symbolic links out. These names are reserved: a disk of your own under one of them is replaced inside the app.
+Each disk is a `local` disk with `throw` off, so a read or a write that fails returns `null` or `false`, and a listing leaves symbolic links out. These names are reserved: a disk you define under one of them is replaced inside the app.
 
 ## Your app's own files
 
@@ -37,7 +37,7 @@ For files that belong to your app, such as exports, caches or attachments, use `
 Storage::disk('user_data')->put('attachments/'.$note->id.'.png', $image);
 ```
 
-It sits inside your app's storage folder, beside your logs and your database, which nothing on the disk can reach.
+It sits inside your app's storage folder, beside your logs and your database. Nothing on the disk can reach those.
 
 ## Asking the user
 

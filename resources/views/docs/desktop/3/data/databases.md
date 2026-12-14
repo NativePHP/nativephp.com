@@ -46,7 +46,7 @@ Each action runs the Laravel command of the same name, and takes its options:
 | `seed` | a seeder class, or `--class=`, and `--force` |
 | `wipe` | `--drop-views`, `--force` |
 
-The database exists once your app has launched in development, see [Development](../getting-started/development). While your app runs, `migrate` and `seed` work as usual. `fresh` and `wipe` ask first, as your app would keep running against tables that are gone, so quit the app first, or pass `--force` and restart it afterwards.
+The database exists once your app has launched in development, see [Development](../getting-started/development). While your app runs, `migrate` and `seed` work as usual. `fresh` and `wipe` ask first, as your app would keep running against tables that are gone. Quit the app first, or pass `--force` and restart it afterwards.
 
 Inside your app, use Laravel's commands, such as `Artisan::call('migrate')`.
 
