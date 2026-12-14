@@ -45,11 +45,11 @@ use Illuminate\Support\Facades\Crypt;
 $account->update(['api_key' => Crypt::encryptString($apiKey)]);
 ```
 
-Keep secrets out of your logs as well, as a log is a plain file on the user's disk.
+Keep secrets out of your logs too, as a log is a plain file on the user's disk.
 
 ## Files and folders
 
-Your app may read and write everything the user may, so keep to the places the user expects your app to touch: the files they picked in a [dialog](../desktop-features/dialogs-and-alerts), and the [disks](../data/files) for their folders.
+Your app may read and write everything the user may, so keep to the places the user expects your app to touch: the files they picked in a [dialog](../desktop-features/dialogs-and-alerts), and the folders of Laravel's [disks](../data/files), such as `documents` and `downloads`.
 
 <x-docs.badge label="macOS" /> macOS asks the user the first time your app reads or writes their Desktop, Documents or Downloads folder, and calls fail when they say no. Handle that failure, and only touch those folders when the user asked for something there.
 

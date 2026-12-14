@@ -65,7 +65,7 @@ Its manifest is `nativephp.json` at the package's root. It has the same shape as
 
 An entry under `macos` replaces a top-level entry with the same `name` or `type`, so the Mac may answer a shared function with different Swift. Keep what only the Mac has under `macos`, as NativePHP for Mobile leaves out a plugin whose top-level functions lack an iOS or Android class.
 
-Where your app's Info.plist already has an entry of `macos.info_plist`, such as its name or its URL scheme, your app's value stays.
+The entries under `macos.info_plist` are added to your app's Info.plist when it is built. Where your app already has an entry, such as its name or its URL scheme, your app's value stays.
 
 A package that already has Swift for iOS may point `source_path` at it, such as `resources/ios`, and list the files that compile on the Mac too. A function or a renderer is registered only when its Swift type is in one of the files listed, and `native:run` lists what each plugin registered.
 
@@ -148,7 +148,7 @@ An event sent without a `surface` goes to the main window, whichever window it c
 
 ## A facade that works from a job
 
-In a job, an async task or a child process, a facade call runs in that PHP. When a method needs the app's PHP, such as one that keeps state for the components, mark it, and a call to it is carried to the app's PHP:
+In a job, an async task or a child process, a facade call runs in that PHP. When a method needs the app's PHP, such as one that keeps state for the components, mark it, and a call to it is carried to the app's PHP, and its result comes back:
 
 ```php
 use Illuminate\Support\Facades\Facade;

@@ -53,7 +53,7 @@ php artisan native:make-event RetryClicked --for=NotificationActionClicked
 
 ## Between windows
 
-A marked event fired in one window reaches the component of every open window, its own included, so a settings window may tell the main window that something changed:
+A marked event fired in one window reaches the component of every open window, the one that fired it included, so a settings window may tell the main window that something changed:
 
 ```php
 // In the Settings component
@@ -107,7 +107,7 @@ class RunImport implements ShouldQueue
 }
 ```
 
-This is how an async task reports its progress, see [Async Tasks](../background-work/async-tasks#progress). An event that cannot be sent to the app stays where it was fired, its listeners run there, and the log gets a warning.
+This is how an async task reports its progress, see [Async Tasks](../background-work/async-tasks#progress). An event that cannot be sent to the app stays where it was fired: its listeners run there, and the log gets a warning.
 
 ## How it reaches your windows
 

@@ -3,7 +3,7 @@ title: PHP
 order: 300
 ---
 
-Your app has PHP built in, so there is nothing for the user to install, but there is no `php` program inside it either. That PHP runs your components, web view pages, async tasks, jobs, scheduled tasks and PHP child processes.
+Your app has PHP built in, so there is nothing for the user to install. There is no `php` program inside it. That PHP runs your components, web view pages, async tasks, jobs, scheduled tasks and PHP child processes.
 
 ## The PHP version
 
@@ -20,7 +20,7 @@ Your app has PHP built in, so there is nothing for the user to install, but ther
 
 Commit this file, so everyone who works on the app builds it with the same PHP.
 
-Composer resolves your dependencies against the PHP on your machine, so `php artisan native:run mac` stops when its minor version differs from the lock. Switch your machine to the locked version, or set `php.version` in `nativephp.lock` to your machine's minor version and install again:
+Composer resolves your dependencies against the PHP on your machine, so `php artisan native:run mac` stops when the minor version of your machine's PHP differs from the lock. Switch your machine to the locked version, or set `php.version` in `nativephp.lock` to your machine's minor version and install again:
 
 ```shell
 php artisan native:install mac --force
@@ -65,7 +65,7 @@ class NativeAppServiceProvider
 }
 ```
 
-Your settings win over the defaults, and every PHP of your app starts with them, including settings `ini_set()` cannot change, such as `max_input_vars`. `native:run` writes them into the app when it builds it, so run it again after you change `phpIni()`.
+Your settings win over the defaults, and every PHP of your app starts with them, including settings `ini_set()` cannot change, such as `max_input_vars`. `native:run` writes them into the app when it builds, so run it again after you change `phpIni()`.
 
 A value is a string, a number or a bool, and `true` becomes `1`. PHP reads values as it does in a `php.ini`, where `;` starts a comment and `&`, `|` and `^` are operators, so put such a value in quotes:
 
@@ -118,7 +118,7 @@ The path is fixed when the app is built, so the file has to exist on every machi
 
 ## Starting PHP yourself
 
-Code that starts a `php` program fails on your users' machines, such as `exec('php ...')`, `Process::run('php artisan ...')` and Symfony's `PhpProcess`. Start PHP through `ChildProcess` instead:
+Code that starts a `php` program, such as `exec('php ...')`, `Process::run('php artisan ...')` or Symfony's `PhpProcess`, fails on your users' machines. Start PHP through `ChildProcess` instead:
 
 ```php
 use SuperNative\Desktop\Facades\ChildProcess;
