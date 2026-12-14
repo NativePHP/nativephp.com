@@ -22,13 +22,17 @@ Add `native:sort` to a list and the user may reorder its items by dragging them.
 @endverbatim
 
 ```php
-public function sortTasks($id, $position): void
+public function sortTasks(int $id, int $position): void
 {
     Task::findOrFail($id)->moveTo($position);
 }
 ```
 
-When the user drops an item, the method gets its `native:sort:item` value and its new position, counted from zero. Saving the new order is up to you, as it is with Livewire. The list shows the move at once and then follows your component's next render, so the order you render is the one that stays.
+When the user drops an item, the method gets its `native:sort:item` value and its new position, counted from zero. The value keeps its type when the attribute holds a single echo, so `native:sort:item="@{{ $task->id }}"` hands your method an integer. A value written as text, such as `native:sort:item="todo-7"`, is a string. An item dropped back where it started calls nothing.
+
+Saving the new order is up to you, as it is with Livewire. The list shows the move at once and then follows your component's next render, so the order you render is the one that stays.
+
+The items must be the direct children of the list. A `native:row` sorts from left to right, and any other list from top to bottom. Each item also has the VoiceOver actions Move up and Move down, which call your method as a drag would. The rows of a [`native:list`](lists) do not sort yet, so sort a `native:column` instead.
 
 ## Moving items between lists
 
@@ -71,12 +75,12 @@ Lists with the same `native:sort:group` trade items, and `native:sort:group-id` 
 @endverbatim
 
 ```php
-public function sortColumns($id, $position): void
+public function sortColumns(int $id, int $position): void
 {
     Column::findOrFail($id)->moveTo($position);
 }
 
-public function moveCard($id, $position, $columnId): void
+public function moveCard(int $id, int $position, int $columnId): void
 {
     Card::findOrFail($id)->moveTo($position, $columnId);
 }
@@ -84,7 +88,9 @@ public function moveCard($id, $position, $columnId): void
 
 <x-docs.gallery-window name="drag-drop-board" alt="A project board while a card is dragged from In progress to Review: a picture of the card follows the pointer, a faded copy shows where it will land, and the Review column is tinted" />
 
-A card dropped in another column calls `moveCard()` once, with the id of the column it landed in, as Livewire does. The column header is a `native:sort:handle`, so the user drags a column by its header, and a drag on a card moves the card.
+A card dropped in another column calls `moveCard()` once, with the id of the column it landed in. Only the list an item lands in calls its method, and the list it left is not told. The group id keeps its type, as the item does. A group also reaches across your app's windows, so a card dragged to a list in another window calls the method of that window's component.
+
+The column header is a `native:sort:handle`, so the user drags a column by its header, and a drag on a card moves the card.
 
 ## Handles and ignored elements
 
@@ -101,7 +107,7 @@ An item may be dragged by any part of it. When it holds a `native:sort:handle`, 
 
 ## Dropping files from other apps
 
-`native:drop="files"` makes an element take files dragged from Finder or another app. When the user drops them, the method that `@drop` names gets their absolute paths:
+`native:drop="files"` makes an element take files dragged from Finder or another app. When the user drops them, the method that `@drop` names gets their absolute paths. A dropped folder comes as a path too, so the method below keeps the files alone:
 
 @verbatim
 ```blade
@@ -147,22 +153,28 @@ public function process(array $paths): void
 
 The method runs in your app's PHP, and no window draws while it runs. For large files, hand the paths to an [async task](../background-work/async-tasks).
 
-`native:drop="text"` takes text dragged from another app and hands your method a string. `native:drop="urls"` takes links, such as one dragged from a browser's address bar, as an array of URLs.
+`@drop` needs `native:drop`: an element without it takes no drops, whatever its `@drop` says. `native:drop="text"` takes text dragged from another app and hands your method a string. `native:drop="urls"` takes links, such as one dragged from a browser's address bar, as an array of URLs. Files go to a `files` target only, so a `urls` or `text` target does not take them.
 
-A drop target reacts only to the drags it takes, so you may wrap a whole window in a `native:drop="files"` target. Sorting cards inside it does not style the target or call its `@drop`, and a file dragged over a sorted list opens no gap in it.
+A drop target reacts only to the drags it takes, so you may wrap a whole window in a `native:drop="files"` target. Sorting cards inside it does not style the target or call its `@drop`, and a file dragged over a sorted list opens no gap in it. When targets lie inside each other, a drop lands on the innermost one that takes it.
 
 ## Dropping items outside a list
 
-`native:drop` may also name a sort group. The element then takes items of that group, and your method gets the item's value and the group id of the list it came from:
+`native:drop` may also name a sort group. The element then takes the items of that group, and your method gets the item's value and the group id of the list it came from, or `null` when that list has none:
 
 @verbatim
 ```blade
-<native:button native:drop="cards" @drop="archive">Archive</native:button>
+<native:row
+    native:drop="cards"
+    @drop="archive"
+    class="px-4 py-2 rounded-full border-2 border-black/15 drag-over:border-rose-500 drag-over:bg-rose-500/15"
+>
+    <native:text>Archive</native:text>
+</native:row>
 ```
 @endverbatim
 
 ```php
-public function archive($id, $fromColumnId): void
+public function archive(int $id, int $fromColumnId): void
 {
     Card::findOrFail($id)->archive();
 }
@@ -170,9 +182,9 @@ public function archive($id, $fromColumnId): void
 
 ## Styling a drag
 
-While the user drags, a picture of the item follows the pointer, and the item itself waits in the list at the spot where it will land. The list makes room for it there, and closes the gap as the pointer moves on.
+While the user drags, a picture of the item follows the pointer, and the item itself waits in the list at the spot where it will land. The list makes room for it there, and closes the gap as the pointer moves on. The picture shows the item as it looks in the list.
 
-By default the waiting item is faded. Give it `dragging:` classes to style it your way:
+`dragging:` classes style the waiting item:
 
 @verbatim
 ```blade
@@ -185,7 +197,11 @@ By default the waiting item is faded. Give it `dragging:` classes to style it yo
 ```
 @endverbatim
 
-`drag-over:` classes style a drop target while a drag it takes is over it, or over a list inside it. That is how the board's columns and the file drop zone above light up. Both prefixes work on the same classes as [`dark:`](../components/styling#dark-mode).
+Without `dragging:` classes, the waiting item is faded to 40 percent of its opacity. Any `dragging:` class turns the fade off, so add `dragging:opacity-50` if you would like the item faded as well.
+
+`drag-over:` classes style a list or a drop target while a drag it takes is over it. On an element around a list or a target, such as each column of the board, they apply while the drag would land inside it. That is how the board's columns and the file drop zone above light up.
+
+Both prefixes take a background color, a border color, a border width such as `border-2`, a radius such as `rounded-lg`, and `opacity-*`. The colors also take `dark:`, as in `dark:drag-over:bg-sky-950`.
 
 ## On iOS and Android
 
