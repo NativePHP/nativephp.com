@@ -77,7 +77,7 @@ With `collapsible`, the user may collapse a pane by dragging its divider past th
 
 ## A window's sidebar
 
-When a split view is the outermost element of a window's view, you may mark its first pane `sidebar`, and the window draws it as a native sidebar. A sidebar can always be collapsed, without `collapsible`: the user hides it from the View menu, with Control-Command-S or with the sidebar button in the title bar, and it collapses when the window gets too narrow. A pane marked `sidebar` anywhere else fails to render.
+When a split view is the outermost element of a window's view, you may mark its first pane `sidebar`, and the window draws it as a native sidebar. A sidebar can always be collapsed, so it needs no `collapsible`. The user shows and hides it from the View menu, with Control-Command-S or with the sidebar button in the title bar, and it collapses when the window gets too narrow. A pane marked `sidebar` anywhere else fails to render.
 
 A sidebar pane holds any elements, such as a search field, rows in a [scroll view](scroll-views) and a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
 
@@ -118,7 +118,7 @@ Give the split view an `id`, so the sidebar keeps the width the user gave it as 
 
 ## Sidebar items
 
-A `<native:sidebar-item>` is a row of a Mac sidebar, with a label, an `icon` and a `badge`. A click navigates the window to its `url`, as a [link](../components/navigation#navigating-from-the-view) does:
+A `<native:sidebar-item>` is a row of a Mac sidebar, with the text between its tags as its label, an `icon` and a `badge`. A click navigates the window to its `url`, as a [link](../components/navigation#navigating-from-the-view) does:
 
 @verbatim
 ```blade
@@ -154,7 +154,7 @@ Elements in the default colors follow the row's highlight, and colors you set st
 
 ## Sidebar groups
 
-A `<native:sidebar-group>` gathers items under a `heading`, with an optional `icon`. The user clicks the heading to fold it, and `:expanded="false"` starts it closed. Groups may nest:
+A `<native:sidebar-group>` gathers items under a `heading`, with an optional `icon`. The user clicks the heading to fold it and open it again, and `:expanded="false"` starts it closed. Groups may nest:
 
 @verbatim
 ```blade
