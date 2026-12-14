@@ -30,7 +30,7 @@ public function sortTasks(int $id, int $position): void
 
 When the user drops an item, the method gets its `native:sort:item` value and its new position, counted from zero. The value keeps its type when the attribute holds a single echo, so `native:sort:item="@{{ $task->id }}"` hands your method an integer. A value written as text, such as `native:sort:item="todo-7"`, is a string. An item dropped back where it started calls nothing.
 
-Saving the new order is up to you, as it is with Livewire. The list shows the move at once and then follows your component's next render, so the order you render is the one that stays.
+Saving the new order is up to you, as it is with Livewire: the list shows the move at once, and then the order you render.
 
 The items must be the direct children of the list. A `native:row` sorts from left to right, and any other list from top to bottom. Each item also has the VoiceOver actions Move up and Move down, which call your method as a drag would. The rows of a [`native:list`](lists) do not sort yet, so sort a `native:column` instead.
 
@@ -88,9 +88,7 @@ public function moveCard(int $id, int $position, int $columnId): void
 
 <x-docs.gallery-window name="drag-drop-board" alt="A project board while a card is dragged from In progress to Review: a picture of the card follows the pointer, a faded copy shows where it will land, and the Review column is tinted" />
 
-A card dropped in another column calls `moveCard()` once, with the id of the column it landed in. Only the list an item lands in calls its method, and the list it left is not told. The group id keeps its type, as the item does. A group also reaches across your app's windows, so a card dragged to a list in another window calls the method of that window's component.
-
-The column header is a `native:sort:handle`, so the user drags a column by its header, and a drag on a card moves the card.
+A card dropped in another column calls `moveCard()` once, with the id of the column it landed in. Only the list an item lands in is called, not the one it left. A group also reaches across your app's windows.
 
 ## Handles and ignored elements
 
@@ -155,7 +153,7 @@ The method runs in your app's PHP, and no window draws while it runs. For large 
 
 `@drop` needs `native:drop`: an element without it takes no drops, whatever its `@drop` says. `native:drop="text"` takes text dragged from another app and hands your method a string. `native:drop="urls"` takes links, such as one dragged from a browser's address bar, as an array of URLs. Files go to a `files` target only, so a `urls` or `text` target does not take them.
 
-A drop target reacts only to the drags it takes, so you may wrap a whole window in a `native:drop="files"` target. Sorting cards inside it does not style the target or call its `@drop`, and a file dragged over a sorted list opens no gap in it. When targets lie inside each other, a drop lands on the innermost one that takes it.
+A drop target reacts only to the drags it takes, so you may wrap a whole window in a `native:drop="files"` target: sorting cards inside it neither styles it nor calls its `@drop`, and a file opens no gap in a sorted list. When targets nest, a drop lands on the innermost one that takes it.
 
 ## Dropping items outside a list
 
@@ -182,9 +180,7 @@ public function archive(int $id, int $fromColumnId): void
 
 ## Styling a drag
 
-While the user drags, a picture of the item follows the pointer, and the item itself waits in the list at the spot where it will land. The list makes room for it there, and closes the gap as the pointer moves on. The picture shows the item as it looks in the list.
-
-`dragging:` classes style the waiting item:
+While the user drags, the item waits in the list where it will land. `dragging:` classes style it there:
 
 @verbatim
 ```blade
@@ -197,9 +193,9 @@ While the user drags, a picture of the item follows the pointer, and the item it
 ```
 @endverbatim
 
-Without `dragging:` classes, the waiting item is faded to 40 percent of its opacity. Any `dragging:` class turns the fade off, so add `dragging:opacity-50` if you would like the item faded as well.
+Without `dragging:` classes, the waiting item is faded to 40 percent. Any `dragging:` class turns that off, so add `dragging:opacity-50` to keep a fade.
 
-`drag-over:` classes style a list or a drop target while a drag it takes is over it. On an element around a list or a target, such as each column of the board, they apply while the drag would land inside it. That is how the board's columns and the file drop zone above light up.
+`drag-over:` classes style a list or a drop target while a drag it takes is over it. On an element around one, such as each column of the board, they apply while the drag would land inside it.
 
 Both prefixes take a background color, a border color, a border width such as `border-2`, a radius such as `rounded-lg`, and `opacity-*`. The colors also take `dark:`, as in `dark:drag-over:bg-sky-950`.
 
