@@ -29,11 +29,11 @@ nativephp.lock                         The PHP version you build with
 
 ### `routes/desktop.php`
 
-Declares your components and the windows they open in, with `Route::native()` and `Route::window()`. The package loads it for you. See [Declaring Windows](../windows/declaring-windows).
+This file declares your components and the windows they open in, with `Route::native()` and `Route::window()`. The package loads it for you. See [Declaring Windows](../windows/declaring-windows).
 
 ### `app/NativeComponents/`
 
-Your components, each a class that extends `SuperNative\Core\Edge\NativeComponent`. `php artisan native:make Uptime` writes a new one here, and its view to `resources/views/native/uptime.blade.php`. See [Components](../components/components) and [Templates](../components/templates).
+Your components live here, each a class that extends `SuperNative\Core\Edge\NativeComponent`. `php artisan native:make Uptime` writes a new one here, and its view to `resources/views/native/uptime.blade.php`. See [Components](../components/components) and [Templates](../components/templates).
 
 ### `app/Providers/NativeAppServiceProvider.php`
 
@@ -45,7 +45,7 @@ Its `plugins()` lists the plugins compiled into your app, and `native:plugin:reg
 
 ### `nativephp/mac/`
 
-The project your app is built from on macOS, and the build itself. Each platform you install gets a folder like it. It is copied from the package each time you install or run, so changes you make there do not last.
+The project your app is built from on macOS, and the build itself. Each platform you install with `native:install` gets a folder like it. It is copied from the package each time you install or run, so changes you make there do not last.
 
 ### `nativephp.lock`
 
@@ -53,11 +53,11 @@ The PHP version your app is built with. See [Installation](../getting-started/in
 
 ### `.env`
 
-Holds `NATIVEPHP_APP_ID`, your app's id, which is the bundle identifier on macOS. `native:run` does not build without it.
+This file holds `NATIVEPHP_APP_ID`, your app's id, which is the bundle identifier on macOS. The installer asks for it and writes it, and `native:run` does not build without it.
 
 ### `config/native/desktop.php`
 
-Your app's settings. This file only appears once you publish it. See [Configuration](../getting-started/configuration).
+Your app's settings. The package comes with defaults, so this file only appears once you publish it. See [Configuration](../getting-started/configuration).
 
 ### `app/Callbacks/` and `app/Events/`
 
@@ -89,7 +89,7 @@ A running app does not write into your project. It keeps its storage folder, its
 ~/Library/Application Support/<app id>/
 ```
 
-A build made by `native:run` adds `.dev` to the app id, so `com.example.uptime` becomes `com.example.uptime.dev` and never shares its data with a released copy of your app. See [Debugging](../getting-started/debugging#logs) for the logs and [Databases](../data/databases) for the database.
+A build made by `native:run` adds `.dev` to the app id, so `com.example.uptime` becomes `com.example.uptime.dev`, and a development build never shares its data with a released copy of your app. See [Debugging](../getting-started/debugging#logs) for the logs and [Databases](../data/databases) for the database.
 
 ## See also
 

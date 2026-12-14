@@ -81,7 +81,7 @@ Installing again never overwrites a file you have changed. These options are ava
 | `--skip-php` | Skips the download and sets up the project for the PHP already installed |
 | `--with-icu` | Downloads the PHP build with ICU, which the `intl` extension needs |
 
-The PHP inside your app has to be the same minor version as the PHP on your machine, which Composer installed your dependencies for, and `native:run` stops when the two differ. To move your app to another PHP version, set `php.version` in `nativephp.lock`, such as `8.4`, and run `php artisan native:install mac --force`.
+Composer installs your dependencies for the PHP on your machine, so the PHP inside your app has to be the same minor version. `native:run` stops when the two differ. To move your app to another PHP version, set `php.version` in `nativephp.lock`, such as `8.4`, and run `php artisan native:install mac --force`.
 
 ## Run your app
 
