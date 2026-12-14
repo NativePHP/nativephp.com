@@ -133,21 +133,21 @@ public function handle(): void
 }
 ```
 
-`$this` in a callback is the job. When a callback throws, or a task fails without a `failed()` callback, the job fails, and Laravel retries it by its `tries` and `backoff`. To have the results before the next line, call `wait()` on a group, which holds up only that job.
+`$this` in a callback is the job. When a callback throws, or a task fails without a `failed()` callback, the job fails, and Laravel retries it by its `tries` and `backoff`. To have the results before the next line, call `wait()` on a group. In a job, a wait holds up only that job.
 
 ## Things to keep in mind
 
-- **The connection is always `database`**, your app's SQLite file, whatever `QUEUE_CONNECTION` says.
+- **The connection is always `database`.** Jobs live in your app's SQLite file, whatever `QUEUE_CONNECTION` says.
 - **A quit cuts a running job off,** and it counts as attempted. With Laravel's default of one try, it lands in `failed_jobs`, so give a job a higher `$tries` if it should run again later.
 - **A timeout is logged, and never enforced.** A job that never ends keeps its worker busy until the app restarts.
-- **A worker runs job after job in one PHP,** as with `queue:work`, so a static property or a singleton one job leaves behind is there in the next. After a job that used 90% of its `memory_limit`, the worker starts afresh.
+- **A worker runs job after job in one PHP,** as with `queue:work`, so a static property or a singleton that one job leaves behind is there in the next. After a job that used 90% of its `memory_limit`, the worker starts afresh.
 - **An idle worker** finds a new job within its `sleep`.
 - **Two workers on one name need `retry_after`.** A job that runs longer than the connection's `retry_after`, 90 seconds by default, may be taken by a second worker.
 - **`dispatchSync()` in a component holds every window,** as it runs the job in your app's PHP. `dispatchAfterResponse()` runs at once as well.
 
 ## The jobs tables
 
-The package brings migrations for `jobs`, `job_batches` and `failed_jobs`, which run inside the app at launch and with `php artisan native:db migrate`, see [Databases](../data/databases). A plain `php artisan migrate` does not run them, so keep Laravel's jobs migration if you would like the tables in your project's database as well.
+The package brings migrations for `jobs`, `job_batches` and `failed_jobs`. They run inside the app at launch, and `php artisan native:db migrate` runs them on your development build's database. See [Databases](../data/databases). A plain `php artisan migrate` does not run them, so keep Laravel's jobs migration if you would like the tables in your project's database as well.
 
 ## Testing
 

@@ -112,7 +112,7 @@ AsyncTask::all([
     ->failed(fn (AsyncTaskException $e) => $this->error = $e->getMessage());
 ```
 
-`finished()` runs once every task has finished, with the results under the keys of your array. `failed()` runs at the first failure instead, and the tasks that have not started yet never run.
+`finished()` runs when every task has finished, with the results under the keys of your array. `failed()` runs at the first failure instead, and the tasks that have not started yet never run.
 
 ### Waiting for the results
 
@@ -125,11 +125,11 @@ $this->counts = AsyncTask::all([
 ])->wait();
 ```
 
-While your component waits, every window waits with it, so keep `wait()` for short work, and a wait of 100 ms or more writes a warning to your log. A single task has no `wait()`: give `all()` an array of one.
+While your component waits, every window waits with it. Keep `wait()` for short work: a wait of 100 ms or more writes a warning to your log. A single task has no `wait()`, so to wait for one, give `all()` an array of one.
 
 ## Deadlines
 
-A task has 60 seconds from the dispatch, time spent waiting for its turn included, and then `failed()` runs. `timeout()` gives it more time, and `timeout(0)` no deadline:
+A task has 60 seconds from the dispatch, including the time it waits for its turn, and then `failed()` runs. `timeout()` gives it more time, and `timeout(0)` removes the deadline:
 
 ```php
 AsyncTask::dispatch(static fn () => Export::everything())
@@ -145,7 +145,7 @@ The work runs on past its deadline, and its late result is dropped. A task canno
 
 `finished()` gets the result, and `failed()` gets a `SuperNative\Core\Exceptions\AsyncTaskException`. Its `getMessage()` is the message of what the work threw, or the reason the task failed. `originalClass()` names the class the work threw, and `originalTrace()` gives its trace as text.
 
-The callbacks belong to the component that dispatched. When its window has closed, or a navigation replaced it, the result is dropped.
+The callbacks belong to the component that dispatched. When its window has closed, or a navigation has replaced the component, the result is dropped.
 
 ### Telling every window
 
@@ -219,7 +219,7 @@ public function progressed(int $import, int $done, int $total): void
 <native:progress-bar :value="$progress" />
 ```
 
-The events arrive in order, all before the task's `finished()`. Every open window hears them, so a component picks out its own task by a value in the event.
+The events arrive in order, all before the task's `finished()`. Every open window hears them, so a component picks out the task it dispatched by a value in the event.
 
 ## From jobs, scheduled tasks and child processes
 
@@ -231,9 +231,9 @@ A task cannot dispatch tasks.
 
 ## Things to keep in mind
 
-- **Tasks take turns.** Your components run up to four tasks at once, fewer on a computer with fewer than eight cores, and the rest wait in line. Jobs and child processes have limits of their own.
+- **Tasks take turns.** Your components run up to four tasks at once, fewer on a computer with fewer than eight cores, and the rest wait in line, oldest first. Jobs and child processes have separate limits.
 - **A task's PHP is reused.** A static property, a singleton or an `ini_set()` that one task leaves behind is there in the next. Put back what you change.
-- **The database is shared.** A task has a connection of its own, so commit before long work, and keep transactions short.
+- **The database is shared.** A task has a separate connection, so commit before long work, and keep transactions short.
 - **Facades behave as in a child process.** `Window::open()` is carried to the app, and `Window::current()` throws. See [Where Your Code Runs](../the-basics/where-your-code-runs).
 - **`echo` is no part of the result.** Return what the component needs. Laravel's log works as usual.
 - **A quit drops every task**, and so does a hot reload that reloads your PHP. No callback runs for them.

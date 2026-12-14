@@ -53,7 +53,7 @@ ChildProcess::artisan(['reports:build', '--month=3'], 'reports');
 
 The script must be inside the folder `base_path()` points at. Anything else is refused with a `StartupError`.
 
-A PHP child opens your app's database and gets its [storage disks](../data/files), so models and `Settings` work as they do in the app. Your app has no `php` binary, so code that starts `php` itself, such as `exec('php artisan ...')` or Symfony's `PhpProcess`, fails inside your app. Facades work as they do in a job, see [Where Your Code Runs](../the-basics/where-your-code-runs).
+A PHP child opens your app's database and gets its [storage disks](../data/files), so models and `Settings` work as they do in the app. Your app has no `php` binary, so code that starts `php` itself, such as `exec('php artisan ...')` or Symfony's `PhpProcess`, fails inside your app. Facades work as they do in a job. See [Where Your Code Runs](../the-basics/where-your-code-runs).
 
 ## Managing processes
 
@@ -69,9 +69,9 @@ A process you get back is a snapshot, with public `pid`, `alias`, `cmd`, `cwd`, 
 
 `message()` writes to the program's stdin as given, with no newline added. It is the only way to send something to a child: events fired in your app never reach one.
 
-`stop()` asks the program and the programs it started to stop, returns at once, and kills whatever is still running five seconds later. For a program that stops its own children, such as a supervisor, pass `handlesOwnShutdown: true` to `start()`, and only the program itself is asked.
+`stop()` asks the program and the programs it started to stop, returns at once, and kills whatever is still running five seconds later. For a program that stops its children itself, such as a supervisor, pass `handlesOwnShutdown: true` to `start()`, and only the program itself is asked.
 
-`restart()` starts the program again with its last settings. With `persistent: true`, the app restarts the program one second after it exits, until you stop it.
+`restart()` starts the program again with its last settings. Pass `persistent: true` to `start()`, and the app restarts the program one second after it exits, until you stop it.
 
 When your app quits, it stops every child and waits for them, up to twelve seconds. A hot reload leaves children running with the code they started with, so call `restart()` to give a PHP child your changes.
 
@@ -87,7 +87,7 @@ A child process fires these events, all in `SuperNative\Desktop\ChildProcess\Eve
 | `ProcessExited` | `alias`, `code`, `pid` | The program exited |
 | `StartupError` | `alias`, `error` | The program could not start |
 
-Each line arrives with its newline. A line without one, such as a prompt, arrives after 100 ms of quiet. Listen for them as for any Laravel event:
+Each line arrives with its newline. A line without one, such as a prompt, arrives after 100 ms without more output. Listen for them as for any Laravel event:
 
 ```php
 use Illuminate\Support\Facades\Event;
@@ -119,7 +119,7 @@ class LogViewer extends NativeComponent
 }
 ```
 
-A PHP child may also fire events of your own. See [Events from a PHP child](#events-from-a-php-child).
+A PHP child may also fire other events. See [Events from a PHP child](#events-from-a-php-child).
 
 ## Events from a PHP child
 

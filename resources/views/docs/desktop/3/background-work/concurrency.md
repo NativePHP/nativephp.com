@@ -20,7 +20,7 @@ There is nothing to configure. Inside your app, SuperNative Desktop's driver is 
 
 ## In a component
 
-`run()` waits until every closure has returned, and in a component, every window waits with it. A run that holds the windows for 100 ms or more writes a warning to your log. So in a component, prefer `AsyncTask::all()` with `finished()`, which runs the same closures while your windows go on:
+`run()` waits until every closure has returned, and in a component, every window waits with it. A run that holds the windows for 100 ms or more writes a warning to your log. So in a component, prefer `AsyncTask::all()` with `finished()`, which runs the same closures while your windows keep working:
 
 ```php
 use SuperNative\Core\AsyncTask;
@@ -116,7 +116,7 @@ The closures take turns with your other async tasks. See [Async Tasks](async-tas
 
 `run()` and `defer()` throw a `RuntimeException` inside the work of an async task, in the output middleware of a child process and in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app). Run the closures one after another there.
 
-Outside your app, as under `php artisan` in your terminal, they throw as well. To run your code there, you may set `CONCURRENCY_DRIVER=sync` in your `.env`, which the app ignores.
+Outside your app, as under `php artisan` in your terminal, they throw as well. To run your code there, you may set `CONCURRENCY_DRIVER=sync` in your `.env`. The app ignores that setting.
 
 Laravel's `background` job connection uses `Concurrency::defer()`. Inside your app, a job sent with `->onConnection('background')` goes to your app's database, and a [worker](jobs) runs it like any other job.
 
