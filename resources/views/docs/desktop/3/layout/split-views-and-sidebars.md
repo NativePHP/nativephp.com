@@ -204,7 +204,7 @@ The `divide-*` classes on a split view restyle all of its dividers: `divide-x-2`
 ```
 @endverbatim
 
-What a class leaves out keeps the system's look. A thickness with no color has the system's separator color, and a color with no thickness has the system's thickness. [Layout Classes](layout-classes#lines-between-children) lists every `divide-*` class.
+What a class leaves out keeps the system's look. A thickness with no color has the system's separator color, and a color with no thickness has the system's thickness. [Tailwind](tailwind#lines-between-children) lists every `divide-*` class.
 
 A `border-*` class on a pane draws a border inside that pane, not on the line between two panes.
 

@@ -62,6 +62,33 @@ class DesktopVersionThreeDocsTest extends TestCase
             ->assertRedirect('/docs/desktop/3/getting-started/beta-status');
     }
 
+    public function test_the_tailwind_page_renders_each_preview_as_one_block_of_html(): void
+    {
+        $content = $this->get('/docs/desktop/3/layout/tailwind')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<h1[^>]*>\s*Tailwind\s*<\/h1>/', $content);
+
+        preg_match_all('/<figure[^>]*data-preview="([a-z-]+)".*?<\/figure>/s', $content, $previews);
+
+        $this->assertSame([
+            'position', 'object-fit', 'justify', 'wrap', 'padding', 'tracking',
+            'gradients', 'borders', 'shadows', 'breakpoints',
+        ], $previews[1]);
+
+        // A blank line in a preview would end Markdown's HTML block,
+        // and the rest of the preview would turn into paragraphs,
+        // so every preview has to render as one block of HTML.
+        foreach ($previews[0] as $preview) {
+            $this->assertStringNotContainsString('<p>', $preview);
+        }
+    }
+
+    public function test_the_old_layout_classes_slug_redirects_to_the_tailwind_page(): void
+    {
+        $this->get('/docs/desktop/3/layout/layout-classes')
+            ->assertRedirect('/docs/desktop/3/layout/tailwind');
+    }
+
     public function test_unversioned_desktop_docs_still_go_to_v2(): void
     {
         $this->get('/docs/desktop')

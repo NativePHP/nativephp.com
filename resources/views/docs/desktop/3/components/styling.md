@@ -16,7 +16,7 @@ You style a component with Tailwind classes in the `class` attribute of its elem
 ```
 @endverbatim
 
-The classes that apply to layout, such as `flex-row`, `gap-4` and `items-center`, are on [Layout Classes](../layout/layout-classes), which lists every class the Mac draws.
+The classes that apply to layout, such as `flex-row`, `gap-4` and `items-center`, are on [Tailwind](../layout/tailwind), which lists every class the Mac draws.
 
 ## Sizes and arbitrary values
 
@@ -42,7 +42,7 @@ Colors take the names of Tailwind's palette, such as `bg-slate-100` or `text-ind
 ```
 @endverbatim
 
-A control that draws its own box, such as a button, a toggle or a select, keeps the look of macOS and ignores a background, a border and padding in its classes. Margin, width and height work on every element. For a button with a custom look, use a `<native:pressable>`, see [Buttons](../edge-components/buttons).
+A control that draws its own box, such as a button, a toggle or a select, keeps the look of macOS and ignores a background, a gradient, `glass`, a border and padding in its classes. A button is the exception for `glass`, which makes it the glass button of macOS 26. Margin, width and height work on every element. For a button with a custom look, use a `<native:pressable>`, see [Buttons](../edge-components/buttons).
 
 ## Changing classes with state
 

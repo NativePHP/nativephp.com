@@ -147,7 +147,7 @@ A component that uses the `ValidatesInput` trait shows the first error of a fiel
 ```
 @endverbatim
 
-`bg-transparent` takes the background away. Classes for the size, the margin or the text color work on every input without starting a box. The text size is the input's `size` (`sm`, `md` or `lg`) and its font the `font` attribute, so classes for those do nothing.
+A gradient background, `shadow-*` and `glass` start a box too, and an input draws each side and each corner as the classes say, dashed and dotted borders included. `bg-transparent` takes the background away. Classes for the size, the margin or the text color work on every input without starting a box. The text size is the input's `size` (`sm`, `md` or `lg`) and its font the `font` attribute, so classes for those do nothing.
 
 `variant="bare"` starts from nothing: the input has what your classes draw. `variant="outline"` is the system's field whatever the classes say. Any other variant throws an `InvalidArgumentException`.
 
@@ -184,5 +184,4 @@ These raise no error:
 | `keyboard`, `autocapitalize`, `submit-label` | They are about an on-screen keyboard |
 | `keep-focus-on-submit` | An input on desktop keeps the focus |
 | The `leading-*` classes | macOS sets the height of a line in a field |
-| `shadow-*`, `glass`, gradients, `border-dashed`, `border-dotted` | They still start the input from the default box |
 | On a `bare-text-input`: `label`, `supporting`, `prefix`, `suffix`, the icons, `revealable`, `loading` | It draws its text alone |
