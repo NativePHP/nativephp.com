@@ -67,6 +67,8 @@ A filter on another property, such as `when: ['width' => 800]`, names no window,
 
 A component never hears its own window close, as the component leaves the window first. Put that cleanup in [`unmount()`](../components/lifecycle-hooks#unmount).
 
+Only a window whose handler ran renders again, so switching between windows costs nothing for components that do not listen.
+
 ## With a listener
 
 `Event::listen()` hears each event once, wherever it is registered:

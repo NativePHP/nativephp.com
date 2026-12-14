@@ -31,6 +31,14 @@ Once Xcode is installed, select it as the active developer directory:
 sudo xcode-select -s /Applications/Xcode.app
 ```
 
+<aside>
+
+#### Under active development
+
+SuperNative Desktop is in beta and runs on the Mac only. Names and behavior may still change before the stable release. If you would like to help it get there sooner, please [sponsor the project](/sponsor).
+
+</aside>
+
 ## Install the package
 
 We recommend that you start from a [new Laravel app](https://laravel.com/docs/installation):

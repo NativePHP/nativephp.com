@@ -27,7 +27,7 @@ php artisan native:plugin:register acme/scanner
 php artisan native:run mac
 ```
 
-Only the plugins your app lists are compiled into it, so a package another package pulls in never adds native code. The list is `plugins()` in `app/Providers/NativeServiceProvider.php`, the same file NativePHP for Mobile uses, and `native:plugin:register` adds a plugin's service provider to it:
+Only the plugins your app lists are compiled into it, so a package another package pulls in never adds native code. The list is `plugins()` in `app/Providers/NativeServiceProvider.php`, the same file NativePHP for Mobile uses. `native:install` writes the file, and `native:plugin:register` adds a plugin's service provider to it:
 
 ```php
 public function plugins(): array

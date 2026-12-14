@@ -66,6 +66,7 @@ The list itself is `$fake->dispatched`, and `$fake->count()` counts it.
 ### What the fake keeps from the app
 
 - It refuses what the app refuses, with the same message, and `finished()` gets the result in the shape it gets in the app.
+- The arguments of a task class are copies, made with `serialize()`.
 - A work closure is called as it is, so what it captured is shared with the test, where the app hands the work a copy. Assert on what the work returns, not on an object it changed.
 - `shared()` is recorded, and no component hears the event. `finished()` runs for a shared task too.
 - `AsyncTask::all()` runs its tasks one after another, and none after one that fails. `wait()` gives back what it gives back in the app.
