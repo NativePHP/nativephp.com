@@ -149,7 +149,7 @@ By default an input is the text field of the system. `variant="filled"` gives it
 ```
 @endverbatim
 
-The classes for the background, the padding, the corners and the border draw a box, and an input draws each side and each corner as they say. `bg-transparent` takes the background away. A class for the size, the margin or the color of the text draws no box, and works on every input. The size of the text is the input's `size` (`sm`, `md` or `lg`) and its font is the `font` attribute, so a class for those does nothing.
+The classes for the background and its gradient, the padding, the corners and the border draw a box, and so do `shadow-*` and `glass`. An input draws each side and each corner as they say, and a dashed or dotted border too. `bg-transparent` takes the background away. A class for the size, the margin or the color of the text draws no box, and works on every input. The size of the text is the input's `size` (`sm`, `md` or `lg`) and its font is the `font` attribute, so a class for those does nothing.
 
 If you would like to start from nothing, use `variant="bare"`: the input has what your classes draw, and no border without them. `variant="outline"` is the field of the system whatever the classes say. Any other variant throws an `InvalidArgumentException`.
 
@@ -188,5 +188,4 @@ These raise no error:
 | `keyboard`, `autocapitalize`, `submit-label` | They are about an on-screen keyboard |
 | `keep-focus-on-submit` | An input on desktop keeps the focus |
 | The `leading-*` classes | macOS sets the height of a line in a field |
-| `shadow-*`, `glass`, gradients, `border-dashed`, `border-dotted` | They still start the input from the default box |
 | On a `bare-text-input`: `label`, `supporting`, `prefix`, `suffix`, the icons, `revealable`, `loading` | It draws its text alone |

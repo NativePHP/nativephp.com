@@ -44,7 +44,9 @@ The text goes between the tags. It wraps onto as many lines as it needs, and its
 ```
 @endverbatim
 
-Without classes, text is 14 points in the system font, in the system's text color, which follows the light and the dark appearance. The classes are listed in [Tailwind](../layout/tailwind#typography).
+Without classes, text is 14 points in the system font, in the system's text color, which follows the light and the dark appearance. The classes are listed in [Tailwind](../layout/tailwind#typography), which also shows how to [style part of a line](../layout/tailwind#styling-part-of-a-line).
+
+`max-lines` cuts the text off after that many lines, and `min-scale` lets its font shrink down to that share of its size to fit: `max-lines="2"`, `min-scale="0.8"`.
 
 ### Fonts of your own
 
@@ -92,7 +94,7 @@ The `src` may be:
 
 An image from the web shows a small spinner while it loads. An image that cannot be drawn takes its place in the layout and draws nothing, and its `src` is written to the log once, with the reason.
 
-`fit` says how the image fills its frame. `contain`, the default, scales the whole image into the frame. `cover` and `fill` scale it to fill the frame and crop what does not fit. The `object-contain` and `object-cover` classes do the same.
+`fit` says how the image fills its frame. `contain`, the default, scales the whole image into the frame. `cover` scales it to fill the frame and crops what does not fit, and `fill` stretches it to the frame. The `object-contain`, `object-cover` and `object-fill` classes do the same.
 
 `alt` is what VoiceOver reads for the image.
 
@@ -129,12 +131,3 @@ A badge is a small pill with a count or a word, for unread messages or a status:
 @endverbatim
 
 A count above 99 shows as `99+`. `label` shows a word in place of the count. The `variant` colors the badge: red by default, the system's accent color with `primary` or `accent`, and green with `success`. A `bg-*` class replaces the variant's background.
-
-## What desktop ignores
-
-Desktop draws nothing for these. They raise no error:
-
-| Element | Attribute |
-|---|---|
-| `text` | `max-lines`, `min-scale`, `underline`, `line-through`, `text-transform`, `letter-spacing`, `line-height`, and the classes for them |
-| `text` | A `<native:text>` inside another. The outer text then draws nothing, so give each style a separate text, side by side in a row |
