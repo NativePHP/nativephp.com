@@ -11,6 +11,8 @@ In a development build with `APP_DEBUG` on, choose **Agent Access** from the [De
 
 <x-docs.gallery-window name="agent-access" alt="The Agent Access window, with the Let agents read this app switch on and when an agent last asked, the Setup steps for Laravel Boost, the agents it is set up for and the desktop debugging skill, each marked done, and what agents can read: dumps, errors and windows, the logs, the database and the release build" />
 
+The welcome screen of a new app opens the same window from its **Set up Agent Access** row, and shows a check on that row once every step is done. In a build without Agent Access, the row says how to start one.
+
 Once the setup changes, restart your agent, as it loads its skills and MCP servers when a session starts.
 
 If you would like to choose the agents yourself, run Boost's installer in a terminal, and choose `supernative/desktop` when it asks which third-party guidelines and skills to install:
