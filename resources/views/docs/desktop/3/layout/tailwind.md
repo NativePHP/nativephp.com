@@ -54,7 +54,7 @@ The `object-*` classes set how an [image](../edge-components/text-and-images#ima
 
 | Class | What it does |
 |---|---|
-| `object-contain` | Scales the image to fit inside the frame, the default |
+| `object-contain` | Scales the image to fit inside the frame and centers it, the default |
 | `object-cover` | Scales it to fill the frame, and crops what does not fit |
 | `object-fill` | Stretches it to the frame's width and height |
 | `object-none` | Draws it at its own size in the middle of the frame, and crops what does not fit |
@@ -73,7 +73,7 @@ A column places its children from top to bottom and a row from left to right, as
 | `grow`, `grow-0` | Lets the element grow into the room left on the line, or not. `flex-grow` and `flex-grow-0` are the same |
 | `shrink`, `shrink-0` | Lets the element shrink when the line is short of room, or keeps it at its own size. `flex-shrink` and `flex-shrink-0` are the same |
 | `flex-wrap`, `flex-nowrap` | Lets the children of a row run onto more lines, or keeps them on one |
-| `items-stretch`, `items-start`, `items-center`, `items-end` | Aligns the children across the line. `items-stretch` is the default |
+| `items-stretch`, `items-start`, `items-center`, `items-end` | Aligns the children across the line. In a column, `items-stretch` is the default |
 | `self-stretch`, `self-start`, `self-center`, `self-end` | Aligns one child across the line, whatever its parent's `items-*` |
 | `justify-start`, `justify-center`, `justify-end`, `justify-between`, `justify-around`, `justify-evenly` | Places the children along the line |
 | `gap-*`, `gap-[6]` | The space between the children |
@@ -94,9 +94,11 @@ A column places its children from top to bottom and a row from left to right, as
 ```
 @endverbatim
 
+An element with a fixed size, such as `w-64`, keeps it and does not shrink. A slider, a text input, a list, a scroll view and a web view take the rest of a row only when you give them `flex-1`.
+
 ### Aligning children
 
-`items-*` aligns the children across the line: horizontally in a column, vertically in a row. Without an `items-*` class they stretch across it, as on the web. `justify-*` places them along the line, in the room the container has to spare:
+`items-*` aligns the children across the line: horizontally in a column, vertically in a row. Without an `items-*` class, the children of a column stretch to its width, as on the web. A row leaves each child at its own height, as iOS does, so `items-stretch` and `self-stretch` stretch the children of a column only. `justify-*` places the children along the line, in the room the container has to spare:
 
 <x-docs.tailwind.justify />
 
@@ -197,7 +199,7 @@ These classes style text. Without a size class, text is 14 points, the size of t
 | `leading-none`, `leading-tight`, `leading-snug`, `leading-normal`, `leading-relaxed`, `leading-loose`, `leading-[1.4]` | The height of a line, as a multiple of the size. `leading-[24px]` sets it in points |
 | `text-left`, `text-center`, `text-right` | How the lines align |
 | `text-zinc-500`, `text-[#71717A]` | The color, from the [colors](#colors) |
-| `text-outline`, `text-outline-2`, `text-outline-[1.5]` | Draws the letters as outlines of that width, in the text's color. `text-outline` is 1 |
+| `text-outline`, `text-outline-2`, `text-outline-[1.5]` | Draws the letters as outlines of that width, in the text's color. `text-outline` is 1. On macOS 14 the letters are filled |
 | `whitespace-normal`, `whitespace-pre-line`, `whitespace-pre-wrap` | How the text keeps its spaces and line breaks, as on the web. `whitespace-normal`, the default, joins them into single spaces |
 | `select-text`, `select-none` | Lets the user select the text in the element and the elements in it, or not |
 
@@ -213,6 +215,16 @@ To style part of a line, put that part in a `<native:text>` of its own, inside t
 ```blade
 <native:text class="text-zinc-600">
     Due <native:text class="font-semibold text-red-600">Friday</native:text>, in 3 days
+</native:text>
+```
+@endverbatim
+
+A part may answer a click with a `@press` of its own, such as a link in a sentence:
+
+@verbatim
+```blade
+<native:text>
+    Read the <native:text class="underline text-indigo-600" @press="openTerms">terms</native:text> before you continue.
 </native:text>
 ```
 @endverbatim
@@ -293,7 +305,7 @@ These classes give an element a shadow, an opacity, a blur, a glow or glass.
 | `opacity-0` to `opacity-100`, `opacity-[0.35]` | The opacity of the element and what is in it |
 | `blur`, `blur-none`, `blur-sm`, `blur-md`, `blur-lg`, `blur-xl`, `blur-2xl`, `blur-3xl`, `blur-[64]` | Blurs the element and what is in it |
 | `glow-indigo`, `glow-emerald`, `glow-rose` | A soft glow of that color around the element. `-sm`, `-md` or `-lg` sets its size: `glow-indigo-lg` |
-| `glass` | A glass background: Liquid Glass on macOS 26, a translucent material on earlier versions |
+| `glass` | A glass background: Liquid Glass on macOS 26, a translucent material on earlier versions. A button with `glass` is the glass button of macOS 26, and keeps its own look on earlier versions |
 | `glass:clear`, `glass:interactive`, `glass:prominent` | Clearer glass, glass that reacts to the pointer, or a button's prominent glass style. They combine: `glass:clear:interactive` |
 | `glass/80` | The glass at an opacity, with the content kept opaque |
 
@@ -312,11 +324,13 @@ The `dark:` prefix applies a class in the dark appearance. It works on backgroun
 ```
 @endverbatim
 
+`dark:opacity-0` hides an element in the dark and keeps its place, where `dark:hidden` takes it out of the layout.
+
 When the user switches macOS between light and dark, the window changes at once, without running your PHP. [Styling](../components/styling#dark-mode) shows how to keep your app in one appearance.
 
 ## Breakpoints
 
-A breakpoint prefix applies a class from a window width up, as on the web: a class without a prefix applies at every width, and `md:flex-row` takes over from 768 points. Desktop measures the window the element is in, and redraws as the user resizes it, without running your PHP.
+A breakpoint prefix applies a class from a window width up, as on the web: a class without a prefix applies at every width, and `md:flex-row` takes over from 768 points. Desktop measures the width of the window the element is in, a sidebar included, and redraws as the user resizes it, without running your PHP.
 
 | Prefix | From a window width of |
 |---|---|
@@ -360,5 +374,6 @@ Desktop does not support these classes. They raise no error:
 | `max-w-full`, `min-w-full`, `max-w-screen` | Use `w-full` |
 | `dark:` on any other class, such as `dark:text-lg`, `dark:font-bold`, `dark:border-2`, `dark:shadow-lg` or `dark:from-*` | [Dark mode](#dark-mode) lists the classes it works on |
 | `dark:text-*` on a button | A button ignores it |
-| `hover:`, `focus:` and the other state prefixes | |
+| `leading-*` on a button or an input | macOS sets the height of a line in a control |
+| `hover:`, `focus:` and the other state prefixes | `dragging:` and `drag-over:` are the exception, on [a drag](../edge-components/drag-and-drop#styling-a-drag) |
 | `bg-theme-*`, `text-theme-*`, `border-theme-*` | Mobile's theme colors. Desktop has no theme to take them from |
