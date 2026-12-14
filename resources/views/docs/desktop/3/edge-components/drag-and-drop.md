@@ -43,6 +43,12 @@ Saving the new order is up to you: the list shows the move at once, and then the
 
 The items must be the direct children of the list. A `native:row` sorts from left to right, and any other list from top to bottom. Each item also has the VoiceOver actions Move up and Move down, which call your method as a drag would. The rows of a [`native:list`](lists) do not sort yet, so sort a `native:column` instead.
 
+### Animating changes
+
+A sorted list animates its items when they change, much like the [auto-animate](https://auto-animate.formkit.com) package does on the web. When your component renders the list in a new order, or adds or removes an item, the items slide to their new places, a new item fades in and a removed one fades out. There is nothing to add: every list with `native:sort` does it.
+
+Nothing animates when a window first shows a component. When the user has turned on Reduce Motion in macOS, the items change without animating.
+
 ### Moving items between lists
 
 Items move between lists with the same `native:sort:group`, and `native:sort:group-id` tells your method which list an item landed in. Sorts may nest, so a board may sort its columns as well as the cards in each column:
