@@ -19,7 +19,7 @@ If you would like to choose the agents yourself, run Boost's installer in a term
 php artisan boost:install
 ```
 
-To stop your agent reading the running app, turn off **Let agents read this app** in the window. It can still read the logs and the database, as those are files.
+To stop your agent reading the running app, turn off **Let agents read this app** in the window. Your agent can still read the logs and the database, since those are files on your Mac.
 
 ## What your agent can read
 
@@ -36,8 +36,6 @@ The debugging skill teaches your agent these commands, which it runs from your p
 You may run them yourself too. To watch dumps as they come in, run `php artisan native:dumps --follow` in a second terminal.
 
 Your app keeps its data in a separate SQLite file, not in your project's database. Boost's `database-schema` and `database-query` tools read it through the `nativephp` connection, which only reads.
-
-When your Mac also has a release build of your app, `native:logs --release` reads its logs and the `nativephp_release` connection reads its database.
 
 ## What it never does
 
