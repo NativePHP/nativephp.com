@@ -5,7 +5,7 @@ order: 4
 
 ## Introduction
 
-A click on a menu item, a press of an alert's button and a reply to a notification all take the same ways to respond. Each feature page shows which ways its feature takes.
+You respond to a click on a menu item, a press of an alert's button and a reply to a notification in the same ways. Each feature page shows which ways its feature takes.
 
 | Way | Best for |
 |---|---|
@@ -108,7 +108,7 @@ class RetryClicked implements BroadcastsGlobally
 }
 ```
 
-You may remove the values you do not need. The class implements `BroadcastsGlobally`, so Laravel's listeners hear it, and so does the component of every open window. An event without it reaches Laravel's listeners only: pass `--plain` to leave the marker out.
+You may remove the values you do not need. The class implements `BroadcastsGlobally`, so Laravel's listeners hear it, and so does the component of every open window. Pass `--plain` to leave the marker out. An event without it reaches Laravel's listeners only.
 
 You may fire such an event from your code too, as any Laravel event:
 
