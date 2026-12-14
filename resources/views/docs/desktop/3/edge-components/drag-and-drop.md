@@ -131,7 +131,6 @@ An item may be dragged by any part of it. When it holds a `native:sort:handle`, 
 
 ```php
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Number;
 
 public array $files = [];
 
@@ -140,7 +139,7 @@ public function process(array $paths): void
     foreach (array_filter($paths, 'is_file') as $path) {
         $this->files[] = [
             'name' => basename($path),
-            'size' => Number::fileSize(filesize($path)),
+            'size' => round(filesize($path) / 1024, 1).' KB',
             'lines' => File::lines($path)->count(),
         ];
     }
