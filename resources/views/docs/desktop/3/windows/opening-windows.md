@@ -134,7 +134,7 @@ To ask for the user's attention, bounce the Dock icon with `Dock::bounce()` or s
 
 ## From a job, a task or a child process
 
-The `Window` facade works from a [job](../background-work/jobs), an [async task](../background-work/async-tasks) and a PHP [child process](../background-work/child-processes), where each call runs in your app. There is no current window there, so `Window::current()` throws and every call names its window by key.
+The `Window` facade works from a [job](../background-work/jobs), an [async task](../background-work/async-tasks) and a PHP [child process](../background-work/child-processes), and each call runs in your app. There is no current window there, so `Window::current()` throws and every call names its window by key.
 
 ## Testing
 

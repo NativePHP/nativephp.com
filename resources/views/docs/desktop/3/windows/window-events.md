@@ -86,7 +86,7 @@ Event::listen(function (WindowClosed $event) {
 
 A listener runs outside every component, so a `Window` call without a key has no current window there. Pass the key the event carries, as in `Window::focus($event->id)`.
 
-`$reloading` is `true` when the window closed for a reload during development, and comes back, so skip anything you would only do for a real close. `WindowClosed` fires for `main` like any other window.
+`$reloading` is `true` when the window closed for a reload during development and will come back, so skip anything you would only do for a real close. `WindowClosed` fires for `main` like any other window.
 
 ## Reading a window's state
 
