@@ -141,6 +141,8 @@ The work runs on past its deadline, and its late result is dropped. A task canno
 
 ## Responding
 
+[Responding to Events](../the-basics/responding-to-events) covers each way below in more detail.
+
 ### Callbacks
 
 `finished()` gets the result, and `failed()` gets a `SuperNative\Core\Exceptions\AsyncTaskException`. Its `getMessage()` is the message of what the work threw, or the reason the task failed. `originalClass()` names the class the work threw, and `originalTrace()` gives its trace as text.

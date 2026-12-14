@@ -136,7 +136,7 @@ class DockMenu extends MenuBuilder
 }
 ```
 
-See [Menus](menus#responding-to-clicks) for every form a callback can take.
+You may generate the callback class with `php artisan native:make-callback CreateNote --for=MenuItemClicked`. See [Menus](menus#responding-to-clicks) for every form a callback can take.
 
 ### From a job, a task or a child process
 
