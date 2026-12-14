@@ -7,7 +7,7 @@ Agent Access lets your coding agent, such as Claude Code, Cursor or Codex, read 
 
 ## Turning it on
 
-In a development build with `APP_DEBUG` on, choose **Agent Access** from the [Develop menu](../getting-started/debugging#the-develop-menu). The window lists what is left to set up: installing Boost, setting it up for your agents with the debugging skill, and keeping that skill up to date. Each step has a button that asks before it runs its command in your project. Setting up Boost also adds `supernative/desktop` to your `boost.json`, so Boost installs the debugging skill with the rest.
+In a development build with `APP_DEBUG` on, choose **Agent Access** from the [Develop menu](../getting-started/debugging#the-develop-menu). The window lists what is left to set up: installing Boost, setting it up for your agents with the debugging skill, and keeping that skill up to date. Each step has a button that asks before it runs its command in your project. Setting up Boost also adds `supernative/desktop` to your `boost.json`, so Boost installs the debugging skill with the rest. Once Boost is set up, the window also offers to add NativePHP's docs server to each of your agents, so they can search these docs while they work. Choose **Add Docs Search** to add it.
 
 <x-docs.gallery-window name="agent-access" alt="The Agent Access window, with the Let agents read this app switch on and when an agent last asked, the Setup steps for Laravel Boost, the agents it is set up for and the desktop debugging skill, each marked done, and what agents can read: dumps, errors and windows, the logs, the database and the release build" />
 
