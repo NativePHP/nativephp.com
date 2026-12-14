@@ -211,7 +211,7 @@ A job, an async task and a child process send a notification the way the app doe
 
 ## Recipe: a reply that saves the message
 
-A notification with a reply field, whose reply is stored as an answer to the message:
+A new message shows a notification with a reply field, and the reply is stored as an answer to that message:
 
 ```php
 Notification::title("New message from {$message->author->name}")

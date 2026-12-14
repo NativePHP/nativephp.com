@@ -128,7 +128,7 @@ If you prefer to build in one expression, the `Menu` facade has a helper for eac
 
 ### The app's menu
 
-`AppShell::menu()` sets the menu the bar shows while the key window has no menu of its own, or no window is open. Call it once, in `boot()`. `AppShell::menu(null)` takes it away.
+`AppShell::menu()` sets the menu the bar shows while the key window has no menu, or no window is open. Call it once, in `boot()`. `AppShell::menu(null)` takes it away.
 
 ### A window's menu
 
@@ -258,7 +258,7 @@ While a callback of the bar, the Dock or a menu bar item runs, the key window is
 
 ### From a job, a task or a child process
 
-`AppShell::menu()`, `Dock::menu()`, `Window::menu()` and each `refreshMenu()` work from a job, an async task and a child process too. They run in the app's PHP, where the callbacks then live. A closure crosses as a copy, so prefer a class name.
+`AppShell::menu()`, `Dock::menu()`, `Window::menu()` and each `refreshMenu()` work from a job, an async task and a child process too. They run in the app's PHP, so a click runs the callbacks there. A closure crosses as a copy, so prefer a class name.
 
 ## Recipe: recent projects
 

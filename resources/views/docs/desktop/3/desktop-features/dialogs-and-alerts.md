@@ -93,11 +93,11 @@ Dialog::alert('Delete project?', 'This cannot be undone.')->asSheet();
 Dialog::pickFiles()->asSheet('settings');
 ```
 
-A sheet holds up only its window, where any other alert holds up every window of the app until it is answered, so use one for anything about one window. A window shows one sheet at a time, and the next waits its turn.
+A sheet holds up only its window, where any other alert holds up every window of the app until it is answered, so use a sheet for anything about one window. A window shows one sheet at a time, and the next waits its turn.
 
 ## Ids and data
 
-Every answer carries the dialog's id, which `id()` sets. A dialog shown under the id of an open one replaces it, and the one it replaces hears `Cancelled`.
+Every answer carries the dialog's id. `id()` sets it, and without it the dialog makes one up. A dialog shown under the id of an open one replaces it, and the one it replaces hears `Cancelled`.
 
 `data()` gives a dialog small values that every answer carries, so a listener knows what the answer is about:
 

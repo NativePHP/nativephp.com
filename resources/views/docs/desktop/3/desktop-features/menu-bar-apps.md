@@ -46,7 +46,7 @@ A left click on the icon shows `/tasks` in a panel under it. A right click opens
 
 ## A panel
 
-The panel is a borderless window under the icon, with the item's key, and it owns the paths its group declares, as a `Route::window()` group does. Its component mounts when the item is created, and its state survives a hide.
+The panel is a borderless window under the icon. Its key is the item's key, and it owns the paths its group declares, as a `Route::window()` group does. Its component mounts when the item is created, and its state survives a hide.
 
 The declaration takes the item's `icon()`, `label()`, `tooltip()` and `contextMenu()`, and the window settings a panel may have: `width()`, `height()`, `minWidth()`, `minHeight()`, `maxWidth()`, `maxHeight()`, `resizable()`, `alwaysOnTop()`, `hasShadow()`, `backgroundColor()`, `transparent()`, `vibrancy()`, `lightVibrancy()`, `darkVibrancy()`, `blendBackgroundBehindWindow()` and `showOnAllWorkspaces()`.
 

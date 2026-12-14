@@ -39,7 +39,7 @@ AppShell::openFile(storage_path('exports/report.pdf'));
 AppShell::trashFile(storage_path('exports/old.csv'));
 ```
 
-Each path must be absolute, so build it with `storage_path()` or `base_path()`. To add a file to the app's recent documents, call `AppShell::addRecentDocument()`.
+Each path must be absolute, so build it with `storage_path()` or `base_path()`. Opening a file does not add it to the app's recent documents. To add it, call `AppShell::addRecentDocument()`.
 
 ## When a call fails
 
@@ -51,7 +51,7 @@ if (! AppShell::trashFile(storage_path('exports/old.csv'))) {
 }
 ```
 
-A mistake in your code throws an `InvalidArgumentException`: a URL without a scheme, such as `'nativephp.com'`, or a path that is relative or starts with `~`. `Browser::open()` answers `false` for a `file:` URL: use `openFile()`.
+A mistake in your code throws an `InvalidArgumentException`: a URL without a scheme, such as `'nativephp.com'`, or a path that is relative or starts with `~`. `Browser::open()` answers `false` for a `file:` URL, so use `openFile()` for those.
 
 ## Opening files and links with your app
 

@@ -51,7 +51,7 @@ Media keys, `PrintScreen`, `Numlock`, `Scrolllock`, `F21` to `F24` and `AltGr` c
 
 `registerOrFail()` throws a `ShortcutNotRegisteredException` instead, with the combo in `$key`, the name in `$name` and the reason in `$reason`. Use `register()` in `boot()`, so a failure does not stop the rest of `boot()`, and `registerOrFail()` where the user picks the combo and should see why it failed.
 
-Registering a combo macOS uses itself, such as Command-Space for Spotlight, succeeds, and a press then reaches both your app and Spotlight.
+Registering a combo that macOS uses, such as Command-Space for Spotlight, succeeds, and a press then reaches both your app and Spotlight.
 
 ## Names
 

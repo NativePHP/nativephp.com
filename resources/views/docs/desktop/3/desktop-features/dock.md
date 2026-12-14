@@ -140,7 +140,7 @@ See [Menus](menus#responding-to-clicks) for every form a callback can take.
 
 ### From a job, a task or a child process
 
-Every `Dock` call works from a job, an async task and a child process. `menu()` and `refreshMenu()` run in the app's PHP, where the menu's callbacks then live. A `ProgressBar` set from a child process stays up after that child exits, until something calls `finish()`.
+Every `Dock` call works from a job, an async task and a child process. `menu()` and `refreshMenu()` run in the app's PHP, so the menu's callbacks live there. A `ProgressBar` set from a child process stays up after that child exits, until something calls `finish()`.
 
 ## Recipe: an export that waits for the user
 
