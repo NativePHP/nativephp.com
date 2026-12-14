@@ -45,9 +45,11 @@ The items must be the direct children of the list. A `native:row` sorts from lef
 
 ### Animating changes
 
-A sorted list animates its items when they change, much like the [auto-animate](https://auto-animate.formkit.com) package does on the web. When your component renders the list in a new order, or adds or removes an item, the items slide to their new places, a new item fades in and a removed one fades out. There is nothing to add: every list with `native:sort` does it.
+A sorted list animates its items when they change, much like the [auto-animate](https://auto-animate.formkit.com) package does on the web. When your component renders the list in a new order, or adds or removes an item, the items slide to their new places, a new item fades in and a removed one fades out. There is nothing to add: every list with `native:sort` does it. A card that moves to another list fades out of the one and into the other.
 
-Nothing animates when a window first shows a component. When the user has turned on Reduce Motion in macOS, the items change without animating.
+Give each item a `native:key`, as the examples on this page do. The key is how the list knows that an item in a new place is the same item, so it can slide it there.
+
+Nothing animates when a window first shows a component, after a hot reload or after `Window::reload()`. When the user drops an item, the list already shows the new order, so the frame your method draws does not move it again. When the user has turned on Reduce Motion in macOS, the items change without animating.
 
 ### Moving items between lists
 
