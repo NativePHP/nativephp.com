@@ -159,18 +159,27 @@ class TaskRow extends NativeComponent
 
 A memoized component renders again when one of its public properties changes, one of its `@` bindings changes, or a component nested in it changes. Only use it when the view reads nothing else: a component whose view shows the time, reads config or queries the database would keep showing what it showed last.
 
-## No slots
+## Slots
 
-Content between a component's tags is refused with a `ComponentSlotNotSupportedException`. Pass data through props:
+What you write between a component's tags is its slot. The component's view places it where it echoes `@{{ $slot }}`:
 
 @verbatim
 ```blade
-<native:task-row> {{-- [tl! remove:start] --}}
-    <native:text>Water the plants</native:text>
-</native:task-row> {{-- [tl! remove:end] --}}
-<native:task-row title="Water the plants" /> {{-- [tl! highlight] --}}
+<native:task-row :title="$task->title">
+    <native:button @press="archive({{ $task->id }})">Archive</native:button>
+</native:task-row>
+```
+
+```blade
+{{-- resources/views/native/task-row.blade.php --}}
+<native:row class="gap-3 items-center">
+    <native:text class="flex-1">{{ $title }}</native:text>
+    {{ $slot }}
+</native:row>
 ```
 @endverbatim
+
+The slot belongs to the view that wrote it, so the button above calls the parent's `archive()`, not a method of the row. A `#[Memo]` component with a slot renders each time its parent does. In a `<native:text>`, a component's slot can only hold text, so an element there throws a `ComponentSlotNotSupportedException`.
 
 ## Components and partials
 

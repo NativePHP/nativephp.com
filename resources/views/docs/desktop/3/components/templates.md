@@ -86,6 +86,32 @@ Blade's `@@include` works in a component's view, and the partial may use the sam
 
 A partial shares the component it is included in, so its `@press` calls that component. When a part of a view needs state or methods, make it a [nested component](nested-components) instead.
 
+## Blade components and layouts
+
+A Blade component works in a component's view too. Its view places what you write between its tags where it echoes `@{{ $slot }}`, and named slots work as they do on the web:
+
+@verbatim
+```blade
+{{-- resources/views/components/panel.blade.php --}}
+<native:column class="p-4 gap-3 rounded-xl bg-white dark:bg-white/10">
+    <native:row class="items-center gap-2">{{ $header }}</native:row>
+    {{ $slot }}
+</native:column>
+```
+
+```blade
+<x-panel>
+    <x-slot:header>
+        <native:text class="font-semibold">Invoices</native:text>
+    </x-slot>
+
+    <native:text>12 waiting for payment</native:text>
+</x-panel>
+```
+@endverbatim
+
+That makes a Blade component a good layout: put what several views share in it, and each view wraps its own content in the component. A layout may sit inside another one. Like a partial, a Blade component shares the component whose view uses it, so a `@press` in it or in its slot calls that component. [A layout for several components](../layout/split-views-and-sidebars#a-layout-for-several-components) puts a sidebar in one.
+
 ## Building elements in PHP
 
 `render()` may also return elements you build in PHP. Each tag has a class with a static `make()` method, and each attribute is a method on it:
