@@ -37,7 +37,7 @@ Your app keeps its dumps in memory until it quits, up to 32 MB, and drops the ol
 
 `dd()` sends its values to the dump window and stops your code.
 
-In a component, the window shows the values in place of your component, much like the error screen, and **Continue** renders your component again. With `APP_DEBUG` off, it shows the plain "Something went wrong" screen, so a `dd()` you forgot never shows its data to your users.
+In a component, the window shows the values in place of your component, and **Continue** renders your component again. With `APP_DEBUG` off, it shows the plain "Something went wrong" screen, so a `dd()` you forgot never shows its data to your users.
 
 In a job, a scheduled run or an async task, that work stops. An async task stopped this way ends in its `failed()` callback.
 
