@@ -57,7 +57,7 @@ The `object-*` classes set how an [image](../edge-components/text-and-images#ima
 | `object-contain` | Scales the image to fit inside the frame and centers it, the default |
 | `object-cover` | Scales it to fill the frame, and crops what does not fit |
 | `object-fill` | Stretches it to the frame's width and height |
-| `object-none` | Draws it at its own size in the middle of the frame, and crops what does not fit |
+| `object-none` | Draws it at its original size in the middle of the frame, and crops what does not fit |
 | `object-scale-down` | The same as `object-contain` |
 
 <x-docs.tailwind.object-fit />
@@ -71,7 +71,7 @@ A column places its children from top to bottom and a row from left to right, as
 | `flex-row`, `flex-col` | Lays the children out in a row or in a column |
 | `flex-1` | Takes the room left on the line, shared equally with the other `flex-1` children |
 | `grow`, `grow-0` | Lets the element grow into the room left on the line, or not. `flex-grow` and `flex-grow-0` are the same |
-| `shrink`, `shrink-0` | Lets the element shrink when the line is short of room, or keeps it at its own size. `flex-shrink` and `flex-shrink-0` are the same |
+| `shrink`, `shrink-0` | Lets the element shrink when the line is short of room, or keeps its size. `flex-shrink` and `flex-shrink-0` are the same |
 | `flex-wrap`, `flex-nowrap` | Lets the children of a row run onto more lines, or keeps them on one |
 | `items-stretch`, `items-start`, `items-center`, `items-end` | Aligns the children across the line. `items-stretch` is the default |
 | `self-stretch`, `self-start`, `self-center`, `self-end` | Aligns one child across the line, whatever its parent's `items-*` |
@@ -83,7 +83,7 @@ A column places its children from top to bottom and a row from left to right, as
 
 ### Sharing a line
 
-`flex-1` on the children of a row splits the row between them. `shrink-0` keeps an element at its own size when the rest of the line is squeezed, such as an icon beside a long title:
+`flex-1` on the children of a row splits the row between them. `shrink-0` keeps an element's size when the rest of the line is squeezed, such as an icon beside a long title:
 
 @verbatim
 ```blade
@@ -115,7 +115,7 @@ A row in a column stretches to the column's width, so it has room to spare. A co
 
 ### Wrapping
 
-`flex-wrap` lets a row run onto more lines when its children do not fit, as a set of tags does. Only a row wraps:
+`flex-wrap` lets a row run onto more lines when its children do not fit. Only a row wraps:
 
 <x-docs.tailwind.wrap />
 
@@ -209,7 +209,7 @@ These classes style text. Without a size class, text is 14 points, the size of t
 
 ### Styling part of a line
 
-To style part of a line, put that part in a `<native:text>` of its own, inside the line's text:
+To style part of a line, put that part in a `<native:text>` inside the line's text:
 
 @verbatim
 ```blade
@@ -219,7 +219,7 @@ To style part of a line, put that part in a `<native:text>` of its own, inside t
 ```
 @endverbatim
 
-A part may answer a click with a `@press` of its own, such as a link in a sentence:
+A part may answer a click with a `@press`, such as a link in a sentence:
 
 @verbatim
 ```blade
@@ -229,7 +229,7 @@ A part may answer a click with a `@press` of its own, such as a link in a senten
 ```
 @endverbatim
 
-[Text and Images](../edge-components/text-and-images#fonts-of-your-own) shows how to use a font of your own.
+[Text and Images](../edge-components/text-and-images#fonts-of-your-own) shows how to use a custom font.
 
 ## Backgrounds
 
@@ -305,7 +305,7 @@ These classes give an element a shadow, an opacity, a blur, a glow or glass.
 | `opacity-0` to `opacity-100`, `opacity-[0.35]` | The opacity of the element and what is in it |
 | `blur`, `blur-none`, `blur-sm`, `blur-md`, `blur-lg`, `blur-xl`, `blur-2xl`, `blur-3xl`, `blur-[64]` | Blurs the element and what is in it |
 | `glow-indigo`, `glow-emerald`, `glow-rose` | A soft glow of that color around the element. `-sm`, `-md` or `-lg` sets its size: `glow-indigo-lg` |
-| `glass` | A glass background: Liquid Glass on macOS 26, a translucent material on earlier versions. A button with `glass` is the glass button of macOS 26, and keeps its own look on earlier versions |
+| `glass` | A glass background: Liquid Glass on macOS 26, a translucent material on earlier versions. A button with `glass` is the glass button of macOS 26, and keeps its usual look on earlier versions |
 | `glass:clear`, `glass:interactive`, `glass:prominent` | Clearer glass, glass that reacts to the pointer, or a button's prominent glass style. They combine: `glass:clear:interactive` |
 | `glass/80` | The glass at an opacity, with the content kept opaque |
 
@@ -324,7 +324,7 @@ The `dark:` prefix applies a class in the dark appearance. It works on backgroun
 ```
 @endverbatim
 
-`dark:opacity-0` hides an element in the dark and keeps its place, where `dark:hidden` takes it out of the layout.
+`dark:opacity-0` hides an element in dark mode and keeps its place, where `dark:hidden` takes it out of the layout.
 
 When the user switches macOS between light and dark, the window changes at once, without running your PHP. [Styling](../components/styling#dark-mode) shows how to keep your app in one appearance.
 

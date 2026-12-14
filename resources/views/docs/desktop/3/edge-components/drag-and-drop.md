@@ -3,10 +3,10 @@ title: Drag and Drop
 order: 140
 ---
 
-Drag and drop covers two different things, each written its own way:
+Drag and drop covers sorting and dropping, which you write differently:
 
-- **Sorting** lets the user reorder the items of a list, or move them to another list. The list names its method with `native:sort`, as Livewire's `wire:sort` does.
-- **Dropping** lets an element take files, text or links dragged in from other apps. The element names its method with `@drop`, as it names a press with `@press`.
+- **Sorting** lets the user reorder the items of a list, or move them to another list. The list names its method with `native:sort`.
+- **Dropping** lets an element take files, text or links dragged in from other apps. The element names its method with `@drop`.
 
 An item the user sorts never reaches a `@drop`, and a file from Finder never lands in a sorted list.
 
@@ -39,13 +39,13 @@ public function sortTasks(int $id, int $position): void
 
 When the user drops an item, the method gets its `native:sort:item` value and its new position, counted from zero. The value keeps its type when the attribute holds a single echo, so `native:sort:item="@{{ $task->id }}"` hands your method an integer. A value written as text, such as `native:sort:item="todo-7"`, is a string. An item dropped back where it started calls nothing.
 
-Saving the new order is up to you, as it is with Livewire: the list shows the move at once, and then the order you render.
+Saving the new order is up to you: the list shows the move at once, and then the order you render.
 
 The items must be the direct children of the list. A `native:row` sorts from left to right, and any other list from top to bottom. Each item also has the VoiceOver actions Move up and Move down, which call your method as a drag would. The rows of a [`native:list`](lists) do not sort yet, so sort a `native:column` instead.
 
 ### Moving items between lists
 
-Lists with the same `native:sort:group` trade items, and `native:sort:group-id` tells your method which list an item landed in. Sorts may nest, so a board may sort its columns as well as the cards in each column:
+Items move between lists with the same `native:sort:group`, and `native:sort:group-id` tells your method which list an item landed in. Sorts may nest, so a board may sort its columns as well as the cards in each column:
 
 @verbatim
 ```blade
@@ -142,7 +142,7 @@ An item may be dragged by any part of it. When it holds a `native:sort:handle`, 
 
 ## Dropping from other apps
 
-`@drop` makes an element take files dragged from Finder or another app, and names the method that gets them. The method gets their absolute paths. A dropped folder comes as a path too, so the method below keeps the files alone:
+`@drop` makes an element take files dragged from Finder or another app, and names the method that gets them. The method gets their absolute paths. A dropped folder comes as a path too, so the method below keeps only the files:
 
 @verbatim
 ```blade
