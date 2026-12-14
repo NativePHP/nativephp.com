@@ -73,7 +73,7 @@ A column places its children from top to bottom and a row from left to right, as
 | `grow`, `grow-0` | Lets the element grow into the room left on the line, or not. `flex-grow` and `flex-grow-0` are the same |
 | `shrink`, `shrink-0` | Lets the element shrink when the line is short of room, or keeps it at its own size. `flex-shrink` and `flex-shrink-0` are the same |
 | `flex-wrap`, `flex-nowrap` | Lets the children of a row run onto more lines, or keeps them on one |
-| `items-stretch`, `items-start`, `items-center`, `items-end` | Aligns the children across the line. In a column, `items-stretch` is the default |
+| `items-stretch`, `items-start`, `items-center`, `items-end` | Aligns the children across the line. `items-stretch` is the default |
 | `self-stretch`, `self-start`, `self-center`, `self-end` | Aligns one child across the line, whatever its parent's `items-*` |
 | `justify-start`, `justify-center`, `justify-end`, `justify-between`, `justify-around`, `justify-evenly` | Places the children along the line |
 | `gap-*`, `gap-[6]` | The space between the children |
@@ -94,11 +94,11 @@ A column places its children from top to bottom and a row from left to right, as
 ```
 @endverbatim
 
-An element with a fixed size, such as `w-64`, keeps it and does not shrink. A slider, a text input, a list, a scroll view and a web view take the rest of a row only when you give them `flex-1`.
+As on the web, a size such as `w-64` is where an element starts: it shrinks when the line is short of room, down to its `min-w-*` if it has one. Add `shrink-0` to keep it, as for a sidebar of a set width. `max-w-*` caps any size. A slider, a text input, a list, a scroll view and a web view take the rest of a row only when you give them `flex-1`.
 
 ### Aligning children
 
-`items-*` aligns the children across the line: horizontally in a column, vertically in a row. Without an `items-*` class, the children of a column stretch to its width, as on the web. A row leaves each child at its own height, as iOS does, so `items-stretch` and `self-stretch` stretch the children of a column only. `justify-*` places the children along the line, in the room the container has to spare:
+`items-*` aligns the children across the line: horizontally in a column, vertically in a row. Without an `items-*` class, the children stretch across the line, as on the web: to the width of a column and to the height of a row. A child with a fixed size across the line keeps it. A control the system draws at a fixed height, such as a button, a toggle, a select or a slider, keeps its height and sits centred in the row. `justify-*` places the children along the line, in the room the container has to spare:
 
 <x-docs.tailwind.justify />
 
