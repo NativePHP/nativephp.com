@@ -124,19 +124,19 @@ A textarea takes the attributes and the classes of an input, and `rows`:
 ```
 @endverbatim
 
-Without `rows` it has 4 lines, and with `auto` it grows with its text. `min-lines` and `max-lines` win over `rows`, so `max-lines="12"` lets a textarea grow from 4 lines to 12. With `h-full` it fills the height of its column. `<native:input multiline>` is the same element. Return adds a line in a textarea, so give its form a button.
+Without `rows` it has 4 lines. With a number it has that many, and with `auto` it grows with its text. `min-lines` and `max-lines` win over `rows`, so `max-lines="12"` lets a textarea grow from 4 lines to 12. With `h-full` it fills the height of its column. `<native:input multiline>` is the same element. Return adds a line in a textarea, so give its form a button.
 
 ## When your property is updated
 
-By default your property is updated with each keystroke. `native:model.blur` and `native:model.debounce.300ms` update it later, and a click on Save still finds the text typed last. See [Data Binding](../components/data-binding#when-the-property-is-updated).
+By default your property is updated with each keystroke. `native:model.blur` updates it when the input loses the focus, and `native:model.debounce.300ms` when the user pauses for that long. A click on Save still finds the text typed last. See [Data Binding](../components/data-binding#when-the-property-is-updated).
 
 ## Showing errors
 
-A component that uses the `ValidatesInput` trait shows the first error of a field in red, in place of the `description` of the input bound to it. If the field has another name than the property, name it with `error-for`. `invalid` gives the input a red border yourself. See [Validation](../components/validation).
+A component that uses the `ValidatesInput` trait shows the first error of a field in red, in place of the `description` of the input bound to it. If the field has another name than the property, name it with `error-for`. You may also set the error state yourself with `invalid`, which gives the input a red border where it has a border. See [Validation](../components/validation).
 
 ## The box of an input
 
-`variant="filled"` gives an input a fill. A class for the background, the padding, the corners or the border starts the input from a default box, with the system's text field background, a thin border, corners of 6 points and a padding of 4 by 8, and each class changes the part it names:
+`variant="filled"` gives an input a fill. A class for the background, the padding, the corners or the border starts the input from a default box: the system's text field background, which follows the appearance, a thin border, corners of 6 points and a padding of 4 by 8. Each class changes the part it names:
 
 @verbatim
 ```blade

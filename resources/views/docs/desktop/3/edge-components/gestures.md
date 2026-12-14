@@ -39,7 +39,7 @@ A button and a chip take `@press` and no other event on this page. A toggle, a c
 
 ## Holding
 
-`@hold` repeats for as long as the user holds the element, starting the moment it is pressed, so a quick click is one step. The events speed up from 2 a second to 16 a second over nine seconds, and each carries a `$speed` of 1/8, 1/4, 1/2 or 1 to match, so your method may take bigger steps as the hold goes on:
+`@hold` repeats for as long as the user holds the element, starting the moment it is pressed, so a quick click is one step. The events come 2 a second at first, 4 a second after five seconds, 8 after seven and 16 after nine, and each carries a `$speed` of 1/8, 1/4, 1/2 or 1 to match, so your method may take bigger steps as the hold goes on:
 
 @verbatim
 ```blade

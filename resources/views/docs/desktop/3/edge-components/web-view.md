@@ -69,7 +69,7 @@ Route::get('/reports', fn () => view('reports'))->middleware('auth');
 ```
 @endverbatim
 
-The page's address, and `config('app.url')` in it, is `php://127.0.0.1`, so `route()`, `url()`, `asset()`, Vite's assets, signed URLs and `Storage::url()` point back into your app, as in a browser. A link to any other site opens in the user's browser.
+The page's address, and `config('app.url')` in it, is `php://127.0.0.1`, so `route()`, `url()`, `asset()`, Vite's assets, signed URLs and `Storage::url()` point back into your app, as in a browser. A link written with `http://127.0.0.1` loads as the page it means, and a link to any other site opens in the user's browser.
 
 Run `npm run build` before you run the app. The files in `public` are served as they are, and your `public` disk is served at `/storage` without `storage:link`.
 
@@ -81,7 +81,7 @@ Forms, uploads, redirects and the requests that axios or Inertia send work as in
 
 A file input opens the file panel as a sheet of the window, and takes `multiple`, but its `accept` does not filter the files. `alert()`, `confirm()` and `prompt()` show as sheets of the window.
 
-A response sent as an attachment, such as `response()->download()`, a link with the `download` attribute and a file the web view cannot show are saved in the user's Downloads folder, and the page stays where it is.
+A response sent as an attachment, such as `response()->download()`, is saved in the user's Downloads folder, and so are a link with the `download` attribute and a file the web view cannot show. The page stays where it is.
 
 ### What a page cannot use
 
