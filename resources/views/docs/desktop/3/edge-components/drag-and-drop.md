@@ -3,6 +3,15 @@ title: Drag and Drop
 order: 140
 ---
 
+Drag and drop covers two different things, each written its own way:
+
+- **Sorting** lets the user reorder the items of a list, or move them to another list. The list names its method with `native:sort`, as Livewire's `wire:sort` does.
+- **Dropping** lets an element take files, text or links dragged in from other apps. The element names its method with `@drop`, as it names a press with `@press`.
+
+An item the user sorts never reaches a `@drop`, and a file from Finder never lands in a sorted list.
+
+## Sorting a list
+
 Add `native:sort` to a list and the user may reorder its items by dragging them. It works like Livewire's [`wire:sort`](https://livewire.laravel.com/docs/4.x/wire-sort): name a method of your component on the list, and give each item a `native:sort:item` value:
 
 @verbatim
@@ -34,7 +43,7 @@ Saving the new order is up to you, as it is with Livewire: the list shows the mo
 
 The items must be the direct children of the list. A `native:row` sorts from left to right, and any other list from top to bottom. Each item also has the VoiceOver actions Move up and Move down, which call your method as a drag would. The rows of a [`native:list`](lists) do not sort yet, so sort a `native:column` instead.
 
-## Moving items between lists
+### Moving items between lists
 
 Lists with the same `native:sort:group` trade items, and `native:sort:group-id` tells your method which list an item landed in. Sorts may nest, so a board may sort its columns as well as the cards in each column:
 
@@ -90,7 +99,35 @@ public function moveCard(int $id, int $position, int $columnId): void
 
 A card dropped in another column calls `moveCard()` once, with the id of the column it landed in. Only the list an item lands in is called, not the one it left. A group also reaches across your app's windows.
 
-## Handles and ignored elements
+To let the user drag cards out of the board, such as into an archive, make the archive one more list in the group. Its method gets the card, its position and the archive's group id:
+
+@verbatim
+```blade
+<native:column
+    native:sort="archive"
+    native:sort:group="cards"
+    native:sort:group-id="archive"
+    class="w-64 p-2.5 gap-2.5 rounded-2xl border-2 border-black/10 drag-over:border-rose-500 drag-over:bg-rose-500/10"
+>
+    <native:text class="font-bold">Archive</native:text>
+
+    @foreach ($archived as $card)
+        <native:column native:key="{{ $card->id }}" native:sort:item="{{ $card->id }}" class="p-3 rounded-xl bg-white dark:bg-white/10">
+            <native:text>{{ $card->title }}</native:text>
+        </native:column>
+    @endforeach
+</native:column>
+```
+@endverbatim
+
+```php
+public function archive(int $id, int $position, string $list): void
+{
+    Card::findOrFail($id)->archive();
+}
+```
+
+### Handles and ignored elements
 
 An item may be dragged by any part of it. When it holds a `native:sort:handle`, as each column of the board does, a drag starts only on the handle. `native:sort:ignore` keeps a part of the item out of the drag, so a button in a card still takes its click:
 
@@ -103,15 +140,14 @@ An item may be dragged by any part of it. When it holds a `native:sort:handle`, 
 ```
 @endverbatim
 
-## Dropping files from other apps
+## Dropping from other apps
 
-`native:drop="files"` makes an element take files dragged from Finder or another app. When the user drops them, the method that `@drop` names gets their absolute paths. A dropped folder comes as a path too, so the method below keeps the files alone:
+`@drop` makes an element take files dragged from Finder or another app, and names the method that gets them. The method gets their absolute paths. A dropped folder comes as a path too, so the method below keeps the files alone:
 
 @verbatim
 ```blade
 <native:column class="w-full h-full p-6 gap-4">
     <native:column
-        native:drop="files"
         @drop="process"
         class="h-40 items-center justify-center rounded-2xl border-2 border-black/15 dark:border-white/15 drag-over:border-sky-500 drag-over:bg-sky-500/10"
     >
@@ -150,32 +186,21 @@ public function process(array $paths): void
 
 The method runs in your app's PHP, and no window draws while it runs. For large files, hand the paths to an [async task](../background-work/async-tasks).
 
-`@drop` needs `native:drop`: an element without it takes no drops, whatever its `@drop` says. `native:drop="text"` takes text dragged from another app and hands your method a string. `native:drop="urls"` takes links, such as one dragged from a browser's address bar, as an array of URLs. Files go to a `files` target only, so a `urls` or `text` target does not take them.
+### Text and links
 
-A drop target reacts only to the drags it takes, so you may wrap a whole window in a `native:drop="files"` target: sorting cards inside it neither styles it nor calls its `@drop`, and a file opens no gap in a sorted list. When targets nest, a drop lands on the innermost one that takes it.
-
-## Dropping items outside a list
-
-`native:drop` may also name a sort group. The element then takes the items of that group, and your method gets the item's value and the group id of the list it came from, or `null` when that list has none:
+To take something other than files, add `native:accept` beside `@drop`. It says what the element takes, and `@drop` still names the method:
 
 @verbatim
 ```blade
-<native:row
-    native:drop="cards"
-    @drop="archive"
-    class="px-4 py-2 rounded-full border-2 border-black/15 drag-over:border-rose-500 drag-over:bg-rose-500/15"
->
-    <native:text>Archive</native:text>
+<native:row native:accept="urls" @drop="addLinks" class="p-3 rounded-xl drag-over:bg-sky-500/10">
+    <native:text>Drop a link to save it</native:text>
 </native:row>
 ```
 @endverbatim
 
-```php
-public function archive(int $id, int $fromColumnId): void
-{
-    Card::findOrFail($id)->archive();
-}
-```
+`native:accept="urls"` takes links, such as one dragged from a browser's address bar, and hands your method an array of URLs. `native:accept="text"` takes text and hands your method a string. `native:accept="files"` is what `@drop` takes without it. A `text` or `urls` target does not take files, and any other value throws an `InvalidArgumentException`.
+
+A drop target reacts only to drags from other apps, so you may wrap a whole window in a `@drop` target: sorting cards inside it neither styles it nor calls its method, and a file opens no gap in a sorted list. When targets nest, a drop lands on the innermost one that takes it.
 
 ## Styling a drag
 
