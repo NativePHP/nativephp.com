@@ -19,6 +19,8 @@ php artisan native:run mac
 
 Running it again quits the copy that is open and opens the new build. `native:run` makes a development build: it adds `.dev` to your app id, so `com.example.uptime` runs as `com.example.uptime.dev`, with its data apart from a released copy of your app. You never add `.dev` yourself. See [Project Structure](../getting-started/project-structure).
 
+A development build runs as one copy at a time, as Mac apps do. If you open it while a copy is already running, the running copy comes to the front and the new one quits. When the running copy was built in another folder, such as a second checkout of your app, `native:run` brings that copy to the front and says so. Quit it to run your new build.
+
 ## Hot reload
 
 While your app runs, start the watcher in another terminal, or pass `--watch` to `native:run`:
@@ -64,7 +66,7 @@ See [Databases](../data/databases).
 | `native:install mac` | Installs the project for a platform and the PHP your app runs on. See [Installation](../getting-started/installation) |
 | `native:run mac` | Builds your app and opens it |
 | `native:watch mac` | Copies your changes into the running app |
-| `native:debug` | Prints what your setup looks like: PHP, the platform's tools such as Xcode, the installed PHP builds. `--json` prints it as JSON |
+| `native:debug` | Prints a report of your setup to paste into an issue. `--json` prints it as JSON. See [Debugging](../getting-started/debugging#the-debug-report) |
 | `native:db` | Runs `migrate`, `fresh`, `seed` or `wipe` on your development build's database |
 | `native:make-callback` | Writes a callback class to `app/Callbacks`. See [Responding to Events](../the-basics/responding-to-events) |
 | `native:make-event` | Writes an event class that components can hear. See [Responding to Events](../the-basics/responding-to-events) |

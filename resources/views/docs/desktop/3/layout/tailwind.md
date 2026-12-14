@@ -69,6 +69,7 @@ A column places its children from top to bottom and a row from left to right, as
 | Class | What it does |
 |---|---|
 | `flex-row`, `flex-col` | Lays the children out in a row or in a column |
+| `flex-row-reverse`, `flex-col-reverse` | The same, from the end of the line |
 | `flex-1` | Takes the room left on the line, shared equally with the other `flex-1` children |
 | `grow`, `grow-0` | Lets the element grow into the room left on the line, or not. `flex-grow` and `flex-grow-0` are the same |
 | `shrink`, `shrink-0` | Lets the element shrink when the line is short of room, or keeps its size. `flex-shrink` and `flex-shrink-0` are the same |
@@ -80,6 +81,8 @@ A column places its children from top to bottom and a row from left to right, as
 | `grid-cols-*` | The number of columns of a [lazy grid](../edge-components/lists#grids): `grid-cols-4` |
 
 `flex-row` turns a column into a row, which is how a [breakpoint](#breakpoints) puts a stacked layout side by side: `md:flex-row`. `flex-row` and `flex-col` also set the direction of a [pressable](../edge-components/buttons#pressable), a [gesture area](../edge-components/gestures#gesture-area) and a [split view](split-views-and-sidebars#stacking-and-nesting).
+
+`flex-row-reverse` and `flex-col-reverse` run the line from its end, as in a browser, so `justify-start` puts the children there. The keyboard and VoiceOver still go through the children in the order you wrote them.
 
 ### Sharing a line
 
@@ -154,9 +157,12 @@ These classes set an element's width and height, and the limits on them.
 | `w-[240]`, `h-[120]` | A width or height in points |
 | `w-full`, `h-full` | All the room the parent gives |
 | `w-1/2`, `w-1/3`, `w-2/3`, `w-1/4` to `w-3/4`, `w-1/5` to `w-4/5`, `w-1/6`, `w-5/6` | A share of the parent's width |
+| `h-1/2` and the same fractions of the height | A share of the parent's height |
 | `w-[40%]`, `h-[40%]` | A percentage of the parent's width or height |
 | `min-w-*`, `max-w-*`, `min-h-*`, `max-h-*` | The smallest or largest size, from the scale or in points: `max-h-96`, `min-w-[200]`. `max-w-none` lifts the limit |
 | `max-w-md`, `min-w-xs` | Tailwind's container sizes, from `3xs` (256 points) to `7xl` (1280 points) |
+
+As in a browser, a share of the height needs a parent with a height of its own. In a column that is only as tall as what it holds, the child is as tall as its own content. A `min-*` or `max-*` class takes no fraction.
 
 A form with `w-full max-w-sm` fills a narrow window and stops at 384 points in a wide one:
 
@@ -271,7 +277,22 @@ A border needs a color as well as a width. `border` alone draws nothing, and `bo
 
 <x-docs.tailwind.borders />
 
-An element with rounded corners clips its children to them. A class for some of the corners wins over `rounded-*` in any order, so `rounded-2xl rounded-br-none` squares one corner.
+A class for some of the corners wins over `rounded-*` in any order, so `rounded-2xl rounded-br-none` squares one corner.
+
+### Clipping to the corners
+
+A column, a row, a stack or a pressable with rounded corners lets what it holds show past them, as a box does in a browser. That is how a badge [pinned](#pinning-an-element) to a corner sticks out of it. If you would like a box to cut what it holds to its corners, add `overflow-hidden`:
+
+@verbatim
+```blade
+<native:column class="rounded-2xl overflow-hidden bg-white">
+    <native:image src="img/cover.jpg" class="w-full h-40" fit="cover" />
+    <native:text class="p-4 font-semibold">{{ $post->title }}</native:text>
+</native:column>
+```
+@endverbatim
+
+An image is always cut to its own rounded corners, and a [scroll view](scroll-views) always cuts what it holds to its frame. iOS cuts every rounded box to its corners, so a view you share with a phone may need `overflow-hidden` on the Mac.
 
 ### Lines between children
 
@@ -367,10 +388,8 @@ Desktop does not support these classes. They raise no error:
 
 | Classes | |
 |---|---|
-| `flex-row-reverse`, `flex-col-reverse` | Draw as `flex-row` and `flex-col` |
 | `flex-wrap-reverse` | Wraps as `flex-wrap` |
 | `gap-x-*`, `gap-y-*` | Use `gap-*` |
-| `h-1/2` and the other height fractions | Use a percentage: `h-[50%]` |
 | `max-w-full`, `min-w-full`, `max-w-screen` | Use `w-full` |
 | `dark:` on any other class, such as `dark:text-lg`, `dark:font-bold`, `dark:border-2`, `dark:shadow-lg` or `dark:from-*` | [Dark mode](#dark-mode) lists the classes it works on |
 | `dark:text-*` on a button | A button ignores it |
