@@ -3,7 +3,7 @@ title: Overview
 order: 100
 ---
 
-Your app's PHP draws every window. While a handler runs, no window draws a frame or takes a click, so a handler that takes two seconds freezes the whole app for two seconds. Slow work belongs in one of the places below.
+Your app's PHP draws every window, so a handler that takes two seconds freezes the whole app for two seconds. Slow work belongs in one of the places below.
 
 <x-docs.diagrams.background-work />
 
@@ -19,7 +19,7 @@ Your app's PHP draws every window. While a handler runs, no window draws a frame
 
 ## Async tasks
 
-An async task runs a closure in a separate PHP inside your app and hands the result back to the component that asked. It starts at once, and your component stays responsive while it runs:
+An async task runs a closure in a separate PHP inside your app and hands the result back to the component that asked:
 
 ```php
 use SuperNative\Core\AsyncTask;
@@ -32,19 +32,19 @@ A task runs once and does not survive a quit. Reach for it when a user is waitin
 
 ## Concurrency
 
-Laravel's `Concurrency` facade works inside your app, running each closure as an async task. It is the shortest way to run a few things side by side and wait for all of them, which suits a job or a child process best. In a component, every window waits with it. [Read more](concurrency).
+Laravel's `Concurrency` facade runs each closure as an async task and waits for all of them, which suits a job or a child process best. In a component, every window waits with it. [Read more](concurrency).
 
 ## Jobs
 
-Laravel's jobs run on workers inside your app. A job is kept in your app's database until a worker runs it, so it survives a quit, and Laravel's retries apply. Workers are opt-in: you turn them on in your config. [Read more](jobs).
+Laravel's jobs run on workers inside your app. A job is kept in your app's database until a worker runs it, so it survives a quit, and Laravel's retries apply. You turn workers on in your config. [Read more](jobs).
 
 ## Scheduling
 
-Laravel's scheduler runs inside your app while it is open. Write your schedule in `routes/console.php` as you always do. There is no cron entry to add. [Read more](scheduling).
+Laravel's scheduler runs inside your app while it is open, from your `routes/console.php`, with no cron entry. [Read more](scheduling).
 
 ## Child processes
 
-A child process runs another program beside your app, such as a dev server, `rsync` or a PHP script from your app. The app reads its output line by line and hands it to you as events. [Read more](child-processes).
+A child process runs another program beside your app, such as a dev server, `rsync` or a PHP script, and hands you its output line by line as events. [Read more](child-processes).
 
 ## What they have in common
 

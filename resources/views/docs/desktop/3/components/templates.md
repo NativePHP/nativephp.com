@@ -3,7 +3,7 @@ title: Templates
 order: 2
 ---
 
-A component's view is a Blade template made of elements: `<native:column>`, `<native:text>`, `<native:button>` and the rest. Blade works as it does in a web page, so you may echo values, loop, branch and include partials. SuperNative Desktop turns the elements into native controls.
+A component's view is a Blade template made of elements, such as `<native:column>`, `<native:text>` and `<native:button>`, which are drawn as native controls. Blade works as it does in a web page.
 
 @verbatim
 ```blade
@@ -36,7 +36,7 @@ public function render(): View
 
 ## What the view can read
 
-Every public property of the component is a variable in its view. `public array $invoices` is `$invoices`. The view is also bound to the component, so `$this` is the component instance: you may call its methods and read its [computed properties](state#computed-properties) with `$this->total`. Data you pass to `view()` is added to the properties.
+Every public property of the component is a variable in its view, so `public array $invoices` is `$invoices`. `$this` is the component, so you may call its methods and read its [computed properties](state#computed-properties) with `$this->total`. Data you pass to `view()` is added to the properties.
 
 ## Writing the tags
 
@@ -54,7 +54,7 @@ Every element tag starts with `native:`. In a component's view you may leave the
 
 The short form only applies to views a component renders, so a `<button>` in a web page stays HTML. A [nested component](nested-components) always needs the prefix: write `<native:invoice-row>`, never `<invoice-row>`.
 
-A tag that looks like an element, such as one with a hyphen in its name, but that no element claims is reported. With `APP_DEBUG` on, the view fails to compile and the error screen names the tag. With it off, the tag is logged and the component renders without it.
+A tag that looks like an element, such as one with a hyphen in its name, but that no element claims fails to compile with `APP_DEBUG` on, and the error screen names it. With it off, the tag is logged and left out.
 
 ## Attributes
 

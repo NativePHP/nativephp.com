@@ -3,7 +3,7 @@ title: Routing
 order: 8
 ---
 
-Every component has a path, which you give it with `Route::native()`. A window shows a component by its path, and links between components use paths too. Declare the components of your desktop app in `routes/desktop.php`:
+Every component has a path, which you give it with `Route::native()` in `routes/desktop.php`. Windows show a component by its path, and links use paths too:
 
 ```php
 use App\NativeComponents\InvoiceList;
@@ -23,7 +23,7 @@ SuperNative Desktop reads `Route::native()` in any of these files:
 | `routes/desktop.php` | The components and windows of your desktop app. The package loads it. |
 | `routes/web.php` | Components declared beside your web routes. |
 
-`native:install` writes `routes/desktop.php` for you. The [Declaring Windows](../windows/declaring-windows) page shows the window groups it may also hold.
+[Declaring Windows](../windows/declaring-windows) shows the window groups `routes/desktop.php` may also hold.
 
 ## Route parameters
 
@@ -71,7 +71,7 @@ Chain `name()` to give a component a name, then build its path with `$this->rout
 $this->navigate($this->route('invoices.show', $invoice));
 ```
 
-Outside a component, `Window::route('invoices.show', $invoice)` shows a named component in the window that owns it, as [`Window::navigate()`](navigation#navigating-from-outside-a-component) does with a path. A window handle takes a name too, with `$window->route('invoices.show', $invoice)`. On desktop a component has no HTTP route, so Laravel's `route()` helper does not know its name. Use `$this->route()`, `Window::route()` or a handle's `route()` instead.
+Outside a component, `Window::route('invoices.show', $invoice)` shows a named component in the window that owns it, as [`Window::navigate()`](navigation#navigating-from-outside-a-component) does with a path, and a window handle has `$window->route()`. Laravel's `route()` helper does not know a component's name, as a component has no HTTP route.
 
 ## Which window shows a component
 
@@ -88,8 +88,6 @@ A link to `/settings` from any window then opens the settings window. [Declaring
 
 ## Components are not HTTP routes
 
-A component runs in your app, with no request and no response. Route middleware does not run for it, and of the methods you may chain onto `Route::native()`, only `name()` has an effect on desktop. The others are ignored, with a line in the log.
-
-When two declarations use the same path, the last one wins, and the log says so.
+A component runs with no request and no response. Route middleware does not run for it, and of the methods you may chain onto `Route::native()`, only `name()` has an effect on desktop. When two declarations use the same path, the last one wins.
 
 A path that no component claims cannot be opened. `Window::open()` throws a `ScreenNotFoundException` that names the path and the route files to declare it in.

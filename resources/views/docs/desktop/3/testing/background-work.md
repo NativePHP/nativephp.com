@@ -3,11 +3,11 @@ title: Background Work
 order: 300
 ---
 
-In a test nothing runs in the background. Async tasks, jobs, scheduled tasks and child processes all run in the test's PHP, one step after another, so the [fakes](fakes) you set catch their facade calls too.
+In a test, async tasks, jobs, scheduled tasks and child processes all run in the test's PHP, one step after another, so the [fakes](fakes) you set catch their facade calls too.
 
 ## Async tasks
 
-`AsyncTask::fake()` runs every task inline, right where it is dispatched, and records it. Take a component that builds a report in an async task:
+`AsyncTask::fake()` runs every task inline, where it is dispatched, and records it. Take a component that builds a report in an async task:
 
 ```php
 use App\Reports\Report;
@@ -43,9 +43,7 @@ it('builds the report for the month', function () {
 });
 ```
 
-The fake stays in place until `AsyncTask::clearFake()`, also into the next test, so clear it after each test that sets it. Without the fake, a task does not start in a test, and its `failed()` runs at once with the reason.
-
-The fake has these assertions, and each returns the fake, so you may chain them:
+The fake stays in place until `AsyncTask::clearFake()`, also into the next test, so clear it after each test. Without the fake, a task does not start in a test, and its `failed()` runs at once. The assertions return the fake, so you may chain them:
 
 | Method | Passes when |
 |---|---|
@@ -67,15 +65,11 @@ The list itself is `$fake->dispatched`, and `$fake->count()` counts it.
 
 ### What the fake keeps from the app
 
-The fake runs your work in the test, and keeps what matters for a test to mean something in the app:
-
-- It refuses what the app refuses, with the same message: work that `serialize()` cannot copy, and a capture that holds a resource such as an open file.
-- The result makes the same trip as in the app, so `finished()` gets the shapes it gets there. An object arrives as an array of its public properties, for example.
+- It refuses what the app refuses, with the same message, and `finished()` gets the result in the shape it gets in the app.
 - The arguments of a task class are copies, made with `serialize()`.
 - A work closure is called as it is, so what it captured is shared with the test, where the app hands the work a copy. Assert on what the work returns, not on an object it changed.
 - `shared()` is recorded, and no component hears the event. `finished()` runs for a shared task too.
-- `AsyncTask::all()` records each of its tasks and runs them one after another. No task runs after one that fails, as in the app.
-- `wait()` gives back what it gives back in the app: the results, `null` after `failed()`, or the failure thrown.
+- `AsyncTask::all()` runs its tasks one after another, and none after one that fails. `wait()` gives back what it gives back in the app.
 
 ## Concurrency
 
@@ -95,11 +89,11 @@ $fake = AsyncTask::fake();
 $fake->assertDispatchedTimes(2);
 ```
 
-What a closure throws is thrown as in the app, and a closure that uses `$this` runs on a copy of it. Without the fake, `Concurrency::run()` throws in a test, with a message that tells you to call `AsyncTask::fake()`.
+What a closure throws is thrown as in the app, and a closure that uses `$this` runs on a copy of it. Without the fake, `Concurrency::run()` throws in a test.
 
 ## Jobs
 
-A job is a Laravel job, so Laravel's [testing helpers](https://laravel.com/docs/mocking#bus-fake) work as usual. To test what a job does, run its `handle()` method in the test. The facades it calls reach your fakes:
+Laravel's [testing helpers](https://laravel.com/docs/mocking#bus-fake) work for jobs as usual. To test what a job does, run its `handle()` method in the test:
 
 ```php
 use App\Jobs\SyncProjects;
@@ -116,7 +110,7 @@ it('tells the user when the sync is done', function () {
 });
 ```
 
-A job that dispatches an async task waits for it once `handle()` returns, and then runs its callbacks. Under the fake, those callbacks run at once, inside the dispatch.
+Under the fake, the callbacks of a job's async tasks run at once, inside the dispatch.
 
 ## Scheduled tasks
 
@@ -160,7 +154,7 @@ it('starts the sync command', function () {
 });
 ```
 
-The closure of an assertion is given the recorded call by name, so it takes every name the call records:
+The closure of an assertion is given the recorded call by name:
 
 | Assertion | Its closure takes |
 |---|---|
@@ -171,7 +165,7 @@ The closure of an assertion is given the recorded call by name, so it takes ever
 
 A call that passed `handlesOwnShutdown` or `middleware` records it too, so its closure takes that name as well: `fn ($cmd, $alias, $cwd, $env, $persistent, $middleware = null) => ...`. The lists themselves are `$starts`, `$phps`, `$artisans`, `$gets`, `$stops`, `$restarts` and `$messages` on the fake.
 
-`assertNothingStarted()` passes when `start()` was never called. On the fake, `ChildProcess::get()` answers the fake itself, so code that checks for a running process carries on, and `all()` answers a list with the fake in it.
+`assertNothingStarted()` passes when `start()` was never called. On the fake, `ChildProcess::get()` answers the fake itself, and `all()` a list with the fake in it.
 
 ### Output and exits
 
@@ -194,7 +188,7 @@ expect($component->lines)->toBe(['Compiled in 120 ms']);
 
 ### Middleware
 
-The fake runs no output middleware. A middleware is a plain class, so call its `handle()` method with a batch of output and a closure that collects what it passes on:
+The fake runs no output middleware. Call a middleware's `handle()` method with a batch of output and a closure that collects what it passes on:
 
 ```php
 use App\ChildProcess\DevServerWarnings;

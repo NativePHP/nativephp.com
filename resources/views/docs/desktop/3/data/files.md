@@ -3,7 +3,7 @@ title: Files
 order: 300
 ---
 
-Inside your app, Laravel's `Storage` facade has a disk for each of the user's common folders. You may read and write files there as on any other disk:
+Inside your app, Laravel's `Storage` facade has a disk for each of the user's common folders, with nothing to add to `config/filesystems.php`:
 
 ```php
 use Illuminate\Support\Facades\Storage;
@@ -12,8 +12,6 @@ Storage::disk('documents')->put('Invoices/2026-10.pdf', $pdf);
 
 Storage::disk('downloads')->exists('export.csv');
 ```
-
-There is nothing to add to `config/filesystems.php`. The disks are there as soon as your app starts.
 
 ## The disks
 
@@ -29,9 +27,7 @@ There is nothing to add to `config/filesystems.php`. The disks are there as soon
 | `app_data` | `~/Library/Application Support`, where every app keeps its data |
 | `user_data` | A folder for your app, inside its storage folder |
 
-Each disk is a `local` disk with `throw` off, so a read or a write that fails returns `null` or `false`. A listing leaves symbolic links out.
-
-These names are reserved. A disk your `config/filesystems.php` defines under one of them is replaced inside the app, so give your disks other names.
+Each disk is a `local` disk with `throw` off, so a read or a write that fails returns `null` or `false`, and a listing leaves symbolic links out. These names are reserved: a disk you define under one of them is replaced inside the app.
 
 ## Your app's own files
 
@@ -41,11 +37,11 @@ For files that belong to your app, such as exports, caches or attachments, use `
 Storage::disk('user_data')->put('attachments/'.$note->id.'.png', $image);
 ```
 
-It sits inside your app's storage folder, the one `storage_path()` returns, beside your logs and your database. Nothing written or deleted on the disk can reach those. The folder is created the first time you use the disk.
+It sits inside your app's storage folder, beside your logs and your database. Nothing on the disk can reach those.
 
 ## Asking the user
 
-The first time your app reads or writes in Desktop, Documents or Downloads, the system asks the user for permission. The user may say no, and calls on that disk then fail until they allow your app in System Settings, under Privacy & Security. Keep your app's files in `user_data`, and you may let the user pick where an export goes with a save panel:
+The first time your app reads or writes in Desktop, Documents or Downloads, the system asks the user for permission. If they say no, calls on that disk fail until they allow your app in System Settings. Keep your app's files in `user_data`, and let the user pick where an export goes with a save panel:
 
 ```php
 use SuperNative\Desktop\Dialog\Events\PathsSelected;

@@ -3,7 +3,7 @@ title: Jobs
 order: 400
 ---
 
-Laravel's [jobs](https://laravel.com/docs/queues) run inside your app, on workers beside your app's PHP. A job waits in your app's database until a worker takes it, so it survives a quit, and Laravel's retries and failed jobs work as you know them. A slow job never holds a window up.
+Laravel's [jobs](https://laravel.com/docs/queues) run inside your app, on workers beside your app's PHP, so a slow job never holds a window up. A job waits in your app's database until a worker takes it, so it survives a quit, and Laravel's retries and failed jobs work as you know them.
 
 <x-docs.diagrams.jobs />
 
@@ -21,9 +21,7 @@ SyncProjects::dispatch($account);
 
 ## Turning workers on
 
-Workers are opt-in, so an app that never dispatches a job spends no memory on them. Until you turn one on, a dispatched job waits in the database.
-
-Publish the config file, if your app does not have `config/native/desktop.php` yet:
+Workers are opt-in, and until you turn one on, a dispatched job waits in the database. Publish the config file, if your app does not have `config/native/desktop.php` yet:
 
 ```shell
 php artisan vendor:publish --tag=native-desktop-config
@@ -42,7 +40,7 @@ Then uncomment the `default` worker under `queue_workers`:
 ],
 ```
 
-The workers start once your first window has drawn, and stop when the app quits. There is no command to run and nothing to supervise.
+The workers start once your first window has drawn, and stop when the app quits.
 
 ## Configuring workers
 
@@ -65,15 +63,13 @@ Each entry under `queue_workers` is a worker, under a name you choose. A job dis
 BuildReport::dispatch($month)->onQueue('reports');
 ```
 
-Every key a worker takes, with its default, is in the [Reference](#reference) at the end of this page.
+Every key a worker takes is in the [Reference](#reference). Each worker costs about 34 MB of memory for as long as your app runs, so add only the ones your jobs need. A value that cannot work, such as `threads => 0`, stops the app's boot with an error.
 
-Each worker costs about 34 MB of memory for as long as your app runs, so add the ones your jobs need. A value that cannot work, such as `threads => 0`, stops the app's boot with an error that names the worker and the key.
-
-When a job is dispatched to a name that no worker lists, it waits in the database, and your log gets a warning, once per launch for that name.
+A job dispatched to a name that no worker lists waits in the database, and your log gets a warning.
 
 ## Telling your components
 
-A job runs outside your components. To let them know it is done, fire an event that implements `BroadcastsGlobally`, as `ProjectsSynced` does here. Every open window's component hears it with `#[On]`:
+To let your components know a job is done, fire an event that implements `BroadcastsGlobally`, and every open window's component hears it with `#[On]`:
 
 ```php
 namespace App\Jobs;
@@ -109,15 +105,15 @@ public function synced(int $count): void
 }
 ```
 
-Your `Event::listen` listeners in the app hear the event too. See [Responding to Events](../the-basics/responding-to-events).
+Your `Event::listen` listeners hear the event too. See [Responding to Events](../the-basics/responding-to-events).
 
 ## Facades in a job
 
-Most facades work in a job as they do in the app. `Window::open()` is carried to the app and answered there, and `Window::current()` throws, since no window is handling an event. [Where Your Code Runs](../the-basics/where-your-code-runs) lists every facade.
+Most facades work in a job as they do in the app. `Window::open()` is carried to the app, and `Window::current()` throws. [Where Your Code Runs](../the-basics/where-your-code-runs) lists every facade.
 
 ## Async tasks in a job
 
-You may dispatch [async tasks](async-tasks) from a job, and call [`Concurrency::run()`](concurrency) there. Dispatching a task never blocks, so your job keeps working while its tasks run. Once `handle()` returns, the job waits for the tasks that are still running and runs their callbacks before it counts as done:
+You may dispatch [async tasks](async-tasks) from a job, and call [`Concurrency::run()`](concurrency) there. Your job keeps working while its tasks run, and once `handle()` returns, it waits for them and runs their callbacks before it counts as done:
 
 ```php
 use Illuminate\Support\Facades\Log;
@@ -137,23 +133,21 @@ public function handle(): void
 }
 ```
 
-In a job, `$this` in a callback is the job. When a callback throws, or a task fails and has no `failed()` callback, the job fails, and Laravel retries it by its `tries` and `backoff`. If your job should carry on, give the task a `failed()` callback that handles the failure.
-
-If you need the results before the next line, you may call `wait()` on a group. In a job, a wait holds up only that job.
+`$this` in a callback is the job. When a callback throws, or a task fails without a `failed()` callback, the job fails, and Laravel retries it by its `tries` and `backoff`. To have the results before the next line, call `wait()` on a group. In a job, a wait holds up only that job.
 
 ## Things to keep in mind
 
-- **The connection is always `database`.** Inside your app, jobs live in your app's SQLite file, whatever `QUEUE_CONNECTION` says. Your log gets a warning when the app had set another one.
-- **A quit cuts a running job off.** The job counts as attempted. With Laravel's default of one try, it lands in `failed_jobs`. Give a job a higher `$tries` if it should run again later. A job that had not started is still there on the next launch.
-- **A timeout is logged, and never enforced.** A job that runs past its timeout is logged when it ends. A job that never ends keeps its worker busy until the app restarts.
-- **A worker runs job after job in one PHP.** A static property or a singleton that one job leaves behind is there in the next, as with `queue:work`. After a job that used 90% of its `memory_limit`, the worker starts afresh.
-- **Workers check for jobs.** An idle worker finds a new job within its `sleep`.
-- **Two workers on one name need `retry_after`.** A job that runs longer than the connection's `retry_after`, 90 seconds by default, may be taken by a second worker while the first still runs it.
-- **`dispatchSync()` in a component holds every window.** It runs the job in your app's PHP, which draws the windows. A job that holds them for 100 ms or more is logged, once per job class. `dispatchAfterResponse()` runs at once as well, as no response ever ends in your app.
+- **The connection is always `database`.** Jobs live in your app's SQLite file, whatever `QUEUE_CONNECTION` says.
+- **A quit cuts a running job off,** and it counts as attempted. With Laravel's default of one try, it lands in `failed_jobs`, so give a job a higher `$tries` if it should run again later.
+- **A timeout is logged, and never enforced.** A job that never ends keeps its worker busy until the app restarts.
+- **A worker runs job after job in one PHP,** as with `queue:work`, so a static property or a singleton that one job leaves behind is there in the next. After a job that used 90% of its `memory_limit`, the worker starts afresh.
+- **An idle worker** finds a new job within its `sleep`.
+- **Two workers on one name need `retry_after`.** A job that runs longer than the connection's `retry_after`, 90 seconds by default, may be taken by a second worker.
+- **`dispatchSync()` in a component holds every window,** as it runs the job in your app's PHP. `dispatchAfterResponse()` runs at once as well.
 
 ## The jobs tables
 
-The package brings migrations for `jobs`, `job_batches` and `failed_jobs`. They run inside the app, at launch, and only add a table your app does not have yet. `php artisan native:db migrate` runs them on your development build's database too, see [Databases](../data/databases). Under a plain `php artisan migrate` they do not run, so keep Laravel's jobs migration if you would like the tables in your project's database as well.
+The package brings migrations for `jobs`, `job_batches` and `failed_jobs`. They run inside the app at launch, and `php artisan native:db migrate` runs them on your development build's database. See [Databases](../data/databases). A plain `php artisan migrate` does not run them, so keep Laravel's jobs migration if you would like the tables in your project's database as well.
 
 ## Testing
 

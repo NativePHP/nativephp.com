@@ -3,7 +3,7 @@ title: Dialogs and Alerts
 order: 400
 ---
 
-An alert asks the user a question with buttons. A file panel lets them pick files or folders, or a place to save one. Both return at once and run your callback when the user answers, so every window keeps working while the dialog shows.
+An alert asks the user a question with buttons, and a file panel lets them pick files, folders or a place to save. Both return at once and run your callback when the user answers.
 
 ```php
 use SuperNative\Desktop\Dialog\Events\PathsSelected;
@@ -18,7 +18,7 @@ Dialog::pickFiles()
     ->pathsSelected(fn (PathsSelected $event) => $this->import($event->path()));
 ```
 
-A dialog shows at the end of its statement. Written in a component's method, `$this` in a closure is that component.
+A dialog shows at the end of its statement, and in a component's method, `$this` in a closure is that component.
 
 ## Alerts
 
@@ -93,11 +93,11 @@ Dialog::alert('Delete project?', 'This cannot be undone.')->asSheet();
 Dialog::pickFiles()->asSheet('settings');
 ```
 
-Use a sheet for anything about one window. A sheet holds up only its window, where an alert that is not a sheet holds up every window of the app until it is answered. A window shows one sheet at a time, and the next one waits its turn.
+A sheet holds up only its window, where any other alert holds up every window of the app until it is answered, so use a sheet for anything about one window. A window shows one sheet at a time, and the next waits its turn.
 
 ## Ids and data
 
-Each dialog has an id, which every answer carries. `id()` sets one, and without it the dialog makes one up. A dialog shown under the id of an open one replaces it, and the one it replaces hears `Cancelled`.
+Every answer carries the dialog's id. `id()` sets it, and without it the dialog makes one up. A dialog shown under the id of an open one replaces it, and the one it replaces hears `Cancelled`.
 
 `data()` gives a dialog small values that every answer carries, so a listener knows what the answer is about:
 
@@ -109,7 +109,7 @@ Dialog::alert('Delete project?', 'This cannot be undone.')
     ->action('Cancel', style: 'cancel');
 ```
 
-Data takes strings, numbers, booleans, `null` and arrays of those, two levels deep. Pass a model's id, and look the model up when the answer arrives.
+Data takes strings, numbers, booleans, `null` and arrays of those, two levels deep, so pass a model's id rather than the model.
 
 ## Showing it yourself
 
@@ -125,7 +125,7 @@ if ($this->wantsFolders) {
 $dialog->show();
 ```
 
-Call `show()` yourself whenever the dialog lives longer than one statement. It throws when the dialog is refused, where a dialog that shows itself reports the refusal to Laravel's exception handler.
+`show()` throws when the dialog is refused, where a dialog that shows itself reports the refusal to Laravel's exception handler.
 
 ## Responding
 
@@ -183,13 +183,13 @@ A press runs the button's callback, then `buttonPressed()`, then Laravel's liste
 
 ### Who owns a dialog
 
-A dialog belongs to the component that asked for it. Its callbacks run with that component's window as the current window, and the component paints afterwards. When the component goes, by a navigation or a closed window, the dialog closes and nothing runs.
+A dialog belongs to the component that asked for it, and its callbacks run with that component's window as the current window. When the component goes, by a navigation or a closed window, the dialog closes and nothing runs.
 
 A dialog asked for outside a component, as in `boot()` or a listener, has no owner. Its callbacks run with no window current, and every open component that listens hears the answer. So when the work must happen even if the user navigates away, ask for the dialog outside a component, or give it a callback class.
 
 ### From a job, a task or a child process
 
-A dialog asked for in a job, an async task or a child process is shown by the app, with no owner. Its callbacks run in the app's PHP when the user answers, even when the job has long finished. A class name crosses as it is and the app builds it fresh, so give such a dialog a callback class or an event class:
+A dialog asked for in a job, an async task or a child process has no owner, and its callbacks run in the app's PHP when the user answers, even after the job has finished. Give such a dialog a callback class or an event class:
 
 ```php
 use App\Callbacks\ConfirmImport;
@@ -213,7 +213,7 @@ class ImportRows implements ShouldQueue
 }
 ```
 
-A closure crosses as a copy, so assigning to `$this` inside it changes the copy, which nobody sees. A sheet needs a window key there: `asSheet('editor')`.
+A closure crosses as a copy, so assigning to `$this` inside it changes nothing. A sheet needs a window key there: `asSheet('editor')`.
 
 ## Recipe: choosing an export folder
 

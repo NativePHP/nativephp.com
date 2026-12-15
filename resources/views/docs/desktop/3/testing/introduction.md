@@ -3,9 +3,7 @@ title: Introduction
 order: 100
 ---
 
-Your app's tests are Laravel tests. You write them with [Pest](https://pestphp.com) or PHPUnit and run them with `php artisan test`. They run in plain PHP on your machine, outside the app, so no window opens and nothing reaches the operating system.
-
-Since no app is there to answer, you swap each facade your code calls for its fake. A fake records what your code asked for, answers the way the app would, and gives you assertions:
+Your app's tests are Laravel tests, written with [Pest](https://pestphp.com) or PHPUnit and run with `php artisan test`. They run outside the app, so you swap each facade your code calls for its fake, which records what your code asked for, answers the way the app would, and gives you assertions:
 
 ```php
 use App\Models\Build;
@@ -37,7 +35,7 @@ composer require pestphp/pest --dev --with-all-dependencies
 ./vendor/bin/pest --init
 ```
 
-A test runs on no platform, and elements such as `<native:button>` and `<native:toggle>` are there on a desktop alone. So a view that has one throws `Unknown native element type` when a test renders it. If your tests render a component's view, tell them which platform they are for in `phpunit.xml`:
+A test runs on no platform, so a view with an element such as `<native:button>` throws `Unknown native element type` when a test renders it. If your tests render a component's view, name the platform in `phpunit.xml`:
 
 ```xml
 <php>
@@ -47,7 +45,7 @@ A test runs on no platform, and elements such as `<native:button>` and `<native:
 
 ## Testing a component
 
-A component is a PHP class, so a test may make one with `new`, call its actions, and assert on its properties. Here is the component the test above drives:
+A test may make a component with `new`, call its actions, and assert on its properties. Here is the component the test above drives:
 
 ```php
 namespace App\NativeComponents;
@@ -80,7 +78,7 @@ class Builds extends NativeComponent
 }
 ```
 
-The app calls `mount()` for you. A test does not, so call it yourself when an action needs what it sets:
+A test does not call `mount()` for you, so call it yourself when an action needs what it sets:
 
 ```php
 $component = new BuildDetail;
@@ -88,17 +86,17 @@ $component->mount($build);
 $component->retry();
 ```
 
-There is no helper yet that mounts a component in a test, presses its buttons or follows a navigation. Test what your actions and handlers do to the component's state and through the facades, and check the drawing in a run of the app.
+There is no helper yet that mounts a component in a test, presses its buttons or follows a navigation, so check the drawing in a run of the app.
 
 ## Faking the facades
 
-`AppShell`, `Browser`, `ChildProcess`, `Clipboard`, `Dialog`, `GlobalShortcut`, `Notification`, `Settings`, `System` and `Window` each have a `fake()` method. It swaps the facade for its fake and returns the fake. Laravel swaps the facades back after each test, so every test starts with the real ones. [Fakes](fakes) lists what each fake records and the assertions it has, and what to do for `Dock`, `MenuBar`, `Menu` and `Display`, which have none yet.
+`AppShell`, `Browser`, `ChildProcess`, `Clipboard`, `Dialog`, `GlobalShortcut`, `Notification`, `Settings`, `System` and `Window` each have a `fake()` method, which swaps the facade for its fake and returns it. Laravel swaps the facades back after each test. [Fakes](fakes) lists what each fake records and asserts, and what to do for `Dock`, `MenuBar`, `Menu` and `Display`, which have none yet.
 
-Async tasks have `AsyncTask::fake()`. It is no facade, so it stays in place until `AsyncTask::clearFake()`. See [Background Work](background-work#async-tasks).
+`AsyncTask::fake()` is no facade, so it stays in place until `AsyncTask::clearFake()`. See [Background Work](background-work#async-tasks).
 
 ## Events
 
-Laravel's `Event::fake()` works as in any Laravel app. It records an event that implements `BroadcastsGlobally` as well, and keeps it from the components as it keeps it from your listeners:
+Laravel's `Event::fake()` also records an event that implements `BroadcastsGlobally`, and keeps it from the components as it keeps it from your listeners:
 
 ```php
 use App\Events\ImportFinished;
@@ -125,7 +123,7 @@ expect($component->status)->toBe('Imported 120 rows');
 
 ## Callback classes
 
-A callback class is a plain class with a `handle()` method, so a test may call it with an answer it builds:
+A test may call a callback class's `handle()` method with an answer it builds:
 
 ```php
 use App\Callbacks\ToggleKeepAwake;
@@ -138,4 +136,4 @@ The dialog and notification fakes can also answer for the user, which runs your 
 
 ## Code that runs elsewhere
 
-In the app, a job, a scheduled task, an async task and a child process each run in a separate PHP. In a test they all run in the test's PHP, so the fakes you set catch their facade calls too. [Background Work](background-work) shows how to test each of them.
+In a test, jobs, scheduled tasks, async tasks and child processes all run in the test's PHP, so the fakes you set catch their facade calls too. See [Background Work](background-work).

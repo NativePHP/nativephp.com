@@ -5,7 +5,7 @@ order: 4
 
 ## Introduction
 
-In this guide you will build Uptime, a small app that checks whether a website is up. It has a window with a component, a field and a button, does its checking in the background, shows a notification when the site is down, keeps its status in the menu bar and remembers the address you typed.
+In this guide you will build Uptime, a small app that checks whether a website is up. It checks in the background, shows a notification when the site is down, keeps its status in the menu bar and remembers the address you typed.
 
 If you have not installed SuperNative Desktop yet, follow the [Installation](../getting-started/installation) guide first.
 
@@ -80,9 +80,9 @@ class NativeAppServiceProvider
 
 #### Desktop facades go here, not in `AppServiceProvider`
 
-Desktop facades do not belong in a regular service provider, such as `AppServiceProvider`. Laravel boots those in every artisan command and in every PHP your app starts, such as an async task, a job or a child process. Outside your app, a desktop facade call throws `Error: Call to undefined function nativephp_call()`.
+Laravel boots a regular service provider, such as `AppServiceProvider`, in every artisan command and in every PHP your app starts, such as an async task, a job or a child process. Outside your app, a desktop facade call throws `Error: Call to undefined function nativephp_call()`.
 
-`NativeAppServiceProvider` is not a Laravel service provider, and Laravel never registers it. Its `boot()` runs once, when your app starts and its native side is up. This provider is likely to make way for a different API before the stable release.
+`NativeAppServiceProvider` is not a Laravel service provider. Its `boot()` runs once, when your app starts. It is likely to make way for a different API before the stable release.
 
 </aside>
 
@@ -143,7 +143,7 @@ Read more: [Actions](../components/actions), [Data Binding](../components/data-b
 
 ## An async task
 
-A request to a website can take seconds, and while your component's code runs, every window of your app waits for it. An async task runs the work in the background and hands the result back to your component:
+A request to a website can take seconds, and while your component's code runs, every window of your app waits. An async task runs the work in the background and hands the result back to your component:
 
 ```php
 namespace App\NativeComponents;

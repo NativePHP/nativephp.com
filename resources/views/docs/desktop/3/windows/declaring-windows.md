@@ -23,11 +23,11 @@ use SuperNative\Desktop\Facades\Window;
 Window::open('settings');
 ```
 
-The window opens at 600 by 480 points, titled "Settings", and the user cannot resize it. It is made with these settings, so it never shows at another size first.
+The window opens at 600 by 480 points, titled "Settings", and the user cannot resize it.
 
 ## Which window shows a component
 
-A component belongs to the window whose group declares it. A link to one of those paths opens that window, or brings it forward and shows the component there, wherever the link was clicked:
+A component belongs to the window whose group declares it. A link to one of those paths, wherever it is clicked, opens that window or brings it forward and shows the component there:
 
 @verbatim
 ```blade
@@ -38,7 +38,7 @@ A component belongs to the window whose group declares it. A link to one of thos
 ```
 @endverbatim
 
-The window the link was clicked in stays on its component. The same goes for `$this->navigate()` in a component, and for `Window::navigate()` and `Window::route()` anywhere else.
+The window the link was clicked in stays on its component. The same goes for `$this->navigate()`, `Window::navigate()` and `Window::route()`.
 
 A component in no group belongs to no window, and opens in the window that navigates to it. A key passed to `Window::open()` always wins, so `Window::open('main', '/settings')` shows the settings component in the main window. To keep a link in the window it was clicked in, pin it with `here`, see [Navigation](../components/navigation#navigating-to-another-window).
 
@@ -61,9 +61,7 @@ Groups may nest, as inside a `Route::group()`, and the innermost window group cl
 
 The chain on `Route::window()` takes every setting a [window handle](opening-windows#the-window-handle) takes: the size and position, the title bar and traffic lights, frameless and transparent windows, vibrancy, and the window's behavior. [Appearance](appearance) lists them all.
 
-The settings apply each time the window opens, also when it opens an hour after launch. They do not apply again when an open window is opened once more.
-
-The main window takes a declaration too. Declare it with the key `main`:
+The settings apply each time the window opens, and not again when an open window is opened once more. The main window takes a declaration too, with the key `main`:
 
 ```php
 Route::window('main', function () {
@@ -73,7 +71,7 @@ Route::window('main', function () {
 
 ### Settings that depend on the moment
 
-A setting on the handle applies at once, on top of the declaration. Use the declaration for what is true every time the window opens, and the handle for what depends on the moment, such as a title with a document's name:
+A setting on the handle applies at once, on top of the declaration. Use the handle for what depends on the moment, such as a title with a document's name:
 
 ```php
 Window::open("invoice:{$invoice->id}", "/invoices/{$invoice->id}")
@@ -96,7 +94,7 @@ Two groups with the same key make one window. The second adds its settings to th
 
 ## A window's menu
 
-A window may have a menu bar of its own, which macOS shows while that window has focus. Declare it on the group:
+A window may have a menu of its own, which macOS shows while that window has focus:
 
 ```php
 Route::window('editor', function () {

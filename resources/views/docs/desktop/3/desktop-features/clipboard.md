@@ -27,7 +27,7 @@ Clipboard::html('<p>Order <b>#1042</b> shipped</p><p>Arrives Friday</p>');
 Clipboard::text();   // "Order #1042 shipped\nArrives Friday"
 ```
 
-The plain text keeps the lines of paragraphs, list items and headings, and puts a tab between the cells of a table row, so a pasted table keeps its columns in a spreadsheet. `html()` with no argument reads the HTML on the clipboard, or an empty string.
+The plain text keeps the lines of paragraphs, list items and headings, with a tab between the cells of a table row. `html()` with no argument reads the HTML on the clipboard, or an empty string.
 
 ## Images
 
@@ -67,7 +67,7 @@ Clipboard::when($asHtml, fn ($clipboard) => $clipboard->html($summary));
 
 ## From a job, a task or a child process
 
-The clipboard works the same from a job, an async task and a child process as in a component. Each call goes straight to the system clipboard, and a `ClipboardImageException` is thrown in the PHP that made the call.
+The clipboard works the same from a job, an async task and a child process as in a component.
 
 ## Recipe: pasting a screenshot into a note
 
@@ -98,7 +98,7 @@ public function pasteImage(): void
 
 ## Testing
 
-`Clipboard::fake()` swaps the clipboard for one held in memory, so a test never touches the clipboard of your Mac:
+`Clipboard::fake()` swaps the clipboard for one held in memory:
 
 ```php
 use SuperNative\Desktop\Facades\Clipboard;
