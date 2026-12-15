@@ -90,7 +90,7 @@ A `<native:bottom-nav>` can contain up to 5 `<native:bottom-nav-item>` elements.
 - `url` - A URL to navigate to when tapped (required). Tab taps **replace** — see below
 - `active` - Highlight this item as active (optional, default: `false`). An explicit `active` beats the automatic longest-prefix URL highlight
 - `badge` - Badge text/number, e.g. `"2"` — small red pill anchored top-right of the icon (optional)
-- `badge-color` - Badge color. Hex string (optional)
+- `badge-color` - Badge color as a hex string or a color name, e.g. `blue`; Android only, iOS draws the system badge (optional)
 - `news` - Show a small red dot anchored top-right of the icon. Mutually exclusive with `badge` (optional, default: `false`)
 
 <aside>
