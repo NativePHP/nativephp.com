@@ -3,11 +3,11 @@ title: PHP
 order: 300
 ---
 
-Your app has PHP built in. There is no `php` program inside it and nothing for the user to install. That PHP runs your components, your web view pages, your async tasks, your jobs, your scheduled tasks and your PHP child processes.
+Your app has PHP built in, so there is nothing for the user to install. There is no `php` program inside it. That PHP runs your components, web view pages, async tasks, jobs, scheduled tasks and PHP child processes.
 
 ## The PHP version
 
-`php artisan native:install mac` picks the PHP version for your app. It takes the minor version your machine runs, such as 8.4, or the nearest one there is a build of, and writes the exact version into `nativephp.lock` at the root of your project:
+`php artisan native:install mac` takes the minor version your machine runs, such as 8.4, or the nearest one there is a build of, and writes the exact version into `nativephp.lock`:
 
 ```json
 {
@@ -20,7 +20,7 @@ Your app has PHP built in. There is no `php` program inside it and nothing for t
 
 Commit this file, so everyone who works on the app builds it with the same PHP.
 
-Composer resolves your dependencies against the PHP on your machine, and the app runs the PHP in the lock. So `php artisan native:run mac` stops when the two minor versions differ. Switch your machine to the locked version, or move the app to yours: set `php.version` in `nativephp.lock` to your machine's minor version, then install again:
+Composer resolves your dependencies against the PHP on your machine, so `php artisan native:run mac` stops when the minor version of your machine's PHP differs from the lock. Switch your machine to the locked version, or set `php.version` in `nativephp.lock` to your machine's minor version and install again:
 
 ```shell
 php artisan native:install mac --force
@@ -28,9 +28,7 @@ php artisan native:install mac --force
 
 ## Extensions
 
-The extensions come with your app's PHP build. Check for one with `extension_loaded()` in your app when you depend on it.
-
-The `intl` extension needs ICU, which makes the app larger, so it is left out unless you ask for it:
+The extensions come with your app's PHP build, so check for one with `extension_loaded()` when you depend on it. The `intl` extension needs ICU, which makes the app larger, so it is left out unless you ask for it:
 
 ```shell
 php artisan native:install mac --with-icu
@@ -67,17 +65,15 @@ class NativeAppServiceProvider
 }
 ```
 
-Your settings come after the app's defaults, so yours win. Every PHP of your app starts with them: the app's PHP, every web view's, every async task's, and every PHP child's. That includes settings `ini_set()` cannot change, such as `max_input_vars`.
+Your settings win over the defaults, and every PHP of your app starts with them, including settings `ini_set()` cannot change, such as `max_input_vars`. `native:run` writes them into the app when it builds, so run it again after you change `phpIni()`.
 
-`native:run` writes the settings into the app when it builds it. A hot reload does not read `phpIni()` again, so run `native:run` once more after you change it.
-
-A key is the name of a setting. A value is a string, a number or a bool, and `true` becomes `1`. PHP reads most values the way it reads them in a `php.ini`, so a few characters mean something there: `;` starts a comment, and `&`, `|` and `^` are operators. Put such a value in quotes:
+A value is a string, a number or a bool, and `true` becomes `1`. PHP reads values as it does in a `php.ini`, where `;` starts a comment and `&`, `|` and `^` are operators, so put such a value in quotes:
 
 ```php
 'user_agent' => '"Invoicer (Mac; build 42)"',
 ```
 
-`native:run` reads every setting back before it writes it. For a value PHP would cut short or lose, such as one with a `=` or a `(` in it, it stops, names the setting and shows you how to write it. A value with an operator in it passes and arrives changed, so quote that one yourself.
+`native:run` stops on a value PHP would cut short or lose, such as one with a `=` or a `(` in it, and shows you how to write it. A value with an operator passes and arrives changed, so quote that one yourself.
 
 ### A PHP child process
 
@@ -101,7 +97,7 @@ Each job worker has a separate `memory_limit`, set in the `queue_workers` entry 
 
 ## HTTPS certificates
 
-PHP needs a bundle of certificate authorities to check the certificate of every HTTPS server it talks to. Your app carries one, and its PHP uses it for `curl.cainfo` and `openssl.cafile`. To use another bundle, set both in the `phpIni()` method of `app/Providers/NativeAppServiceProvider.php`:
+Your app carries a bundle of certificate authorities, which its PHP uses for `curl.cainfo` and `openssl.cafile`. To use another bundle, set both in `phpIni()`:
 
 ```php
 namespace App\Providers;
@@ -118,11 +114,11 @@ class NativeAppServiceProvider
 }
 ```
 
-The path is fixed when the app is built, so the file has to be there on every machine your app runs on.
+The path is fixed when the app is built, so the file has to exist on every machine your app runs on.
 
 ## Starting PHP yourself
 
-Since the app has no `php` program, code that starts one fails on your users' machines. That includes `exec('php ...')`, `Process::run('php artisan ...')` and Symfony's `PhpProcess`. Start PHP through `ChildProcess` instead:
+Code that starts a `php` program, such as `exec('php ...')`, `Process::run('php artisan ...')` or Symfony's `PhpProcess`, fails on your users' machines. Start PHP through `ChildProcess` instead:
 
 ```php
 use SuperNative\Desktop\Facades\ChildProcess;
@@ -130,4 +126,4 @@ use SuperNative\Desktop\Facades\ChildProcess;
 ChildProcess::artisan('projects:import', 'import');
 ```
 
-A script you start with `ChildProcess::php()` has to be inside your app. To run closures side by side, use [async tasks](../background-work/async-tasks) or Laravel's `Concurrency`, which runs each closure as an async task inside the app.
+To run closures side by side, use [async tasks](../background-work/async-tasks) or Laravel's [`Concurrency`](../background-work/concurrency).

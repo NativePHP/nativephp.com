@@ -3,7 +3,7 @@ title: Buttons
 order: 40
 ---
 
-A button is the push button of macOS. When the user clicks it, presses it with the keyboard or activates it with VoiceOver, it calls the method of your component that `@press` names:
+A button is the push button of macOS. A click, a key press or VoiceOver calls the method of your component that `@press` names:
 
 @verbatim
 ```blade
@@ -117,17 +117,9 @@ A pressable is a column that answers a click. It draws only what you put in it a
 ```
 @endverbatim
 
-`flex-row` lays its children out in a row. The whole box answers the click, its padding included, and it grows a little under the pointer and gives way as it is clicked.
+`flex-row` lays its children out in a row, and the whole box, padding included, answers the click. A pressable with a `@press` takes the keyboard focus as a button does, and VoiceOver reads the text inside it, or its `a11y-label`, as the name of the button.
 
-A pressable with a `@press` takes the keyboard focus as a button does, and Space or Return presses it. VoiceOver reads the text inside it as the name of the button, and an `a11y-label` takes the place of that text.
-
-A pressable takes a `:menu` that opens on a click, and a `:context-menu` that opens on a right click or a Control-click. It may have both. See [Menus](../desktop-features/menus).
-
-To go to another component when a pressable is clicked, see [Navigation](../components/navigation).
-
-## Responding to a press
-
-`@press` names a public method of your component, which runs on its instance in the window that was clicked. [Actions](../components/actions) shows how to pass it values and what it may do, and [Gestures](gestures) lists the other events a pressable takes, such as `@longPress` and `@hold`.
+A pressable takes a `:menu` that opens on a click, and a `:context-menu` that opens on a right click or a Control-click. See [Menus](../desktop-features/menus). To go to another component on a click, see [Navigation](../components/navigation), and for `@longPress` and the other events a pressable takes, see [Gestures](gestures).
 
 ## Testing
 

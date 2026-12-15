@@ -47,25 +47,21 @@ Media keys, `PrintScreen`, `Numlock`, `Scrolllock`, `F21` to `F24` and `AltGr` c
 
 ## Registering
 
-`register()` answers `true` once your app holds the shortcut. It answers `false`, and writes the reason to Laravel's log, when it could not: for example when another app holds the combo, when the combo cannot be read, or when your app holds it under another name:
+`register()` answers `true` once your app holds the shortcut. It answers `false`, with the reason in Laravel's log, when another app holds the combo, the combo cannot be read, or your app holds it under another name.
 
-```
-GlobalShortcut::register() could not register [Alt+Space] as [quick-entry]: Another app has taken it.
-```
+`registerOrFail()` throws a `ShortcutNotRegisteredException` instead, with the combo in `$key`, the name in `$name` and the reason in `$reason`. Use `register()` in `boot()`, so a failure does not stop the rest of `boot()`, and `registerOrFail()` where the user picks the combo and should see why it failed.
 
-`registerOrFail()` throws a `ShortcutNotRegisteredException` wherever `register()` would answer `false`, with the combo in `$key`, the name in `$name` and the reason in `$reason`. Use `register()` in `boot()`, so a failure does not stop the rest of `boot()`, and `registerOrFail()` where the user picks the combo and should see why it failed.
-
-macOS keeps the combos it uses itself, such as Command-Space for Spotlight. Registering one succeeds, and a press then reaches both your app and Spotlight.
+Registering a combo that macOS uses, such as Command-Space for Spotlight, succeeds, and a press then reaches both your app and Spotlight.
 
 ## Names
 
-The name is optional. It lets your app find the shortcut again and move it to another combo without knowing the combo it has:
+The name is optional. It lets your app find the shortcut again and move it to another combo:
 
 ```php
 GlobalShortcut::name('quick-entry')->key('Alt+Space')->register();
 ```
 
-The new combo is taken first, and the old one is let go of only once that worked. When the new one fails, the old one keeps working. The event carries over, so the move needs no `event()`.
+The old combo is let go of only once the new one is taken, so when the new one fails, the old one keeps working. The event carries over, so the move needs no `event()`.
 
 `get()` returns the shortcut with a name, or `null`, and `all()` returns every shortcut your app holds, keyed by combo. Each has public `name`, `key` and `event` properties:
 
@@ -82,7 +78,7 @@ GlobalShortcut::name('quick-entry')->unregister();
 GlobalShortcut::key('CmdOrCtrl+Shift+Space')->unregister();
 ```
 
-While your app holds a key, the app in front never receives it. A shortcut needed only for a moment, such as Escape while the app records, should be let go of as soon as it is done:
+While your app holds a key, the app in front never receives it, so let go of a shortcut needed only for a moment, such as Escape while the app records:
 
 ```php
 public function startRecording(): void
@@ -101,7 +97,7 @@ Shortcuts last until your app quits, so register them again in `boot()` at each 
 
 ## Responding
 
-A press dispatches your event to Laravel's listeners first. Then the component of every open window with an `#[On]` handler for it hears the event, with that component's window as the current window:
+A press dispatches your event to Laravel's listeners, then to the component of every open window with an `#[On]` handler for it:
 
 ```php
 use App\Events\OpenQuickEntry;
@@ -121,7 +117,7 @@ A listener works as for any Laravel event:
 Event::listen(OpenQuickEntry::class, fn () => AppShell::focus());
 ```
 
-An event class that implements `BroadcastsGlobally` reaches each component once. `event()` also takes a plain string, such as `'quick-entry'`, which `Event::listen('quick-entry', ...)` hears and components do not. [Responding to Events](../the-basics/responding-to-events) explains each form in full.
+`event()` also takes a plain string, such as `'quick-entry'`, which `Event::listen('quick-entry', ...)` hears and components do not.
 
 ### From a job, a task or a child process
 
@@ -129,7 +125,7 @@ An event class that implements `BroadcastsGlobally` reaches each component once.
 
 ## Recipe: a shortcut the user picks
 
-Keep the combo in [Settings](../data/settings) and register it under a name in the `boot()` method of `app/Providers/NativeAppServiceProvider.php`, which [runs once as your app starts](../the-basics/app-lifecycle#the-provider):
+Keep the combo in [Settings](../data/settings) and register it under a name in the [`boot()` method](../the-basics/app-lifecycle#the-provider) of your `NativeAppServiceProvider`:
 
 ```php
 namespace App\Providers;
@@ -153,7 +149,7 @@ class NativeAppServiceProvider
 }
 ```
 
-When the user saves a new combo in a settings component, register it under the same name. If it fails, the old combo keeps working and the component shows why:
+When the user saves a new combo, register it under the same name. If it fails, the old combo keeps working and the component shows why:
 
 ```php
 use SuperNative\Desktop\GlobalShortcut\Exceptions\ShortcutNotRegisteredException;
@@ -174,7 +170,7 @@ public function save(): void
 
 ## Testing
 
-`GlobalShortcut::fake()` records each shortcut and reaches nothing on your Mac. `taken()` makes it refuse a combo, as though another app held it:
+`GlobalShortcut::fake()` records each shortcut, and `taken()` makes it refuse a combo, as though another app held it:
 
 ```php
 use App\Events\OpenQuickEntry;

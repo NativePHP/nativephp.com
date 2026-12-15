@@ -3,7 +3,7 @@ title: Notifications
 order: 500
 ---
 
-A notification shows a title, a message and buttons, and macOS keeps it in Notification Center. A click may come long after you sent it, even after the app quit and that click started it again, so a notification takes the names of classes as its callbacks.
+A notification shows a title, a message and buttons, and macOS keeps it in Notification Center. A click may come after your app has quit and started again, so a notification takes class names as its callbacks.
 
 ```php
 use App\Callbacks\RetryBuild;
@@ -98,7 +98,7 @@ Notification::title('Import')->id('import')->message('Done');
 
 ## Data
 
-`data()` gives a notification small values that every event of it carries, even after a relaunch: strings, numbers, booleans, `null` and arrays of those, two levels deep. Pass a model's id, and look the model up when the click comes, as it may be gone by then.
+`data()` gives a notification small values that every event of it carries, even after a relaunch: strings, numbers, booleans, `null` and arrays of those, two levels deep. Pass a model's id, as the model may be gone by the time the click comes.
 
 ## Sound
 
@@ -123,7 +123,7 @@ Notification::title('Build failed')
 
 ## Permission
 
-The first notification asks the user whether your app may show notifications. Notifications sent while macOS asks wait, and show once the user allows them. To ask at a moment of your choosing, such as on a welcome component, call `requestPermission()`:
+The first notification asks the user whether your app may show notifications, and notifications sent meanwhile show once the user allows them. To ask at a moment of your choosing, call `requestPermission()`:
 
 ```php
 use SuperNative\Desktop\Notification\Enums\NotificationPermission;
@@ -135,7 +135,7 @@ if (Notification::checkPermission() === NotificationPermission::Denied) {
 }
 ```
 
-macOS asks once. After a no, a notification throws a `PermissionDeniedException` from `show()`, and only the user can change their answer. When macOS refuses a notification for another reason, `show()` throws a `NotificationNotShownException` with macOS's reason. A development build asks for permission apart from your released app. `Notification::openSettings()` opens your app's page in System Settings, so a button can take them there. The answer arrives as `NotificationPermissionChanged`.
+macOS asks once. After a no, `show()` throws a `PermissionDeniedException`, and only the user can change their answer, in System Settings, which `Notification::openSettings()` opens. A change arrives as `NotificationPermissionChanged`. When macOS refuses a notification for another reason, `show()` throws a `NotificationNotShownException` with the reason. A development build asks for permission apart from your released app.
 
 ## Responding
 
@@ -207,11 +207,11 @@ On a click, your class runs first, then Laravel's listeners, then the components
 
 ### From a job, a task or a child process
 
-A job, an async task and a child process send a notification the way the app does. The click arrives in the app's PHP, whether the worker still runs or not, and your callback classes run there. The callback of `whenActive()` runs in the worker, at once.
+A job, an async task and a child process send a notification the way the app does. The click arrives in the app's PHP, where your callback classes run. The callback of `whenActive()` runs in the worker, at once.
 
 ## Recipe: a reply that saves the message
 
-A new message shows a notification with a reply field. The reply is stored as an answer to that message:
+A new message shows a notification with a reply field, and the reply is stored as an answer to that message:
 
 ```php
 Notification::title("New message from {$message->author->name}")

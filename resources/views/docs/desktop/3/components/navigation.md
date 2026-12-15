@@ -3,7 +3,7 @@ title: Navigation
 order: 9
 ---
 
-A window moves from component to component: forward to a new component, and back to the one before. Each window keeps its history, so going back in one window leaves the others where they are. From a component, call `navigate()`:
+A window moves forward to a new component, and back to the one before. Each window keeps its own history. From a component, call `navigate()`:
 
 ```php
 public function open(int $id): void
@@ -98,7 +98,7 @@ Modifiers choose the other actions:
 
 ## Transitions
 
-When a window changes component, the new component fades in. To use another transition everywhere, set `transition` in `config/native/desktop.php`. To use one for a single navigation, chain `transition()` or add a modifier to `@navigate`:
+When a window changes component, the new component fades in. To change that everywhere, set `transition` in `config/native/desktop.php`, and for a single navigation, chain `transition()` or add a modifier to `@navigate`:
 
 ```php
 use SuperNative\Core\Edge\Transition;
@@ -131,7 +131,7 @@ A render of the same component, such as after a click or a poll, never animates.
 
 ## Navigating to another window
 
-A path that belongs to another window's [`Route::window()` group](../windows/declaring-windows) opens in that window. A link to `/settings` from the main window opens the settings window, or brings it forward and shows that component, and the main window stays as it is.
+A path that belongs to another window's [`Route::window()` group](../windows/declaring-windows) opens in that window, and the current window stays as it is.
 
 To show such a path in the current window anyway, pin the navigation with `here`:
 

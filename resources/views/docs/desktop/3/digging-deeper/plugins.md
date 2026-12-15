@@ -3,7 +3,7 @@ title: Plugins
 order: 400
 ---
 
-A plugin is a Composer package that adds native code to your app: functions your PHP may call, and elements your components may draw. A plugin for a desktop names its Swift files in the `macos` section of its `nativephp.json`, and once your app lists the plugin, `native:run` compiles them into your app:
+A plugin is a Composer package that adds native code to your app: functions your PHP may call, and elements your components may draw. A plugin names its Swift files in the `macos` section of its `nativephp.json`, and `native:run` compiles them into each app that lists the plugin:
 
 ```json
 {
@@ -27,7 +27,7 @@ php artisan native:plugin:register acme/scanner
 php artisan native:run mac
 ```
 
-Only the plugins your app lists are compiled into it, so a package that another package pulls in never adds native code. The list is `plugins()` in `app/Providers/NativeServiceProvider.php`, the same file NativePHP for Mobile uses. `native:install` writes the file, and `native:plugin:register` adds a plugin's service provider to it:
+Only the plugins your app lists are compiled into it, so a package another package pulls in never adds native code. The list is `plugins()` in `app/Providers/NativeServiceProvider.php`, the same file NativePHP for Mobile uses. `native:install` writes the file, and `native:plugin:register` adds a plugin's service provider to it:
 
 ```php
 public function plugins(): array
@@ -38,7 +38,7 @@ public function plugins(): array
 }
 ```
 
-Without a package name, `native:plugin:register` lets you pick from the plugins you have installed, and `--remove` takes a plugin off the list. `native:plugin:list` shows the plugins your app lists, and `--all` adds those it does not. Each build names a plugin that is installed but not listed, with the command that registers it, and leaves it out.
+Without a package name, `native:plugin:register` lets you pick from the plugins you have installed, and `--remove` takes a plugin off the list. `native:plugin:list` shows the plugins your app lists, and `--all` adds those it does not. Each build names a plugin that is installed but not listed, and leaves it out.
 
 ## Writing a plugin
 
@@ -63,13 +63,13 @@ Its manifest is `nativephp.json` at the package's root. It has the same shape as
 | `macos.sources` | The Swift files and folders to compile into the app, by name |
 | `macos.source_path` | Where those files are, when they are not in `resources/macos` |
 
-An entry under `macos` replaces a top-level entry with the same `name` or `type`, so the Mac may answer a shared function with different Swift. Keep what only the Mac has under `macos`: NativePHP for Mobile leaves out a plugin whose top-level functions lack an iOS or Android class, so a Mac-only function there would leave the plugin out on phones.
+An entry under `macos` replaces a top-level entry with the same `name` or `type`, so the Mac may answer a shared function with different Swift. Keep what only the Mac has under `macos`, as NativePHP for Mobile leaves out a plugin whose top-level functions lack an iOS or Android class.
 
 The entries under `macos.info_plist` are added to your app's Info.plist when it is built. Where your app already has an entry, such as its name or its URL scheme, your app's value stays.
 
-A package that already has Swift for iOS may point `source_path` at it, such as `resources/ios`, and list the files that compile on the Mac too. A function or a renderer is registered only when its Swift type is in one of the files listed. `native:run` lists each plugin with the elements and the functions it registered, so you can see what was left out.
+A package that already has Swift for iOS may point `source_path` at it, such as `resources/ios`, and list the files that compile on the Mac too. A function or a renderer is registered only when its Swift type is in one of the files listed, and `native:run` lists what each plugin registered.
 
-Keep `macos` out of the manifest's `platforms` list. The `macos` section is what declares a plugin for the Mac, and a `platforms` list with `macos` in it stops the plugin from loading on a phone.
+Keep `macos` out of the manifest's `platforms` list, as that stops the plugin from loading on a phone. The `macos` section is what declares a plugin for the Mac.
 
 ## Bridge functions
 
@@ -90,7 +90,7 @@ class AcmeScanFunction: BridgeFunction {
 
 The `BridgeFunction` protocol is the one mobile plugins use, so a function written for iOS compiles on the Mac, as long as the APIs it calls are there.
 
-On the PHP side, call it with `nativephp_call()`, which takes the name and the parameters as JSON and answers JSON. Wrap the call in a facade, so apps never call it directly:
+On the PHP side, `nativephp_call()` takes the name and the parameters as JSON and answers JSON. Wrap the call in a facade, so apps never call it directly:
 
 ```php
 namespace Acme\Scanner;
@@ -124,7 +124,7 @@ A plugin may bring a new element type, or draw a type such as `chip` or `button`
 }
 ```
 
-When your app lists the plugin, its element class is registered for you, so your components may use `<native:chip>`. An element only the Mac has goes under `macos.components` instead, and a phone never sees it.
+The element class is registered for each app that lists the plugin, so its components may use `<native:chip>`. An element only the Mac has goes under `macos.components`.
 
 The view is a SwiftUI view that takes the node. It draws the node's children with `RenderNode`, and sends its events to the window it is drawn in, through the `surfaceId` of its environment:
 
@@ -148,7 +148,7 @@ An event sent without a `surface` goes to the main window, whichever window it c
 
 ## A facade that works from a job
 
-In a job, an async task or a child process, a facade call runs in that PHP. When your facade needs the app's PHP, such as one that keeps state for the components, mark the methods that must run there. A call to one of them is carried to the app's PHP, and its result comes back:
+In a job, an async task or a child process, a facade call runs in that PHP. When a method needs the app's PHP, such as one that keeps state for the components, mark it, and a call to it is carried to the app's PHP, and its result comes back:
 
 ```php
 use Illuminate\Support\Facades\Facade;

@@ -3,7 +3,7 @@ title: Components
 order: 1
 ---
 
-A component is what a window shows. It is a PHP class with a Blade view: the class holds the component's state in public properties, and its public methods run when the user clicks, types or chooses. SuperNative Desktop draws the view with native controls and draws it again whenever the state changes. If you have written a Livewire component, this will feel familiar.
+A component is what a window shows: a PHP class with a Blade view, like a Livewire component. Public properties hold its state, public methods run when the user clicks, types or chooses, and the view, drawn with native controls, renders again whenever the state changes.
 
 ## Your first component
 
@@ -52,7 +52,7 @@ use Illuminate\Support\Facades\Route;
 Route::native('/', Counter::class);
 ```
 
-The main window shows `/` when it opens, so this component is the first thing your app shows. Each click calls `increment()`, and the window shows the new count.
+The main window shows `/` when it opens, and each click calls `increment()`.
 
 ## How a component works
 
@@ -62,9 +62,7 @@ When a window shows a component's path, SuperNative Desktop makes an instance of
 2. The method the view names runs, or the bound property is set.
 3. The view renders again, and the window updates what changed.
 
-The instance stays in memory for as long as its window shows it, so its properties keep their values between clicks. See [State](state).
-
-Each window shows one component at a time, with its own instance. The components of every window run in your app's PHP, one interaction at a time, so a slow method holds up every window. Move slow work to an [async task](../background-work/async-tasks).
+The instance stays in memory for as long as its window shows it, so its properties keep their values between clicks. See [State](state). The components of every window run in your app's PHP, one interaction at a time, so a slow method holds up every window. Move slow work to an [async task](../background-work/async-tasks).
 
 ## Where things go
 

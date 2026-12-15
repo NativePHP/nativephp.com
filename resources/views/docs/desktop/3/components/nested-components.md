@@ -131,9 +131,7 @@ public function anyTaskToggled(string $title, bool $done): void
 
 ## Inside a component
 
-A component's view calls that component. `@press="toggle"` runs the component's `toggle()`, and `native:model="note"` binds the component's `$note` and runs its `updatedNote()` hook.
-
-A nested component may call `$this->navigate()`, `back()` and `replace()`. They act on the window it is in, so it needs no knowledge of where that is.
+A nested component's view calls the nested component: `@press` runs its methods, and `native:model` binds its properties and runs its hooks. Its `$this->navigate()`, `back()` and `replace()` act on the window it is in.
 
 Events from elsewhere in your app, such as a window event or one of your events that implements `BroadcastsGlobally`, reach the window's component and not the ones nested in it. Listen there and pass what a nested component needs down as a prop.
 
@@ -141,7 +139,7 @@ Events from elsewhere in your app, such as a window event or one of your events 
 
 A component's `mount()` runs when its key first appears in the parent's view, after its props are set. Its `unmount()` runs when the key is gone from the parent's view, and when the window's component leaves the window.
 
-A nested component renders as part of the window's component, so it has no timers: `#[Poll]` on a nested component does nothing. Use [`native:poll`](state#polling) in its view instead.
+`#[Poll]` on a nested component does nothing. Use [`native:poll`](state#polling) in its view instead.
 
 ## Skipping unchanged components
 
@@ -157,20 +155,29 @@ class TaskRow extends NativeComponent
 }
 ```
 
-A memoized component renders again when one of its public properties changes, one of its `@` bindings changes, or a component nested in it changes. Only use it when the view reads nothing else: a component whose view shows the time, reads config or queries the database would keep showing what it showed last.
+A memoized component renders again when one of its public properties, its `@` bindings or a component nested in it changes. Only use it when the view reads nothing else: a view that shows the time or queries the database would keep showing what it showed last.
 
-## No slots
+## Slots
 
-Content between a component's tags is refused with a `ComponentSlotNotSupportedException`. Pass data through props:
+What you write between a component's tags is its slot. The component's view places it where it echoes `@{{ $slot }}`:
 
 @verbatim
 ```blade
-<native:task-row> {{-- [tl! remove:start] --}}
-    <native:text>Water the plants</native:text>
-</native:task-row> {{-- [tl! remove:end] --}}
-<native:task-row title="Water the plants" /> {{-- [tl! highlight] --}}
+<native:task-row :title="$task->title">
+    <native:button @press="archive({{ $task->id }})">Archive</native:button>
+</native:task-row>
+```
+
+```blade
+{{-- resources/views/native/task-row.blade.php --}}
+<native:row class="gap-3 items-center">
+    <native:text class="flex-1">{{ $title }}</native:text>
+    {{ $slot }}
+</native:row>
 ```
 @endverbatim
+
+The slot belongs to the view that wrote it, so the button above calls the parent's `archive()`, not a method of the row. A `#[Memo]` component with a slot renders each time its parent does. In a `<native:text>`, a component's slot can only hold text, so an element there throws a `ComponentSlotNotSupportedException`.
 
 ## Components and partials
 

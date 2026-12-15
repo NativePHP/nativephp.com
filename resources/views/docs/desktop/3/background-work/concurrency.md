@@ -20,9 +20,7 @@ There is nothing to configure. Inside your app, SuperNative Desktop's driver is 
 
 ## In a component
 
-`run()` waits until every closure has returned. In a component, every window waits with it: no window draws a frame or takes a click until `run()` is done. A run that holds the windows for 100 ms or more writes a warning to your log, once per launch for each line that calls `run()`.
-
-So in a component, prefer `AsyncTask::all()` with `finished()`. It runs the same closures side by side, and your windows go on while they run:
+`run()` waits until every closure has returned, and in a component, every window waits with it. A run that holds the windows for 100 ms or more writes a warning to your log. So in a component, prefer `AsyncTask::all()` with `finished()`, which runs the same closures while your windows keep working:
 
 ```php
 use SuperNative\Core\AsyncTask;
@@ -35,7 +33,7 @@ AsyncTask::all([
 
 ## In a job, a scheduled task or a child process
 
-`Concurrency::run()` fits best in a [job](jobs), a [scheduled task](scheduling) or a [PHP child process](child-processes). There it holds up only that job, that run or that child, and your windows keep drawing:
+`Concurrency::run()` fits best in a [job](jobs), a [scheduled task](scheduling) or a [PHP child process](child-processes), where it holds up only that job, run or child:
 
 ```php
 public function handle(): void
@@ -53,9 +51,9 @@ public function handle(): void
 
 ## Closures and `$this`
 
-A closure for `Concurrency` needs no `static`. One that uses `$this` takes a copy of its object along, as with Laravel's `process` driver. Assigning to `$this` in the closure changes that copy only, so return the value instead and set it once `run()` gives it back.
+A closure for `Concurrency` needs no `static`. One that uses `$this` takes a copy of its object along, as with Laravel's `process` driver, so assigning to `$this` changes the copy only. Return the value instead.
 
-The copy leaves a few things behind. In a job, a closure that reads `$this->job` throws a `LogicException`. In an artisan command, a closure that reads an argument or writes to the output throws one as well. Copy what you need into a variable first, and write the output in the command:
+In a job, a closure that reads `$this->job` throws a `LogicException`, and so does one in an artisan command that reads an argument or writes to the output. Copy what you need into a variable first:
 
 ```php
 public function handle(): void
@@ -70,11 +68,11 @@ public function handle(): void
 }
 ```
 
-A closure that takes along Laravel's container, or a resource such as an open file, is refused with an `InvalidArgumentException` before any closure runs. The message names the key of the closure and what it took along. Resolve a service inside the closure, and open a file there.
+A closure that takes along Laravel's container, or a resource such as an open file, is refused with an `InvalidArgumentException` before any closure runs. Resolve a service, or open a file, inside the closure.
 
 ## Results and exceptions
 
-`run()` gives back the results under the keys of your array, in the order of your array. Each result goes through `serialize()`, so a model or a collection comes back as itself. A result may be about 6 MB.
+`run()` gives back the results under the keys and in the order of your array. A model or a collection comes back as itself, and a result may be about 6 MB.
 
 A closure may ask the container for what it needs, as with Laravel's driver:
 
@@ -90,17 +88,17 @@ When a closure throws, `run()` waits for the others and then throws an exception
 
 ## Timeouts
 
-Each closure has 60 seconds. You may pass a timeout, in seconds or as a `CarbonInterval`:
+Each closure has 60 seconds, unless you pass a timeout, in seconds or as a `CarbonInterval`:
 
 ```php
 Concurrency::run($closures, 10);
 ```
 
-At the deadline, `run()` throws an `AsyncTaskException`. The work itself runs on until it returns, as a task cannot be stopped. This is where SuperNative Desktop differs from Laravel's `process` driver, which stops its process.
+At the deadline, `run()` throws an `AsyncTaskException`, and the work runs on until it returns. Laravel's `process` driver stops its process there instead.
 
 ## Deferring
 
-`defer()` starts each closure as a task with no deadline, and returns at once. Nobody waits for the tasks and nobody hears their results. A closure that throws is reported to your log:
+`defer()` starts each closure as a task with no deadline, and returns at once. Nobody hears the results, and a closure that throws is reported to your log:
 
 ```php
 Concurrency::defer([
@@ -112,19 +110,19 @@ A job or a child process does not wait for deferred closures as it ends.
 
 ## How many run at once
 
-The closures take turns with your other async tasks. From your components, up to four run at once, fewer on a computer with fewer than eight cores. Jobs and child processes have separate, smaller limits. The rest wait in line. See [Async Tasks](async-tasks#things-to-keep-in-mind).
+The closures take turns with your other async tasks. See [Async Tasks](async-tasks#things-to-keep-in-mind).
 
 ## Where it cannot run
 
-`run()` and `defer()` throw a `RuntimeException`, before any closure runs, inside the work of an async task, in the output middleware of a child process and in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app). The message says to run the closures one after another there.
+`run()` and `defer()` throw a `RuntimeException` inside the work of an async task, in the output middleware of a child process and in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app). Run the closures one after another there.
 
-Outside your app, as under `php artisan` in your terminal, they throw as well, since async tasks only run inside the app. To run your code there, you may set `CONCURRENCY_DRIVER=sync` in your `.env`. Inside the app the driver stays SuperNative Desktop's.
+Outside your app, as under `php artisan` in your terminal, they throw as well. To run your code there, you may set `CONCURRENCY_DRIVER=sync` in your `.env`. The app ignores that setting.
 
 Laravel's `background` job connection uses `Concurrency::defer()`. Inside your app, a job sent with `->onConnection('background')` goes to your app's database, and a [worker](jobs) runs it like any other job.
 
 ## Testing
 
-Call `AsyncTask::fake()` in a test that reaches `Concurrency`. The closures then run in your test, one after another, and the fake records a task for each. Results and exceptions behave as in the app:
+Call `AsyncTask::fake()` in a test that reaches `Concurrency`, and the closures run in your test, one after another:
 
 ```php
 use SuperNative\Core\AsyncTask;
@@ -138,4 +136,4 @@ it('builds the monthly report', function () {
 });
 ```
 
-Without the fake, `run()` throws in a test, with a message that says to call `AsyncTask::fake()` first. See [Testing Background Work](../testing/background-work).
+Without the fake, `run()` throws in a test. See [Testing Background Work](../testing/background-work).

@@ -3,7 +3,7 @@ title: Events
 order: 10
 ---
 
-A component reacts to things that happen outside its view with `#[On]`: an import that finished in a job, a window that took focus, a notification the user clicked, or a nested component that changed. The handler updates the component's state, and the component renders again.
+A component reacts to things that happen outside its view with `#[On]`: an import that finished in a job, a window that took focus, a notification the user clicked, or a nested component that changed.
 
 ```php
 use App\Events\ImportFinished;
@@ -54,7 +54,7 @@ Dispatch it as any Laravel event, from a component, a listener, a [job](../backg
 ImportFinished::dispatch($import->id, $rows);
 ```
 
-Laravel's listeners hear it in your app, and the component of every open window hears it. An event without the interface stays with Laravel's listeners. [Broadcasting](../digging-deeper/broadcasting) explains where each kind of event goes.
+Laravel's listeners hear it, and so does the component of every open window. An event without the interface stays with Laravel's listeners. See [Broadcasting](../digging-deeper/broadcasting).
 
 ## How the handler is called
 
@@ -62,7 +62,7 @@ The event's public properties are bound to the handler's parameters by name. A h
 
 A handler for an event class must be public. Repeat the attribute to listen for several events with one method.
 
-A handler never runs inside the `dispatch()` call. It runs once the code that fired the event has returned. A burst of events calls the handler once for each, and the window renders once for all of them.
+A handler runs once the code that fired the event has returned, never inside the `dispatch()` call. A burst of events calls the handler once for each, and the window renders once.
 
 ## Filtering with when
 
@@ -96,7 +96,7 @@ A component whose filters all miss is not called, and does not render for that e
 
 ## Events of the app and its windows
 
-SuperNative Desktop fires events too, and a component hears them the same way. Among them:
+A component hears the desktop's events the same way. Among them:
 
 | Events | Namespace | See |
 |---|---|---|

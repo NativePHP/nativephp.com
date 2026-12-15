@@ -20,7 +20,7 @@ AppShell::quit();
 AppShell::relaunch();
 ```
 
-`quit()` ends the app the way Command-Q does. Called from a component's handler, it lets that handler finish first. `relaunch()` quits and starts the app again as a new process.
+`quit()` ends the app the way Command-Q does, after the handler that called it finishes. `relaunch()` quits and starts the app again.
 
 ## Bringing the app forward
 
@@ -49,7 +49,7 @@ AppShell::uptime();    // 312.4, the seconds since the app started
 
 ## Recent documents
 
-macOS keeps a list of the documents a user opened in your app:
+macOS keeps a list of the documents the user opened in your app:
 
 ```php
 AppShell::addRecentDocument(storage_path('projects/atlas.json'));
@@ -59,7 +59,7 @@ AppShell::recentDocuments();   // a list of full paths
 AppShell::clearRecentDocuments();
 ```
 
-A file your app opens is not added automatically. Call `addRecentDocument()` from your `OpenFile` listener when you want it there. See [Files and Links](files-and-links).
+A file your app opens is not added automatically, so call `addRecentDocument()` from your `OpenFile` listener. See [Files and Links](files-and-links).
 
 ## Opening at login
 
@@ -69,11 +69,11 @@ AppShell::openAtLogin(true);
 $opens = AppShell::openAtLogin();
 ```
 
-The getter asks the system each time, as the user may switch it off in System Settings, under General, Login Items. The setter answers what the system says afterwards. That is `false` while macOS waits for the user to approve the item.
+The getter asks the system each time, as the user may switch it off in System Settings. The setter answers what the system says afterwards, which is `false` while macOS waits for the user to approve the item.
 
 ## Theme
 
-`theme()` sets the look your app is drawn in: `system` follows the computer, and `light` or `dark` hold the app to one look. It applies at once to every window, and to the title bars, menus and controls macOS draws:
+`theme()` sets the look your app is drawn in: `system` follows the computer, and `light` or `dark` hold the app to one look. It applies at once to every window, including the controls macOS draws:
 
 ```php
 use SuperNative\Desktop\AppShell\Enums\Theme;
@@ -84,9 +84,7 @@ AppShell::theme(Theme::System);
 AppShell::theme();   // 'system', 'light' or 'dark'
 ```
 
-The choice is kept, and the app starts in it at the next launch, so a settings component calls `theme()` and stores nothing itself. The getter answers what the app is set to. `System::appearance()` answers what the computer shows, see [System](system#light-and-dark).
-
-An app that is always dark calls `theme('dark')` in `boot()`, so its first window and the controls macOS draws are dark too.
+The choice is kept across launches, so a settings component calls `theme()` and stores nothing itself. The getter answers what the app is set to, and `System::appearance()` what the computer shows, see [System](system#light-and-dark). An app that is always dark calls `theme('dark')` in `boot()`, so its first window is dark too.
 
 ## The app's menu
 
@@ -100,7 +98,7 @@ See [Menus](menus).
 
 ## Responding
 
-`ApplicationBooted` fires once when the app starts, after `boot()` has run and the starting windows are open. A hot reload during development does not fire it again:
+`ApplicationBooted` fires once when the app starts, after `boot()` has run and the starting windows are open, and not after a hot reload:
 
 ```php
 use SuperNative\Desktop\AppShell\Events\ApplicationBooted;
@@ -108,7 +106,7 @@ use SuperNative\Desktop\AppShell\Events\ApplicationBooted;
 Event::listen(ApplicationBooted::class, fn () => SyncProjects::dispatch());
 ```
 
-`OpenFile` and `OpenedFromURL` fire when the user opens a file or a link with your app. See [Files and Links](files-and-links#opening-files-and-links-with-your-app). The look of the computer changing fires `AppearanceChanged`, see [System](system#responding). [App Lifecycle](../the-basics/app-lifecycle) explains the whole start of the app.
+`OpenFile` and `OpenedFromURL` fire when the user opens a file or a link with your app, see [Files and Links](files-and-links#opening-files-and-links-with-your-app). A change of the computer's look fires `AppearanceChanged`, see [System](system#responding).
 
 ### From a job, a task or a child process
 

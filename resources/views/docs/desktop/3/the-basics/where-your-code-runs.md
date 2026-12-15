@@ -5,37 +5,33 @@ order: 3
 
 ## Introduction
 
-Your app runs PHP in more than one place. Your components run in the app's PHP, which draws every window. Jobs, scheduled tasks, async tasks and child processes each run in a separate PHP. They share your app's database and storage folder, and nothing that lives in memory. This page shows what you may call in each.
+Your components run in the app's PHP, which draws every window. Jobs, scheduled tasks, async tasks and child processes each run in a separate PHP. They share your app's database and storage folder, and nothing that lives in memory. This page shows what you may call in each.
 
 <x-docs.diagrams.where-code-runs />
 
 ## A component
 
-A component's methods, its `mount()`, its `#[On]` handlers and its render all run in the app's PHP, the one that draws every window. So does `boot()` of your app's provider, and a Laravel listener for an event that a component or the app fired. The app's PHP handles one thing at a time, so work that takes a while holds every window. Give it to an [async task](../background-work/async-tasks) instead.
+A component's methods, its `mount()`, its `#[On]` handlers and its render all run in the app's PHP. So does `boot()` of your app's provider, and a Laravel listener for an event that a component or the app fired. The app's PHP handles one thing at a time, so work that takes a while holds every window. Give it to an [async task](../background-work/async-tasks) instead.
 
-Inside a component's code, `Window::current()` is the window that component is in, so a window call without a key acts on it.
-
-Laravel's `defer()` runs at the end of the click, event or timer that called it, as no response ever ends in your app.
+Inside a component's code, `Window::current()` is the window that component is in, so a window call without a key acts on it. Laravel's `defer()` runs at the end of the click, event or timer that called it.
 
 ## Jobs, scheduled tasks and async tasks
 
-A [job](../background-work/jobs) runs on a job worker, a [scheduled task](../background-work/scheduling) on a thread of the scheduler, and the work of an [async task](../background-work/async-tasks) on a task worker. Each runs inside your app, with a separate PHP, so none of them holds up your windows.
+A [job](../background-work/jobs), a [scheduled task](../background-work/scheduling) and the work of an [async task](../background-work/async-tasks) each run inside your app with a separate PHP, so none of them holds up your windows.
 
-A job and a scheduled task may dispatch async tasks, and an async task may not. See [Async Tasks](../background-work/async-tasks#from-jobs-scheduled-tasks-and-child-processes).
-
-The work of an async task is a `static` closure, or a class with a `handle()` method, as it runs in another PHP and cannot share `$this` with your component.
+A job and a scheduled task may dispatch async tasks, and an async task may not. See [Async Tasks](../background-work/async-tasks#from-jobs-scheduled-tasks-and-child-processes). The work of an async task is a `static` closure, or a class with a `handle()` method, as it cannot share `$this` with your component.
 
 ## Child processes
 
-A [child process](../background-work/child-processes) is a separate process, started with `ChildProcess::start()` for any program, or with `ChildProcess::php()` and `ChildProcess::artisan()` for PHP. A PHP child runs the PHP inside your app and opens your app's database. It may dispatch async tasks too.
+A [child process](../background-work/child-processes) is a separate process, started with `ChildProcess::start()` for any program, or with `ChildProcess::php()` and `ChildProcess::artisan()` for PHP. A PHP child runs the PHP inside your app, opens your app's database and may dispatch async tasks.
 
 ## Calls that run in the app's PHP
 
-Your windows, your menus and your menu bar items live in the memory of the app's PHP. So when a job, a task or a child process calls `Window::open()`, a `MenuBar` method or a menu method, the call is carried to the app's PHP, which runs it and sends back the answer. Your code waits for that answer, as for any call.
+Your windows, menus and menu bar items live in the memory of the app's PHP. So when a job, a task or a child process calls `Window::open()`, a `MenuBar` method or a menu method, the call is carried to the app's PHP, which runs it and sends back the answer.
 
-A closure you hand such a call crosses as a copy. Changing `$this` inside it changes the copy, and the job, task or child never sees the change.
+A closure you hand such a call crosses as a copy, so changing `$this` inside it never reaches the job, task or child.
 
-A dialog asked for in a job, a task or a child process is shown by the app's PHP. It belongs to no component, and its callbacks run in the app's PHP when the user answers, also after the job or the process has ended. See [Dialogs and Alerts](../desktop-features/dialogs-and-alerts).
+A dialog asked for in a job, a task or a child process belongs to no component. Its callbacks run in the app's PHP when the user answers, even after the job or the process has ended. See [Dialogs and Alerts](../desktop-features/dialogs-and-alerts).
 
 ## Events
 
@@ -43,17 +39,15 @@ An event that implements `BroadcastsGlobally` is sent to the app wherever you fi
 
 ## What is not shared
 
-Each PHP has its own classes, its own container and its own static properties. A singleton bound in the app's PHP is a different object in a job. What they do share is on disk: the database, the cache when it uses the database or files, the storage folder and your settings.
+Each PHP has its own container and its own static properties, so a singleton bound in the app's PHP is a different object in a job. What they share is on disk: the database, the cache when it uses the database or files, the storage folder and your settings.
 
-A job worker runs one job after another in the same PHP, as Laravel's `queue:work` does. A static property set by one job is still there in the next. A scheduled task boots afresh for every run.
+A job worker runs one job after another in the same PHP, as Laravel's `queue:work` does, so a static property set by one job is still there in the next. A scheduled task boots afresh for every run.
 
 ## Outside your app
 
 `php artisan` in your terminal runs on the PHP of your machine, outside your app. There, the desktop facades have no app to talk to, an event that implements `BroadcastsGlobally` reaches no window, and async tasks do not run. See [Development](../getting-started/development).
 
 ## Reference
-
-What you may call in each place:
 
 | | A component | A job | A scheduled task | An async task | A child process |
 |---|---|---|---|---|---|

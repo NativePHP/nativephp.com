@@ -46,11 +46,11 @@ A left click on the icon shows `/tasks` in a panel under it. A right click opens
 
 ## A panel
 
-The panel is a borderless window under the icon. Its key is the item's key, and it owns the paths its group declares, as a `Route::window()` group does. Its component mounts when the item is created, so the first click shows a panel that is already drawn, and its state survives a hide.
+The panel is a borderless window under the icon. Its key is the item's key, and it owns the paths its group declares, as a `Route::window()` group does. Its component mounts when the item is created, and its state survives a hide.
 
 The declaration takes the item's `icon()`, `label()`, `tooltip()` and `contextMenu()`, and the window settings a panel may have: `width()`, `height()`, `minWidth()`, `minHeight()`, `maxWidth()`, `maxHeight()`, `resizable()`, `alwaysOnTop()`, `hasShadow()`, `backgroundColor()`, `transparent()`, `vibrancy()`, `lightVibrancy()`, `darkVibrancy()`, `blendBackgroundBehindWindow()` and `showOnAllWorkspaces()`.
 
-The panel hides when it loses focus, unless it is `alwaysOnTop()`. A visit to a path it owns shows it under its icon, on that path:
+The panel hides when it loses focus, unless it is `alwaysOnTop()`. Navigating to a path it owns shows it under its icon:
 
 ```php
 Window::navigate('/tasks/42');
@@ -182,7 +182,7 @@ From there, `clicked()` takes a class name, a callable array that names a class,
 
 ## Recipe: a focus timer
 
-A panel with a start button, and the time left in the menu bar. The panel's component stays mounted while it is hidden, so its poll keeps running:
+A panel with a start button, and the time left in the menu bar. The panel's component stays mounted while hidden, so its poll keeps running:
 
 ```php
 Route::menuBar('timer', function () {

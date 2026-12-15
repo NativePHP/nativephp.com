@@ -49,7 +49,7 @@ $display->primary;           // true
 
 `bounds` is the whole display, and `workArea` leaves out the menu bar and the Dock, so it is where a window can go. Both are `Display\Rect` objects with an `x`, a `y`, a `width` and a `height`. A `Display\Point` has an `x` and a `y`.
 
-Every number is in points, from the top left corner of the primary display, with `y` growing downwards. A display to the left of or above the primary one has negative numbers. Windows measure their position the same way, so a display's numbers go to a window unchanged. `id` stays the same while the display stays connected.
+Every number is in points from the top left corner of the primary display, as a window's position is, with `y` growing downwards. A display to the left of or above the primary one has negative numbers. `id` stays the same while the display stays connected.
 
 ## Typing a display
 
@@ -67,11 +67,11 @@ $wide = array_filter(
 
 ## From a job, a task or a child process
 
-Each call is answered by the system directly, so `Display` works the same from a job, an async task and a child process.
+`Display` works the same from a job, an async task and a child process.
 
 ## Recipe: a window in the corner of the active display
 
-A small timer window opens in the top right corner of the display the user is looking at:
+A small timer window opens in the top right corner of the display under the cursor:
 
 ```php
 use SuperNative\Desktop\Facades\Display;

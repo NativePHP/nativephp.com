@@ -114,7 +114,7 @@ Hot reload only ever runs in a build made by `native:run`. See [Development](../
 | `deeplink_scheme` | `env('NATIVEPHP_DEEPLINK_SCHEME')` | The URL scheme that opens your app |
 | `document_types` | `[]` | The files your app opens |
 | `queue_workers` | `[]` | Your job workers. None runs by default |
-| `settings.max_row_bytes` | 1 MiB | The size above which the [settings](../data/settings) under one top-level key are noted in `/tmp/nphp-stderr.log`. They are still saved |
+| `settings.max_row_bytes` | 1 MiB | The size above which the [settings](../data/settings) under one top-level key are noted in your app's [`php-stderr.log`](../getting-started/debugging#logs). They are still saved |
 | `hot_reload.enabled` | `true` | Whether hot reload runs |
 | `hot_reload.watch` | `app`, `resources`, `routes`, `config` | The folders `native:watch` copies changes from |
 | `hot_reload.exclude` | `.git`, `node_modules`, `vendor` and more | Paths the watcher skips |
