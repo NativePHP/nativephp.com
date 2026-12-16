@@ -35,6 +35,8 @@ The working directory defaults to `base_path()`, and must be an absolute path. W
 
 An app opened from the Dock or the Finder gets a short `PATH`, without Homebrew or nvm, so give a program its full path, or pass a `PATH` in `env`, as above. Your `.env` does not reach the program either, so pass any key it needs in `env`. A key set to `null` is removed.
 
+To run a program you ship with your app, start it with the path [`Bundled::bin()`](../data/bundled-files#finding-your-files) gives. To run a JavaScript file, use the [Node plugin](../plugins/core/node), which adds `ChildProcess::node()`.
+
 When the program cannot start, nothing throws: `start()` returns a process whose `pid` is `null`, your log gets the reason, and a `StartupError` event follows.
 
 ## Running PHP

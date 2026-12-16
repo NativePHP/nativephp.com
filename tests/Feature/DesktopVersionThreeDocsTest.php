@@ -83,6 +83,19 @@ class DesktopVersionThreeDocsTest extends TestCase
         }
     }
 
+    public function test_the_old_plugins_slug_redirects_to_the_plugins_section(): void
+    {
+        $this->get('/docs/desktop/3/digging-deeper/plugins')
+            ->assertRedirect('/docs/desktop/3/plugins/introduction');
+    }
+
+    public function test_the_plugins_section_pages_render(): void
+    {
+        foreach (['plugins/introduction', 'plugins/building-plugins', 'plugins/core/node', 'data/bundled-files'] as $page) {
+            $this->get("/docs/desktop/3/{$page}")->assertOk();
+        }
+    }
+
     public function test_the_old_layout_classes_slug_redirects_to_the_tailwind_page(): void
     {
         $this->get('/docs/desktop/3/layout/layout-classes')
