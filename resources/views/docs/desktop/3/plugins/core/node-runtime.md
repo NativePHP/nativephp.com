@@ -1,9 +1,9 @@
 ---
-title: Node
+title: Node Runtime
 order: 100
 ---
 
-The Node plugin ships the Node runtime with your app, and adds `ChildProcess::node()`, which runs a JavaScript file from your app with it:
+The Node runtime plugin ships Node with your app, and adds `ChildProcess::node()`, which runs a JavaScript file from your app with it:
 
 ```php
 use SuperNative\Desktop\Facades\ChildProcess;

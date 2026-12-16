@@ -102,6 +102,6 @@ If you are new, [install the package](../getting-started/installation) and build
 | Run jobs, a schedule or another program | [Jobs](../background-work/jobs), [Scheduling](../background-work/scheduling), [Child Processes](../background-work/child-processes) |
 | Store data and preferences | [Databases](../data/databases), [Settings](../data/settings), [Files](../data/files) |
 | Ship a program such as `ffmpeg` with my app | [Bundled Files](../data/bundled-files) |
-| Add native code, or run JavaScript with Node | [Plugins](../plugins/introduction), [Node](../plugins/core/node) |
+| Add native code, or run JavaScript with Node | [Plugins](../plugins/introduction), [Node Runtime](../plugins/core/node-runtime) |
 | Test my app | [Testing](../testing/introduction) |
 | Build my app for my users | [Publishing](../publishing/publishing) |

@@ -18,9 +18,9 @@ $files = Scanner::scan($folder);
 - **App settings.** Info.plist entries, such as the text macOS shows when the plugin asks for the camera, entitlements, and the packages its native code needs.
 - **Build steps.** Artisan commands that run while your app is built.
 - **Files and programs.** Shipped with your app beside your own [bundled files](../data/bundled-files), or downloaded when your app is built, as the Node runtime is.
-- **PHP.** Facades, events and anything else a Laravel package brings, such as the `node()` method the [Node plugin](core/node) adds to `ChildProcess`.
+- **PHP.** Facades, events and anything else a Laravel package brings, such as the `node()` method the [Node runtime plugin](core/node-runtime) adds to `ChildProcess`.
 
-A plugin needs only the parts it uses: the Node plugin, for one, ships files and no native code. It declares them in a manifest with the same shape as a NativePHP for Mobile plugin's, plus the parts for the desktop. See [Building Plugins](building-plugins).
+A plugin needs only the parts it uses: the Node runtime plugin, for one, ships files and no native code. It declares them in a manifest with the same shape as a NativePHP for Mobile plugin's, plus the parts for the desktop. See [Building Plugins](building-plugins).
 
 ## Installing a plugin
 
@@ -63,7 +63,7 @@ Each build names the plugins it compiled, with their files, their elements and t
 
 The first-party plugins for the desktop:
 
-- [Node](core/node): ships the Node runtime with your app, and runs JavaScript files from your app with it.
+- [Node Runtime](core/node-runtime): ships the Node runtime with your app, and runs JavaScript files from your app with it.
 
 ## See also
 

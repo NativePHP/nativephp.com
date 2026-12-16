@@ -66,7 +66,7 @@ The manifest has the same shape as a mobile plugin's. What is the same everywher
 
 An entry under `macos` replaces a top-level entry with the same `name` or `type`, so the Mac may answer a shared function with different native code. Keep what only the Mac has under `macos`, as NativePHP for Mobile leaves out a plugin whose top-level functions lack an iOS or Android class.
 
-A plugin is a desktop plugin when it has a `macos` section, a desktop part under `assets`, or an `assets_class`. A plugin that only ships files needs no native code and no `macos` section, as the [Node plugin](core/node) shows. Keep `macos` out of the manifest's `platforms` list, as that stops the plugin from loading on a phone.
+A plugin is a desktop plugin when it has a `macos` section, a desktop part under `assets`, or an `assets_class`. A plugin that only ships files needs no native code and no `macos` section, as the [Node runtime plugin](core/node-runtime) shows. Keep `macos` out of the manifest's `platforms` list, as that stops the plugin from loading on a phone.
 
 The `namespace` must be a valid PHP identifier, such as `AcmeScanner`. A registered plugin whose manifest cannot be read, or breaks a rule like this one, fails the build with the plugin's name and the reason.
 
@@ -364,7 +364,7 @@ The class implements `SuperNative\Desktop\Bundled\Contracts\BundlesFiles`. When 
 
 One class serves every platform. It runs in every build, `native:run` included, and not while `native:watch` runs. When it throws, the build stops, so say in the exception's message what went wrong and how to fix it.
 
-For such a plugin, `native:plugin:register` says that the class downloads files when the app is built. To let developers download ahead of time, give your plugin an Artisan command that calls the same class, as the [Node plugin](core/node) does with `node:download`.
+For such a plugin, `native:plugin:register` says that the class downloads files when the app is built. To let developers download ahead of time, give your plugin an Artisan command that calls the same class, as the [Node runtime plugin](core/node-runtime) does with `node:download`.
 
 ## When files collide
 
@@ -546,5 +546,5 @@ FakeBridge::macro('assertScanned', function (string $folder) {
 
 - [Introduction](introduction): installing and registering a plugin.
 - [Bundled Files](../data/bundled-files): the files an app ships with, and how code finds them.
-- [Node](core/node): a plugin that downloads its runtime when the app is built.
+- [Node Runtime](core/node-runtime): a plugin that downloads its runtime when the app is built.
 - [Where Your Code Runs](../the-basics/where-your-code-runs): the app's PHP, and the PHP of a job, a task and a child.

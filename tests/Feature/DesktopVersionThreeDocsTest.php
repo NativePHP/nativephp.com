@@ -91,7 +91,7 @@ class DesktopVersionThreeDocsTest extends TestCase
 
     public function test_the_plugins_section_pages_render(): void
     {
-        foreach (['plugins/introduction', 'plugins/building-plugins', 'plugins/core/node', 'data/bundled-files'] as $page) {
+        foreach (['plugins/introduction', 'plugins/building-plugins', 'plugins/core/node-runtime', 'data/bundled-files'] as $page) {
             $this->get("/docs/desktop/3/{$page}")->assertOk();
         }
     }

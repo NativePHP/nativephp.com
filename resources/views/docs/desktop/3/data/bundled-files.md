@@ -142,4 +142,4 @@ Bundle what your app needs to run, and what changes only when you release a new 
 - [Files](files): the disks for the user's folders and your app's own data.
 - [Child Processes](../background-work/child-processes): running a program beside your app.
 - [Building Plugins](../plugins/building-plugins): how a plugin ships files and programs.
-- [Node](../plugins/core/node): a plugin that ships the Node runtime.
+- [Node Runtime](../plugins/core/node-runtime): a plugin that ships the Node runtime.
