@@ -260,6 +260,52 @@ While a callback of the bar, the Dock or a menu bar item runs, the key window is
 
 `AppShell::menu()`, `Dock::menu()`, `Window::menu()` and each `refreshMenu()` work from a job, an async task and a child process too. They run in the app's PHP, so a click runs the callbacks there. A closure crosses as a copy, so prefer a class name.
 
+## Menus that outlive a component
+
+A closure written in a component has that component as `$this`. Inline closures are the simple way for an element's menu, which fires only while its component is there and goes away with it.
+
+A window keeps its menu when it opens again under the same key. So if a component sets its window's menu in an action, the closures stay pointed at that component, and a new component in that window never sees what they change. Set the menu in `mount()` instead, so each new component sets it again and the closures reach the newest one, or give the menu a class.
+
+The app's menu, the Dock menu and a menu bar item's menus outlive the component that sets them. A closure there that uses `$this`, or `[$this, 'method']`, keeps running on that component after the user navigates away or closes its window. It changes state nobody sees, and a component the user comes back to is a new one that never hears of it. After a hot reload, it runs nothing until the component sets the menu again.
+
+Give such a menu a [class of its own](#menu-classes-and-closures). Its closures have the menu as `$this`, never a component, and everything the menu does stays in one place. To update your components from a click, fire an event that implements [`BroadcastsGlobally`](../digging-deeper/broadcasting) and listen for it with `#[On]`. Every open component hears that event, while `MenuItemClicked` reaches only the component of the key window:
+
+```php
+namespace App\Menus;
+
+use App\Events\ProjectPinned;
+use SuperNative\Desktop\Menu\MenuBuilder;
+
+class ProjectMenu extends MenuBuilder
+{
+    public function __construct(public int $projectId)
+    {
+        $this->item('Pin project')
+            ->clicked(fn () => ProjectPinned::dispatch($this->projectId));
+    }
+}
+```
+
+Pass the menu plain values, such as an id, rather than the component itself:
+
+```php
+use App\Events\ProjectPinned;
+use App\Menus\ProjectMenu;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\Facades\Dock;
+
+public function open(int $projectId): void
+{
+    Dock::menu(fn () => new ProjectMenu($projectId));
+}
+
+#[On(ProjectPinned::class)]
+public function pinned(int $projectId): void
+{
+    $this->pinnedId = $projectId;
+}
+```
+
 ## Recipe: recent projects
 
 This app menu lists the five projects opened last. The app sets it by class name, so it can be built again:
