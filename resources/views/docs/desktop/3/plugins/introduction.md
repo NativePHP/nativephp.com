@@ -64,6 +64,7 @@ Each build names the plugins it compiled, with their files, their elements and t
 The first-party plugins for the desktop:
 
 - [Node Runtime](core/node-runtime): ships the Node runtime with your app, and runs JavaScript files from your app with it.
+- [Filesystem Watcher](core/filesystem-watcher): tells your app when files change in the folders you choose.
 
 ## See also
 
