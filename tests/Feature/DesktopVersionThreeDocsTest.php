@@ -89,6 +89,17 @@ class DesktopVersionThreeDocsTest extends TestCase
             ->assertRedirect('/docs/desktop/3/plugins/introduction');
     }
 
+    public function test_the_core_plugins_subsection_starts_open(): void
+    {
+        $controller = app(\App\Http\Controllers\ShowDocumentationController::class);
+        $navigation = (fn () => $this->getNavigation('desktop', '3'))->call($controller);
+
+        $plugins = collect($navigation)->firstWhere('title', 'Plugins');
+        $core = collect($plugins['children'])->firstWhere('title', 'Core Plugins');
+
+        $this->assertTrue($core['open']);
+    }
+
     public function test_the_plugins_section_pages_render(): void
     {
         foreach (['plugins/introduction', 'plugins/building-plugins', 'plugins/core/node-runtime', 'data/bundled-files'] as $page) {

@@ -208,9 +208,12 @@ class ShowDocumentationController extends Controller
                         // Check if any child page is active
                         $hasActivePage = collect($child['children'])->contains(fn ($c) => isset($c['path']) && $c['path'] === '/'.request()->path());
 
+                        // A subsection may ask to start open with `open: true` in its _index.md.
+                        $startsOpen = $hasActivePage || ($child['open'] ?? false);
+
                         $firstChildPath = isset($child['children'][0]) ? $child['children'][0]['path'] : '#';
                         $subHeader = Html::raw('
-                            <div x-data="{ subOpen: '.($hasActivePage ? 'true' : 'false').' }">
+                            <div x-data="{ subOpen: '.($startsOpen ? 'true' : 'false').' }">
                             <a href="'.$firstChildPath.'" class="subsection-header" x-on:click.prevent="subOpen = !subOpen">
                                 <span>'.$child['title'].'</span>
                                 <span class="text-gray-400 dark:text-gray-600">
@@ -367,6 +370,7 @@ class ShowDocumentationController extends Controller
                     'title' => $parsedNested->matter('title', ''),
                     'order' => $parsedNested->matter('order', 0),
                     'is_subsection' => true,
+                    'open' => (bool) $parsedNested->matter('open', false),
                 ];
 
                 // Get pages within this nested section
