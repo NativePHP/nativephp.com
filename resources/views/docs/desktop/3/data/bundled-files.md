@@ -72,7 +72,7 @@ Your programs share `bin` with the programs of your [plugins](../plugins/introdu
 
 ## Finding your files
 
-`Bundled::bin()` gives the full path of a program, and `Bundled::path()` the full path of any other bundled file:
+In the built app, programs sit in `Contents/Helpers/`, and every other file in `Contents/Resources/bundled/`. Your code does not need those folders: `Bundled::bin()` gives the full path of a program, and `Bundled::path()` the full path of any other bundled file:
 
 ```php
 use SuperNative\Desktop\Bundled\Bundled;
@@ -120,8 +120,8 @@ Use `PATH` for this, and call your own programs from PHP with `Bundled::bin()`. 
 `native:run` and every other build copy the files of the layers they build for. Each build:
 
 - Fails on a key it does not know, and on a source that does not exist.
+- Fails when a program under `macos-arm64` is not built for Apple silicon, or one under `macos-x64` is not built for Intel Macs.
 - Leaves every source you list out of your app's copy of your project, for every layer, so a program does not ship twice.
-- Checks that each program under `macos-arm64` is built for Apple silicon, and each under `macos-x64` for Intel Macs.
 - Copies each file byte for byte.
 - Prints one line with the number of files, the number of programs and their total size.
 

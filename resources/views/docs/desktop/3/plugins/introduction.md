@@ -3,7 +3,7 @@ title: Introduction
 order: 100
 ---
 
-A plugin is a Composer package that adds to your app: Swift functions your PHP may call, elements your components may draw, or files and programs your app ships with. You use a plugin through its facade, as you use the desktop's own:
+A plugin is a Composer package that adds to your app: native functions your PHP may call, elements your components may draw, or files and programs your app ships with. You use a plugin through its facade, as you use the desktop's own:
 
 ```php
 use Acme\Scanner\Facades\Scanner;
@@ -13,13 +13,14 @@ $files = Scanner::scan($folder);
 
 ## What a plugin can add
 
-- **Bridge functions.** Swift that your PHP calls by name, through the plugin's facade. The Swift may also send events your components hear.
+- **Bridge functions.** Native code that your PHP calls by name, through the plugin's facade. The native code may also send events your components hear.
 - **Elements.** A new element type for your components, or another look for a type such as `chip` or `button`.
-- **Info.plist entries.** Such as the text macOS shows when the plugin asks for the camera.
+- **App settings.** Info.plist entries, such as the text macOS shows when the plugin asks for the camera, entitlements, and the packages its native code needs.
+- **Build steps.** Artisan commands that run while your app is built.
 - **Files and programs.** Shipped with your app beside your own [bundled files](../data/bundled-files), or downloaded when your app is built, as the Node runtime is.
 - **PHP.** Facades, events and anything else a Laravel package brings, such as the `node()` method the [Node plugin](core/node) adds to `ChildProcess`.
 
-A plugin needs only the parts it uses: the Node plugin, for one, ships files and no Swift. It declares them in a manifest with the same shape as a NativePHP for Mobile plugin's, plus the parts for the desktop. See [Building Plugins](building-plugins).
+A plugin needs only the parts it uses: the Node plugin, for one, ships files and no native code. It declares them in a manifest with the same shape as a NativePHP for Mobile plugin's, plus the parts for the desktop. See [Building Plugins](building-plugins).
 
 ## Installing a plugin
 
@@ -56,7 +57,7 @@ Each build names a plugin that is installed but not registered, and leaves it ou
 
 ## When your app is built
 
-Each build names the plugins it compiled, with their files, their elements and their bridge functions. Where a file of your own has the same destination as a plugin's, your file wins, and the build says so in one line. See [Bundled Files](../data/bundled-files#when-your-app-is-built).
+Each build names the plugins it compiled, with their files, their elements and their bridge functions. A registered plugin with a broken manifest or a missing secret, or one that shares a namespace, a bridge function or an element type with another, fails the build with the reason. Where a file of your own has the same destination as a plugin's, your file wins, and the build says so in one line. See [Bundled Files](../data/bundled-files#when-your-app-is-built).
 
 ## Core plugins
 
@@ -66,6 +67,6 @@ The first-party plugins for the desktop:
 
 ## See also
 
-- [Building Plugins](building-plugins): the manifest, Swift, elements and the files a plugin ships.
+- [Building Plugins](building-plugins): the manifest, native code, elements and the files a plugin ships.
 - [Bundled Files](../data/bundled-files): the files and programs your app ships with.
 - [Child Processes](../background-work/child-processes): running a program beside your app.

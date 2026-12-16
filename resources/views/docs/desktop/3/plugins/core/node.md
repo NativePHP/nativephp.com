@@ -32,7 +32,7 @@ php artisan node:download
 
 ## Choosing a Node version
 
-The plugin carries Node 26, the default, and Node 24. To choose the line, publish the plugin's config file, `config/node.php`, with `php artisan vendor:publish`, and set `version`:
+The plugin carries Node 26, the default, and Node 24. To choose the line, publish the plugin's config file, `config/native/node.php`, with `php artisan vendor:publish`, and set `version`:
 
 ```php
 /*
@@ -71,7 +71,7 @@ The rest works as it does for `ChildProcess::start()`. `persistent`, `handlesOwn
 
 ## Bundling your JavaScript
 
-Build your script and the packages it uses into one file, and run that file. Your project's `node_modules` folder is left out of your app by default, so a script that loads packages from it does not start inside your app. With esbuild:
+Build your script and the packages it uses into one file, and run that file. Your project's `node_modules` folder is left out of your app by default, so a script that loads packages from it does not start inside your app. The plugin ships the `node` program only, without `npm` or `npx`, so install packages and build the file on your own machine. With esbuild:
 
 ```shell
 npx esbuild resources/node/import.js --bundle --platform=node --outfile=resources/node/dist/import.js
