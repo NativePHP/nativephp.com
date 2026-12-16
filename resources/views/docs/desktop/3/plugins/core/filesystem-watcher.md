@@ -13,16 +13,15 @@ Watcher::watch('inbox', storage_path('app/inbox'))
     ->ignore(['.DS_Store', '*.tmp']);
 ```
 
-The plugin uses macOS's own file system events, so a watch costs next to nothing while nothing changes.
+The plugin listens to the operating system's own file change events, so a watch costs next to nothing while nothing changes.
 
 ## Installing
 
-Require the package, register it, and build your app:
+Require the package and register it. Your app's next build includes it:
 
 ```shell
 composer require nativephp/plugin-watcher
 php artisan native:plugin:register nativephp/plugin-watcher
-php artisan native:run mac
 ```
 
 ## Starting a watch
@@ -226,7 +225,7 @@ Each batch of changes fires `NativePHP\Watcher\Events\PathsChanged`, with two pr
 | `removed` | A file or folder was removed |
 | `renamed` | A file or folder was moved. A rename within a watched folder gives two changes, one for the old path and one for the new. |
 
-A batch gathers what changed within about a third of a second, and names each path once. Copying many files at once arrives as several batches of up to a few dozen changes each. Each path starts with the path you gave the watch, even when that path is a link, such as `/tmp` on macOS.
+A batch gathers what changed within about a third of a second, and names each path once. Copying many files at once arrives as several batches of up to a few dozen changes each. Each path starts with the path you gave the watch, even when that path is a link to another folder.
 
 When a watched folder itself is removed, the batch holds `removed` for it, and the watch goes on. When the folder is created again, the batch holds `created`, and its changes arrive once more.
 
@@ -323,9 +322,9 @@ While hot reload is on, as in a build from `php artisan native:run`, your watche
 
 When a reload has to restart the whole app, as it does when a worker is still busy, your watches end with it. They come back at the next launch, through `boot()`.
 
-## Folders macOS guards
+## Protected folders
 
-macOS guards some folders, such as Desktop, Documents and Downloads. The first time your app watches one of them, macOS may ask the user to allow it.
+The operating system may guard some folders, such as Desktop, Documents and Downloads. The first time your app watches one of them, the user may be asked to allow it.
 
 ## Testing
 
