@@ -1,6 +1,6 @@
 ---
 title: Filesystem Watcher
-order: 200
+order: 400
 ---
 
 The [filesystem watcher plugin](https://github.com/NativePHP/plugin-watcher) tells your app when files change in the folders you choose. You give a watch a name and one or more paths, and each batch of changes fires a `PathsChanged` event:

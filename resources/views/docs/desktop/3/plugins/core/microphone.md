@@ -1,6 +1,6 @@
 ---
 title: Microphone
-order: 500
+order: 200
 ---
 
 The [microphone plugin](https://github.com/NativePHP/mobile-microphone/tree/desktop) records audio, with pause and resume, a level for a meter, and a choice of microphone. It is the [microphone plugin of NativePHP for Mobile](/plugins/nativephp/mobile-microphone), adapted for the desktop. It works as that page describes, apart from the differences on this page:

@@ -1,6 +1,6 @@
 ---
 title: Camera
-order: 400
+order: 100
 ---
 
 The [camera plugin](https://github.com/NativePHP/mobile-camera/tree/desktop) takes photos, records videos and lets the user pick images and videos from their files. It is the [camera plugin of NativePHP for Mobile](/plugins/nativephp/mobile-camera), adapted for the desktop.
