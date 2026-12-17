@@ -192,9 +192,9 @@ public function takePhoto(): void
 
 ### Callbacks outside a component
 
-A recording answers your app's PHP, never a component, even when a component starts it. A recording can outlive the component, and a component the user comes back to is a new one, which never reconnects to the old callback. A photo or a pick started outside a component, such as from a Laravel listener, answers your app's PHP too.
+A recording keeps going when the user closes the window or moves to another screen, so the component that started it may be gone by the time the recording is saved. If the user comes back, they get a new copy of the component, not the one that gave the callback. So a recording's callback never runs on a component. The same goes for a photo or a pick started outside a component, such as from a Laravel listener.
 
-There, a callback may be a closure that does not use `$this`, a callable array, or the name of a class, which the container builds and calls with the event. A closure that uses `$this` throws an `InvalidArgumentException` on the line that gives it.
+In these cases, a callback may be a closure that does not use `$this`, a callable array, or the name of a class, which the container builds and calls with the event. A closure that uses `$this` throws an `InvalidArgumentException` as soon as you pass it.
 
 Instead, respond in two places. A Laravel listener in your app does the work, and runs whether the component is open or not. `#[On]` on the component updates what it shows:
 
