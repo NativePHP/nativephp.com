@@ -150,6 +150,8 @@ Camera::stopRecording('booth');
 
 The recording is a QuickTime file (`video/quicktime`) in `storage_path('Camera')`, with sound from the camera's microphone. `stopRecording()` answers `false` when nothing was recording, such as when `maxDuration()` had ended it already.
 
+`NativePHP\Camera\Events\VideoStarted` fires as the recording starts, with its `id` and its `camera`. It goes to your app's listeners and to every component that listens with `#[On]`, whoever started the recording.
+
 The user may refuse your app the microphone. The recording then ends with nothing saved, and `PermissionDenied` fires, as it does for a refused camera.
 
 ## Picking files
@@ -209,16 +211,18 @@ public function recorded(string $path): void
 
 ## Show that a camera is recording
 
-A component renders only after an action, an event or a poll. Nothing else tells it that a recording started or ended, so it reads the state once and then keeps it current:
+A component renders only after an action, an event or a poll, so it reads the state once and then keeps it current:
 
 - `mount()` reads whether the camera records, so a recording that began before the component opened shows at once.
-- A method marked `#[Poll(1000)]` reads it again every second, which ticks the timer.
+- `#[On]` hears `VideoStarted`, so a recording that a listener, a menu or another window starts shows at once.
+- A method marked `#[Poll(1000)]` reads the camera again every second, which ticks the timer.
 - `#[On]` hears that the recording ended, however it ended, and stops the timer at once.
 
 ```php
 use NativePHP\Camera\Events\PermissionDenied;
 use NativePHP\Camera\Events\VideoCancelled;
 use NativePHP\Camera\Events\VideoRecorded;
+use NativePHP\Camera\Events\VideoStarted;
 use NativePHP\Camera\Facades\Camera;
 use SuperNative\Core\Attributes\On;
 use SuperNative\Core\Attributes\Poll;
@@ -261,6 +265,13 @@ class RecordButton extends NativeComponent
         $this->duration = $camera?->duration() ?? 0;
     }
 
+    #[On(VideoStarted::class, when: ['camera' => 'booth'])]
+    public function started(): void
+    {
+        $this->recording = true;
+        $this->duration = 0;
+    }
+
     #[On(VideoRecorded::class, when: ['camera' => 'booth'])]
     #[On(VideoCancelled::class, when: ['camera' => 'booth'])]
     #[On(PermissionDenied::class, when: ['camera' => 'booth'])]
@@ -279,8 +290,6 @@ class RecordButton extends NativeComponent
     }
 }
 ```
-
-No event fires when a recording starts. A recording that a listener, a menu or another window starts shows at the component's next tick.
 
 ## From a job, a task or a child process
 
