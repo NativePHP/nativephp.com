@@ -34,11 +34,12 @@ The watcher copies each file you save into the running app. What happens next de
 - **A Blade view** renders again in place. Your components keep their state.
 - **Any other PHP file** reloads your app's PHP. Each window stays open and mounts its component again, so the components start from fresh state.
 
-The watcher looks at `app`, `resources`, `routes` and `config`. You may change the folders under `hot_reload` in [Configuration](../getting-started/configuration). Run `native:run` again after you change any of these:
+The watcher looks at `app`, `resources`, `routes` and `config`. You may change the folders under `hot_reload` in [Configuration](../getting-started/configuration). A [bundled file](../data/bundled-files) you change in those folders is copied to its place in the app. Run `native:run` again after you change any of these:
 
 - `.env`, `composer.json` or anything in `vendor`
 - `boot()` or `phpIni()` in your app's provider. `boot()` runs once, when the app starts, and never after a reload
 - The `dock`, `deeplink_scheme` or `document_types` options, which are written into the app when it is built
+- The `bundle` list of your bundled files
 
 Menus and menu bar items come back after a reload, with their callbacks. A window keeps the size and position it has, so a size you change in `routes/desktop.php` shows the next time that window opens.
 

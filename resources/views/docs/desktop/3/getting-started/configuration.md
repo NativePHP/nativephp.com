@@ -120,6 +120,7 @@ Hot reload only ever runs in a build made by `native:run`. See [Development](../
 | `hot_reload.exclude` | `.git`, `node_modules`, `vendor` and more | Paths the watcher skips |
 | `hot_reload.poll`, `hot_reload.interval` | `500`, `250` | How often the watcher and your app look for a change, in milliseconds |
 | `binaries.branch` | `env('NATIVEPHP_BIN_BRANCH', 'main')` | The branch of PHP builds `native:install` downloads. `main` holds the released builds |
+| `bundle` | `[]` | The files and programs your app ships with, by platform. See [Bundled Files](../data/bundled-files) |
 | `cleanup_exclude_files` | `build`, `temp`, `content`, `node_modules`, `auth.json`, `*/tests` | Files and folders left out when your app is bundled, as patterns from your project root |
 | `cleanup_env_keys` | `AWS_*`, `*_SECRET` and more | Variables removed from `.env` when your app is built for distribution, which is coming. A build made by `native:run` keeps your `.env` as it is |
 

@@ -110,7 +110,7 @@ Dock::menu(DockMenu::class);
 Dock::refreshMenu();
 ```
 
-See [Menus](menus) for building the menu.
+See [Menus](menus) for building the menu. A Dock menu set from a component outlives that component, so give it a menu class rather than closures that use the component's `$this`. See [Menus that outlive a component](menus#menus-that-outlive-a-component).
 
 ## Conditions
 

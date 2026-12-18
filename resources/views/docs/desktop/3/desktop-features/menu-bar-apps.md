@@ -75,6 +75,8 @@ MenuBar::create('builds')->icon('hammer')->menu(BuildsMenu::class);
 
 `menu()` and `contextMenu()` take what every menu takes: a menu class name, a closure, a `MenuBuilder` or a list of items. See [Menus](menus). An item with only one of the two opens it on both clicks.
 
+A menu set from a component outlives that component, so give it a menu class rather than closures that use the component's `$this`. See [Menus that outlive a component](menus#menus-that-outlive-a-component).
+
 ## A callback
 
 An item may also run your code on a left click, such as a switch:
@@ -87,6 +89,8 @@ MenuBar::create('awake')
 ```
 
 An item has one left-click action at most: a panel, `clicked()` or `menu()`. A second one throws an `InvalidArgumentException`. To switch, take the first away with `null`: `->menu(null)->clicked(ToggleKeepAwake::class)`.
+
+If a component sets `clicked()`, give it a callback class or an event class rather than a closure that uses `$this`. Such a closure keeps running on that component after the user navigates away or closes its window, and the click paints nothing, since an item with `clicked()` has no panel and its click reaches no component. An event class that implements `BroadcastsGlobally` reaches every open component. See [Menus that outlive a component](menus#menus-that-outlive-a-component).
 
 ## Changing an item
 

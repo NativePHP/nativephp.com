@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\ShowDocumentationController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -80,6 +81,30 @@ class DesktopVersionThreeDocsTest extends TestCase
         // so every preview has to render as one block of HTML.
         foreach ($previews[0] as $preview) {
             $this->assertStringNotContainsString('<p>', $preview);
+        }
+    }
+
+    public function test_the_old_plugins_slug_redirects_to_the_plugins_section(): void
+    {
+        $this->get('/docs/desktop/3/digging-deeper/plugins')
+            ->assertRedirect('/docs/desktop/3/plugins/introduction');
+    }
+
+    public function test_the_core_plugins_subsection_starts_open(): void
+    {
+        $controller = app(ShowDocumentationController::class);
+        $navigation = (fn () => $this->getNavigation('desktop', '3'))->call($controller);
+
+        $plugins = collect($navigation)->firstWhere('title', 'Plugins');
+        $core = collect($plugins['children'])->firstWhere('title', 'Core Plugins');
+
+        $this->assertTrue($core['open']);
+    }
+
+    public function test_the_plugins_section_pages_render(): void
+    {
+        foreach (['plugins/introduction', 'plugins/building-plugins', 'plugins/core/node-runtime', 'plugins/core/network', 'plugins/core/camera', 'plugins/core/microphone', 'data/bundled-files'] as $page) {
+            $this->get("/docs/desktop/3/{$page}")->assertOk();
         }
     }
 

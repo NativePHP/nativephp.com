@@ -29,6 +29,8 @@ Storage::disk('downloads')->exists('export.csv');
 
 Each disk is a `local` disk with `throw` off, so a read or a write that fails returns `null` or `false`, and a listing leaves symbolic links out. These names are reserved: a disk you define under one of them is replaced inside the app.
 
+The files and programs your app ships with are on two read-only disks of their own, `bundled` and `bundled_bin`. See [Bundled Files](bundled-files).
+
 ## Your app's own files
 
 For files that belong to your app, such as exports, caches or attachments, use `user_data`:
