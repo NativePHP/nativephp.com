@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\ShowDocumentationController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -91,7 +92,7 @@ class DesktopVersionThreeDocsTest extends TestCase
 
     public function test_the_core_plugins_subsection_starts_open(): void
     {
-        $controller = app(\App\Http\Controllers\ShowDocumentationController::class);
+        $controller = app(ShowDocumentationController::class);
         $navigation = (fn () => $this->getNavigation('desktop', '3'))->call($controller);
 
         $plugins = collect($navigation)->firstWhere('title', 'Plugins');
