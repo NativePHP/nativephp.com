@@ -27,28 +27,41 @@ screen in your app and drag the card.
 
 ## Props
 
-- `pan-y` - A [`SharedValue`](../digging-deeper/gestures) that receives the vertical drag translation. Bind it, then
-  read it from animatable props (`translate-y`, `opacity`, `scale`, …) on the children.
+Gesture area attributes are kebab-case only: `pan-x` works, `panX` is ignored.
+
+- `pan-y` - A [`SharedValue`](../digging-deeper/gestures) that receives the vertical drag translation, in points. Bind
+  it, then read it from animatable props (`translate-y`, `opacity`, `scale`, …) on the children.
 - `pan-x` - The same for the horizontal drag translation. Bind one axis or both.
-- `pinch` - A `SharedValue` that receives the pinch scale factor, where `1` is the content's own size. Read it from
+- `zoom` - A `SharedValue` that receives the pinch scale factor, where `1` is the content's own size. Read it from
   `scale` on the children.
-- `pinch-min` / `pinch-max` - The smallest and largest the pinch scale can go (optional, float). The limit is applied
-  as the fingers move, so the scale never runs past it and a pinch that changes direction responds straight away.
-- `bounded` <x-docs.version-badge since="4.7" /> <x-docs.version-badge package="mobile-ui" since="0.9" /> - Keep zoomed content on screen (optional, boolean). See
-  [Zoomable images](#zoomable-images).
+- `zoom-min` / `zoom-max` - The smallest and largest the zoom scale can go (optional, float). The limit is applied
+  as the fingers move, so the scale never runs past it and a pinch that changes direction responds straight away. It
+  also applies when only `@zoomEnd` is set and nothing is bound.
+- `bounded` <x-docs.version-badge since="4.7" /> <x-docs.version-badge package="mobile-ui" since="0.9" /> - Keep zoomed content on screen (optional, boolean). It also
+  clips the content to the area. See [Zoomable images](#zoomable-images).
 - `content-ratio` <x-docs.version-badge since="4.7" /> <x-docs.version-badge package="mobile-ui" since="0.9" /> - The content's width over height, for `bounded` (optional, float).
   The content is taken to be that shape fitted inside the area, which is where an image with `fit="contain"` draws.
   Leave it out when the content fills the area.
 - `snap-x` / `snap-y` <x-docs.version-badge since="4.7" /> <x-docs.version-badge package="mobile-ui" since="0.9" /> - The points a bound pan settles on when the finger lifts
-  (optional), as an array of numbers or a comma-separated string. Give at least two. See
-  [Swipe to reveal](#swipe-to-reveal).
+  (optional), as an array of numbers or a comma-separated string. Duplicates are dropped and the order doesn't matter.
+  Fewer than two distinct points turns snapping off. On iOS, snapping needs a pan bound on that one axis only, with no
+  `zoom` and no `bounded`; Android snaps any pan that isn't `bounded`. See [Swipe to reveal](#swipe-to-reveal).
+- `trigger-x` / `trigger-y` - How far from rest a pull on a bound pan goes to fire `@trigger` (optional, float, in
+  points). The sign is the direction: `trigger-x="64"` pulls right, `trigger-x="-64"` pulls left. `0` turns it off.
+  On an axis with a trigger, `snap-x` / `snap-y` are ignored. See [Swipe to reply](#swipe-to-reply).
 - `swipe-fingers` - How many fingers a `@swipe` needs (optional, integer, default `1`).
+
+`pan-x`, `pan-y` and `zoom` must be bound to a `SharedValue`. Any other value, such as a plain number, is ignored as
+if the attribute weren't there.
+
+The older names `pinch`, `pinch-min` and `pinch-max` still work and do the same as `zoom`, `zoom-min` and `zoom-max`.
 
 <aside>
 
 Per-frame drag values stay on the native side and drive the bound props on the UI thread — nothing round-trips
-through PHP during the gesture. See [Gestures & Animation](../digging-deeper/gestures) for shared values and
-interpolation formulas.
+through PHP during the gesture. PHP never receives those values, either: a bound `SharedValue`'s `value()` in PHP is
+still the value it was made with, or the last one you set. See [Gestures & Animation](../digging-deeper/gestures) for
+shared values and interpolation formulas.
 
 </aside>
 
@@ -57,7 +70,12 @@ interpolation formulas.
 - `@dragEnd` <x-docs.version-badge since="4.5" /> <x-docs.version-badge package="mobile-ui" since="0.5" /> - Component method to call when the finger lifts after a drag.
   It gets the final translation on each axis as two floats, `x` then `y`. A bound axis reports its shared value,
   which with snap points is the point it settled on. An unbound axis reports how far the finger moved.
-- `@pinchEnd` - Component method to call when the fingers lift after a pinch, with the final scale as a float.
+- `@zoomEnd` - Component method to call when a zoom finishes, with the final scale as a float. It runs after a pinch
+  and after a [double-tap zoom](#double-tap-to-zoom). `@pinchEnd` is the older name and still works.
+- `@doubleTap.zoom` - Not a handler: the value is the scale a double tap zooms to, such as `@doubleTap.zoom="2"`. See
+  [Double tap to zoom](#double-tap-to-zoom).
+- `@trigger` - Component method to call, with no arguments, when a pull is let go past its `trigger-x` /
+  `trigger-y` point.
 - `@swipe` - Component method to call on a quick swipe, with its direction as a string: `left`, `right`, `up` or
   `down`.
 
@@ -68,7 +86,8 @@ interpolation formulas.
 A gesture area shares its touches with the scroll view around it and with the system's back gesture:
 
 - A pan bound on one axis only takes drags along that axis, so a list of rows that each pan sideways still scrolls
-  up and down. On iOS, before mobile-ui 0.9, a one-axis pan took every touch from the moment the finger went down.
+  up and down. On iOS, before mobile-ui 0.9, a one-axis pan took every touch from the moment the finger went down. It
+  still does on iOS when the area also binds a `zoom`.
 - On iOS 26, which lets you swipe back from anywhere on a screen, a sideways drag that starts on a `pan-x` area or a
   `@swipe` area moves the area and leaves the screen where it is. A swipe in from the left edge of the screen still
   goes back.
@@ -84,16 +103,20 @@ With `bounded`, the gesture area keeps zoomed content inside its own edges, the 
 - Zoomed in, the content pans until its edges meet the area's edges, and no further.
 - On an axis where the zoomed content still fits, such as the height of a wide photo, it stays centered. At its own
   size it fits both ways, so it doesn't move at all.
-- A drag past an edge moves with resistance, and the content springs back into place when the finger lifts.
+- A drag that reaches an edge carries on into a pager or scroll view around the area, so the next picture can slide in.
+  With nothing around to take it, the drag moves with resistance.
+- When the finger lifts, the content glides on at the finger's speed and bounces back off the edges.
+- At its own size the content has nowhere to go, so one-finger drags are left to whatever is around the area. Keep the
+  pans bound all the time anyway.
 - A pinch zooms around the point between the fingers, and two fingers pan as they pinch.
 
-Bind both pan axes and the pinch, bind the content's transforms to the same values, and pass the image's shape as
+Bind both pan axes and the zoom, bind the content's transforms to the same values, and pass the image's shape as
 `content-ratio`:
 
 @verbatim
 ```blade static
 <native:gesture-area
-    :pinch="$zoom" pinch-min="1" pinch-max="4"
+    :zoom="$zoom" zoom-min="1" zoom-max="4"
     :pan-x="$panX" :pan-y="$panY"
     bounded :content-ratio="$width / $height"
     class="w-full flex-1">
@@ -133,6 +156,28 @@ drawn smaller than the area (with bars above and below, or at the sides) could t
 Pass its width over height so the bounds match the picture.
 
 </aside>
+
+## Double tap to zoom
+
+`@doubleTap.zoom="2"` zooms content at its own size to that scale on a double tap, bringing the tapped point to the
+middle of the area as far as `bounded` allows. A double tap on zoomed content takes it back to its own size. The phone
+does this on its own, without calling PHP. Both directions animate, and `@zoomEnd` runs with the new scale once the
+zoom settles, so one handler hears every zoom.
+
+The value must be greater than `1`; anything else turns double-tap zoom off. The zoom is aimed by moving the bound
+pans, so bind `zoom`, `pan-x` and `pan-y` together:
+
+@verbatim
+```blade static
+<native:gesture-area
+    :zoom="$zoom" zoom-min="1" zoom-max="4" @doubleTap.zoom="2" @zoomEnd="zoomed"
+    :pan-x="$panX" :pan-y="$panY"
+    bounded :content-ratio="$width / $height"
+    class="w-full flex-1">
+    <native:image :src="$url" fit="contain" :scale="$zoom" :translate-x="$panX" :translate-y="$panY" class="w-full h-full" />
+</native:gesture-area>
+```
+@endverbatim
 
 ## Swipe to reveal
 
@@ -213,3 +258,61 @@ A button shrunk or faded to nothing still takes taps where it sits. That's why t
 once the card has settled open. Otherwise a tap beside a closed card would reply.
 
 </aside>
+
+## Swipe to reply
+
+With `trigger-x` (or `trigger-y`), a bound pan becomes a pull that acts when it's let go far enough, the way a
+message slides aside to reply:
+
+- The pull only starts when the finger moves the trigger's way, so a drag the other way is left to whatever else wants
+  it, such as the swipe back.
+- The content follows the finger up to the trigger point, then moves with growing resistance.
+- A light haptic plays each time the pull goes out past the point.
+- When the finger lifts, the content springs back to rest. If it was past the point, `@trigger` runs.
+
+Drive whatever comes in behind from the same shared value, so it follows the finger and is in place at the point:
+
+@verbatim
+```blade static
+<native:gesture-area :pan-x="$offset" trigger-x="64" @trigger="reply({{ $message->id }})" class="w-full">
+    <native:stack class="w-full">
+        <native:icon ios="arrowshape.turn.up.left" android="reply" :size="20" class="m-4 text-theme-primary"
+            :opacity="$offset->interpolate([0, 64], [0, 1])" />
+        <native:row :translate-x="$offset" class="w-full px-4 py-3 rounded-2xl bg-theme-surface">
+            <native:text>{{ $message->body }}</native:text>
+        </native:row>
+    </native:stack>
+</native:gesture-area>
+```
+@endverbatim
+
+As with snap points, keep `$offset` on the component so it survives renders. A trigger needs a pan bound on its axis
+alone, and takes the place of snap points on that axis.
+
+## Element
+
+```php
+use Native\Mobile\Edge\Elements\GestureArea;
+
+GestureArea::make()
+    ->onSwipe('swiped')
+    ->addChild($card);
+```
+
+- `make()` - Create an empty gesture area; add content with `addChild()`. Inherits the standard layout / style API
+  from the base `Element` class
+- `snapX(array $points)` / `snapY(array $points)` - Snap points for a bound pan. Fewer than two distinct points turns
+  snapping off
+- `triggerX(float $distance)` / `triggerY(float $distance)` - Trigger distance for a bound pan, its sign the
+  direction. `0` turns it off
+- `doubleTapZoom(float $scale)` - The scale a double tap zooms to. `1` or less turns it off
+- `bounded(bool $bounded = true)` - Keep zoomed content inside the area
+- `contentRatio(float $ratio)` - The content's width over height, for `bounded`. `0` or less means the content fills
+  the area
+- `onDragEnd(string $method)` - Drag-end handler, called with `x` and `y` floats
+- `onZoomEnd(string $method)` - Zoom-end handler, called with the final scale. `onPinchEnd()` is the older name
+- `onTrigger(string $method)` - Trigger handler, called with no arguments
+- `onSwipe(string $method)` - Swipe handler, called with the direction string
+
+`pan-x`, `pan-y`, `zoom`, `zoom-min` / `zoom-max` and `swipe-fingers` have no fluent method, so the snap, trigger and
+double-tap settings only take effect on a gesture area written in Blade, where the pans and zoom can be bound.

@@ -19,6 +19,9 @@ A rectangle filled with `bg`. All [shared layout and style attributes](layout) a
 (`rounded-*`, `border-*`, `opacity-*`, `shadow-*`) for radius, borders, opacity, and elevation, just as on any
 other element.
 
+On iOS the fill uses the light `bg` color only, so `dark:bg-*` and the dark value of a `bg-theme-*` token are
+ignored. Android follows dark mode.
+
 @verbatim
 ```blade
 <native:rect :width="120" :height="80" bg="#7C3AED" class="rounded-xl" />
@@ -27,18 +30,22 @@ other element.
 
 ### Props
 
-The `left` / `top` position props are accepted by the PHP element but are not currently read by the iOS or Android
-renderers. To offset a rect inside a parent, use absolute-positioning classes instead — e.g.
+All [shared layout and style attributes](layout) are supported. There are no rect-specific props that take effect:
+`left` / `top` are accepted as Blade attributes (there is no fluent setter for them), but neither renderer reads
+them. To offset a rect inside a parent, use absolute-positioning classes instead — e.g.
 `class="absolute top-[8] left-[8]"`.
 
-`<native:rect>` is a self-closing element, so it doesn't accept tag children. To layer content on top of the fill,
-overlay the rect and your content inside a [`<native:stack>`](stack). In PHP, the `Rect` element accepts children via
-`addChild()` if you'd rather build the layering fluently.
+`<native:rect>` is a self-closing element, so it doesn't accept tag children. Neither renderer draws children added
+to a `Rect` in PHP either. To layer content on top of the fill, overlay the rect and your content inside a
+[`<native:stack>`](stack).
 
 ## Circle
 
 A circle filled with `bg`. Defaults to `border-radius: 9999` so any square-ish frame appears as a circle. For a
-perfect circle use equal `width` and `height`.
+perfect circle use equal `width` and `height`. As with a rect, the iOS fill ignores dark-mode `bg` values.
+
+Don't put a per-corner or per-side rounding class (`rounded-tl-none`, `rounded-t-lg`) on a circle. Once one corner is
+set, the other three fall back to the uniform `rounded-*` class, and a circle has none, so they come out square.
 
 @verbatim
 ```blade
@@ -48,8 +55,8 @@ perfect circle use equal `width` and `height`.
 
 ### Props
 
-As with `<native:rect>`, the `left` / `top` position props exist on the PHP element but the renderers don't read
-them — position circles with absolute-positioning classes (`class="absolute top-[8] left-[8]"`) or by centering
+As with `<native:rect>`, the `left` / `top` Blade attributes are accepted but the renderers don't read them, and
+there is no fluent setter — position circles with absolute-positioning classes (`class="absolute top-[8] left-[8]"`) or by centering
 them in a [`<native:stack>`](stack).
 
 `<native:circle>` is a self-closing element. It does not accept children.
@@ -68,15 +75,21 @@ A horizontal rule. Style it with `border-*` classes:
 
 All [shared layout and style attributes](layout) are supported. Set the stroke through classes:
 
-- `border-theme-outline` / `border-[#94A3B8]` - Line color (default: platform separator color)
-- `border` / `border-2` / `border-4` - Stroke thickness in dp (default: `1`)
+- `border-theme-outline` / `border-[#94A3B8]` - Line color (default: the system separator color on iOS, a fixed
+  `#E0E0E0` on Android). Neither platform reads a `dark:border-*` color
+- `border` / `border-2` / `border-4` / `border-8` / `border-[N]` - Stroke thickness (default: `1`). Points on iOS;
+  on Android the stroke is drawn in pixels, so it comes out thinner than the same number of dp
+
+Write the thickness together with a color, as in `border-2 border-theme-outline`. A width class on its own, such as
+`<native:line class="border-4" />`, is dropped and you get the default 1dp line.
 
 <aside>
 
 On Android, `<native:line>` paints a centered horizontal stroke across the full width of its frame. On iOS the
 current renderer draws a fixed 100pt stroke pinned to the top of the frame, so it does not reliably span the
-available width — prefer `<native:divider class="border-theme-outline" />` for a full-width rule. `from`/`to`
-coordinates are accepted on the PHP element but neither renderer reads them.
+available width — prefer `<native:divider class="border-theme-outline" />` for a full-width rule. `from` and `to`
+are accepted as Blade attributes in `"x,y"` form (`from="0,0" to="120,0"`), but neither renderer reads them and
+there is no fluent setter.
 
 </aside>
 

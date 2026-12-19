@@ -58,16 +58,21 @@ php artisan native:plugin:register nativephp/mobile-ui
 ```
 
 If the plugin isn't registered in `app/Providers/NativeServiceProvider.php`, plugin elements such as `button`,
-`list_item` or `outlined_text_input` throw `Unknown native element type` when the screen renders, and the core-backed
-ones (`text`, `column`, `row` and friends) render nothing on the device. The PHP classes live in the
+`list_item` or `outlined_text_input` throw `Unknown native element type` when the screen renders. The core-backed ones
+don't throw: containers such as `column` and `row` fall back to a plain column or row that still lays out their
+children, and leaves such as `text` draw nothing on the device. The PHP classes live in the
 `Native\Mobile\UI\Elements` namespace. See [Installation](../getting-started/installation#install-the-ui-components).
 
 ## Attribute names
 
-Most attributes are written in kebab-case (`leading-icon`, `on-refresh`, `max-length`). A few elements, notably
-[`<native:list-item>`](list#list-item), take camelCase attributes (`leadingIcon`, `trailingText`,
-`leadingCheckbox`). Spell attributes exactly as each component's page lists them: an unrecognised spelling is
-silently ignored rather than raising an error.
+Most attributes are written in kebab-case (`leading-icon`, `on-refresh`, `max-length`). The
+[shared layout and style attributes](layout), the text attributes (`font-size`, `max-lines`, …) and the image's
+`tint-color` also accept their camelCase spelling (`fillWidth`, `alignItems`, `fontSize`). If you write both, the
+camelCase one wins, and an attribute written on the tag always beats a class that sets the same thing.
+
+A few elements, notably [`<native:list-item>`](list#list-item), take camelCase attributes (`leadingIcon`,
+`trailingText`, `leadingCheckbox`). Spell other attributes as each component's page lists them: an unrecognised
+spelling is silently ignored rather than raising an error.
 
 Boolean attributes follow PHP truthiness. A bare attribute (`disabled`) or a bound value (`:disabled="$busy"`) works
 as you'd expect, but a literal string such as `disabled="false"` is a non-empty string and counts as `true`. Bind

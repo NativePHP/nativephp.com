@@ -42,14 +42,12 @@ class SignupScreen extends NativeComponent
 <native:column>
     <native:outlined-text-input native:model.blur="email" label="Email" />
 
-    @error('email')
-        <native:text>{{ $message }}</native:text>
-    @enderror
-
     <native:button label="Sign up" @press="save" />
 </native:column>
 ```
 @endverbatim
+
+When `email` fails, the text input shows the message under itself; see [Showing errors](#showing-errors).
 
 If you've validated a Livewire component, this will look familiar. The trait is opt-in, so screens that don't use it
 are unchanged, and it can't clash with a `validate()` method you've already written yourself.
@@ -192,28 +190,38 @@ throw ValidationException::withMessages([
 
 ## Showing errors
 
+### On the field
+
+Form controls from `nativephp/mobile-ui` show their own error. When the property a control is bound to with
+`native:model` has a message, the control turns on its error styling and shows the first message in place of its
+`supporting` text. Nothing else is needed in the view:
+
+@verbatim
+```blade static
+<native:outlined-text-input native:model.blur="email" label="Email" supporting="We'll never share it" />
+```
+@endverbatim
+
+This works on the outlined and filled [text inputs](../edge-components/text-input#validation-errors),
+[checkboxes](../edge-components/checkbox), [radio groups](../edge-components/radio-group),
+[selects](../edge-components/select) and [date pickers](../edge-components/date-picker). The bare text input has no supporting text, so it only shows
+the error styling.
+
+- `error-for="email"` reads the message for that property instead, for a control bound with `:value` and `@change`,
+  or one that should show another field's error (`error-for="items.0.name"`).
+- A truthy `is-error` (or `error`) attribute takes over: the control shows error styling with your own `supporting`
+  text. `:is-error="false"` doesn't turn the automatic message off.
+
+### Anywhere else
+
 Views of a screen that uses the trait get the error bag as `$errors`, as they do in a Laravel request. This means
 Blade's `@@error` directive works, with `$message` set to the field's first message:
 
 @verbatim
 ```blade static
-@error('email')
+@error('terms')
     <native:text class="text-theme-destructive">{{ $message }}</native:text>
 @enderror
-```
-@endverbatim
-
-You can also use `$errors` to drive an input's own error state. For example, the
-[text inputs](../edge-components/text-input) take `is-error` and `supporting`:
-
-@verbatim
-```blade static
-<native:outlined-text-input
-    native:model.blur="email"
-    label="Email"
-    :is-error="$errors->has('email')"
-    :supporting="$errors->first('email')"
-/>
 ```
 @endverbatim
 

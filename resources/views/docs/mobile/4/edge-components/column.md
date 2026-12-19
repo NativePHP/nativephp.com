@@ -33,7 +33,7 @@ that shape how a column behaves specifically:
 | `items-*` | **Horizontal** (cross-axis) alignment of children: `items-start`, `items-center`, `items-end`, `items-stretch` |
 | `justify-*` | **Vertical** (main-axis) distribution: `justify-start`, `justify-center`, `justify-end`, `justify-between`, `justify-around`, `justify-evenly` |
 | `flex-1` | Fills remaining space in the parent flex container |
-| `safe-area`, `safe-area-top`, `safe-area-bottom` | Respect device safe-area insets (typical at page root) |
+| `safe-area`, `safe-area-top`, `safe-area-bottom` | Respect device safe-area insets (typical at page root). `safe-area` pads top and bottom on iOS; Android also pads left and right |
 
 Everything else from the shared list applies the same as on any element (`w-*`, `h-*`, `p-*`, `m-*`, `bg-*`,
 `rounded-*`, `shadow-*`, `dark:*`, `ios:*` / `android:*`, `glass:*`, alpha suffix `/N`, arbitrary `prefix-[value]`).

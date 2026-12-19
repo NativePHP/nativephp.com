@@ -5,7 +5,7 @@ order: 250
 
 ## Overview
 
-Displays an image from a URL. Loaded asynchronously by the native platform — `AsyncImage` on iOS, Coil on Android.
+Displays an image from a URL or a local file. Remote images load asynchronously: through `URLSession` on iOS and Coil on Android.
 
 @verbatim
 ```blade
@@ -23,7 +23,8 @@ Displays an image from a URL. Loaded asynchronously by the native platform — `
 
 All [shared layout and style attributes](layout) are supported, plus:
 
-- `src` - Image URL (required, string)
+- `src` - Image source (required, string): an `http(s)` URL, a path relative to your app's `public/` directory
+  (`images/logo.png`), an absolute file path on the device (such as a camera capture), or a `file:` or `data:` URI
 - `fit` <x-docs.version-badge changed="4.7" /> - How the image fills its frame, following CSS `object-fit`.
   Takes `none`, `contain`, `cover` or `fill`, an `ImageFit` case, or the integer `0`/`1`/`2`/`3` (optional,
   default: `contain`):
@@ -32,17 +33,23 @@ All [shared layout and style attributes](layout) are supported, plus:
     - `contain` (`1`) - Scales the image to fit inside the frame, keeping its aspect ratio, and centers it
     - `cover` (`2`) - Scales the image to fill the frame, keeping its aspect ratio, centered and cropped
     - `fill` (`3`) - Stretches the image to the frame's exact width and height, ignoring its aspect ratio
-- `tint-color` - Apply a color tint as hex string (optional)
+
+  The labels also take aliases: `fit` and `scale-down` mean `contain`, `crop` means `cover`, `stretch` means `fill`.
+  An unknown value is ignored.
+- `tint-color` - Apply a color tint as hex string (optional). `tintColor` also works. Tints the image on Android; on
+  iOS the tint may not show
 - `alt` - Accessibility alt text (optional). When set, screen readers announce the image with this label; when
   omitted, the image is treated as decorative and hidden from VoiceOver/TalkBack. See [Accessibility](../digging-deeper/accessibility)
 
 <aside>
 
 Before 4.7, `fit` only takes the integer. The `object-none`, `object-contain`, `object-cover` and `object-fill`
-[classes](layout#supported-tailwind-classes) set it too.
+[classes](layout#supported-tailwind-classes) set it too, and `object-scale-down` sets `contain`.
 
 An image with a width but no height, like a `w-full` image in a list, takes its height from the image's aspect
 ratio. That holds for every `fit`.
+
+While a remote image loads, iOS shows a spinner in its frame. Android leaves the frame empty.
 
 `<native:image />` is a self-closing element. It does not accept children.
 
@@ -119,7 +126,8 @@ Image::make('https://picsum.photos/seed/nativephp/400/300')
     ->tintColor('#7C3AED');
 ```
 
-- `make(string $src = '')` - Create an image with a source URL
+- `make(string $src = '')` - Create an image from any `src` value above
 - `fit(int|string|ImageFit $mode)` <x-docs.version-badge changed="4.7" /> - `none`/`contain`/`cover`/`fill`, an
   `ImageFit` case, or `0`/`1`/`2`/`3`
-- `tintColor(string $hex)` - Apply a color tint
+- `tintColor(string $hex)` - Apply a color tint (Android; on iOS it may not show)
+- `alt(string $text)` - Accessibility label (the image is decorative without one)

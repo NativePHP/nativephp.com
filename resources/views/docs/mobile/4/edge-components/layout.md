@@ -10,6 +10,10 @@ Every EDGE element shares a common set of layout, styling, and event attributes.
 
 This page documents the shared attribute system that powers the layout engine across all EDGE elements.
 
+Attributes are written in kebab-case here (`fill-width`, `align-items`, `border-radius`). The camelCase spelling
+(`fillWidth`, `alignItems`, `borderRadius`) is accepted too; if you write both on one tag, the camelCase one wins.
+An attribute written on the tag always beats a [class](#tailwind-classes) that sets the same thing.
+
 ## Sizing
 
 Control element dimensions with width, height, and fill attributes.
@@ -87,6 +91,10 @@ per-side control.
 - `margin` - Outer spacing. Single value (float) or array of 2-4 values
 - `gap` - Space between children in dp (float)
 
+Arrays follow CSS shorthand: two values are vertical and horizontal, three are top, horizontal and bottom, and four
+are top, right, bottom and left. The fluent `padding()` and `margin()` take the same one to four values as
+arguments: `->padding(8, 16, 24)`.
+
 ## Flex Layout
 
 The layout engine uses a Flexbox-based system. Containers (column, row) arrange children along a main axis, and flex
@@ -108,7 +116,10 @@ properties control how children grow, shrink, and align.
 
 - `flex-grow` - How much this element grows relative to siblings (float, default: `0`)
 - `flex-shrink` - How much this element shrinks when space is limited (float)
-- `flex-basis` - Initial size before flex distribution (float or string)
+- `flex-basis` - Initial main-axis size in dp before free space is shared out (float). iOS only; Android ignores it
+- `flex-direction` - Main axis of a container: `0` column, `1` row (int). Same as the `flex-col` / `flex-row` classes
+- `flex-wrap` - `0` no wrap, `1` wrap, `2` wrap-reverse (int). Same as the `flex-nowrap` / `flex-wrap` /
+  `flex-wrap-reverse` classes. Only rows wrap, and `2` wraps forwards, the same as `1`
 
 <aside>
 
@@ -148,6 +159,9 @@ building elements fluently in PHP.
 - `align-self` - Override the parent's `align-items` for this element — `start`, `center`, `end`, `stretch`
 - `center` - Shorthand: sets both `align-items` and `justify-content` to center (boolean)
 
+The labels are case-insensitive and also accept `flex-start` / `flex-end`, and `between` / `around` / `evenly` for
+`justify-content`.
+
 ### Underlying values
 
 Labels map to these integers, which still work if you prefer them (`align-items="1"`):
@@ -169,8 +183,10 @@ The renderers have to tell an element that explicitly asked for `items-start` ap
 an alignment at all, because the two mean different things. Sharing a value made the first impossible to fix
 without changing the second for every element in every app.
 
-Passing `align-items="0"` therefore resolves to nothing and leaves the platform default in place. Use the label
-(`align-items="start"`) or the enum rather than the integer — they are unambiguous.
+Passing `align-items="0"` therefore resolves to nothing and leaves the platform default in place, which differs:
+iOS stretches every child across the cross axis, while Android stretches child containers and leaves other
+children at their content size. Use the label (`align-items="start"`) or the enum rather than the integer — they
+are unambiguous.
 
 </aside>
 
@@ -214,13 +230,31 @@ Visual styling attributes that apply to any element.
 ```
 @endverbatim
 
-- `bg` - Background color as hex string (e.g. `"#FF0000"`, `"#80FF000080"` for alpha)
+- `bg` - Background color as a hex string: `#RGB`, `#RRGGBB`, or `#AARRGGBB` (see below)
 - `border-radius` - Corner rounding in dp (float). Applies to all four corners — for per-side or per-corner
   rounding, use the `rounded-*` classes below
-- `border-width` - Border width in dp (float). Must be used together with `border-color`
-- `border-color` - Border color as hex string. Must be used together with `border-width`
+- `border-width` - Border width in dp (float). Only drawn when the element also has a border color; a width on its
+  own is dropped
+- `border-color` - Border color as a hex string, in the same format as `bg`. A color with no width draws no border,
+  but a [divider](divider) or [line](shapes#line) uses it as its own color
+- `border-style` - `0` solid, `1` dashed, `2` dotted (int). Same as the `border-solid` / `border-dashed` /
+  `border-dotted` classes
 - `opacity` - Element opacity from 0.0 to 1.0 (float)
 - `elevation` - Shadow depth (float). Maps to platform shadow/elevation
+- `glow-color` - Color of a soft, zero-offset glow around the element (hex string). Alone, it uses a radius of `16`
+  and an opacity of `0.55`
+- `glow-radius` - Glow radius in dp (float)
+- `glow-opacity` - Glow opacity from 0.0 to 1.0 (float)
+- `blur` - Gaussian blur radius in points applied to the element's own pixels (float)
+
+The `bg` and `border-color` attributes are passed to the renderer as written. An 8-digit value is read alpha
+first, `#AARRGGBB`, so `bg="#80FF0000"` is red at 50%. That is the opposite of the CSS `#RRGGBBAA` order that
+color classes use (`bg-[#FF000080]` is the same red), and palette names and `/N` opacity only work in classes. In
+Blade, prefer the classes; see [Theming › Color values](../digging-deeper/theming#color-values).
+
+The same styles are available fluently: `bg()`, `borderRadius()`, `border($width, $color)`, `borderColor()`,
+`opacity()`, `elevation()`, `glow($color, $radius = 16, $opacity = 0.55)`, `glowColor()`, `glowRadius()`,
+`glowOpacity()` and `blur()`.
 
 ## Events
 
@@ -252,7 +286,8 @@ typically applied to your outermost column.
 ```
 @endverbatim
 
-- `safe-area` - Inset content on both top and bottom edges (boolean)
+- `safe-area` - Inset content on both top and bottom edges (boolean). Android also insets the left and right
+  edges; iOS doesn't
 - `safe-area-top` - Inset only the top edge (status bar / notch)
 - `safe-area-bottom` - Inset only the bottom edge (home indicator)
 
@@ -277,6 +312,7 @@ Hide elements without removing them from the tree. A hidden element takes up no 
 @endverbatim
 
 - `hidden` - Hide this element (boolean). Takes precedence over any display class
+- `display` - `0` shown, `1` hidden (int). The value the `hidden` / `flex` classes set
 
 The `hidden` class does the same job, and `flex` (or `block`) shows the element again. Pair them with a
 [breakpoint](#responsive-breakpoints) to show something only on wider windows:
@@ -289,6 +325,36 @@ The `hidden` class does the same job, and `flex` (or `block`) shows the element 
 </native:column>
 ```
 @endverbatim
+
+## More shared attributes
+
+These also work on any element. Each is covered in full on the linked page:
+
+- `native:key` - A stable identity for an element in a loop, so the renderer keeps its state when siblings are added,
+  removed or reordered. The fluent form is `->key()`. See [Subtree reuse](../architecture/subtree-reuse#helping-the-diff-keys)
+- `@navigate` - Navigate when the element is tapped, without a PHP method. See
+  [Navigating from Blade](../the-basics/routing#navigating-from-blade)
+- `ref` - Names the element, for [morphing between screens](../the-basics/routing#morphing-elements-between-screens)
+  and for tests
+- `a11y-label`, `a11y-hint` - See [Accessibility](../digging-deeper/accessibility)
+- `translate-x`, `translate-y`, `scale`, `rotate`, `animate-duration`, `animate-easing`, `animate-delay`,
+  `animate-loop`, `animate-layout`, `press-scale`, `press-opacity`, `press-translate-y` - See
+  [Gestures & Animation](../digging-deeper/gestures)
+- `selectable` - Makes the element's text selectable (`true`), or opts a subtree back out (`false`). Same as the
+  `select-text` / `select-none` classes; see [Text › Text selection](text#text-selection)
+- `native:poll` - Re-render the screen on an interval. See [Reactivity](../digging-deeper/reactivity#polling-from-blade)
+
+### Classes in PHP
+
+When you build elements fluently, `->class()` takes the same class string as the Blade attribute, variants included:
+
+```php
+Column::make()->class('p-4 gap-3 rounded-2xl bg-theme-surface md:flex-row');
+```
+
+The fluent methods for each attribute are named after its camelCase form: `fillWidth()`, `minWidth()`, `flexGrow()`,
+`flexBasis()`, `flexWrap()`, `flexDirection()`, `aspectRatio()`, `safeArea()`, `hidden()`, and so on.
+`setProp($key, $value)` sets a raw prop for a custom element's renderer.
 
 ## Dark Mode
 
@@ -305,7 +371,25 @@ Override styles for dark mode using the `dark:` prefix with Tailwind classes, or
 ```
 @endverbatim
 
-Dark mode overrides currently support `bg`, `color`, `border-color`, `opacity`, and `font-size`.
+Dark mode overrides currently support background color, text color, border color and opacity: the `dark:` forms of
+the `bg-*`, `text-*` color, `border-*` color and `opacity-*` classes. `dark:text-{size}` is accepted but currently
+has no effect. Any other class behind `dark:` (`dark:p-4`, `dark:rounded-xl`, `dark:bg-gradient-to-b`) is dropped
+without a warning.
+
+The `dark` attribute takes the same overrides as an array, with the keys `bg`, `color`, `borderColor` and
+`opacity`. A `fontSize` key is accepted but, like `dark:text-{size}`, has no effect yet:
+
+@verbatim
+```blade static
+<native:column bg="#FFFFFF" :dark="['bg' => '#0F172A', 'borderColor' => '#334155']">
+    ...
+</native:column>
+```
+@endverbatim
+
+The array replaces everything the classes would have set for dark mode on that element, including the dark
+values that `bg-theme-*` tokens carry, so don't combine it with `dark:` or `theme-*` classes. Its colors are passed
+through as written, like the [`bg` attribute](#style).
 
 ## Responsive Breakpoints
 
@@ -395,39 +479,45 @@ the `class` attribute on any element.
 
 ### Supported Tailwind classes
 
-The parser recognizes the classes listed below.
+The parser recognizes the classes listed below. `N` is Tailwind's spacing scale, where each unit is 4dp (`p-4` is
+16dp): `0`, `px` (1dp), `0.5`, `1`, `1.5`, `2`, `2.5`, `3`, `3.5`, `4` to `12`, `14`, `16`, `20` and every 4 up to
+`64`, then `72`, `80` and `96`.
 
 | Category | Classes |
 |----------|---------|
-| Width | `w-full`, `w-N`, fractional (`w-1/2`, `w-1/3`, `w-2/3`, `w-1/4`, `w-3/4`, `w-1/5`…), arbitrary `w-[N]` |
-| Height | `h-full`, `h-N`, arbitrary `h-[N]` |
-| Min / max size | `min-w-N`, `max-w-N`, `min-h-N`, `max-h-N`, `max-w-none`, the container scale on `max-w` (`max-w-xs` … `max-w-7xl`), arbitrary `max-w-[N]` etc. |
-| Aspect ratio | `aspect-square`, `aspect-video`, arbitrary `aspect-[N]` |
+| Width | `w-full`, `w-N`, fractional (`w-1/2`, `w-1/3`, `w-2/3`, `w-1/4`, `w-3/4`, `w-1/5`…`w-4/5`, `w-1/6`, `w-5/6`), arbitrary `w-[N]` and `w-[50%]` |
+| Height | `h-full`, `h-N`, arbitrary `h-[N]` and `h-[50%]` |
+| Min / max size | `min-w-N`, `max-w-N`, `min-h-N`, `max-h-N`; `min-w-none`, `max-w-none`, `min-h-none`, `max-h-none` (no constraint); the container scale on `min-w` and `max-w` (`max-w-3xs` … `max-w-7xl`); arbitrary `max-w-[N]` etc. (points only, not percentages) |
+| Aspect ratio | `aspect-square`, `aspect-video`, arbitrary `aspect-[1.5]` or `aspect-[16/9]` |
 | Object fit (images) | `object-contain`, `object-cover`, `object-fill`, `object-none`, `object-scale-down` |
 | Padding | `p-N`, `px-N`, `py-N`, `pt-N`, `pr-N`, `pb-N`, `pl-N`, arbitrary `p-[N]` etc. |
-| Margin | `m-N`, `mx-N`, `my-N`, `mt-N`, `mr-N`, `mb-N`, `ml-N`, arbitrary `m-[N]` etc. |
+| Margin | `m-N`, `mx-N`, `my-N`, `mt-N`, `mr-N`, `mb-N`, `ml-N`, arbitrary `m-[N]` etc., and negatives (`-mt-4`, `-mx-[12]`) |
 | Gap | `gap-N`, `gap-[N]` (uniform — no `gap-x-*` or `gap-y-*`) |
-| Position | `absolute`, `relative`, `top-N`, `right-N`, `bottom-N`, `left-N`, arbitrary `top-[N]` etc. |
-| Flex | `flex-1`, `flex-grow`, `flex-grow-0`, `flex-shrink`, `flex-shrink-0`, `flex-wrap`, `flex-nowrap`, `flex-wrap-reverse` |
+| Position | `absolute`, `relative`, `top-N`, `right-N`, `bottom-N`, `left-N`, `inset-N`, `inset-x-N`, `inset-y-N`, arbitrary `top-[N]` etc., and negatives (`-right-2`, `-top-[6]`). See [Positioning](../the-basics/positioning) |
+| Flex direction | `flex-row`, `flex-col` |
+| Flex | `flex-1`, `flex-grow` / `grow`, `flex-grow-0` / `grow-0`, `flex-shrink` / `shrink`, `flex-shrink-0` / `shrink-0`, `flex-wrap`, `flex-nowrap`, `flex-wrap-reverse` |
 | Display <x-docs.version-badge since="4.5" /> | `hidden`; `flex`, `inline-flex`, `block`, `inline-block` and `grid` show the element again (for `hidden md:flex`) |
 | Grid columns <x-docs.version-badge since="4.5" /> | `grid-cols-N` — sets the column count of a [lazy grid](lazy-grid) |
 | Items (cross-axis) | `items-start`, `items-center`, `items-end`, `items-stretch` |
 | Justify (main-axis) | `justify-start`, `justify-center`, `justify-end`, `justify-between`, `justify-around`, `justify-evenly` |
 | Self | `self-start`, `self-center`, `self-end`, `self-stretch` |
 | Background | `bg-{palette}-{shade}` (e.g. `bg-red-500`), `bg-white`, `bg-black`, `bg-transparent`, `bg-[#hex]`, `bg-theme-{token}` |
+| Gradient | `bg-gradient-to-{t,b,l,r,tl,tr,bl,br}` (or the v4 spelling `bg-linear-to-*`) with `from-*`, optional `via-*`, and `to-*`. See [Gradients](#gradients) |
 | Text color | `text-{palette}-{shade}`, `text-white`, `text-black`, `text-transparent`, `text-[#hex]`, `text-theme-{token}` |
 | Border color | `border-{palette}-{shade}`, `border-white`, `border-black`, `border-transparent`, `border-[#hex]`, `border-theme-{token}` |
-| Border width | `border` (1dp), `border-2`, `border-4`, `border-8` |
+| Border width | `border` (1dp), `border-0`, `border-2`, `border-4`, `border-8`, arbitrary `border-[N]` |
 | Border width (per side) <x-docs.version-badge since="4.7" /> | `border-t`, `border-r`, `border-b`, `border-l`, and `border-x` / `border-y` for two sides at once. Each takes the same `-0`, `-2`, `-4`, `-8` scale and arbitrary values (`border-l-[1.5]`). A bare side (`border-l`) is 1dp. See [Dashed, dotted and per-side borders](#dashed-dotted-and-per-side-borders) |
 | Border style <x-docs.version-badge since="4.7" /> | `border-solid`, `border-dashed`, `border-dotted` |
 | Rounded | `rounded` (4dp), `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl`, `rounded-full`, `rounded-[N]` |
 | Rounded (per side) <x-docs.version-badge since="4.2" /> | `rounded-t-*`, `rounded-r-*`, `rounded-b-*`, `rounded-l-*` — each rounds that side's two corners. A bare side (`rounded-b`) uses the same 4dp default as `rounded` |
 | Rounded (per corner) <x-docs.version-badge since="4.2" /> | `rounded-tl-*`, `rounded-tr-*`, `rounded-br-*`, `rounded-bl-*`, including arbitrary values (`rounded-br-[4]`) |
-| Shadow | `shadow`, `shadow-sm`, `shadow-md`, `shadow-lg`, `shadow-xl`, `shadow-2xl`, `shadow-inner`, `shadow-none` |
+| Shadow | `shadow`, `shadow-sm`, `shadow-md`, `shadow-lg`, `shadow-xl`, `shadow-2xl`, `shadow-none` |
+| Glow | `glow-emerald`, `glow-indigo`, `glow-rose`, each with an optional size: `-sm`, `-md`, `-lg` (`glow-rose-lg`). A soft colored halo with no offset, separate from `shadow-*` |
+| Blur | `blur` (8pt), `blur-none`, `blur-sm`, `blur-md`, `blur-lg`, `blur-xl`, `blur-2xl`, `blur-3xl`, arbitrary `blur-[N]`. Blurs the element's own pixels, e.g. a soft background orb |
 | Opacity | `opacity-{0..100}`, arbitrary `opacity-[0.5]` |
 | Text size | `text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl`, `text-3xl`, `text-4xl`, `text-5xl`, `text-6xl`, `text-7xl`, `text-8xl`, `text-9xl`, arbitrary `text-[N]` |
-| Font weight | `font-thin`, `font-extralight`, `font-light`, `font-normal`, `font-medium`, `font-semibold`, `font-bold`, `font-extrabold`, `font-black` |
-| Font family | `font-sans`, `font-serif`, `font-mono` |
+| Font weight | `font-thin`, `font-light`, `font-normal`, `font-medium`, `font-semibold`, `font-bold`, `font-extrabold` |
+| Font family | `font-sans`, `font-serif`, `font-mono`, `font-rounded` (SF Pro Rounded on iOS; Android keeps the default sans) |
 | Font style | `italic`, `not-italic` |
 | Text decoration | `underline`, `line-through`, `no-underline` |
 | Text transform | `uppercase`, `lowercase`, `capitalize`, `normal-case` |
@@ -435,8 +525,8 @@ The parser recognizes the classes listed below.
 | Line height | `leading-none`, `leading-tight`, `leading-snug`, `leading-normal`, `leading-relaxed`, `leading-loose`, arbitrary `leading-[1.4]` / `leading-[24px]` |
 | Text align | `text-left`, `text-center`, `text-right` |
 | Text selection | `select-text`, `select-none` (container-scoped; descendants inherit) |
-| Safe area | `safe-area` (top + bottom), `safe-area-top`, `safe-area-bottom` |
-| Liquid Glass | `glass`, `glass:prominent`, `glass:interactive`, `glass:clear` (compose: `glass:clear:interactive`) |
+| Safe area | `safe-area` (top + bottom; Android also insets the sides), `safe-area-top`, `safe-area-bottom` |
+| Liquid Glass | `glass`, `glass:prominent`, `glass:interactive`, `glass:clear` (compose: `glass:clear:interactive`). An opacity suffix at the end (`glass/80`, `glass:clear/60`) draws the glass itself at that opacity while the content stays opaque. iOS only: real Liquid Glass on iOS 26+, a blur material on older versions. Android ignores these classes |
 
 **Variants** — prepend any class:
 
@@ -445,7 +535,7 @@ The parser recognizes the classes listed below.
 | `dark:` | Applies in dark mode (e.g. `dark:bg-zinc-900`) |
 | `ios:` | Applies on iOS only — drops silently on Android |
 | `android:` | Applies on Android only — drops silently on iOS |
-| `sm:` `md:` `lg:` `xl:` `2xl:` | Applies from that window width up — see [Responsive Breakpoints](#responsive-breakpoints) |
+| `sm:` `medium:` `md:` `expanded:` `lg:` `xl:` `2xl:` | Applies from that window width up — see [Responsive Breakpoints](#responsive-breakpoints) |
 
 Variants compose freely, in either order: `ios:dark:bg-zinc-800`, `dark:ios:bg-zinc-800` and `md:dark:bg-zinc-800`
 all work.
@@ -454,14 +544,36 @@ all work.
 
 ```
 bg-purple-500/40      bg-[#FF0000]/60      text-white/80
-border-theme-outline/50
+border-theme-outline/50      bg-black/[27]
 ```
+
+The suffix goes after the closing bracket of an arbitrary color: `bg-[#8B5CF6]/50` works, `bg-[#8B5CF6/50]` is
+dropped. Inside the brackets, only hex works (`#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`); palette names don't.
 
 **Arbitrary values** — `prefix-[value]` for the prefixes shown above: `w`, `h`, `min-w`/`max-w`/`min-h`/`max-h`,
 `p`/`px`/`py`/`pt`/`pr`/`pb`/`pl`, `m`/`mx`/`my`/`mt`/`mr`/`mb`/`ml`, `gap`, `bg`, `text`, `border`
 (and its per-side forms, `border-l`, `border-y` and so on, which take a width only), `rounded`
-(and its per-side / per-corner forms — `rounded-t`, `rounded-br`, …), `opacity`, `leading`, `aspect`, `top`,
+(and its per-side / per-corner forms — `rounded-t`, `rounded-br`, …), `opacity`, `leading`, `aspect`, `blur`, `top`,
 `right`, `bottom`, `left`.
+
+### Gradients
+
+A linear gradient needs a direction and at least two color stops. It's drawn in place of the background color:
+
+@verbatim
+```blade static
+<native:column class="bg-gradient-to-b from-theme-primary to-transparent rounded-2xl p-6">
+    ...
+</native:column>
+
+<native:column class="bg-linear-to-br from-indigo-500 via-purple-500/80 to-pink-500 h-40" />
+```
+@endverbatim
+
+The direction is the edge or corner the gradient runs toward: `t`, `b`, `l`, `r`, `tl`, `tr`, `bl` or `br`.
+Stops take palette colors, `white`, `black`, `transparent` and `theme-*` tokens, each with an optional `/N`
+opacity. A `theme-*` stop switches with the theme in dark mode. Arbitrary stops such as `from-[#fff]` aren't
+supported, and a direction or stop on its own draws nothing.
 
 Per-corner rounding composes with the uniform class rather than replacing it — set the shape once, then override the
 corners you want different. Class order doesn't matter; the more specific class always wins, as it does in Tailwind:
@@ -534,6 +646,25 @@ something approximate. They are reported in the dropped-class log in debug build
 | `rounded-s-*`, `rounded-e-*`, `rounded-ss-*`, `rounded-se-*`, `rounded-es-*`, `rounded-ee-*` | These are *logical* corners that flip with writing direction, and the renderers do not mirror layout for RTL — accepting them would silently draw left-to-right geometry in a right-to-left layout | the physical `rounded-l-*` / `rounded-tl-*` forms |
 | `border-s-*`, `border-e-*` | Logical sides, dropped for the same reason as `rounded-s-*` | the physical `border-l-*` / `border-r-*` forms |
 | Per-side colors (`border-l-red-500`, `border-t-[#hex]`) | An element has one border color, so a side's own color would end up painting every side | one `border-*` color for the element |
+
+### Not supported
+
+Any class not listed under [Supported Tailwind classes](#supported-tailwind-classes) is dropped, and logged with the
+view's name when `APP_DEBUG` is on. Some you might reach for:
+
+- `z-*` — children paint in source order; put the one that should be on top last
+- `overflow-*`
+- `transition`, `duration-*`, `ease-*`, and the transform classes `scale-*`, `rotate-*`, `translate-*` — use the
+  [`animate-*` and transform attributes](../digging-deeper/gestures#property-animations) instead
+- `items-baseline`, `self-auto`
+- fractions other than the `w-*` ones listed above (`h-1/2`, `top-1/2`, `inset-1/2`)
+- `gap-x-*`, `gap-y-*`, `space-x-*`, `space-y-*`
+- `shadow-inner`, `font-extralight`, `font-black`
+- arbitrary gradient stops (`from-[#fff]`) and anything other than hex inside a color's brackets (`bg-[red-500]`)
+- `max-*:` range variants and arbitrary breakpoints (`min-[900px]:`)
+
+`flex-row-reverse`, `flex-col-reverse` and `flex-wrap-reverse` are accepted but the reverse is ignored: they lay out
+like `flex-row`, `flex-col` and `flex-wrap`.
 
 <aside>
 

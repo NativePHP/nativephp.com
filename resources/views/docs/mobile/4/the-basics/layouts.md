@@ -117,8 +117,8 @@ properties or methods on it (such as `$screen->navTitle()`) to customize the chr
 
 ## Builder reference
 
-The chrome is described entirely with these fluent builders — you never place a top bar or tab bar as an element
-in a screen's Blade.
+A layout describes its chrome with these fluent builders. (A single screen can instead place an inline
+`<native:top-bar>` or `<native:bottom-nav>` in its Blade — see [Inline overrides](#inline-overrides).)
 
 Any icon you pass to these builders can also be one of your own
 [custom icons](../edge-components/icon#custom-icons) <x-docs.version-badge since="4.7" />, such as
@@ -133,21 +133,42 @@ Any icon you pass to these builders can also be one of your own
 - `back(bool $show = true)` — show the back chevron
 - `backgroundColor(string)` / `textColor(string)` — bar background and title/icon tint
 - `font(string)` — custom font for the title/subtitle: a `resources/fonts/` token or config alias (see [Chrome fonts](#chrome-fonts))
-- `elevation(int $px)` — hairline thickness at the bottom of the bar
-- `displayMode(string)` — `large`, `inline`, or `automatic`
-- `scrollBehavior(string)` — `collapse`, `pinned`, or `enterAlways`
-- `searchBar(string $placeholder = '', ?string $onQuery = null, int $debounceMs = 300)` — attach a native search bar (see [Search](../digging-deeper/search))
+- `elevation(int $px)` — separation under the bar: a hairline on iOS, a shadow on Android. Only the custom-drawn bar
+  (`usesNativeChrome()` returning `false`) reads it; the native bars ignore it
+- `displayMode(string)` — `inline` (default), `large`, or `automatic` (large at the root of a stack; a pushed screen
+  keeps the mode of the screen it came from). On Android, `large` draws Material's large top app bar and
+  `automatic` draws the small bar
+- `scrollBehavior(string)` — `collapse`, `pinned`, or `enterAlways`. Unset, it is `collapse` with
+  `displayMode('large')` and `pinned` otherwise. Android maps these to Material's scroll behaviors. On iOS the value
+  only decides whether a `searchBar()` field stays visible (`collapse`, `pinned`) or tucks away as you scroll
+- `searchBar(string $placeholder = '', ?string $onQuery = null, int $debounceMs = 300)` — attach a native search
+  field. The field only shows when `$placeholder` is non-empty (see [Search](../digging-deeper/search))
 - `action(NavAction $action)` — append a trailing action
+- `actionElement(TopBarAction $action)` — append an action that is already a `TopBarAction` element, after the
+  builder actions
 
 ### `NavAction` — a top-bar button or menu
 
 - `make(string $id)` — create an action with a unique id
 - `icon(?string $name = null, ios:, android:)` — a named [icon](../edge-components/icon), optionally per-platform
-- `label(string)` — visible/overflow label; `a11yLabel(string)` — screen-reader label for icon-only actions
-- `press(string $method)` — screen method to call when tapped
-- `url(string)` — navigate to a URL when tapped; `event(string)` — dispatch a native event (advanced)
-- `destructive(bool = true)` — render in the destructive tint
+- `label(string)` — the row text when the action is a menu item, and the screen-reader name of a bar button that
+  has no `a11yLabel()`. Bar buttons built this way are icon-only; the builder has no way to show the label in the
+  bar
+- `a11yLabel(string)` — screen-reader label for icon-only actions
+- `press(string $method)` — screen method to call when tapped. Wins over `url()`
+- `url(string)` — navigate to a URL when tapped (see [Routing](routing#leaving-the-app))
+- `destructive(bool = true)` — render a menu item in red. A bar button isn't tinted
+- `disabled(bool = true)` — grey the action out and ignore taps
 - `items(array $actions)` — nest `NavAction`s to render a pull-down menu; `NavAction::divider()` adds a separator
+- `image(?string $url)` — show a remote image (an avatar, say) instead of the icon. A bar button draws it as a 28pt
+  circle; the icon shows while it loads or if it fails. Null or an empty string clears it
+- `imageShape(string)` — `circle` (default) or `rounded`; anything else throws. Only menu rows attached with
+  `:menu`, `:context-menu` or `:trailing-menu` read it
+- `subtitle(?string)` — a smaller second line under a menu row's label. Only `:menu` / `:context-menu` /
+  `:trailing-menu` rows draw it
+- `checked(bool = true)` — a tick beside a menu row. Only `:menu` / `:context-menu` / `:trailing-menu` rows draw it
+
+See [Menus](../edge-components/menus) for attaching these to buttons, pressables and list rows.
 
 #### Custom title view / logo
 
@@ -174,20 +195,100 @@ On iOS it renders as a `.principal` toolbar item; on Android it fills the `TopAp
 
 ### `TabBar` — the bottom tabs
 
-- `make()` — create a builder; `add(Tab $tab)` — append a tab (up to 5)
-- `activeColor(string)` / `backgroundColor(string)` / `textColor(string)` — tab colors
+- `make()` — create a builder; `add(Tab $tab)` — append a tab. Platform guidelines suggest 3 to 5 tabs; NativePHP
+  doesn't enforce a limit
+- `tabElement(BottomNavItem $item)` — append a tab that is already a `BottomNavItem` element, after the builder tabs
+- `activeColor(string)` — color of the active tab's icon and label
+- `backgroundColor(string)` — bar background; wins over `dark()`. Setting it gives an opaque bar instead of Liquid
+  Glass / Material You
+- `textColor(string)` — color of inactive tabs. Android only; iOS ignores it
 - `font(string)` — custom font for tab labels: a `resources/fonts/` token or config alias (see [Chrome fonts](#chrome-fonts))
-- `labelVisibility(string)` — `labeled`, `selected`, or `unlabeled`
-- `dark(bool = true)` — force dark styling
-- `minimizeOnScroll(bool = true)` — shrink the bar as content scrolls (iOS 26)
-- `highlight(string $currentUrl)` — mark the active tab by longest-prefix URL match
+- `labelVisibility(string)` — `labeled` (default), `selected`, or `unlabeled`
+- `labelMaxLines(int)` — Android only. The most lines a label may wrap onto (default `1`, minimum `1`)
+- `labelMinScale(float)` — Android only. How far labels may shrink to fit, as a fraction of their size (default
+  `0.3`, clamped to `0`–`1`; `1` never shrinks)
+- `dark(bool = true)` — force dark styling. iOS only, and it darkens the screens inside the tabs as well as the bar
+- `minimizeOnScroll(bool = true)` — meant to shrink the bar to a pill as content scrolls (iOS 26+). Accepted, but no
+  renderer applies it yet
+- `edgeBlur(string)` — iOS 26+. The blur under the bar at each tab's root: `soft` (default, a progressive blur),
+  `hard` (the system's opaque fade) or `none`. Anything else throws
+- `hideOnPush(bool = true)` — hide the bar on screens pushed inside a tab. On by default on both platforms; pass
+  `false` to keep the bar on pushed screens. A screen can override it with `TabBarOptions::hidden()`
+- `presentation(string $identifier, array $configuration = [])` — draw the tab strip with a tab-bar presenter that a
+  plugin registered. NativePHP still owns the tabs, selection and navigation. The identifier is lowercase letters,
+  numbers, `.`, `-`, `_` and at most one namespace `:` (128 bytes max); the configuration must be a JSON object of
+  scalars, arrays and nulls, at most 16 KB encoded. Invalid input throws
+
+To force a tab active from a screen, use [`TabBarOptions::highlight()`](#tabbaroptions--per-screen-tab-bar). The
+framework sets the active tab itself on every render, so a `TabBar` has no highlight method for layouts to call.
 
 ### `Tab` — a tab item
 
-- `Tab::link(string $label, string $url, icon:, ios:, android:)` — a navigating tab
-- `Tab::action(string $label, icon:)` — a tab that calls a method instead of navigating
-- `Tab::search(string $label, icon:, placeholder:)` — a tab that presents a search bar
-- `id(string)`, `press(string $method)`, `badge(string $text, ?string $color = null)`, `news(bool = true)` (red dot), `active(bool = true)`
+- `Tab::link(string $label, string $url, icon:, ios:, android:)` — a tab that navigates to `$url` (with `replace`)
+- `Tab::action(string $label, icon:, ios:, android:)` — a tab with no URL. Give it `press()` to run a method
+- `Tab::search(string $label, icon:, placeholder:, debounceMs: 250, ios:, android:)` — the search tab (see
+  [Search](../digging-deeper/search))
+- `id(string)` — the tab's id. Defaults to the label lowercased with each run of other characters replaced by `_`,
+  so `'My Tab'` becomes `my_tab`
+- `press(string $method)` — call a screen method on tap instead of navigating
+- `badge(string $text, ?string $color = null)`, `news(bool = true)` (red dot). The native tab bars ignore
+  `$color`: badges use the system red on iOS and the Material error color on Android
+- `active(bool = true)` — mark the tab active. The framework re-marks the active tab from the current URL on every
+  render, which replaces this; use `TabBarOptions::highlight()` to force a tab
+- `ref(string)` — a handle for UI tests: the tab button's accessibility identifier on iOS and its `testTag` on Android
+
+### `NavBarOptions` — per-screen top bar
+
+Returned from a screen's [`navigationOptions()`](#per-screen-navbar-contributions). Every method is optional; what
+you leave unset falls through to the layout's `NavBar`.
+
+- `make()` — create the options
+- `hidden(bool = true)` — hide the nav bar on this screen. Same as `protected bool $hidesNavBar = true;`
+- `title(?string)`, `subtitle(?string)`, `back(bool = true)`, `backgroundColor(string)`, `textColor(string)`,
+  `font(string)`, `elevation(int)`, `displayMode(string)`, `scrollBehavior(string)` — override the matching `NavBar`
+  setting
+- `searchBar(string $placeholder = '', ?string $onQuery = null, int $debounceMs = 300)` — attach a search field on this
+  screen only
+- `action(NavAction $action)` — append an action after the layout's actions
+
+`NavBarOptions` apply to a layout's bar, not to an inline `<native:top-bar>`.
+
+### `TabBarOptions` — per-screen tab bar
+
+Returned from a screen's `tabBarOptions()` (see [Per-screen tab bar](../edge-components/bottom-nav#per-screen-tab-bar)).
+
+- `make()` — create the options
+- `hidden(bool = true)` — hide the tab bar on this screen. Same as `protected bool $hidesTabBar = true;`.
+  `hidden(false)` keeps the bar on a pushed screen that would otherwise hide it
+- `highlight(string $tabId)` — mark the tab with this id active, whatever the URL
+- `activeColor(string)`, `backgroundColor(string)`, `font(string)` — override the bar's colors and label font on
+  this screen
+
+These also apply to an inline `<native:bottom-nav>`.
+
+### Tab accessory
+
+Override `tabBarAccessory()` to pin an element above the tab bar on every screen of a tab layout — Apple's Music
+mini-player pattern. Return `null` for none.
+
+```php
+use Native\Mobile\Edge\Element;
+
+public function tabBarAccessory(NativeComponent $screen): ?Element
+{
+    // Return an element tree, or null for no accessory.
+}
+```
+
+On iOS 26+ it renders in the system's tab-view bottom accessory slot. Earlier iOS versions don't show it. Android
+draws it above the navigation bar. Only layouts with a tab bar and native chrome use it.
+
+### `usesNativeChrome()`
+
+Returns `true` by default: the bars render as the platform's own navigation (`NavigationStack` / `TabView` on iOS,
+`Scaffold` / `NavigationBar` on Android). Override it to return `false` to fall back to custom-drawn bars in a
+`Column` (see [How chrome wraps the screen](#how-chrome-wraps-the-screen)). That fallback will be removed in a future
+release, so don't build on it. Inline bars always use native chrome.
 
 ## Chrome fonts
 
@@ -197,7 +298,7 @@ like `accent` (see [Text › Custom fonts](../edge-components/text#custom-fonts)
 download with `php artisan native:font`). Three tiers, most specific wins:
 
 ```php
-class AppLayout extends NativeTabsLayout
+class AppLayout extends NativeLayout
 {
     // 1. Layout-wide: nav bar + tab bar of every screen under this layout.
     protected ?string $font = 'accent';
@@ -223,7 +324,8 @@ alias, or the older `font-family` theme token), then the system font.
 
 **iOS limits** (UIKit, not configurable): system-drawn **large** titles keep
 the app-default font — per-layout fonts apply to inline titles and subtitles.
-Tab-bar label fonts apply on iOS 25 and earlier; iOS 26 Liquid Glass bars
+A tabs layout's nav-bar font isn't applied on iOS; only the tab-bar font is.
+Tab-bar label fonts apply before iOS 26 (iOS 18 and earlier); iOS 26 Liquid Glass bars
 reject appearance overrides, so labels keep the system font there. Android
 honors every tier everywhere.
 
@@ -254,7 +356,7 @@ class AppLayout extends NativeLayout
 ### `Drawer` builder
 
 - `make(View|Element $content)` — the drawer's content: a Blade view, or a pre-built element tree
-- `width(int $points)` — drawer width in points/dp. Omit it for the platform default: ≈85% of the screen width in portrait, 40% in landscape
+- `width(int $points)` — drawer width in points/dp. Omit it for the platform default: on iOS ≈85% of the screen width in portrait and 40% in landscape; on Android the Material drawer sheet's own width
 - `modal()` — slide the drawer over the content with a dim scrim (default)
 - `reveal()` — push the main content aside to expose the drawer behind it
 
@@ -332,8 +434,22 @@ public function bottomBar(NativeComponent $screen): ?Element
 }
 ```
 
-Style the bar with the `glass` / `glass-thick` classes for a Liquid Glass capsule. Bottom-pinned content is only
-rendered by layouts using native chrome (`usesNativeChrome()` is `true`).
+Style the bar with the `glass` class for a Liquid Glass capsule on iOS. Android ignores it, so give the bar a
+`bg-*` color there too (`android:bg-theme-surface`).
+
+`<native:bottom-bar>` takes one attribute of its own:
+
+- `edge-blur` - iOS 26+. `soft` (a progressive blur) or `hard` (an opaque fade) draws the system's scroll edge effect
+  where content scrolls under the bar. On iOS 26+ it stands in for the bar's `glass` background. Unset or `none`
+  draws no effect; any other value is ignored. Android and older iOS ignore it (optional)
+
+Rules for where it renders:
+
+- Write it as the root of the screen's Blade or a direct child of the root. Deeper than that, it isn't found.
+- It needs native chrome: a top bar or tab bar from a layout with `usesNativeChrome()` returning `true`, or an
+  inline `<native:top-bar>` / `<native:bottom-nav>` on a screen with no layout. On a screen with no bar at all, or on
+  the custom-drawn chrome path, it renders nothing.
+- An inline `<native:bottom-bar>` wins over the layout's `bottomBar()`.
 
 <aside>
 
@@ -367,7 +483,7 @@ class AppLayout extends NativeLayout
         }
 
         return FloatingOverlay::make(view('native.servers-pill'))
-            ->offset(88);          // clearance above the tab bar; ->top() pins below the nav bar instead
+            ->offset(88);          // clearance above the tab bar; ->top() floats from the top edge instead
     }
 }
 ```
@@ -385,8 +501,9 @@ trait. Only rendered by layouts using native chrome (`usesNativeChrome()` is `tr
 
 - `make(View|Element $content)` — the floating content: a Blade view, or a pre-built element tree
 - `bottom()` — float against the bottom edge, above the tab bar (default)
-- `top()` — float against the top edge, below the nav bar
-- `offset(int $points)` — extra distance between the overlay and its aligned edge, added on top of the safe-area inset. Omit it for the platform default that clears a standard bottom tab bar; a tab-less stack layout has no tab bar to clear, so pass a small value there instead
+- `top()` — float against the top edge, 8pt/dp below the status bar. That puts it over the nav bar, so pass an
+  `offset()` that clears the bar if the screen has one
+- `offset(int $points)` — extra distance between the overlay and its aligned edge, added on top of the safe-area inset. Omit it for the platform default that clears a standard bottom tab bar (60pt on iOS, 72dp on Android); a tab-less stack layout has no tab bar to clear, so pass a small value there instead
 
 ### Per-screen overlay overrides
 
@@ -415,28 +532,40 @@ class CheckoutScreen extends NativeComponent
 
 ## How chrome wraps the screen
 
-When a screen renders, the framework's `wrapWithChrome` flow:
+When a screen renders, the framework:
 
-1. Looks up the layout class declared on the route.
-2. Calls `$layout->navBar($screen)` and `$layout->tabBar($screen)`.
-3. Merges in any `navigationOptions()` declared on the screen.
-4. Merges in any imperative state set via `$this->setNavBar([...])` / `$this->setTabBar([...])`.
-5. Wraps the screen content in a `Column` filling the screen, with the bars stacked above and below the content.
-6. Picks the right safe-area variant for the wrapper:
-    - **TabBar present** → wrapper uses `safeAreaTop()`; the bar handles its own bottom inset.
-    - **NavBar without TabBar** → wrapper uses `safeAreaBottom()`; the NavBar handles its own top inset.
-    - **No bars** → wrapper uses `safeArea()` for both edges.
+1. Lifts any inline `<native:top-bar>`, `<native:bottom-nav>` or `<native:side-nav>` out of the screen's root (the
+   root itself or a direct child of it). A bar marked `custom` stays in the tree but still stops the layout supplying
+   that slot.
+2. For each slot without an inline bar, calls the route layout's `navBar($screen)` / `tabBar($screen)`, then merges
+   the screen's `navigationOptions()` / `tabBarOptions()`, `$hidesNavBar` / `$hidesTabBar`, any
+   `$this->setNavBar([...])` state, and the layout's `$font`.
+3. Marks the active tab: the id from `TabBarOptions::highlight()`, else an inline item marked `active`, else the tab
+   whose URL is the longest prefix of the current URI.
+4. Builds a native chrome root around the screen content: a stack root when there's only a top bar, a tabs root
+   when there's a tab bar (the top bar's settings are folded into it). The bar settings, actions, tabs, title view,
+   [tab accessory](#tab-accessory), [bottom bar](#keyboard-aware-bottom-content) and search results ride on that root,
+   and the screen content is its last child.
 
-The resulting element tree looks like:
+The iOS and Android renderers turn that root into a `NavigationStack` / `TabView` or a `Scaffold` with a top app bar /
+`NavigationBar`. The platform places the content between the bars and keeps it clear of the areas they cover, so
+don't put `safe-area` classes on a screen that has native chrome. Hiding a bar with `$hidesNavBar` or
+`$hidesTabBar` keeps the navigation stack and tab view in place, so push, pop and tab switching still work.
 
-```
-Column.fill().safeAreaTop()  ← (or whichever variant applies)
-├─ TopBar          ← navBar
-├─ <screen content> (flex-grow: 1)
-└─ BottomNav       ← tabBar
-```
+A screen with no bars at all is returned as it is, with no wrapper, so give it its own `safe-area` classes where it
+needs them. The exception: when something has to ride alongside the content without bars — a hoisted
+`<native:side-nav>`, or a plugin's chrome such as a mobile-ui drawer or floating overlay — the content is wrapped in a
+full-size `Column` with `safe-area` on both edges.
 
-Don't apply `safe-area` to the root of a screen wrapped by a layout — the layout already handles it.
+<aside>
+
+**Custom-drawn chrome.** When the layout's `usesNativeChrome()` returns `false` (and the screen has no inline bar),
+the bars are drawn as ordinary elements instead: a full-size `Column` holding the top bar, the content (with
+`flex-grow: 1`) and the tab bar. The wrapper takes `safeAreaBottom()` when there's only a top bar, `safeAreaTop()`
+when there's only a tab bar, and neither when both are present; each bar insets its own edge. Hidden bars are simply
+left out. Bottom bars and tab accessories aren't rendered on this path. This path is slated for removal.
+
+</aside>
 
 ## Per-screen NavBar contributions
 
@@ -500,8 +629,8 @@ is on top.
 
 ## Imperative state changes
 
-If you need to mutate the chrome at runtime — for example, to flip the title between "Edit" and "Done" — call
-`$this->setNavBar([...])` or `$this->setTabBar([...])`:
+If you need to mutate the nav bar at runtime — for example, to flip the title between "Edit" and "Done" — call
+`$this->setNavBar([...])`:
 
 ```php
 class Notes extends NativeComponent
@@ -519,8 +648,28 @@ class Notes extends NativeComponent
 }
 ```
 
-Imperative state is merged onto the layout's NavBar at the next render. Supported keys mirror the `NavBar` builder
-methods: `title`, `subtitle`, `back`, `backgroundColor`, `textColor`, `elevation`.
+Imperative state is merged onto the layout's NavBar at the next render, after `navigationOptions()`, and stays until
+you set the key again. Supported keys mirror the `NavBar` builder methods: `title`, `subtitle`, `back`,
+`backgroundColor`, `textColor`, `font`, `elevation`, `displayMode`, `scrollBehavior`. A `null` value is ignored
+rather than clearing the key. It applies to the layout's bar only, not to an inline `<native:top-bar>` (bind that
+bar's attributes to properties instead).
+
+For the tab bar, return values from `tabBarOptions()` that depend on the screen's properties — it is called again on
+every render:
+
+```php
+public function tabBarOptions(): ?TabBarOptions
+{
+    return TabBarOptions::make()->hidden($this->editing);
+}
+```
+
+<aside>
+
+`$this->setTabBar([...])` is accepted but currently has no effect: nothing reads the state it stores. Use
+`tabBarOptions()` instead.
+
+</aside>
 
 ## Inline overrides
 

@@ -7,8 +7,8 @@ order: 440
 
 A native on/off switch. Renders as a SwiftUI `Toggle` on iOS and a Material3 `Switch` on Android.
 
-Per Material 3, the active track / thumb colors come from `theme.primary` / `theme.onPrimary`. There are no per-instance
-color overrides. For custom visuals drop to [`<native:pressable>`](pressable) wrapping your own drawing.
+The active track color comes from the theme's `primary` token. Android also draws the thumb in `on-primary`; iOS keeps
+the system thumb. There are no per-instance color overrides. For custom visuals drop to [`<native:pressable>`](pressable) wrapping your own drawing.
 
 @verbatim
 ```blade
@@ -28,6 +28,13 @@ color overrides. For custom visuals drop to [`<native:pressable>`](pressable) wr
 - `disabled` - Disable the toggle (optional, boolean, default: `false`)
 - `a11y-label` - Accessibility label (optional)
 - `a11y-hint` - Accessibility hint (optional)
+- `sync-mode` - `live`, `blur` or `debounce` (optional). Set for you by `native:model` and its modifiers.
+  `syncMode` is also accepted
+- `debounce-ms` - Debounce interval in milliseconds for `sync-mode="debounce"` (optional, integer). `debounceMs` is
+  also accepted
+
+Bind `value` and `disabled` rather than writing them as static strings. Any non-empty string counts as `true`, so
+`value="false"` turns the switch on; write `:value="false"` instead.
 
 ## Events
 

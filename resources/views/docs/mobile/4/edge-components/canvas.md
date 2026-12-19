@@ -8,6 +8,9 @@ order: 160
 A drawing surface for [shape primitives](shapes). Behaves like a [`<native:column>`](column) for layout purposes —
 children stack vertically by default. Use it as a semantic wrapper when grouping shapes.
 
+Android clips the canvas's children to its bounds. iOS doesn't, so a child that overflows the canvas still draws
+outside it.
+
 @verbatim
 ```blade
 <native:canvas :width="200" :height="200" class="p-4 bg-theme-surface-variant rounded-2xl">
@@ -18,7 +21,8 @@ children stack vertically by default. Use it as a semantic wrapper when grouping
 @endverbatim
 
 Shapes take their fill from a `bg` attribute or any `bg-*` class (including `bg-theme-*` tokens), and corner
-rounding from `rounded-*` classes.
+rounding from `rounded-*` classes. On iOS a rect or circle fill ignores dark mode and keeps the light value; see
+[Shapes](shapes#rect).
 
 ## Props
 
@@ -78,7 +82,7 @@ reversing each cycle. `:animate-duration` is in milliseconds; add `animate-easin
 ### Concentric rings
 
 Layering same-center circles of decreasing size in a stack gives a bullseye — again using opacity steps of one
-theme color so it works in both light and dark mode:
+theme color:
 
 @verbatim
 ```blade
