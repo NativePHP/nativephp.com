@@ -51,6 +51,9 @@ so you can hand it a complete document:
 A web view doesn't size itself to its content — give it bounded dimensions, either by letting it fill a flex parent
 (`class="flex-1 w-full"`) or with an explicit height.
 
+The tag is `webview`, one word. `<native:web-view>` is not an alias: it looks for a `web_view` element, which
+doesn't exist, and only the `webview` tag passes its slot through as HTML.
+
 ### Props
 
 All [shared layout and style attributes](layout) are supported, plus:
@@ -60,10 +63,14 @@ All [shared layout and style attributes](layout) are supported, plus:
   precedence over slot content
 - `javascript` (alias `js`) - Enable JavaScript (bool, default: `false`)
 - `dom-storage` (alias `domStorage`) - Enable DOM storage — `localStorage`/`sessionStorage` (bool, default: `false`)
+  [Android]. iOS doesn't read it: storage is always available there, but nothing is kept after the web view goes
+  away
 - `php` - Serve the web view from the app's own embedded Laravel runtime instead of a sandboxed foreign page
   (bool, default: `false`). See [PHP mode](#php-mode)
-- `fullscreen` - Fill the screen and extend behind the safe areas (bool, default: `false`). See
+- `fullscreen` - Fill the available space, and on iOS extend behind the safe areas (bool, default: `false`). See
   [Fullscreen](#fullscreen)
+
+The four boolean props read `"false"`, `"0"` and `"off"` as false, so a static `javascript="false"` works.
 
 ### Events
 
@@ -91,8 +98,14 @@ public function urlChanged(string $url): void
 
 #### Locked down by default
 
-The embedded web view starts with a hardened posture: JavaScript **off**, DOM storage **off**, no file access, and no
-new windows. Anything richer is opt-in via the props above.
+The embedded web view starts with a hardened posture: JavaScript **off**, DOM storage **off** on Android (on iOS it is
+available but never kept), and no file access. Only `http`, `https`, `data` and `about` URLs load, and a link that
+targets a new window (`target="_blank"`) opens in the same view. Anything richer is opt-in via the props above.
+
+Cookies are kept apart from the app's. On iOS a web view's cookies, like its storage, last only as long as the view.
+On Android, when the device's WebView supports profiles, a sandboxed web view uses a WebView profile of its own, so
+it doesn't share the app's cookies. That profile's cookies persist on disk and are shared by every sandboxed web
+view. On an older WebView without profile support, a sandboxed web view shares the app's cookies.
 
 Inline HTML documents load with a `null` base URL, so they run in an **opaque origin** — they cannot reach back into
 your app's local files or its running web server.
@@ -115,7 +128,8 @@ falls back to the app's configured start URL:
 @endverbatim
 
 The sandbox opt-ins don't apply here — an enriched web view needs JavaScript and DOM storage, so the renderers force
-both on.
+both on. A link that leaves the app (an outside `https` page, `mailto:`, `tel:`) opens in the system's handler
+instead of the web view, as it does in the app's main web view.
 
 Each php-mode web view runs on its **own dedicated PHP context** with its own thread, booted when the web view enters
 the view hierarchy and torn down when it leaves. This keeps the native screen's event loop free to keep serving the
@@ -149,7 +163,8 @@ Treat the web view like any other untrusted-code boundary:
 ### Fullscreen
 
 The `fullscreen` attribute reproduces the classic v3 default-webview presentation: the element takes all available
-space and the renderers extend it behind the safe areas, edge to edge:
+space, and on iOS it extends behind the safe areas, edge to edge. With `php` as well, the page gets the safe-area
+insets as [CSS variables](#safe-areas) on both platforms:
 
 @verbatim
 ```blade
@@ -178,7 +193,8 @@ Webview::make('https://example.com')
 - `php(bool $value = true)` - Enriched mode — serve from the app's own runtime ([PHP mode](#php-mode))
 - `fullscreen(bool $value = true)` - Fill the screen and extend behind the safe areas ([Fullscreen](#fullscreen))
 - `onNavigated(string $method)` - Component method to call on each committed top-frame navigation
-- `applyAttributes(array $attrs)` - Apply any of the attributes above (e.g. `['html' => $doc, 'javascript' => true]`)
+- `applyAttributes(array $attrs)` - Apply any of the attributes above (e.g. `['html' => $doc, 'javascript' => true]`).
+  There are no fluent setters for `html`, `javascript` or `dom-storage`, so use this for them
 
 ## Full-Screen Web Views
 
@@ -225,8 +241,9 @@ or camera), or some persistent UI, such as the Home Indicator (a.k.a. the bottom
 Safe areas are calculated for your app by the device at runtime and adjust according to its orientation, allowing your
 UI to be responsive to the various device configurations with a simple and predictable set of CSS rules.
 
-The fundamental building blocks are a set of four values known as `insets`. These are injected into your pages as the
-following CSS variables:
+The fundamental building blocks are a set of four values known as `insets`. In a `<native:webview>` that has both
+`php` and `fullscreen` set, these are injected into your pages as the following CSS variables (a sandboxed web view
+doesn't get them):
 
 - `--inset-top`
 - `--inset-bottom`
@@ -270,6 +287,9 @@ red...):
 ```
 
 ![](/img/docs/viewport-fit-cover-landscape.png)
+
+With just a few small changes, we've been able to define a layout that will work well on a multitude of devices
+without having to add complex calculations or lots of device-specific CSS rules to our code.
 
 ### Status Bar Style
 
@@ -354,6 +374,3 @@ CSS framework that generates compatible output. You can configure your minimum S
 
 Always test your app on emulators running your minimum supported Android version to catch these issues early. You can
 create emulators for older API levels in Android Studio's Virtual Device Manager.
-
-With just a few small changes, we've been able to define a layout that will work well on a multitude of devices
-without having to add complex calculations or lots of device-specific CSS rules to our code.

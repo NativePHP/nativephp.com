@@ -87,8 +87,8 @@ without wiring a method:
 ```
 @endverbatim
 
-Accepted forms: `native:poll` (default 2s), `native:poll="500ms"` / `native:poll="1s"` (value), and
-`native:poll.2s` (modifier).
+Accepted forms: `native:poll` (default 2s), `native:poll="500ms"` / `native:poll="1.5s"` (value), a bare number
+of milliseconds (`native:poll="750"`, as with `#[Poll]`), and `native:poll.2s` / `native:poll.500ms` (modifier).
 
 <aside>
 

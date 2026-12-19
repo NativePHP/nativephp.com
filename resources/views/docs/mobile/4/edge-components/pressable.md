@@ -28,6 +28,8 @@ part of the card is tapped.
 All [shared layout and style attributes](layout) are supported, plus:
 
 - `menu` - Attach a tap-to-open dropdown; opening the menu shadows `@press`. See [Menus](menus)
+- `context-menu` - Attach the same kind of menu items, opened by a long press instead. A tap still runs `@press`. See
+  [Context menu](#context-menu)
 - `@navigate` - Navigate directly from the view, with no component method. See [Routing](../the-basics/routing#navigating-from-blade)
 
 ## Events
@@ -35,6 +37,12 @@ All [shared layout and style attributes](layout) are supported, plus:
 - `@press` - Component method to call on tap
 - `@longPress` - Component method to call on long press
 - `@doubleTap` - Component method to call on double tap
+- `@pressDown` - Component method to call the moment a finger touches down, before the tap completes
+- `@pressUp` - Component method to call when the finger lifts or the touch is cancelled (for example, a system
+  gesture takes it over). Every `@pressDown` is followed by a `@pressUp`, so a held control is never left stuck down
+
+`@tap`, `@longTap`, `@tapDown` and `@tapUp` are aliases of `@press`, `@longPress`, `@pressDown` and `@pressUp`. Use
+whichever spelling you prefer.
 
 ## Children
 
@@ -102,6 +110,45 @@ a different component method.
 ```
 @endverbatim
 
+### Context menu
+
+`:context-menu` takes the same items as `:menu`, but opens them on a long press and leaves the tap to `@press`, like a
+row in a list of conversations: tap to open it, press and hold for Pin or Delete. It's the platform's own context menu:
+on iOS the element lifts and the haptic plays, and on Android the dropdown opens where the finger is.
+
+Build the items in your component, as for `:menu`:
+
+```php
+use Native\Mobile\Edge\Layouts\Builders\NavAction;
+
+public function threadMenu(int $id): array
+{
+    return [
+        NavAction::make('pin')->label('Pin')->press("pin({$id})"),
+        NavAction::divider(),
+        NavAction::make('delete')->icon('trash')->label('Delete')->press("delete({$id})")->destructive(),
+    ];
+}
+```
+
+@verbatim
+```blade
+@foreach ($threads as $thread)
+    <native:pressable
+        @press="open({{ $thread->id }})"
+        :context-menu="$this->threadMenu($thread->id)"
+        class="w-full px-4 py-3"
+    >
+        <native:text class="text-base text-theme-on-surface">{{ $thread->subject }}</native:text>
+    </native:pressable>
+@endforeach
+```
+@endverbatim
+
+- A pressable takes `:menu` or `:context-menu`, not both. Passing both throws an `InvalidArgumentException`.
+- Don't combine `:context-menu` with `@longPress`: both want the same gesture.
+- Items can be `NavAction` builders or pre-built `TopBarAction` elements. See [Menus](menus) for the item API.
+
 ## Press feedback
 
 Give the pressable a tactile response while it's held down. These run on the native thread with no PHP round-trip, so
@@ -110,6 +157,9 @@ the animation stays smooth even while a handler is dispatching:
 - `press-scale` - Scale factor while pressed (e.g. `0.92` to shrink slightly)
 - `press-opacity` - Opacity while pressed (e.g. `0.85` to dim)
 - `press-translate-y` - Vertical offset in points while pressed (e.g. `3` to nudge down)
+
+Without any `press-*` prop, Android shows the Material ripple on a tap and iOS shows no feedback. Setting any `press-*`
+prop turns the Android ripple off.
 
 @verbatim
 ```blade
@@ -134,8 +184,18 @@ For the full animation system — shared values, gesture-driven animation, and t
 ```php
 use Native\Mobile\Edge\Elements\Pressable;
 
-Pressable::make($child1, $child2)->onPress('handleTap');
+Pressable::make($child1, $child2)
+    ->onPress('handleTap')
+    ->onLongPress('showOptions');
 ```
 
 - `make(Element ...$children)` - Create a pressable with children. Inherits the standard layout / style API from
   the base `Element` class
+- `onPress(string $method)` / `onTap(string $method)` - Tap handler
+- `onLongPress(string $method)` - Long-press handler
+- `onDoubleTap(string $method)` - Double-tap handler
+- `onPressDown(string $method)` - Touch-down handler
+- `onPressUp(string $method)` - Touch-up handler, also run when the touch is cancelled
+
+These `on*()` methods come from the base `Element` class, so every element has them. `:menu` and `:context-menu`
+have no fluent equivalent; set them from Blade.

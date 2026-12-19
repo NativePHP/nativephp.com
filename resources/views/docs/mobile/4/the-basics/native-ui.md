@@ -40,9 +40,11 @@ Browse the full catalogue in the [EDGE Components](../edge-components/introducti
 
 <aside>
 
-The elements themselves ship in the `nativephp/mobile-ui` plugin, which must be installed and registered in
-`app/Providers/NativeServiceProvider.php`. Without it, screens render blank or fail with
-`Unknown native element type`. See [Installation](../getting-started/installation#install-the-ui-components).
+Core ships the layout and content primitives (`column`, `row`, `stack`, `scroll-view`, `text`, `image`, `icon`,
+`pressable`, shapes) and the navigation chrome. Most other elements — buttons, text inputs, toggles, lists, sheets
+and more — ship in the `nativephp/mobile-ui` plugin, which must be installed and registered in
+`app/Providers/NativeServiceProvider.php`. Without it, those tags fail with `Unknown native element type`, and the
+error names the package to install. See [Installation](../getting-started/installation#install-the-ui-components).
 
 </aside>
 

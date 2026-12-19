@@ -5,8 +5,9 @@ order: 220
 
 ## Overview
 
-A thin horizontal line separator. Renders as a 1pt rule. Color resolves from the `border-*` class if set, otherwise
-the platform separator color (`UIColor.separator` on iOS, Material `outlineVariant` on Android).
+A thin horizontal line separator. Renders as a 1pt rule. Its color comes from a `border-*` color class if set. Without
+one, a `bg-*` class colors the rule. With neither, it uses the platform separator color (`UIColor.separator` on iOS,
+the theme's `outline-variant` on Android).
 
 @verbatim
 ```blade
@@ -14,14 +15,12 @@ the platform separator color (`UIColor.separator` on iOS, Material `outlineVaria
 ```
 @endverbatim
 
-`<native:horizontal-divider />` is an equivalent divider component exposed for use inside [side navigation](side-nav). It
-emits its own `horizontal_divider` element but renders the same visual rule as `<native:divider />`.
-
 <aside>
 
 `<native:divider />` is a self-closing element. It does not accept children.
 
-The line is **always 1pt high**. For thicker rules, drop in a styled column instead:
+The line is **always 1pt high**: a border width (`border-2`, or the width passed to `border()`) doesn't change it.
+For thicker rules, drop in a styled column instead:
 `<native:column class="h-px bg-theme-outline" />` for 1px, `<native:column class="h-1 bg-theme-outline" />` for 4dp, etc.
 
 </aside>
@@ -33,9 +32,10 @@ The classes that affect how a divider renders:
 | Class | Effect |
 |---|---|
 | `border-{palette}-{shade}`, `border-[#hex]`, `border-theme-{token}` | Line color |
+| `bg-*` | Line color when no `border-*` color is set |
 | `opacity-*`, `opacity-[0.5]` | Line opacity |
 | `m-*`, `mx-*`, `my-*`, `mt-*` / `mr-*` / `mb-*` / `ml-*` | Spacing around the divider |
-| `dark:border-*` | Dark-mode color override |
+| `dark:border-*`, `dark:bg-*` | Dark-mode color override |
 | `ios:border-*`, `android:border-*` | Platform-specific color |
 
 ## Examples
@@ -92,8 +92,9 @@ The classes that affect how a divider renders:
 ```php
 use Native\Mobile\Edge\Elements\Divider;
 
-Divider::make()->border(1, '#E2E8F0');
+Divider::make()->borderColor('#E2E8F0');
 ```
 
 - `make()` - Create a divider
-- `border(float $width, string $color)` - Set the line width and color
+- `borderColor(string $hex)` - Line color
+- `border(float $width, string $color)` - Also sets the line color. The width has no effect: the rule stays 1pt

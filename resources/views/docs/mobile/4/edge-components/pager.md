@@ -31,18 +31,21 @@ the pager where that window sits. See [Windowed feeds](#windowed-feeds).
 ## Props
 
 - `count` - Items loaded so far, which is how many logical pages native lays out (optional, int, default: the
-  number of inline children). This is not a total; a feed has none. Grow `count` as batches arrive and the pager
+  number of inline children, not counting a `<native:pager-header>` or `<native:pager-overlay>`). This is not a total; a feed has none. Grow `count` as batches arrive and the pager
   grows in place.
 - `page` - Page the pager should show (optional, int, default: `0`). See [Pager position](#pager-position).
-- `from` - Absolute index of the first page emitted as a child (optional, int, default: `0`).
+- `from` - Absolute index of the first page emitted as a child (optional, int, default: `0`). `windowFrom` and
+  `window_from` are also accepted (there is no `window-from` spelling).
 - `to` - Absolute index of the last page emitted, inclusive (optional, int). Native lays the children out from `from`
   upwards, so `from` is the value that has to agree with your loop. `to` is there so the pair reads as one range.
+  `windowTo` and `window_to` are also accepted.
 - `has-more` - Append a loading page after the last loaded item (optional, boolean, default: `false`). The user can
   pull into it while the next batch is fetched, instead of hitting a wall at the end of the window. Settling on it
   reports `index === count`.
 - `placeholders` - One image URL per loaded page index, `''` for no image (optional, array). Shown for loaded pages
   this render has not shipped. See [Placeholders](#placeholders).
-- `horizontal` - Page sideways instead of vertically (optional, boolean, default: `false`).
+- `horizontal` - Page sideways instead of vertically (optional, boolean, default: `false`). The string `"false"`
+  turns it off, so a static `horizontal="false"` works here.
 - `on-page-change` - Component method called with `(int $index)` as the current page changes.
 - `report-on-settle` - Call `on-page-change` once the swipe comes to rest instead of mid-swipe (optional, boolean,
   default: `false`) <x-docs.version-badge package="mobile-ui" since="0.9" />. See [Pager position](#pager-position).
@@ -50,6 +53,9 @@ the pager where that window sits. See [Windowed feeds](#windowed-feeds).
   <x-docs.version-badge package="mobile-ui" since="0.9" />. See [Tabs](#tabs).
 - `tabs-scrollable` - Size the tabs to their labels in a row that scrolls (optional, boolean, default: `false`)
 - `on-tab-reselect` - Component method called with `(int $index)` when the tab already showing is tapped
+- `header-beside` - From this width up, put the [pager header](#pager-header) in a column beside the pages instead of
+  above the tabs (optional, a breakpoint name such as `md`, `lg` or `expanded`, or a width in points) [iOS]. See
+  [Pager header](#pager-header)
 - `a11y-label` - Accessibility label (optional)
 - `a11y-hint` - Accessibility hint (optional) [Android]
 
@@ -170,11 +176,43 @@ Its background is the pager's own `bg-*`. These attributes change it for one pag
 - `tab-divider-color` - Hairline color. `transparent` hides it.
 - `tab-font` - Label font: a bundled font's file name or a `fonts` alias (default: the theme's font)
 - `tab-font-size` - Label size in points (default: the theme's `font-md`)
+- `tab-active-font` - The current tab's label font, so it can be heavier than the rest (default: `tab-font`). It
+  switches as the swipe passes halfway, like the color
+- `tab-indicator-style` - How the current tab is marked: `underline`, a line under its label, or `pill`, a pill
+  behind the whole tab that slides to the next one with the swipe (default: `underline`). With `pill` the active
+  label defaults to the theme's `on-primary`
 - `tab-indicator-height` - Indicator thickness in points (default: `3`)
+- `tab-track-color` - Color of a pill-shaped track behind the whole row (default: none)
+- `tab-track-border-color` - Color of a border around the track (default: none)
+- `tab-track-border-width` - Thickness of the track's border in points (default: `1`)
+- `tab-track-padding` - Space between the track and the tabs in points (default: `4`)
 - `tab-padding-x` - Space either side of each label (default: `12`)
 - `tab-padding-top` - Space above the labels (default: `14`)
 - `tab-padding-bottom` - Space between the labels and the indicator (default: `11`)
-- `tab-edge-padding` - Space before the first tab and after the last in a scrollable row (default: `4`)
+- `tab-edge-padding` - Space before the first tab and after the last in a scrollable row, or around the track of a
+  fixed row with one (default: `4`)
+
+Each attribute is also accepted in camelCase (`tabActiveColor`) and snake case (`tab_active_color`).
+`tab-indicator-style` throws for any value other than `underline` or `pill`.
+
+A pill indicator on a track makes a segmented control:
+
+@verbatim
+```blade static
+<native:pager
+    horizontal
+    :tabs="['Cart', 'Ongoing', 'History']"
+    tab-indicator-style="pill"
+    tab-track-color="theme-surface-variant"
+    tab-track-border-color="theme-outline"
+    tab-divider-color="transparent"
+    :page="$page"
+    on-page-change="showPage"
+>
+    {{-- one child per page --}}
+</native:pager>
+```
+@endverbatim
 
 Colors take any [color value](../digging-deeper/theming#color-values), and `theme-<token>` for any token in your
 theme, custom ones included. A theme token also brings its dark mode shade:
@@ -191,6 +229,72 @@ theme, custom ones included. A theme token also brings its dark mode shade:
 >
 ```
 @endverbatim
+
+## Pager header
+
+A horizontal pager can have a header above its tabs, such as a profile's avatar, bio and counts above its Posts and
+Replies tabs. Put a `<native:pager-header>` inside the pager, beside the pages. It is not a page and is not windowed:
+
+@verbatim
+```blade static
+<native:pager horizontal :tabs="['Posts', 'Replies']" :page="$page" on-page-change="showPage" class="w-full h-full">
+    <native:pager-header>
+        <native:column class="w-full p-4 gap-2">
+            <native:text class="text-xl font-bold">{{ $user->name }}</native:text>
+            <native:text class="text-sm text-theme-on-surface-variant">{{ $user->bio }}</native:text>
+        </native:column>
+    </native:pager-header>
+
+    <native:column native:key="posts" class="w-full h-full">
+        <native:list>
+            @foreach ($posts as $post)
+                <native:list-item :native:key="'post-'.$post->id" :headline="$post->title" />
+            @endforeach
+        </native:list>
+    </native:column>
+
+    <native:column native:key="replies" class="w-full h-full">
+        <native:list>
+            @foreach ($replies as $reply)
+                <native:list-item :native:key="'reply-'.$reply->id" :headline="$reply->body" />
+            @endforeach
+        </native:list>
+    </native:column>
+</native:pager>
+```
+@endverbatim
+
+The header scrolls up with the page you're on, and the tabs pin in its place once it has gone. The pages swipe
+beneath the tabs while the header and tabs stay put. Every page needs a [`<native:list>`](list): the header and tabs
+become its first rows, and pull-to-refresh pulls them down with it. While any of the header shows, the pages scroll
+together, so a swipe always finds the header at the height it left it; once it has gone, each page keeps its own
+place. A page too short to scroll the header away gets room at its end to do so.
+
+With `header-beside` on the pager, a window at least that wide has the header in a column of its own beside the
+pages, split at a foldable's fold or evenly elsewhere, and the pages' lists draw only their own rows. Native decides
+against the live window width, so the header is sent once for either layout. This is iOS only for now: Android keeps
+the header above the tabs at any width. An unknown breakpoint name throws.
+
+`<native:pager-header>` has no props of its own.
+
+## Pager overlay
+
+A `<native:pager-overlay>` hangs just under the tabs, over the pages: a "3 new posts" pill, say. Put it inside the
+pager beside the pages. It stays under the tabs wherever a pager header has scrolled them to, and doesn't move with a
+swipe. It is as wide as the pager, and touches on its empty space go through to the page under it.
+
+@verbatim
+```blade static
+<native:pager-overlay :hidden="$newPosts === 0">
+    <native:row class="w-full justify-center pt-2">
+        <native:button :label="$newPosts.' new posts'" @press="showNewPosts" />
+    </native:row>
+</native:pager-overlay>
+```
+@endverbatim
+
+Hide it with `hidden` rather than leaving it out, so the pages around it keep their place in the tree. Like the header,
+it is not a page, is not counted in the default `count`, and has no props of its own.
 
 ## Placeholders
 
@@ -371,9 +475,14 @@ Pager::make(...$pages)
 - `tabActiveColor(string $color)`, `tabColor(string $color)`, `tabIndicatorColor(string $color)`,
   `tabDividerColor(string $color)` - Tab colors
 - `tabFont(string $font)`, `tabFontSize(float $size)` - Tab label font
+- `tabActiveFont(string $font)` - Font of the current tab's label
 - `tabIndicatorHeight(float $height)` - Indicator thickness
+- `tabIndicatorStyle(string $style)` - `underline` or `pill`
+- `tabTrackColor(string $color)`, `tabTrackBorderColor(string $color)` - Track behind the row and its border
+- `tabTrackBorderWidth(float $width)`, `tabTrackPadding(float $padding)` - Track border thickness and padding
 - `tabPadding(?float $x = null, ?float $top = null, ?float $bottom = null)` - Space around the labels
 - `tabEdgePadding(float $padding)` - Space at the ends of a scrollable row
+- `headerBeside(string|int|float $from)` - Breakpoint or width from which the header sits beside the pages [iOS]
 - `a11yLabel(string $value)` - Accessibility label
 - `a11yHint(string $value)` - Accessibility hint
 

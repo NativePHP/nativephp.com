@@ -19,16 +19,21 @@ A circular spinner indicating background activity. Always indeterminate — for 
 
 All [shared layout and style attributes](layout) are supported, plus:
 
-- `size` - `"sm"`, `"md"` (default), or `"lg"` (optional, string). Legacy ints `1`=large, `2`=small are also accepted
-- `color` - Spinner color as hex string (optional). Leave unset to use `theme.primary`
-- `a11y-label` - Accessibility label (optional)
-- `a11y-hint` - Accessibility hint (optional)
+- `size` - `"sm"`, `"md"` (default), or `"lg"` (optional, string). `"small"` and `"large"` and the legacy ints
+  `1`=large, `2`=small are also accepted. Any other value gives `"md"`
+- `color` - Spinner color (optional). Takes a hex value (`#7C3AED`, or with alpha as `#7C3AED80`), a palette name
+  (`violet-600`), `white`, `black` or `transparent`, each with an optional `/N` opacity (`white/70`). A `text-*` class
+  (`text-white`, `text-theme-on-primary`) sets it too; the attribute wins if both are given. Leave unset to use the
+  theme's `primary` token
+- `a11y-label` - Accessibility label (optional). On Android it defaults to "Loading", and the spinner is announced
+  when it appears
+- `a11y-hint` - Accepted, but currently has no effect: only `a11y-label` is read
 
 <aside>
 
 `<native:activity-indicator />` is a self-closing element. It does not accept children.
 
-The default tint comes from `theme.primary`. The `color` prop is an escape hatch — useful when the spinner sits on
+The default tint comes from the theme's `primary` token. The `color` prop is an escape hatch — useful when the spinner sits on
 a non-theme-styled container (e.g. a light spinner over a dark image overlay).
 
 </aside>
@@ -65,6 +70,7 @@ gives the example a bounded area to center in.
 @verbatim
 ```blade
 <native:activity-indicator color="#7C3AED" />
+<native:activity-indicator class="text-white/70" />
 ```
 @endverbatim
 
@@ -80,7 +86,7 @@ ActivityIndicator::make()
 ```
 
 - `make()` - Create a new indicator
-- `size(string|int $size)` - `"sm" | "md" | "lg"`. Legacy: `1`=large, `2`=small
-- `color(string $hex)` - Override the theme tint
+- `size(string|int $size)` - `"sm" | "md" | "lg"`, or `"small"` / `"large"`. Legacy: `1`=large, `2`=small
+- `color(string $hex)` - Override the theme tint. Takes the same values as the `color` attribute
 - `a11yLabel(string $value)` - Accessibility label
-- `a11yHint(string $value)` - Accessibility hint
+- `a11yHint(string $value)` - Accepted, but currently has no effect

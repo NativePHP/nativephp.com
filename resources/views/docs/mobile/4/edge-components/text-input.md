@@ -15,8 +15,8 @@ Native text input fields come in three variants:
 All three share the same prop set and event API. Choose the outlined / filled pair based on emphasis, not behavior;
 reach for bare when you want to style the input yourself.
 
-On iOS the outlined and filled variants render as SwiftUI `TextField` / `SecureField` with Material3-style chrome; on
-Android they map to `OutlinedTextField` / `TextField` (filled). Per Material 3 these two have no per-instance color or
+On iOS the outlined and filled variants render as SwiftUI `TextField` / `SecureField` (`TextEditor` when `multiline`)
+with Material3-style chrome; on Android they map to `OutlinedTextField` / `TextField` (filled). Per Material 3 these two have no per-instance color or
 border overrides — all chrome resolves from the theme. For fully custom input visuals reach for the bare variant, or
 drop to [`<native:pressable>`](pressable) wrapping your own drawing.
 
@@ -39,22 +39,35 @@ drop to [`<native:pressable>`](pressable) wrapping your own drawing.
 
 ## Props
 
-All three variants accept the same shared prop set. The bare variant adds a `color` attribute on top — see
-[Bare variant](#bare-variant).
+All three variants accept the same shared prop set, though the bare variant doesn't draw the label, supporting text or
+decorations. It adds a `color` attribute on top — see [Bare variant](#bare-variant).
 
 ### Content
 
 - `value` - Current text value (optional, string)
 - `placeholder` - Placeholder shown when empty (optional, string)
-- `label` - Label rendered above the field (optional, string)
-- `supporting` - Helper text rendered below the field (optional, string)
+- `label` - Label rendered above the field on iOS. Android uses the Material3 floating label inside the field, so a
+  `placeholder` only shows once the field is focused (optional, string)
+- `supporting` - Helper text rendered below the field (optional, string). Replaced by the validation message when the
+  field has one — see [Validation errors](#validation-errors)
+- `selection` - Where the caret goes when PHP changes the field's text: an offset (`:selection="$caret"`) or a
+  `[start, end]` range to select (optional). See [Placing the caret](#placing-the-caret)
 
 ### State
 
 - `disabled` - Disable the input (optional, boolean, default: `false`)
-- `read-only` - Make the input read-only (optional, boolean, default: `false`)
-- `is-error` - Show error styling (border / indicator + supporting text turn `theme.destructive`)
-- `loading` - Show a spinner in the trailing position (optional, boolean, default: `false`)
+- `read-only` - Make the input read-only (optional, boolean, default: `false`). `readOnly` is also accepted
+- `is-error` - Show error styling: the border / indicator and supporting text turn the theme's `destructive` color
+  (optional, boolean, default: `false`). `error` and `isError` are also accepted. Without it, the field turns on
+  error styling by itself when validation fails — see [Validation errors](#validation-errors)
+- `error-for` - The property whose validation message this field shows (optional, string, default: the `native:model`
+  property). See [Validation errors](#validation-errors)
+- `loading` - Show a spinner in the trailing position (optional, boolean, default: `false`). Android also disables the
+  field while it's on
+
+The boolean attributes on this page (`disabled`, `read-only`, `is-error`, `loading`, `secure`, `revealable`,
+`multiline`, `keep-focus-on-submit`, `autofocus`) are on whenever the value is non-empty, so `disabled="false"` still
+disables the field. Bind them instead: `:disabled="$locked"`.
 
 ### Behavior
 
@@ -62,14 +75,33 @@ All three variants accept the same shared prop set. The bare variant adds a `col
   `numberPassword`. On iOS `password` uses the standard keyboard; `secure` is the masking mechanism. The keyboard
   type also decides capitalization and autocorrect — see [Capitalization](#capitalization)
 - `autocapitalize` <x-docs.version-badge package="mobile-ui" since="0.5" /> - Override that capitalization: `none`, `sentences`, `words`, or `characters` (HTML's
-  vocabulary). Leave it unset to let `keyboard` decide (optional, string)
-- `secure` - Mask input for passwords (optional, boolean, default: `false`)
-- `multiline` - Allow multiple lines (optional, boolean, default: `false`)
+  vocabulary). `off` and `never` mean `none`, and `on` means `sentences`. Leave it unset to let `keyboard` decide
+  (optional, string). `autocapitalization`, `auto-capitalize` and `autoCapitalize` are also accepted
+- `content-type` - What the field holds, for the platform's AutoFill: `username`, `email`, `password`,
+  `new-password` or `one-time-code` (optional, string). `autocomplete` and `contentType` are also accepted. See
+  [AutoFill](#autofill)
+- `secure` - Mask input for passwords (optional, boolean, default: `false`). Also turns capitalization and
+  autocorrect off, whatever `autocapitalize` says
+- `revealable` - Draw a show / hide ("eye") toggle inside a `secure` field (optional, boolean, default: `false`). The
+  toggle is handled natively and never reported to PHP. Does nothing without `secure`, and the bare variant ignores it
+- `multiline` - Allow multiple lines (optional, boolean, default: `false`). The return key always inserts a line
+  break, so `@submit` can't be reached from the keyboard; pair the field with a send button. See
+  [Filling the height](#filling-the-height)
 - `max-length` - Maximum character count (optional, int)
-- `max-lines` - Maximum visible lines when `multiline` (optional, int)
+- `max-lines` - Maximum visible lines when `multiline`; the text scrolls past it (optional, int, default: `5` when
+  `multiline`)
 - `min-lines` - Minimum visible lines when `multiline` (optional, int)
 - `keep-focus-on-submit` - Keep the keyboard up after `@submit` instead of unfocusing the field on return — the chat
-  "send and keep typing" pattern (optional, boolean, default: `false`)
+  "send and keep typing" pattern (optional, boolean, default: `false`). `keep-focus` is also accepted
+- `submit-label` - The action the keyboard's submit key shows: `next`, `done`, `go`, `search`, `send` or `return`
+  (optional, string). Any other value throws an `InvalidArgumentException`. Leave it unset for the platform default.
+  It only changes the key's face: pressing it still runs `@submit`. Ignored on a `multiline` field. `return` is iOS
+  vocabulary; Android shows Done for it
+- `next-focus` - The `ref` of the text input to move the keyboard to when this one is submitted (optional, string).
+  The key shows `next` unless `submit-label` says otherwise. An empty value is ignored. See
+  [Moving between fields](#moving-between-fields)
+- `autofocus` - Focus the field and raise the keyboard as soon as it appears (optional, boolean, default: `false`).
+  Set it on one field per screen at most: two would race for focus. `auto-focus` is also accepted
 - `sync-mode` - How change events dispatch back to your component: `live` (default), `blur`, or `debounce`. Usually
   set via the `native:model` modifiers below, but accepted directly too
 - `debounce-ms` - Milliseconds of inactivity before a `debounce` sync fires (optional, int, default: `300`)
@@ -90,7 +122,7 @@ All three variants accept the same shared prop set. The bare variant adds a `col
 ### Typography
 
 - `font` - Custom font: a `resources/fonts/` file token or a config alias like `accent` (optional, string) — see [Text › Custom fonts](text#custom-fonts)
-- `leading-*` classes set line height for the typed text (multi-line only). Applies on Android; **iOS inputs don't reflect it** — SwiftUI's editable field ignores line spacing (it works on [`<native:text>`](text#line-height))
+- `leading-*` classes set line height for the typed text (multi-line only). Applies on Android. On iOS, single-line fields ignore it; whether a `multiline` field shows it hasn't been confirmed (it works on [`<native:text>`](text#line-height))
 - `line-height` / `line-height-px` attributes are an alternative to the `leading-*` classes: `line-height` is a multiplier of the font size, `line-height-px` an absolute override
 
 ### Sizing & accessibility
@@ -104,9 +136,10 @@ All three variants accept the same shared prop set. The bare variant adds a `col
 <x-docs.version-badge package="mobile-ui" since="0.5" />
 
 Declaring a `keyboard` type carries its typing behaviour with it, not just the key layout. Fields whose content is
-case-sensitive or non-alphabetic never capitalize, and never autocorrect:
+case-sensitive or non-alphabetic never capitalize, and on iOS never autocorrect. Android doesn't set autocorrect, so
+the keyboard decides:
 
-| `keyboard` | Capitalization | Autocorrect |
+| `keyboard` | Capitalization | Autocorrect (iOS) |
 |------------|----------------|-------------|
 | `text` (default) | sentences on iOS, none on Android | on |
 | `email`, `url` | none | off |
@@ -128,8 +161,8 @@ Use `autocapitalize` for the cases a keyboard type can't imply:
 ```
 @endverbatim
 
-`autocapitalize` always wins over the derived value, and an unrecognised value falls back to the derived behaviour
-rather than erroring.
+`autocapitalize` wins over the derived value, except on a `secure` field, which never capitalizes. An unrecognised
+value falls back to the derived behaviour rather than erroring.
 
 <aside>
 
@@ -145,6 +178,8 @@ own default, left as-is. Set `autocapitalize` explicitly when you need the two t
 - `@selectionChange` <x-docs.version-badge package="mobile-ui" since="0.4" /> - Component method called when the caret moves or the selection changes. Receives the full
   current text plus the selection start and end offsets — see
   [Caret and selection reporting](#caret-and-selection-reporting)
+- `@caretChange` - Component method called with where a multiline field draws its caret, for placing something next
+  to it — see [Caret position](#caret-position)
 
 <aside>
 
@@ -183,8 +218,11 @@ automatically, so the `@{{ $name }}` echo updates as you type.
 `sync-mode` semantics:
 
 - `live` (default) — every keystroke fires `@change`
-- `blur` — only fires on focus loss / submit
-- `debounce` — fires after `debounce-ms` of inactivity (300ms when unset), or immediately on blur / submit
+- `blur` — nothing is sent while the user types. The pending text is sent when the field loses focus, when the user
+  submits, and just before a tap on another control (such as a Save button) is handled, so that handler sees the
+  latest text
+- `debounce` — fires after `debounce-ms` of inactivity (300ms when unset), or immediately in the same three cases as
+  `blur`
 
 ### Choosing a sync mode
 
@@ -209,7 +247,8 @@ A short window like 150ms still feels live to the user. Reach for:
 - `native:model.blur` for form fields you only read when the form is submitted
 - plain `native:model` only when you need every character, such as a character counter, and the field is short
 
-Debounced and blurred fields flush any pending change on submit and on focus loss, before `@submit` fires. The
+Debounced and blurred fields flush any pending change on submit, on focus loss, and before a tap elsewhere is
+handled. On submit the flush comes before `@submit` fires. The
 `@submit` handler also receives the field's text as its last argument, so `@submit="add"` calls `add($text)`.
 
 ## Caret and selection reporting
@@ -280,9 +319,9 @@ A few contract details:
 
 - `@selectionChange` is never emitted for `secure` inputs. The callback isn't even serialized when `secure` is set,
   and both renderers additionally refuse to emit — so caret telemetry can't leak password-field context.
-- When PHP pushes a new `value` onto the input, the field is replaced wholesale and the caret drops at the end.
-  Both platforms report that immediately as a single `(text, length, length)` event, bypassing the debounce — a
-  handler that rewrites the bound model will see one follow-up event.
+- When PHP pushes a new `value` onto the input, the caret drops at the end, or where [`selection`](#placing-the-caret)
+  puts it. Both platforms report that immediately as a single event, bypassing the debounce — a handler that rewrites
+  the bound model will see one follow-up event.
 - Discontiguous selections (multi-range, iOS) are reported as a single span from the lowest start to the highest
   end, so the range can cover text the user did not select.
 - `read-only` inputs don't report on iOS, where read-only implies disabled and the field never focuses; they do on
@@ -293,6 +332,128 @@ A few contract details:
 Caret and selection reporting requires `nativephp/mobile` 4.0+, which ships the `text_selection` callback kind.
 
 </aside>
+
+## Placing the caret
+
+`selection` is the other direction from `@selectionChange`: where the caret goes when PHP changes the field's text.
+Pass an offset for a caret, or `[start, end]` to select a range. Offsets are Unicode code points into the new text, as
+`@selectionChange` reports them, and are clamped to it. Inserting a template with the caret where the name goes, for
+example:
+
+@verbatim
+```blade static
+<native:outlined-text-input native:model="message" :selection="$caret" multiline />
+<native:button label="Use template" @press="useTemplate" />
+```
+@endverbatim
+
+```php
+public string $message = '';
+
+public ?int $caret = null;
+
+public function useTemplate(): void
+{
+    $this->message = 'Hi , thanks for getting in touch.';
+    $this->caret = 3; // after "Hi "
+}
+```
+
+- The field only reads `selection` at the moment it takes a new value from PHP, so it never moves the caret while the
+  user types. A value PHP sets with no `selection` leaves the caret at the end.
+- A field that mounts with a value isn't PHP changing its text, so the caret starts at the end there too.
+- Keep the attribute on the field and pass `null` when there's nothing to place. On iOS a field that gains or loses
+  the attribute between renders is rebuilt, which drops the keyboard.
+- Never applied to a `secure` field.
+
+## Caret position
+
+`@caretChange` reports where a multiline field draws its caret, in points (dp on Android), so you can place something
+next to it, such as a mention list in an `absolute` column. Type the handler's parameter as `Native\Mobile\UI\Caret`
+and the payload is decoded for you:
+
+```php
+use Native\Mobile\UI\Caret;
+
+public function caretMoved(Caret $caret): void
+{
+    // $caret->x, $caret->y, $caret->width, $caret->height
+    // $caret->line, $caret->fieldWidth, $caret->fieldHeight
+}
+```
+
+- `x`, `y`, `width` and `height` are measured from the top-left of the field's visible area, with its scrolling taken
+  off. `y` goes negative, or past `fieldHeight`, when the caret's line has scrolled out of view. Add the field's own
+  position in its parent to place something by the caret.
+- `line` is the visual line the caret is on, wrapped lines included, counting from `0` at the top of the text.
+- It runs after the caret moves, after the text is laid out again, and after the field scrolls, coalesced with the same
+  `selection-debounce-ms` window as `@selectionChange`, and only when something changed.
+- Only multiline fields send it, only while focused, and never a `secure` field.
+- Literal arguments come first, as usual: `@caretChange="caretMoved('body')"` calls `caretMoved('body', $caret)`.
+
+## Filling the height
+
+A multiline field with `h-full` (or `fill`) takes the height its parent gives it and scrolls its own text, instead of
+growing with its lines. `min-lines` still sets the least it shows, and `max-lines` no longer caps it. `flex-1` alone
+doesn't do this, because in a row it means width. Put `h-full` on the field inside a `flex-1` column:
+
+@verbatim
+```blade static
+<native:column class="flex-1 w-full p-4">
+    <native:outlined-text-input native:model.debounce.150ms="body" multiline class="h-full" />
+</native:column>
+```
+@endverbatim
+
+## AutoFill
+
+`content-type` tells the platform's AutoFill what a field holds. It's what lets a login form fill as a pair: iOS
+needs a `username` field beside a `password` one to offer saved credentials. Set `new-password` on sign-up and
+change-password fields to get a strong-password suggestion, and `one-time-code` to show an SMS code above the keyboard:
+
+@verbatim
+```blade static
+<native:outlined-text-input label="Email" native:model="email" keyboard="email" content-type="username" />
+<native:outlined-text-input label="Password" native:model="password" secure revealable content-type="password" />
+```
+@endverbatim
+
+The value is spelled like HTML's `autocomplete` tokens. `current-password` is accepted for `password`, and camelCase or
+snake_case (`newPassword`, `new_password`) is normalized. Unknown values are ignored. Nothing is inferred when it's
+unset.
+
+## Moving between fields
+
+Give each field a `ref` and point `next-focus` at the next one. Submitting a field then moves the keyboard to the next
+field, and the submit key shows Next:
+
+@verbatim
+```blade static
+<native:outlined-text-input label="Name" native:model.blur="name" ref="name" next-focus="email" autofocus />
+<native:outlined-text-input label="Email" native:model.blur="email" ref="email" next-focus="phone" keyboard="email" />
+<native:outlined-text-input label="Phone" native:model.blur="phone" ref="phone" keyboard="phone" submit-label="done" @submit="save" />
+```
+@endverbatim
+
+`@submit` still runs before the hop, and the field being left sends its text as it loses focus, so `.blur` bindings
+see the value. If the target isn't on screen when the user submits, nothing moves.
+
+## Validation errors
+
+On a screen that uses [`ValidatesInput`](../digging-deeper/validation), a text input shows its own validation message.
+When the field it's bound to with `native:model` has an error, it turns on error styling and shows the first message in
+place of its `supporting` text:
+
+@verbatim
+```blade static
+<native:outlined-text-input label="Email" native:model.blur="email" supporting="We'll never share it" />
+```
+@endverbatim
+
+- `error-for` names the property to read the message from, for a field bound with `@change` instead of `native:model`,
+  or one that should show another property's error.
+- A truthy `is-error` turns this off for that field: it shows error styling with your own `supporting` text.
+  `:is-error="false"` doesn't turn it off.
 
 ## Per-platform icons
 
@@ -336,10 +497,14 @@ Bound with `:`, the icon attributes also accept the typed icon enums (`App\Icons
 
 `<native:bare-text-input>` is a chromeless input — no outline, no fill, no label, no Material chrome, just the typing
 affordance. It's built for chat input pills, search bars, and inline editors where the surrounding container provides
-the visuals. On iOS it renders as a plain SwiftUI `TextField`; on Android as a Compose `BasicTextField`.
+the visuals. On iOS it renders as a plain SwiftUI `TextField` (`TextEditor` when `multiline`); on Android as a Compose
+`BasicTextField`.
 
 It inherits the full shared prop set — `native:model`, `secure`, `multiline`, `keyboard`, `@submit`,
-`keep-focus-on-submit`, `disabled`, `read-only`, and the rest — so it behaves exactly like the other variants.
+`keep-focus-on-submit`, `disabled`, `read-only`, and the rest — with these exceptions:
+
+- It draws no `label`, `supporting` text, `prefix` / `suffix`, icons or `loading` spinner.
+- It draws no `revealable` toggle. Supply your own show / hide control.
 
 Two things set it apart:
 
@@ -491,9 +656,16 @@ All three elements share the same fluent API (defined on `BaseTextInput`):
 
 - `value(string $text)`, `placeholder(string $text)`, `label(string $text)`, `supporting(string $text)`
 - `disabled(bool $value = true)`, `readOnly(bool $value = true)`, `error(bool $value = true)`, `loading(bool $value = true)`
+- `selection(?int $start, ?int $end = null)` - Where the caret goes when PHP sets the value; `null` places nothing
 - `keyboard(string|int $type)`, `secure(bool $value = true)`, `maxLength(int $length)`
+- `revealable(bool $value = true)` - Show / hide toggle inside a `secure` field
+- `autocapitalize(string $mode)` - `none | sentences | words | characters`. `autocapitalization()` is an alias
+- `contentType(string $type)` - AutoFill content type
 - `multiline(bool $value = true)`, `maxLines(int $lines)`, `minLines(int $lines)`
 - `keepFocusOnSubmit(bool $value = true)` - Keep the keyboard up after `@submit`
+- `submitLabel(string $label)` - `next | done | go | search | send | return`; throws on anything else
+- `nextFocus(string $ref)` - The `ref` of the field to focus on submit. Set this field's own ref with `ref()`
+- `autofocus(bool $value = true)` - Focus the field when it appears
 - `prefix(string $text)`, `suffix(string $text)`
 - `leadingIcon(?string $name = null, IosSymbol|string|null $ios = null, AndroidSymbol|string|null $android = null)` -
   pass a shared `$name`, or per-platform `$ios` / `$android` symbols for a different icon on each platform
@@ -506,6 +678,7 @@ All three elements share the same fluent API (defined on `BaseTextInput`):
 - `selectionDebounceMs(int $ms)` <x-docs.version-badge package="mobile-ui" since="0.4" /> - Coalescing window for `@selectionChange` events (150ms when unset; `0` or less
   means the default, positive values floored at 16ms)
 - `onChange(string $method)`, `onSubmit(string $method)`, `onSelectionChange(string $method)` <x-docs.version-badge package="mobile-ui" since="0.4" />
+- `onCaretChange(string $method)` - Caret position handler for multiline fields
 
 `BareTextInput` adds one method on top of the shared API:
 
