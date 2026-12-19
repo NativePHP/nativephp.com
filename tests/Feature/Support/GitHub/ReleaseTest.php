@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Support\GitHub;
 
+use App\Support\CommonMark\BladeMarkdownPreprocessor;
 use App\Support\GitHub\Release;
+use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
 class ReleaseTest extends TestCase
@@ -116,5 +118,46 @@ class ReleaseTest extends TestCase
             $release->getBodyForMarkdown(),
         );
         $this->assertStringNotContainsString('[@nativephp]', $release->getBodyForMarkdown());
+    }
+
+    public function test_docs_body_escapes_blade_syntax_outside_code(): void
+    {
+        $release = new Release([
+            'body' => "Keep state when an @if or loop changes, by @simonhamp.\nUse {{ \$name }} and {!! \$html !!}. Mail me@example.com.",
+        ]);
+
+        $output = $release->getBodyForDocs();
+
+        $this->assertStringContainsString('[@@if](https://github.com/if)', $output);
+        $this->assertStringContainsString('[@@simonhamp](https://github.com/simonhamp)', $output);
+        $this->assertStringContainsString('@{{ $name }}', $output);
+        $this->assertStringContainsString('@{!! $html !!}', $output);
+        $this->assertStringContainsString('me@example.com', $output);
+    }
+
+    public function test_docs_body_leaves_code_unescaped(): void
+    {
+        $release = new Release([
+            'body' => "Inline `@foreach` and `{{ \$x }}`.\n\n```blade\n@if(\$a) {{ \$b }} @endif\n```",
+        ]);
+
+        $output = $release->withoutUserLinks()->getBodyForDocs();
+
+        $this->assertStringContainsString('`@foreach`', $output);
+        $this->assertStringContainsString('`{{ $x }}`', $output);
+        $this->assertStringContainsString('@if($a) {{ $b }} @endif', $output);
+    }
+
+    public function test_docs_body_renders_through_both_blade_passes_as_written(): void
+    {
+        $release = new Release([
+            'body' => 'Keep state when an @if or loop changes. Use {{ $name }}.',
+        ]);
+
+        $firstPass = Blade::render('{{ $body }}', ['body' => $release->getBodyForDocs()]);
+        $secondPass = BladeMarkdownPreprocessor::process(html_entity_decode($firstPass));
+
+        $this->assertStringContainsString('[@if](https://github.com/if)', $secondPass);
+        $this->assertStringContainsString('{{ $name }}', $secondPass);
     }
 }

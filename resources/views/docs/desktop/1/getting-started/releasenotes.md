@@ -8,7 +8,7 @@ order: 1100
 ### {{ $release->name }}
 **Released: {{ \Carbon\Carbon::parse($release->published_at)->format('F j, Y') }}**
 
-{{ $release->getBodyForMarkdown() }}
+{{ $release->getBodyForDocs() }}
 ---
 @empty
 ## We couldn't show you the latest release notes at this time.
@@ -20,7 +20,7 @@ Not to worry, you can head over to GitHub to see the [latest release notes](http
 ### {{ $release->name }}
 **Released: {{ \Carbon\Carbon::parse($release->published_at)->format('F j, Y') }}**
 
-{{ $release->getBodyForMarkdown() }}
+{{ $release->getBodyForDocs() }}
 ---
 @empty
 ## We couldn't show you the latest release notes at this time.
@@ -32,7 +32,7 @@ Not to worry, you can head over to GitHub to see the [latest release notes](http
 ### {{ $release->name }}
 **Released: {{ \Carbon\Carbon::parse($release->published_at)->format('F j, Y') }}**
 
-{{ $release->getBodyForMarkdown() }}
+{{ $release->getBodyForDocs() }}
 ---
 @empty
 ## We couldn't show you the latest release notes at this time.
