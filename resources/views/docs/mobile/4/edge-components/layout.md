@@ -116,7 +116,9 @@ properties control how children grow, shrink, and align.
 
 - `flex-grow` - How much this element grows relative to siblings (float, default: `0`)
 - `flex-shrink` - How much this element shrinks when space is limited (float)
-- `flex-basis` - Initial main-axis size in dp before free space is shared out (float). iOS only; Android ignores it
+- `flex-basis` - Initial main-axis size in dp before free space is shared out (float). In a row, a child with a basis
+  takes that width; in a column, it takes at least that height. On Android, a child that also has `flex-grow` and a
+  basis above `0` gets only its weighted share of the free space, while iOS adds the basis to its share
 - `flex-direction` - Main axis of a container: `0` column, `1` row (int). Same as the `flex-col` / `flex-row` classes
 - `flex-wrap` - `0` no wrap, `1` wrap, `2` wrap-reverse (int). Same as the `flex-nowrap` / `flex-wrap` /
   `flex-wrap-reverse` classes. Only rows wrap, and `2` wraps forwards, the same as `1`
@@ -371,13 +373,13 @@ Override styles for dark mode using the `dark:` prefix with Tailwind classes, or
 ```
 @endverbatim
 
-Dark mode overrides currently support background color, text color, border color and opacity: the `dark:` forms of
-the `bg-*`, `text-*` color, `border-*` color and `opacity-*` classes. `dark:text-{size}` is accepted but currently
-has no effect. Any other class behind `dark:` (`dark:p-4`, `dark:rounded-xl`, `dark:bg-gradient-to-b`) is dropped
-without a warning.
+Dark mode overrides support background color, text color, border color and opacity: the `dark:` forms of the
+`bg-*`, `text-*` color, `border-*` color and `opacity-*` classes. `dark:text-{size}` sets the font size of
+[text](text) in dark mode. Any other class behind `dark:` (`dark:p-4`, `dark:rounded-xl`, `dark:bg-gradient-to-b`) is
+dropped without a warning.
 
-The `dark` attribute takes the same overrides as an array, with the keys `bg`, `color`, `borderColor` and
-`opacity`. A `fontSize` key is accepted but, like `dark:text-{size}`, has no effect yet:
+The `dark` attribute takes the same overrides as an array, with the keys `bg`, `color`, `borderColor`, `opacity` and
+`fontSize` (text only):
 
 @verbatim
 ```blade static
@@ -387,9 +389,9 @@ The `dark` attribute takes the same overrides as an array, with the keys `bg`, `
 ```
 @endverbatim
 
-The array replaces everything the classes would have set for dark mode on that element, including the dark
-values that `bg-theme-*` tokens carry, so don't combine it with `dark:` or `theme-*` classes. Its colors are passed
-through as written, like the [`bg` attribute](#style).
+The array merges key by key with the dark values the element's classes set, from `dark:` classes and from
+`bg-theme-*` tokens: a `bg-theme-*` class keeps its dark background, and the array's own keys win. Its colors are
+passed through as written, like the [`bg` attribute](#style).
 
 ## Responsive Breakpoints
 

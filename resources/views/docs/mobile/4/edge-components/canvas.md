@@ -21,8 +21,7 @@ outside it.
 @endverbatim
 
 Shapes take their fill from a `bg` attribute or any `bg-*` class (including `bg-theme-*` tokens), and corner
-rounding from `rounded-*` classes. On iOS a rect or circle fill ignores dark mode and keeps the light value; see
-[Shapes](shapes#rect).
+rounding from `rounded-*` classes. The fill follows dark mode; see [Shapes](shapes#rect).
 
 ## Props
 

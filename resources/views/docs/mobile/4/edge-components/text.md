@@ -319,8 +319,8 @@ subtree. The programmatic equivalent is `->selectable()` / `->selectable(false)`
 
 ## Dark Mode
 
-Use the `dark:` prefix with Tailwind classes. `dark:text-*` sets the color used in dark mode. Text has no
-`dark-color` attribute.
+Use the `dark:` prefix with Tailwind classes. `dark:text-*` sets the color used in dark mode, and
+`dark:text-{size}` the font size. Text has no `dark-color` attribute.
 
 @verbatim
 ```blade
@@ -416,7 +416,7 @@ Text::make('Hello')
 - `fontSize(float $size)` - Text size
 - `font(string $name)` - Custom font (file token or config alias)
 - `fontWeight(int $weight)` - 1-7 (clamped to the nearest supported weight)
-- `bold()` - Shortcut for `fontWeight(7)`, which renders heavy (extra-bold), not bold. Use `fontWeight(6)` for bold
+- `bold()` - Shortcut for `fontWeight(6)`, the same weight as `font-bold`
 - `fontStyle(int $style)` - `0`=normal, `1`=italic
 - `italic()` - Shortcut for `fontStyle(1)`
 - `color(string $hex)` - Text color

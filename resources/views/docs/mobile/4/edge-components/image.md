@@ -36,8 +36,8 @@ All [shared layout and style attributes](layout) are supported, plus:
 
   The labels also take aliases: `fit` and `scale-down` mean `contain`, `crop` means `cover`, `stretch` means `fill`.
   An unknown value is ignored.
-- `tint-color` - Apply a color tint as hex string (optional). `tintColor` also works. Tints the image on Android; on
-  iOS the tint may not show
+- `tint-color` - Apply a color tint as hex string (optional). `tintColor` also works. The image is drawn as a
+  template in that color: its shape and alpha stay, and every visible pixel takes the tint
 - `alt` - Accessibility alt text (optional). When set, screen readers announce the image with this label; when
   omitted, the image is treated as decorative and hidden from VoiceOver/TalkBack. See [Accessibility](../digging-deeper/accessibility)
 
@@ -96,8 +96,7 @@ While a remote image loads, iOS shows a spinner in its frame. Android leaves the
 <aside>
 
 Use an image with an alpha channel (a monochrome logo or template asset) for tinting — tinting an opaque photo
-just fills the frame with a solid block of color. Tint rendering is still being stabilized across platforms, so
-this example is shown as code only.
+just fills the frame with a solid block of color.
 
 </aside>
 
@@ -129,5 +128,5 @@ Image::make('https://picsum.photos/seed/nativephp/400/300')
 - `make(string $src = '')` - Create an image from any `src` value above
 - `fit(int|string|ImageFit $mode)` <x-docs.version-badge changed="4.7" /> - `none`/`contain`/`cover`/`fill`, an
   `ImageFit` case, or `0`/`1`/`2`/`3`
-- `tintColor(string $hex)` - Apply a color tint (Android; on iOS it may not show)
+- `tintColor(string $hex)` - Apply a color tint
 - `alt(string $text)` - Accessibility label (the image is decorative without one)

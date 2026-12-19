@@ -147,8 +147,8 @@ In place of the trailing slot, a row can show a stack of small status icons:
 
 - `trailing-badges` - An array of small status badges drawn right-aligned, so several can show at once (e.g. a
   flag and a pin). Each badge is `['icon' => ..., 'ios' => ..., 'android' => ..., 'color' => 'red-500']`, where
-  `icon` is a shared [icon](icon) name, `ios` / `android` override it per platform, and `color` takes a hex color
-  or palette name. Use an opaque color: one with opacity (`red-500/50`, `#RRGGBBAA`) falls back to the default.
+  `icon` is a shared [icon](icon) name, `ios` / `android` override it per platform, and `color` takes any
+  [color value](../digging-deeper/theming#color-values), including alpha hex and `/N` opacity.
   When a row has badges they replace the trailing slot, so don't combine them with a trailing icon, text or
   control
 
@@ -219,8 +219,8 @@ definitions the user reveals by swiping the row. Each action is an array:
 - `method` - Component method to call when the action is tapped (required)
 - `label` - The action's text
 - `ios` / `android` - The action [icon](icon), resolved per platform (or `icon` for a shared name)
-- `tint` - Background color: a hex color or palette name. Use an opaque color; one with opacity falls back to the
-  default. iOS ignores `tint` on a destructive action
+- `tint` - Background color: any [color value](../digging-deeper/theming#color-values), including alpha hex and
+  `/N` opacity. It applies to a destructive action too
 - `role` - Set to `destructive` to render in the platform's delete style, on either edge
 
 Swipe actions only work on rows that are direct children of `<native:list>` (or a `<native:list-section>`) —

@@ -64,6 +64,7 @@ All [shared layout and style attributes](layout) are supported, plus:
 - `javascript` (alias `js`) - Enable JavaScript (bool, default: `false`)
 - `dom-storage` (alias `domStorage`) - Enable DOM storage — `localStorage`/`sessionStorage` (bool, default: `false`)
   [Android]. iOS doesn't read it: storage is always available there, but nothing is kept after the web view goes
+  away
 - `php` - Serve the web view from the app's own embedded Laravel runtime instead of a sandboxed foreign page
   (bool, default: `false`). See [PHP mode](#php-mode)
 - `fullscreen` - Fill the available space, and on iOS extend behind the safe areas (bool, default: `false`). See
@@ -100,6 +101,11 @@ public function urlChanged(string $url): void
 The embedded web view starts with a hardened posture: JavaScript **off**, DOM storage **off** on Android (on iOS it is
 available but never kept), and no file access. Only `http`, `https`, `data` and `about` URLs load, and a link that
 targets a new window (`target="_blank"`) opens in the same view. Anything richer is opt-in via the props above.
+
+Cookies are kept apart from the app's. On iOS a web view's cookies, like its storage, last only as long as the view.
+On Android, when the device's WebView supports profiles, a sandboxed web view uses a WebView profile of its own, so
+it doesn't share the app's cookies. That profile's cookies persist on disk and are shared by every sandboxed web
+view. On an older WebView without profile support, a sandboxed web view shares the app's cookies.
 
 Inline HTML documents load with a `null` base URL, so they run in an **opaque origin** — they cannot reach back into
 your app's local files or its running web server.

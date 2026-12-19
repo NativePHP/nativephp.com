@@ -19,8 +19,8 @@ A rectangle filled with `bg`. All [shared layout and style attributes](layout) a
 (`rounded-*`, `border-*`, `opacity-*`, `shadow-*`) for radius, borders, opacity, and elevation, just as on any
 other element.
 
-On iOS the fill uses the light `bg` color only, so `dark:bg-*` and the dark value of a `bg-theme-*` token are
-ignored. Android follows dark mode.
+The fill follows dark mode: `dark:bg-*` and the dark value of a `bg-theme-*` token replace `bg` when the system is
+dark.
 
 @verbatim
 ```blade
@@ -42,7 +42,7 @@ to a `Rect` in PHP either. To layer content on top of the fill, overlay the rect
 ## Circle
 
 A circle filled with `bg`. Defaults to `border-radius: 9999` so any square-ish frame appears as a circle. For a
-perfect circle use equal `width` and `height`. As with a rect, the iOS fill ignores dark-mode `bg` values.
+perfect circle use equal `width` and `height`. As with a rect, the fill follows dark mode.
 
 Don't put a per-corner or per-side rounding class (`rounded-tl-none`, `rounded-t-lg`) on a circle. Once one corner is
 set, the other three fall back to the uniform `rounded-*` class, and a circle has none, so they come out square.
@@ -75,12 +75,13 @@ A horizontal rule. Style it with `border-*` classes:
 
 All [shared layout and style attributes](layout) are supported. Set the stroke through classes:
 
-- `border-theme-outline` / `border-[#94A3B8]` - Line color (default: the system separator color on iOS, a fixed
-  `#E0E0E0` on Android). Neither platform reads a `dark:border-*` color
-- `border` / `border-2` / `border-4` / `border-8` / `border-[N]` - Stroke thickness (default: `1`). Points on iOS;
-  on Android the stroke is drawn in pixels, so it comes out thinner than the same number of dp
+- `border-theme-outline` / `border-[#94A3B8]` - Line color (default: the system separator color on iOS, the theme's
+  `outline-variant` on Android). `dark:border-*` sets the color in dark mode
+- `border` / `border-2` / `border-4` / `border-8` / `border-[N]` - Stroke thickness (default: `1`). Points on iOS, dp
+  on Android
 
-Write the thickness together with a color, as in `border-2 border-theme-outline`. A width class on its own, such as
+Write the thickness together with a color, as in `border-2 border-theme-outline`. A color without a width, such as
+`border-red-500`, draws a 1pt line (1dp on Android). A width class on its own, such as
 `<native:line class="border-4" />`, is dropped and you get the default 1dp line.
 
 <aside>

@@ -28,7 +28,7 @@ and the items beside it shrink as they scroll out, and a swipe snaps to an item.
 
 - `item-width` - Width of each child in dp (optional, float, default: `200`). `itemWidth` is also accepted
 - `item-spacing` - Spacing between items in dp (optional, float, default: `8`). `itemSpacing` is also accepted.
-  `0` or less uses the default
+  `0` puts the items edge to edge; a negative value uses the default
 - `variant` - Android carousel type (optional, string, default: `multi_browse`) [Android]:
     - `multi_browse` — Material multi-browse carousel; `item-width` is the preferred width of the large item
     - `uncontained` — every item keeps `item-width`, and items scroll past the edge

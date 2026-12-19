@@ -20,7 +20,7 @@ order: 370
 
 </div>
 
-A slide-out navigation drawer with support for groups, headers, and dividers.
+A slide-out navigation drawer with support for groups and headers.
 
 @verbatim
 ```blade static
@@ -125,5 +125,5 @@ of navigating.
 - `expanded` - Initially expanded (optional, default: `false`)
 - `icon` - Material icon (optional)
 
-There is currently no divider child for a side nav. `<native:horizontal-divider>` has been removed and now fails
-with an unknown-element error.
+A side nav has no divider child. There is no `<native:horizontal-divider>` element; it fails with an unknown-element
+error.

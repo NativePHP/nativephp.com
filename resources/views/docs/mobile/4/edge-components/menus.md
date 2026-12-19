@@ -144,8 +144,8 @@ The menu-relevant `NavAction` methods:
 - `press(string $method)` — the component method to call when chosen
 - `url(string)` — navigate to a URL instead of calling a method
 - `items(array $items)` — sub-items that turn a nav-bar action into a pull-down menu (nav-bar actions only)
-- `a11yLabel(string)` — screen-reader label for icon-only nav-bar actions. Menu rows don't read it; they use
-  their `label`
+- `a11yLabel(string)` — screen-reader label for icon-only nav-bar actions. A `:menu`, `:context-menu` or
+  `:trailing-menu` row reads it in place of its `label`
 - `destructive(bool = true)` — tint the item as destructive
 - `NavAction::divider()` — a separator row
 - `subtitle(?string)` — a smaller second line under the label, such as an account's handle under its name
@@ -153,8 +153,8 @@ The menu-relevant `NavAction` methods:
   stays if it fails, so set both
 - `imageShape(string)` — `circle` (default) or `rounded` (a rounded square); anything else throws
 - `checked(bool = true)` — a tick beside the row, for the option that's picked or a setting that's on
-- `disabled(bool = true)` — grey out a nav-bar action or one of its menu rows. `:menu`, `:context-menu` and
-  `:trailing-menu` rows ignore it
+- `disabled(bool = true)` — grey the item out and ignore taps: a nav-bar action, one of its menu rows, or a `:menu`,
+  `:context-menu` or `:trailing-menu` row
 
 `subtitle()`, `image()`, `imageShape()` and `checked()` are drawn in `:menu`, `:context-menu` and `:trailing-menu`
 rows; nav-bar menus don't draw them yet. All of these are re-read on every render, so

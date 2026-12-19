@@ -505,8 +505,6 @@ It inherits the full shared prop set — `native:model`, `secure`, `multiline`, 
 
 - It draws no `label`, `supporting` text, `prefix` / `suffix`, icons or `loading` spinner.
 - It draws no `revealable` toggle. Supply your own show / hide control.
-- On Android it sends every edit to PHP as it's typed, whatever the `sync-mode` or `native:model` modifier says.
-- On Android it doesn't apply `max-length`.
 
 Two things set it apart:
 

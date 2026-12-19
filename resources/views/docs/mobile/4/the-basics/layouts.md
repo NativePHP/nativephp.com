@@ -154,7 +154,8 @@ Any icon you pass to these builders can also be one of your own
 - `label(string)` — the row text when the action is a menu item, and the screen-reader name of a bar button that
   has no `a11yLabel()`. Bar buttons built this way are icon-only; the builder has no way to show the label in the
   bar
-- `a11yLabel(string)` — screen-reader label for icon-only actions
+- `a11yLabel(string)` — screen-reader label for icon-only actions. A `:menu` / `:context-menu` / `:trailing-menu`
+  row reads it in place of its `label`
 - `press(string $method)` — screen method to call when tapped. Wins over `url()`
 - `url(string)` — navigate to a URL when tapped (see [Routing](routing#leaving-the-app))
 - `destructive(bool = true)` — render a menu item in red. A bar button isn't tinted
@@ -208,8 +209,8 @@ On iOS it renders as a `.principal` toolbar item; on Android it fills the `TopAp
 - `labelMinScale(float)` — Android only. How far labels may shrink to fit, as a fraction of their size (default
   `0.3`, clamped to `0`–`1`; `1` never shrinks)
 - `dark(bool = true)` — force dark styling. iOS only, and it darkens the screens inside the tabs as well as the bar
-- `minimizeOnScroll(bool = true)` — meant to shrink the bar to a pill as content scrolls (iOS 26+). Accepted, but no
-  renderer applies it yet
+- `minimizeOnScroll(bool = true)` — shrink the bar to a pill as content scrolls. iOS 26+; Android and earlier iOS
+  ignore it
 - `edgeBlur(string)` — iOS 26+. The blur under the bar at each tab's root: `soft` (default, a progressive blur),
   `hard` (the system's opaque fade) or `none`. Anything else throws
 - `hideOnPush(bool = true)` — hide the bar on screens pushed inside a tab. On by default on both platforms; pass
@@ -219,8 +220,9 @@ On iOS it renders as a `.principal` toolbar item; on Android it fills the `TopAp
   numbers, `.`, `-`, `_` and at most one namespace `:` (128 bytes max); the configuration must be a JSON object of
   scalars, arrays and nulls, at most 16 KB encoded. Invalid input throws
 
-To force a tab active from a screen, use [`TabBarOptions::highlight()`](#tabbaroptions--per-screen-tab-bar). The
-framework sets the active tab itself on every render, so a `TabBar` has no highlight method for layouts to call.
+To force a tab active from a screen, use [`TabBarOptions::highlight()`](#tabbaroptions--per-screen-tab-bar). Without
+it, a tab marked with `Tab::active()` is active; otherwise the framework picks the active tab from the current URL on
+every render. A `TabBar` has no highlight method for layouts to call.
 
 ### `Tab` — a tab item
 
@@ -231,10 +233,11 @@ framework sets the active tab itself on every render, so a `TabBar` has no highl
 - `id(string)` — the tab's id. Defaults to the label lowercased with each run of other characters replaced by `_`,
   so `'My Tab'` becomes `my_tab`
 - `press(string $method)` — call a screen method on tap instead of navigating
-- `badge(string $text, ?string $color = null)`, `news(bool = true)` (red dot). The native tab bars ignore
-  `$color`: badges use the system red on iOS and the Material error color on Android
-- `active(bool = true)` — mark the tab active. The framework re-marks the active tab from the current URL on every
-  render, which replaces this; use `TabBarOptions::highlight()` to force a tab
+- `badge(string $text, ?string $color = null)`, `news(bool = true)` (red dot). `$color` colors the badge on the
+  native tab bars; without it, badges use the system red on iOS and the Material error color on Android. A tab-bar
+  presenter from a plugin (`presentation()`) doesn't apply it
+- `active(bool = true)` — mark the tab active. It wins over matching the current URL; `TabBarOptions::highlight()`
+  still wins over it
 - `ref(string)` — a handle for UI tests: the tab button's accessibility identifier on iOS and its `testTag` on Android
 
 ### `NavBarOptions` — per-screen top bar
@@ -539,9 +542,9 @@ When a screen renders, the framework:
    that slot.
 2. For each slot without an inline bar, calls the route layout's `navBar($screen)` / `tabBar($screen)`, then merges
    the screen's `navigationOptions()` / `tabBarOptions()`, `$hidesNavBar` / `$hidesTabBar`, any
-   `$this->setNavBar([...])` state, and the layout's `$font`.
-3. Marks the active tab: the id from `TabBarOptions::highlight()`, else an inline item marked `active`, else the tab
-   whose URL is the longest prefix of the current URI.
+   `$this->setNavBar([...])` / `$this->setTabBar([...])` state, and the layout's `$font`.
+3. Marks the active tab: the id from `TabBarOptions::highlight()`, else a tab marked `active()` or an inline item
+   marked `active`, else the tab whose URL is the longest prefix of the current URI.
 4. Builds a native chrome root around the screen content: a stack root when there's only a top bar, a tabs root
    when there's a tab bar (the top bar's settings are folded into it). The bar settings, actions, tabs, title view,
    [tab accessory](#tab-accessory), [bottom bar](#keyboard-aware-bottom-content) and search results ride on that root,
@@ -664,12 +667,22 @@ public function tabBarOptions(): ?TabBarOptions
 }
 ```
 
-<aside>
+To change the tab bar imperatively, call `$this->setTabBar([...])`:
 
-`$this->setTabBar([...])` is accepted but currently has no effect: nothing reads the state it stores. Use
-`tabBarOptions()` instead.
+```php
+public function startEditing(): void
+{
+    $this->editing = true;
 
-</aside>
+    $this->setTabBar(['hidden' => true]);
+}
+```
+
+It works like `setNavBar()`: the state is merged onto the layout's `TabBar` at the next render, wins over
+`tabBarOptions()`, and stays until you set the key again. A `null` value is ignored. Supported keys mirror the
+`TabBar` builder methods — `activeColor`, `backgroundColor`, `textColor`, `font`, `labelVisibility`, `labelMaxLines`,
+`labelMinScale`, `dark`, `minimizeOnScroll`, `edgeBlur`, `hideOnPush` — plus `hidden` and `highlight` (a tab id) from
+`TabBarOptions`. It applies to the layout's tab bar only, not to an inline `<native:bottom-nav>`.
 
 ## Inline overrides
 

@@ -67,8 +67,8 @@ hoisted; a second is left in the tree.
 
 - `title` - The title text (optional, string)
 - `subtitle` - A small line under the title (optional, string). On iOS, a subtitle in `large` or `automatic` mode needs iOS 26 or later; `inline` shows it on every version
-- `back` - Show the back chevron (optional, boolean). Alias of `show-navigation-icon`
-- `show-navigation-icon` - Show the back chevron (optional, boolean)
+- `back` - Show the back chevron (optional, boolean, default: `false`). Alias of `show-navigation-icon`
+- `show-navigation-icon` - Show the back chevron (optional, boolean, default: `false`)
 - `background-color` - Bar background color. Hex string (optional)
 - `text-color` - Title and icon color. Also the default tint for `<native:top-bar-action>` icons (optional). On iOS it colors the back chevron, the actions and an `inline` title; a `large` or `automatic` title only switches between light and dark text to suit it. On Android it applies only together with `background-color`, which otherwise gets white text
 - `font-name` - Custom font for the title/subtitle: a `resources/fonts/` token or [config alias](text#font-aliases--the-app-wide-default) (optional). On iOS it applies only in `inline` mode
@@ -188,14 +188,13 @@ Add the boolean `custom` attribute to keep a bar in the content tree as an ordin
 for a design the system bar can't express. It is **not** hoisted onto the native chrome root, but it *still*
 suppresses the layout's top bar for that slot, so you never get two bars.
 
-A custom bar is drawn by the `nativephp/mobile-ui` plugin as a simple row: back chevron, title and subtitle, then the
-actions as icon buttons. It draws `elevation` (a hairline on iOS, a shadow on Android). It doesn't draw action menus,
-labels or images. Platform differences:
+A custom bar is drawn by the `nativephp/mobile-ui` plugin as a simple row: back chevron (only with `back`), title and
+subtitle, then the actions as icon buttons. It draws `elevation` (a hairline on iOS, a shadow on Android). It doesn't
+draw action menus, labels or images. Platform differences:
 
-- Android shows only the first three actions and drops the rest; iOS shows them all.
-- Android shows the back chevron unless you set `:back="false"`; iOS shows it only with `back`.
-- On Android, tapping an action with a `url` hands the URL to the system as an external link instead of routing it,
-  so use `@tap` for in-app navigation.
+- Android shows the first three actions in the bar and puts the rest in an overflow (⋮) menu; iOS shows them all.
+- On Android, an action whose `url` is an app path, or a URL on the app's own host, navigates in the app. An external
+  `http(s)` URL, or a non-web scheme such as `mailto:` or `tel:`, opens in the system.
 
 @verbatim
 ```blade static

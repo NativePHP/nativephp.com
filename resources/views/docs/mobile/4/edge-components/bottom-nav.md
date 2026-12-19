@@ -65,7 +65,7 @@ underlying property changes. See [Inline overrides](../the-basics/layouts#inline
 - `background-color` - Bar background color. Hex string. Wins over `dark`'s default (optional)
 - `text-color` - Color of inactive tab icons and labels. Hex string. Active tabs use `active-color` (optional) [Android]
 - `font-name` - Custom font for tab labels: a `resources/fonts/` token or [config alias](text#font-aliases--the-app-wide-default) (optional). Ignored on iOS 26 and later, where the Liquid Glass bar keeps the system font
-- `minimize-on-scroll` - Shrink the bar as content scrolls (optional, boolean). Accepted, but no renderer applies it yet
+- `minimize-on-scroll` - Shrink the bar to a pill as content scrolls (optional, boolean). Android and earlier iOS ignore it [iOS 26+]
 - `edge-blur` - The blur under the bar at each tab's root: `soft` (a progressive blur), `hard` (the system's opaque fade) or `none` (optional, default: `soft`). Other values are ignored [iOS 26+]
 - `hide-on-push` - Hide the bar on screens pushed inside a tab (optional, boolean, default: `true`). Use `:hide-on-push="false"` to keep it on pushed screens
 - `label-max-lines` - The most lines a label may wrap onto (optional, int, default: `1`) [Android]
@@ -100,7 +100,7 @@ the bar.
 - `url` - A URL to navigate to when tapped. Tab taps **replace** — see below. Required unless the item is a `search` tab or has `@tap`
 - `active` - Highlight this item as active (optional, default: `false`). An explicit `active` beats the automatic longest-prefix URL highlight
 - `badge` - Badge text/number, e.g. `"2"` — small red pill anchored top-right of the icon (optional)
-- `badge-color` - Badge color. Hex string (optional). Accepted, but it currently has no effect: badges use the system red on iOS and the Material error color on Android
+- `badge-color` - Badge color. Hex string (optional). Without it, badges use the system red on iOS and the Material error color on Android. A plugin's tab presenter doesn't apply it
 - `news` - Show a dot anchored top-right of the icon: a small Material dot on Android, a system badge holding `•` on iOS. Mutually exclusive with `badge` (optional, default: `false`)
 - `ref` - A handle for UI tests: the tab button's accessibility identifier on iOS and its `testTag` on Android (optional)
 - `search` - Make this the [search tab](#search-tab) (optional, boolean)
@@ -208,7 +208,9 @@ For the common "hide the tab bar on this detail screen" case, the shorter `prote
 property on the screen is equivalent to `TabBarOptions::make()->hidden()`. Use either; if both are set, the explicit
 builder wins. `hidden(false)` does the opposite: it keeps the bar on a pushed screen that would otherwise hide it.
 `activeColor()`, `backgroundColor()` and `font()` restyle the bar on this screen. See the
-[`TabBarOptions` reference](../the-basics/layouts#tabbaroptions--per-screen-tab-bar) in Layouts.
+[`TabBarOptions` reference](../the-basics/layouts#tabbaroptions--per-screen-tab-bar) in Layouts. To change a layout's
+tab bar from a screen method, call [`$this->setTabBar([...])`](../the-basics/layouts#imperative-state-changes); it
+wins over `tabBarOptions()` and doesn't apply to an inline bar.
 
 By default the tab bar hides on screens pushed inside a tab (a detail screen opened from a tab's root) and comes back
 when you return to the root. Set `:hide-on-push="false"` on the bar, or `TabBar::hideOnPush(false)` in a layout, to
