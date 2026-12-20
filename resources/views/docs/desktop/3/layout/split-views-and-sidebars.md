@@ -158,7 +158,7 @@ Sidebar rows, their text and their icons follow the sidebar icon size the user p
 
 ## Sidebar groups
 
-A `<native:sidebar-group>` gathers items under a `heading`. At the top of the sidebar, a group without an `icon` is a section heading, in the small gray text of a Mac sidebar. A group with an `icon`, and any group inside another group, is a row like its items, with a chevron before it, and its items are indented under it. The user clicks the heading or the row to fold the group and open it again, and `:expanded="false"` starts it closed. Groups may nest:
+A `<native:sidebar-group>` gathers items under a `heading`. At the top of the sidebar, a group is a section heading, in the small gray text of a Mac sidebar, after its `icon` if it has one, and its items are not indented under it. A group inside another group is a row like its items, with a chevron before it, and its items are indented under it. The user clicks the heading or the row to fold the group and open it again, and `:expanded="false"` starts it closed. Groups may nest:
 
 @verbatim
 ```blade
@@ -730,6 +730,6 @@ A split handle takes classes and elements, which are its look.
 | Attribute | |
 |---|---|
 | `heading` | The text above its items |
-| `icon` | An icon before the heading, which draws the group as a row like its items |
+| `icon` | An icon before the heading |
 | `expanded` | `false` starts the group closed the first time. After that, the group starts as the user left it, unless your component changes `expanded` while the app runs |
 | `remember` | `false` starts the group as `expanded` says each time |
