@@ -176,13 +176,18 @@ A `<native:sidebar-group>` gathers items under a `heading`, with an optional `ic
 
 ### Remembering open groups
 
-A group remembers whether the user left it open or closed. It stays that way when the component is drawn again, such as when the user moves to another component with the same layout, and in a window declared with `rememberState()` it stays that way after a relaunch too. `expanded` sets how a group starts the first time, and when your component changes `expanded`, the group follows it and remembers that.
+A group remembers whether the user left it open or closed:
 
-A group is known by its heading and the headings of the groups it is in, so it keeps its state when other groups come and go. If you would like a group to start as `expanded` says each time, you may give it `:remember="false"`:
+- The first time it is drawn, with nothing remembered, `expanded` decides.
+- After that, it starts as the user left it, whatever `expanded` says. That holds when your component is drawn again, such as when the user moves to another component with the same layout, and after a relaunch in a window declared with `rememberState()`.
+- When your component changes `expanded` while the app runs, the group follows it, and remembers that.
+- `:remember="false"` turns this off, and the group starts as `expanded` says each time.
+
+A group is known by its heading and the headings of the groups it is in, so it keeps its state when other groups come and go. A group whose `expanded` follows your data, such as one that opens when there are errors, should have `:remember="false"`:
 
 @verbatim
 ```blade
-<native:sidebar-group heading="Recent" :remember="false">
+<native:sidebar-group heading="Errors" :expanded="$failures->isNotEmpty()" :remember="false">
     {{-- ... --}}
 </native:sidebar-group>
 ```
@@ -724,5 +729,5 @@ A split handle takes classes and elements, which are its look.
 |---|---|
 | `heading` | The text above its items |
 | `icon` | An icon before the heading |
-| `expanded` | `false` starts the group closed. After the first time, the group starts as the user left it |
+| `expanded` | `false` starts the group closed the first time. After that, the group starts as the user left it, unless your component changes `expanded` while the app runs |
 | `remember` | `false` starts the group as `expanded` says each time |
