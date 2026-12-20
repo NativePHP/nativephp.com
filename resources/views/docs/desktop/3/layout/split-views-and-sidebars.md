@@ -83,6 +83,8 @@ A window shows its component and nothing around it, so the sidebar always comes 
 
 A sidebar pane holds any elements, such as a search field, rows in a [scroll view](scroll-views) and a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
 
+The sidebar pane scrolls when its rows are taller than the window. A sidebar pane that holds a [scroll view](scroll-views), a [list](../edge-components/lists) or another element that scrolls by itself leaves the scrolling to that element, so you may keep a search field above the part that scrolls and a button below it.
+
 ### A layout for several components
 
 When the rows lead to several components, each of them draws the split view. You may put the split view in a Blade component, with each component's content in its last pane:
