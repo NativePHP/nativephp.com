@@ -79,6 +79,8 @@ With `collapsible`, the user may collapse a pane by dragging its divider past th
 
 When a split view is the outermost element of a window's view, you may mark its first pane `sidebar`, and the window draws it as a native sidebar. A sidebar can always be collapsed, so it needs no `collapsible`. The user shows and hides it from the View menu, with Control-Command-S or with the sidebar button in the title bar, and it collapses when the window gets too narrow. A pane marked `sidebar` anywhere else fails to render.
 
+A window shows its component and nothing around it, so the sidebar always comes from the split view in your view. The `side-nav` of mobile, with its items and groups, is a phone's navigation drawer, which the Mac does not draw. On the Mac, you may use sidebar items and groups in a sidebar pane in its place.
+
 A sidebar pane holds any elements, such as a search field, rows in a [scroll view](scroll-views) and a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
 
 ### A layout for several components
@@ -168,6 +170,20 @@ A `<native:sidebar-group>` gathers items under a `heading`, with an optional `ic
         <native:sidebar-item url="/projects/atlas/tasks" icon="checklist">Tasks</native:sidebar-item>
         <native:sidebar-item url="/projects/atlas/files" icon="doc">Files</native:sidebar-item>
     </native:sidebar-group>
+</native:sidebar-group>
+```
+@endverbatim
+
+### Remembering open groups
+
+A group remembers whether the user left it open or closed. It stays that way when the component is drawn again, such as when the user moves to another component with the same layout, and in a window declared with `rememberState()` it stays that way after a relaunch too. `expanded` sets how a group starts the first time, and when your component changes `expanded`, the group follows it and remembers that.
+
+A group is known by its heading and the headings of the groups it is in, so it keeps its state when other groups come and go. If you would like a group to start as `expanded` says each time, you may give it `:remember="false"`:
+
+@verbatim
+```blade
+<native:sidebar-group heading="Recent" :remember="false">
+    {{-- ... --}}
 </native:sidebar-group>
 ```
 @endverbatim
@@ -708,4 +724,5 @@ A split handle takes classes and elements, which are its look.
 |---|---|
 | `heading` | The text above its items |
 | `icon` | An icon before the heading |
-| `expanded` | `false` starts the group closed |
+| `expanded` | `false` starts the group closed. After the first time, the group starts as the user left it |
+| `remember` | `false` starts the group as `expanded` says each time |
