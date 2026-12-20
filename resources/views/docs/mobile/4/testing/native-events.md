@@ -15,8 +15,8 @@ responses. You reach its assertions through the harness, or the bridge itself th
 ## Delivering a native event
 
 `emitNative($event, $payload = [])` delivers a native event — what the device sends when a bridge API completes or a
-plugin pushes an event. It fires `#[On]` listeners, fluent `->on()` closures, and any pending `then()` / `catch()`
-callbacks the component chained onto its bridge call, then re-renders.
+plugin pushes an event. It fires `#[On]` listeners, `registerNativeEventListener()` closures, and any pending
+`then()` / `catch()` callbacks the component chained onto its bridge call, then re-renders.
 
 No re-render follows an event that the screen hears only through `when` filters, when none of them matches and
 nothing else is there for the event. See [Testing a when filter](#testing-a-when-filter).
@@ -65,7 +65,7 @@ A screen that listens for an event only through filters does not re-render when 
 harness does the same: `emitNative()` then renders no new frame. Pin that down with `assertNotRerendered()` or
 `assertRenderCount()`, see [Render-count guards](advanced#render-count-guards).
 
-The exception is an event that something else is there for: a closure registered with `->on()`, a fluent callback
+The exception is an event that something else is there for: a closure registered with `registerNativeEventListener()`, a fluent callback
 that waits for it, or a Laravel listener that is registered for the event. The screen then re-renders, also on a
 miss.
 
