@@ -187,6 +187,8 @@ A group remembers whether the user left it open or closed:
 - When your component changes `expanded` while the app runs, the group follows it, and remembers that.
 - `:remember="false"` turns this off, and the group starts as `expanded` says each time.
 
+To have a window remember its sidebar after a relaunch, declare `rememberState()` on its route. Called on a window from `Window::open()`, it reaches the window after its first frame, too late for the sidebar to start as the user left it.
+
 A group is known by its heading and the headings of the groups it is in, so it keeps its state when other groups come and go. A group whose `expanded` follows your data, such as one that opens when there are errors, should have `:remember="false"`:
 
 @verbatim
@@ -276,6 +278,8 @@ Route::window('main', function () {
 @endverbatim
 
 In any window, a split view with an `id` keeps its dividers while the app runs. With `APP_DEBUG` on, your log names a split view without an `id` in a window with `rememberState()`. A pane with `:collapsed` or `native:model` collapses as your property says, and is not remembered.
+
+Declare `rememberState()` on the window's route, as above. Called on a window from `Window::open()`, it reaches the window after its first frame, too late for the dividers to start where the user left them.
 
 ## Responding to a resize or a collapse
 

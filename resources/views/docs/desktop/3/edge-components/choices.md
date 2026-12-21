@@ -3,7 +3,7 @@ title: Choices
 order: 60
 ---
 
-Toggles, checkboxes, chips, radio buttons, selects, button groups and tab rows let the user choose. Each is a control of macOS, and `native:model` binds it to a property of your component:
+Toggles, checkboxes, chips, radio buttons, selects and button groups let the user choose. Each is a control of macOS, and `native:model` binds it to a property of your component:
 
 @verbatim
 ```blade
@@ -111,22 +111,17 @@ A select is a pop-up button with its `:options`. The text of an option is its va
 
 An attribute that takes an array, such as `:options`, takes a Laravel collection as well.
 
-## Button groups and tab rows
+## Button groups
 
-<x-docs.element-shot name="choices" alt="A tab row, a button group, radio buttons and chips in a calendar settings pane, as macOS draws them" />
-
-A button group and a tab row are segmented controls. Both are bound to the index of the segment that is chosen, as an integer:
+A button group is a segmented control. It is bound to the index of the segment that is chosen, as an integer:
 
 @verbatim
 ```blade
 <native:button-group native:model="range" :options="['Day', 'Week', 'Month']" />
-
-<native:tab-row native:model="section">
-    <native:tab label="General" icon="settings" />
-    <native:tab label="Account" icon="person" />
-</native:tab-row>
 ```
 @endverbatim
+
+The `tab-row` and `tab` are elements of mobile, and the Mac does not draw them. For a row of segments of which one is chosen, you may use a button group.
 
 ## Responding to a choice
 
@@ -156,13 +151,13 @@ public function complete(int $id, bool $done): void
 }
 ```
 
-A toggle, a checkbox, a radio group, a select, a button group and a tab row take the click themselves, so a `@press` on them is not called. See [Data Binding](../components/data-binding) and [Actions](../components/actions).
+A toggle, a checkbox, a radio group, a select and a button group take the click themselves, so a `@press` on them is not called. See [Data Binding](../components/data-binding) and [Actions](../components/actions).
 
 ## Errors and disabled controls
 
 A component that uses the `ValidatesInput` trait shows the first error of a field with the checkbox, radio group or select bound to it, in red, in place of its `supporting` text. See [Showing errors](text-inputs#showing-errors).
 
-Every control on this page but the tab row takes `disabled`. A disabled control is drawn as macOS draws one, is skipped by the keyboard, and calls nothing.
+Every control on this page takes `disabled`. A disabled control is drawn as macOS draws one, is skipped by the keyboard, and calls nothing.
 
 ## Reference
 
@@ -175,7 +170,5 @@ Every control on this page but the tab row takes `disabled`. A disabled control 
 | `radio` | `value`, `label`, `disabled` |
 | `select` | `label`, `value`, `options`, `placeholder`, `supporting`, `error`, `disabled` |
 | `button-group` | `options`, `value`, `disabled` |
-| `tab-row` | `value` |
-| `tab` | `label`, `icon` |
 
 A control on this page draws its own box, so classes for its background, border and padding do nothing. Margin, width and `flex-1` work. `sync-mode` and `debounce-ms` do nothing on desktop, as each choice is sent as it is made.

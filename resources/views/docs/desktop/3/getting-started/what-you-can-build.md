@@ -11,7 +11,7 @@ Most windows keep the look of the Mac. The board and the stats show that you may
 
 <x-docs.gallery-window name="settings" alt="A settings pane in the style of System Settings, with a sidebar and grouped boxes of controls" />
 
-The sidebar is a column of rows under a search [input](../edge-components/text-inputs). Each grouped box is a [column](../layout/stacks#column) with a background and a border, and its rows, split by [dividers](../layout/stacks#divider), hold a [button group](../edge-components/choices#button-groups-and-tab-rows), a [select](../edge-components/choices#selects), [radio buttons](../edge-components/choices#radio-buttons), a [slider](../edge-components/values-and-dates#sliders) between two [icons](../edge-components/text-and-images#icons) and two [toggles](../edge-components/choices#toggles-and-checkboxes).
+The sidebar is a column of rows under a search [input](../edge-components/text-inputs). Each grouped box is a [column](../layout/stacks#column) with a background and a border, and its rows, split by [dividers](../layout/stacks#divider), hold a [button group](../edge-components/choices#button-groups), a [select](../edge-components/choices#selects), [radio buttons](../edge-components/choices#radio-buttons), a [slider](../edge-components/values-and-dates#sliders) between two [icons](../edge-components/text-and-images#icons) and two [toggles](../edge-components/choices#toggles-and-checkboxes).
 
 ## Reader
 
@@ -29,7 +29,7 @@ The messages are a [list](../edge-components/lists) that opens scrolled to the n
 
 <x-docs.gallery-window name="library" alt="A photo library with filters above a grid of photos, one of them selected" />
 
-A [button group](../edge-components/choices#button-groups-and-tab-rows) and a search [input](../edge-components/text-inputs) sit in the bar at the top, and a row of [chips](../edge-components/choices#chips) filters the [grid](../edge-components/lists#grids) of photos below it. Each cell is a [stack](../layout/stacks#stack) that lays a heart [icon](../edge-components/text-and-images#icons) over the corner of an [image](../edge-components/text-and-images#images), and a [slider](../edge-components/values-and-dates#sliders) at the bottom sets the zoom.
+A [button group](../edge-components/choices#button-groups) and a search [input](../edge-components/text-inputs) sit in the bar at the top, and a row of [chips](../edge-components/choices#chips) filters the [grid](../edge-components/lists#grids) of photos below it. Each cell is a [stack](../layout/stacks#stack) that lays a heart [icon](../edge-components/text-and-images#icons) over the corner of an [image](../edge-components/text-and-images#images), and a [slider](../edge-components/values-and-dates#sliders) at the bottom sets the zoom.
 
 ## Project board
 
@@ -41,7 +41,7 @@ The board takes its warm page, columns with round corners, white cards and heavi
 
 <x-docs.gallery-window name="inspector" alt="A design tool with a list of layers, an artboard with a selected card and an inspector" />
 
-Beside the layers and the artboard, the inspector has a [tab row](../edge-components/choices#button-groups-and-tab-rows), number [inputs with a prefix](../edge-components/text-inputs#icons-prefixes-and-limits), a [slider](../edge-components/values-and-dates#sliders), color swatches made of [circles](../edge-components/shapes-and-canvas#rects-and-circles), a [select](../edge-components/choices#selects), a [checkbox](../edge-components/choices#toggles-and-checkboxes) and two [accordions](../edge-components/disclosure-and-paging#accordions). The artboard is a [canvas](../edge-components/shapes-and-canvas#canvas) of rects and circles with a [line](../edge-components/shapes-and-canvas#lines) that measures a gap, and its card takes its fill and corners from the inspector.
+Beside the layers and the artboard, the inspector has a [button group](../edge-components/choices#button-groups), number [inputs with a prefix](../edge-components/text-inputs#icons-prefixes-and-limits), a [slider](../edge-components/values-and-dates#sliders), color swatches made of [circles](../edge-components/shapes-and-canvas#rects-and-circles), a [select](../edge-components/choices#selects), a [checkbox](../edge-components/choices#toggles-and-checkboxes) and two [accordions](../edge-components/disclosure-and-paging#accordions). The artboard is a [canvas](../edge-components/shapes-and-canvas#canvas) of rects and circles with a [line](../edge-components/shapes-and-canvas#lines) that measures a gap, and its card takes its fill and corners from the inspector.
 
 ## Command palette
 
