@@ -122,6 +122,7 @@ NavBarOptions::make()->actions([
 - **State announcements** — Toggles, checkboxes, radios, chips, tabs, and sliders announce their current state
   ("Checked", "Selected", values) and stateful buttons announce loading.
 - **Reduced motion** — On iOS, drawer and screen transitions respect the system Reduce Motion setting.
+  [Native Motion](native-motion#reduce-motion) follows it on both platforms.
 - **Contrast** — The default theme palette meets WCAG AA (4.5:1) for text on colored surfaces. If you customize
   the theme, keep your `on*` colors at 4.5:1 against their backgrounds.
 
