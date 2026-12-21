@@ -87,6 +87,26 @@ A popover points at the [stack](../layout/stacks#stack) it is in. `placement` pu
 
 A popover is as large as its content, and scrolls what does not fit on the screen. A list in a popover is 250 points tall, unless you give it a height, such as `h-96`. Any other `placement` throws an `InvalidArgumentException`.
 
+## Tooltips
+
+You may give any element a `tooltip`. The Mac shows it in a help tag once the pointer has rested on the element for about a third of a second, and VoiceOver reads it as the element's help. `tooltip:kbd` adds the keys of a shortcut to the end of the text:
+
+@verbatim
+```blade
+<native:button icon="save" a11y-label="Save" tooltip="Save the file" tooltip:kbd="⌘S" @press="save" />
+```
+@endverbatim
+
+That tag reads "Save the file  ⌘S". The Mac places a tooltip itself, so `tooltip:position`, `tooltip:align`, `tooltip:gap` and `tooltip:offset` do nothing. To show something at a set side of an element, use a [popover](#popovers).
+
+If you build an element in PHP, the `tooltip` method gives it a tooltip, and its `kbd` argument the keys of a shortcut:
+
+```php
+use SuperNative\Core\UI\Elements\Button;
+
+Button::make()->icon('save')->tooltip('Save the file', kbd: '⌘S');
+```
+
 ## Panes that slide in and out
 
 For a panel that slides in from the edge of a window and back, such as details beside a list or a console under an editor, use a pane of a [split view](../layout/split-views-and-sidebars) that can be collapsed. [An inspector you can hide](../layout/split-views-and-sidebars#recipe-an-inspector-you-can-hide) and [an editor with a console that collapses](../layout/split-views-and-sidebars#recipe-an-editor-with-a-console-that-collapses) build both.

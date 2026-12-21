@@ -92,6 +92,8 @@ There is no helper yet that mounts a component in a test, presses its buttons or
 
 `AppShell`, `Browser`, `ChildProcess`, `Clipboard`, `Dialog`, `GlobalShortcut`, `Notification`, `Settings`, `System` and `Window` each have a `fake()` method, which swaps the facade for its fake and returns it. Laravel swaps the facades back after each test. [Fakes](fakes) lists what each fake records and asserts, and what to do for `Dock`, `MenuBar`, `Menu` and `Display`, which have none yet.
 
+A facade call that needs your app throws an `OutsideAppException` in a test when you have not faked the facade, and does nothing. See [Facades without a fake](fakes#facades-without-a-fake).
+
 `AsyncTask::fake()` is no facade, so it stays in place until `AsyncTask::clearFake()`. See [Background Work](background-work#async-tasks).
 
 ## Events

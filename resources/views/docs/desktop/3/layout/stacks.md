@@ -59,6 +59,8 @@ A [split view](split-views-and-sidebars) places its panes side by side too, and 
 
 A stack lays its children on top of each other, the first at the back. Without a class, each layer is centered in the stack. `items-start` puts the layers in the top left corner and `items-end` in the bottom right.
 
+A stack offers each layer the stack's size, so a row or a column in it is as wide as the stack, while a text keeps to the size it needs. If you would like a stack in a column to be only as wide as what it holds, you may give it `self-start`.
+
 To place one layer in a corner, give that layer the stack's full size and align its content inside it:
 
 @verbatim

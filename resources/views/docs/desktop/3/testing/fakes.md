@@ -155,3 +155,11 @@ The fake answers `Unknown` for the idle state, `0` for the idle time, `Normal` f
 ## Facades without a fake
 
 `Dock`, `MenuBar`, `Menu` and `Display` have no fake yet, and no fake clicks a menu item. Use `shouldReceive()`, and test a menu's callback class by calling it. See [Callback classes](introduction#callback-classes).
+
+A test runs outside your app. So a facade call that needs the app, made with no fake and no `shouldReceive()`, throws a `SuperNative\Desktop\AppShell\Exceptions\OutsideAppException` and does nothing. The message names what the call needed:
+
+```text
+Desktop bridge method [Clipboard.ReadText] works only inside the running app, where the app's shell answers it. This PHP runs outside the app, as php artisan in a terminal does, so nothing was done. In a test, fake the facade first.
+```
+
+Opening or closing a window throws the same exception, with a message about windows, and so does a dialog, with a message about dialogs. A call that needs no app does not throw, so `AppShell::pid()` and `AppShell::uptime()` answer `null` in a test.

@@ -85,6 +85,14 @@ $menu->link('Documentation', 'https://nativephp.com/docs')->openInBrowser();
 
 A `checkbox()` flips its check mark. The `radio()` items next to each other, up to a separator, form a group, and a click turns one on and the others off. The click carries the new state as `$checked`. The [reference](#reference) lists every item and option.
 
+### Shortcuts while a text field has focus
+
+While a text field or a text area has focus, the keys it edits with reach it before a menu item with the same shortcut: Backspace and the arrow keys with Command or Option, and Forward Delete with Option, each with or without Shift. Every other shortcut runs its menu item. So you may give a Delete item `CmdOrCtrl+Backspace`. In a search field it deletes to the start of the line, and with a list focused it runs your item:
+
+```php
+$menu->item('Delete')->accelerator('CmdOrCtrl+Backspace');
+```
+
 ### Links
 
 A link opens a path of your app in the window that owns it, or in the key window. A web address needs `openInBrowser()`, which opens it in the default browser:
@@ -106,7 +114,7 @@ $menu->role(MenuRole::Copy);
 $menu->role(MenuRole::Quit, 'Quit Atlas');
 ```
 
-The whole menus are `AppMenu`, `FileMenu`, `EditMenu`, `ViewMenu`, `WindowMenu` and `Help`. The single items are `About`, `Hide`, `HideOthers`, `Unhide`, `Quit`, `Undo`, `Redo`, `Cut`, `Copy`, `Paste`, `PasteAndMatchStyle`, `SelectAll`, `Minimize`, `Zoom`, `Close` and `ToggleFullScreen`.
+The whole menus are `AppMenu`, `FileMenu`, `EditMenu`, `ViewMenu`, `WindowMenu` and `Help`. The single items are `About`, `Hide`, `HideOthers`, `Unhide`, `Quit`, `Undo`, `Redo`, `Cut`, `Copy`, `Paste`, `PasteAndMatchStyle`, `SelectAll`, `Minimize`, `Zoom`, `Close`, `ToggleFullScreen` and `ToggleSidebar`. `ToggleSidebar` is the item of the View menu that shows and hides the [sidebar](../layout/split-views-and-sidebars#a-windows-sidebar) of the key window, with Control-Command-S.
 
 ### Menu classes and closures
 
@@ -183,7 +191,9 @@ A `<native:pressable>` takes a `:menu` that opens on a left click and a `:contex
 ```
 @endverbatim
 
-The callback runs as a handler of the component that drew the element, so `$this` is that component. A `<native:button>` takes a `:menu` in the same way, see [Buttons](../edge-components/buttons).
+The callback runs as a handler of the component that drew the element, so `$this` is that component. A `<native:button>` takes a `:menu` in the same way, see [Buttons](../edge-components/buttons). The rows of a list take a `:context-menu` too, and a `list-item` also a `:trailing-menu`, see [Row menus](../edge-components/lists#row-menus).
+
+A menu left open across a render keeps working: its items run the callbacks they had when it opened.
 
 ## Changing a menu
 

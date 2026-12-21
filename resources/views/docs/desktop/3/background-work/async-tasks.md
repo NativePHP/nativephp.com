@@ -234,7 +234,8 @@ A task cannot dispatch tasks.
 ## Things to keep in mind
 
 - **Tasks take turns.** Your components run up to four tasks at once, fewer on a computer with fewer than eight cores, and the rest wait in line, oldest first. Jobs and child processes have separate limits.
-- **A task's PHP is reused.** A static property, a singleton or an `ini_set()` that one task leaves behind is there in the next. Put back what you change.
+- **A task's PHP is reused while tasks keep coming.** A static property, a singleton or an `ini_set()` that one task leaves behind is there in the next. Put back what you change.
+- **A task's PHP stops after a minute with no task,** and gives its memory back. The next task then starts a new one, from a clean PHP. That takes about 100 ms, and a `wait()` for that task waits for it too.
 - **The database is shared.** A task has a separate connection, so commit before long work, and keep transactions short.
 - **Facades behave as in a child process.** `Window::open()` is carried to the app, and `Window::current()` throws. See [Where Your Code Runs](../the-basics/where-your-code-runs).
 - **`echo` is no part of the result.** Return what the component needs. Laravel's log works as usual.

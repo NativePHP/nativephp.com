@@ -15,13 +15,13 @@ With `APP_DEBUG` on, the error screen shows the exception, where it happened in 
 
 With `APP_DEBUG` off, the screen only says "Something went wrong", so your users never see the details of an exception.
 
-**Try again** renders your component again. For an error in `mount()`, choose **Reload Screen** from the [Develop menu](#the-develop-menu), or press Command-R, so `mount()` runs again.
+**Try again** renders your component again. When the window has a component to go back to, the screen also has **Go back**, which returns to it, as [`back()`](../components/navigation#going-back) does. For an error in `mount()`, choose **Reload Screen** from the [Develop menu](#the-develop-menu), or press Command-R, so `mount()` runs again.
 
 Keep `native:watch` running while you fix the error. Without it, your app runs a copy of your project and never sees your fix. With it, the window tries again as soon as you save. See [Hot reload](../getting-started/development#hot-reload).
 
 ## The Develop menu
 
-A development build, which `native:run` makes, has a Develop menu at the end of its menu bar while `APP_DEBUG` is on. It opens the [dump window](#the-dump-window), [Agent Access](../getting-started/agent-access) and these docs, and **Copy Environment** copies the [debug report](#the-debug-report). While a window shows the error screen, it also has **Reload Screen** (Command-R) and **Copy Error** (Command-C), which copies the error as **Copy as Markdown** does. After a `dd()`, that item reads **Copy Dump** and copies the dump.
+A development build, which `native:run` makes, has a Develop menu at the end of its menu bar while `APP_DEBUG` is on. It opens the [dump window](#the-dump-window), [Agent Access](../getting-started/agent-access) and these docs. While a window shows the error screen, it also has **Reload Screen** (Command-R).
 
 ## The dump window
 
@@ -37,7 +37,7 @@ Your app keeps its dumps in memory until it quits, up to 32 MB, and drops the ol
 
 `dd()` sends its values to the dump window and stops your code.
 
-In a component, the window shows the values in place of your component, and **Continue** renders your component again. With `APP_DEBUG` off, it shows the plain "Something went wrong" screen, so a `dd()` you forgot never shows its data to your users.
+In a component, the window shows the values in place of your component, and **Continue** renders your component again. **Go back** is there as on the error screen. With `APP_DEBUG` off, it shows the plain "Something went wrong" screen, so a `dd()` you forgot never shows its data to your users.
 
 In a job, a scheduled run or an async task, that work stops. An async task stopped this way ends in its `failed()` callback.
 
@@ -115,8 +115,6 @@ Plugins (macOS)
 ```shell
 php artisan native:debug | pbcopy
 ```
-
-**Copy Environment** in the [Develop menu](#the-develop-menu) copies the same report from your running app, with the PHP your app runs, its extensions and its memory limit added.
 
 ## See also
 
