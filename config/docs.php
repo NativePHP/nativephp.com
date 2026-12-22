@@ -40,7 +40,8 @@ return [
     | Released Minor Versions
     |--------------------------------------------------------------------------
     |
-    | Every minor release that exists, keyed by platform and then by major.
+    | Every minor release that exists, keyed by platform and then by major,
+    | and any patch release that a label points at.
     | The version labels rendered by <x-docs.version-badge> are checked against
     | this list in the test suite, so a label can't quietly point at a version
     | that was never released — or at one belonging to a different major after
@@ -60,7 +61,7 @@ return [
             1 => ['1.0', '1.1'],
             2 => ['2.0'],
             3 => ['3.0', '3.1', '3.2', '3.3'],
-            4 => ['4.0', '4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7'],
+            4 => ['4.0', '4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '4.9', '4.10', '4.10.2'],
         ],
     ],
 
@@ -87,7 +88,7 @@ return [
         'mobile-ui' => [
             'name' => 'nativephp/mobile-ui',
             'baseline' => '0.3',
-            'released_versions' => ['0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9'],
+            'released_versions' => ['0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '0.10', '0.11', '0.12', '0.12.2'],
         ],
     ],
 

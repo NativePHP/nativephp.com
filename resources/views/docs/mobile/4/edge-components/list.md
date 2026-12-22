@@ -61,6 +61,9 @@ Pair with [`<native:list-item>`](#list-item) for Material3 list rows, or use any
 - `auto-scroll-to` - Open the list with this row at the top (optional, integer). The list scrolls when it is created
   and again when the index changes, never while it stays the same, so re-renders don't pull it away from where the
   reader scrolled. A negative index turns it off; an index past the last row waits until that row exists
+- `scroll-y` / `scroll-x` <x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" /> - A
+  [`SharedValue`](../digging-deeper/native-motion#scrolling) that follows the scroll position, in points from the start
+  of the content (optional)
 
 The callback attributes also accept camelCase: `onRefresh`, `onEndReached`, `endReachedBuffer`, `onVisibleRange`,
 `visibleRangeStep`, `onScrollEnd`, `autoScrollTo`. Row positions count the rows of a `<native:list-section>`

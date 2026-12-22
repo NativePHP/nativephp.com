@@ -342,6 +342,10 @@ These also work on any element. Each is covered in full on the linked page:
 - `translate-x`, `translate-y`, `scale`, `rotate`, `animate-duration`, `animate-easing`, `animate-delay`,
   `animate-loop`, `animate-layout`, `press-scale`, `press-opacity`, `press-translate-y` - See
   [Gestures & Animation](../digging-deeper/gestures)
+- `scale-x`, `scale-y`, `rotate-x`, `rotate-y` <x-docs.version-badge since="4.10.2" /> - Scale along one axis, or turn in depth. They work like
+  `scale` and `rotate`, and can [follow a shared value](../digging-deeper/native-motion#following-a-value) too
+- `enter`, `exit`, `enter-duration`, `enter-delay`, `exit-duration`, `stagger` <x-docs.version-badge since="4.10.2" /> - Animate elements as they
+  come and go. See [Enter and exit](../digging-deeper/gestures#enter-and-exit)
 - `selectable` - Makes the element's text selectable (`true`), or opts a subtree back out (`false`). Same as the
   `select-text` / `select-none` classes; see [Text › Text selection](text#text-selection)
 - `native:poll` - Re-render the screen on an interval. See [Reactivity](../digging-deeper/reactivity#polling-from-blade)
@@ -496,6 +500,7 @@ The parser recognizes the classes listed below. `N` is Tailwind's spacing scale,
 | Margin | `m-N`, `mx-N`, `my-N`, `mt-N`, `mr-N`, `mb-N`, `ml-N`, arbitrary `m-[N]` etc., and negatives (`-mt-4`, `-mx-[12]`) |
 | Gap | `gap-N`, `gap-[N]` (uniform — no `gap-x-*` or `gap-y-*`) |
 | Position | `absolute`, `relative`, `top-N`, `right-N`, `bottom-N`, `left-N`, `inset-N`, `inset-x-N`, `inset-y-N`, arbitrary `top-[N]` etc., and negatives (`-right-2`, `-top-[6]`). See [Positioning](../the-basics/positioning) |
+| Clipping <x-docs.version-badge since="4.10.2" /> | `overflow-hidden`, `overflow-visible`. See [Clipping](#clipping) |
 | Flex direction | `flex-row`, `flex-col` |
 | Flex | `flex-1`, `flex-grow` / `grow`, `flex-grow-0` / `grow-0`, `flex-shrink` / `shrink`, `flex-shrink-0` / `shrink-0`, `flex-wrap`, `flex-nowrap`, `flex-wrap-reverse` |
 | Display <x-docs.version-badge since="4.5" /> | `hidden`; `flex`, `inline-flex`, `block`, `inline-block` and `grid` show the element again (for `hidden md:flex`) |
@@ -557,6 +562,25 @@ dropped. Inside the brackets, only hex works (`#RGB`, `#RGBA`, `#RRGGBB`, `#RRGG
 (and its per-side forms, `border-l`, `border-y` and so on, which take a width only), `rounded`
 (and its per-side / per-corner forms — `rounded-t`, `rounded-br`, …), `opacity`, `leading`, `aspect`, `blur`, `top`,
 `right`, `bottom`, `left`.
+
+### Clipping
+
+<x-docs.version-badge since="4.10.2" />
+
+`overflow-hidden` cuts off whatever hangs over an element's edges, following its rounded corners. `overflow-visible` is
+the default. On Android a corner radius alone doesn't cut off the children, so add `overflow-hidden` when they should
+follow the corners:
+
+@verbatim
+```blade static
+<native:column class="w-[200] h-[120] rounded-2xl overflow-hidden">
+    <native:image src="cover.jpg" class="absolute top-0 left-0 w-[300] h-[180]" />
+</native:column>
+```
+@endverbatim
+
+Before 4.10.2 these classes were ignored. If your views already use `overflow-hidden`, check them when you upgrade, as
+they now clip.
 
 ### Gradients
 
@@ -655,7 +679,8 @@ Any class not listed under [Supported Tailwind classes](#supported-tailwind-clas
 view's name when `APP_DEBUG` is on. Some you might reach for:
 
 - `z-*` — children paint in source order; put the one that should be on top last
-- `overflow-*`
+- `overflow-auto`, `overflow-scroll` and the `overflow-x-*` / `overflow-y-*` classes — use a
+  [scroll view](scroll-view)
 - `transition`, `duration-*`, `ease-*`, and the transform classes `scale-*`, `rotate-*`, `translate-*` — use the
   [`animate-*` and transform attributes](../digging-deeper/gestures#property-animations) instead
 - `items-baseline`, `self-auto`

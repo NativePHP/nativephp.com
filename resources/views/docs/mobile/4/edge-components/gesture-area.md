@@ -61,7 +61,7 @@ The older names `pinch`, `pinch-min` and `pinch-max` still work and do the same 
 Per-frame drag values stay on the native side and drive the bound props on the UI thread — nothing round-trips
 through PHP during the gesture. PHP never receives those values, either: a bound `SharedValue`'s `value()` in PHP is
 still the value it was made with, or the last one you set. See [Gestures & Animation](../digging-deeper/gestures) for
-shared values and interpolation formulas.
+shared values and interpolation formulas, and [Native Motion](../digging-deeper/native-motion) for moving them from PHP.
 
 </aside>
 
@@ -78,6 +78,38 @@ shared values and interpolation formulas.
   `trigger-y` point.
 - `@swipe` - Component method to call on a quick swipe, with its direction as a string: `left`, `right`, `up` or
   `down`.
+
+## Springing back
+
+<x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" />
+
+Without snap points, content stays where the finger leaves it. Start a motion in the `@dragEnd` handler to send it
+somewhere. It carries on at the speed the finger had:
+
+@verbatim
+```blade static
+<native:gesture-area :pan-x="$x" :pan-y="$y" @dragEnd="released" class="w-full h-full">
+    <native:column :translate-x="$x" :translate-y="$y" class="m-6 p-6 bg-theme-surface rounded-2xl">
+        <native:text>Let go of me</native:text>
+    </native:column>
+</native:gesture-area>
+```
+@endverbatim
+
+```php
+public function released(float $x, float $y): void
+{
+    $this->x->spring(to: 0);
+    $this->y->spring(to: 0);
+}
+```
+
+The motion also takes over from a snap or glide that is still settling. A finger that drags the content again takes it
+back. [Native Motion](../digging-deeper/native-motion#moving-a-value) covers the other motions, and how to run PHP when
+one ends.
+
+The gesture area takes touches over its whole size, even where its content has been dragged away. Make it as large as
+the space the content can move in, so it can always be picked up again.
 
 ## Scrolling and swipe back
 

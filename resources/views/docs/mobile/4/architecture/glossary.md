@@ -91,7 +91,8 @@ there's something for your code to do.
 A value that lives on the native side and is updated on the UI thread, by gestures or animations, at the
 display's full frame rate. PHP holds a handle, binds it to animatable props in Blade, and receives discrete events
 when something meaningful happens. The mechanism behind PHP-free interaction, described in
-[Render, Publish, and Mount](render-publish-mount#native-side-state-updates).
+[Render, Publish, and Mount](render-publish-mount#native-side-state-updates), and behind
+[Native Motion](../digging-deeper/native-motion).
 
 ## Bridge Functions
 

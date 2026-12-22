@@ -55,6 +55,13 @@ When `right-[N]` is set and `left-` is unset, the child anchors to the parent's 
 
 If both `left-` and `right-` are set, the child stretches between them. Likewise for `top-` and `bottom-`.
 
+## Children larger than their parent
+
+<x-docs.version-badge changed="4.10.2" />
+
+An absolute child with a fixed size keeps it, even when its parent is smaller, and hangs over the edges. Add
+`overflow-hidden` to the parent to [cut off](../edge-components/layout#clipping) what sticks out.
+
 ## Common pattern: floating action button
 
 A FAB pinned to the bottom-right of a screen:
