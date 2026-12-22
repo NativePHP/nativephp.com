@@ -27,7 +27,7 @@ A [child process](../background-work/child-processes) is a separate process, sta
 
 ## A page in a web view
 
-A [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) is an ordinary Laravel route, built with Blade, Livewire, Inertia or your own JavaScript. Each web view runs its pages in a separate PHP inside your app, so a slow request does not hold up your windows. A page uses the facades as a job does, and cannot start async tasks, as its PHP is done once it has answered. Its script may call your plugins' bridge functions and hears the same events as your components. See [Web View](../edge-components/web-view#using-nativephp-in-a-page).
+A [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) is an ordinary Laravel route, built with Blade, Livewire, Inertia or your own JavaScript. Each web view runs its pages in a separate PHP inside your app, so a slow request does not hold up your windows. A page uses the facades as a job does, and cannot start async tasks, as its PHP is done once it has answered. Unlike a job, a page has a current window: `Window::current()` is the window the page is in, so a window call without a key acts on it. Its script may call your plugins' bridge functions and hears the same events as your components. See [Web View](../edge-components/web-view#using-nativephp-in-a-page).
 
 ## Calls that run in the app's PHP
 
@@ -60,7 +60,7 @@ A job worker runs one job after another in the same PHP, as Laravel's `queue:wor
 | Models, the cache, files, HTTP, `Settings` | Yes | Yes | Yes | Yes | Yes | Yes |
 | `Notification`, `Clipboard`, `Dock`, `System`, `AppShell`, `GlobalShortcut`, `ChildProcess` | Yes | Yes | Yes | Yes | Yes | Yes |
 | `Window`, `MenuBar`, `AppShell::menu()` | Yes | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP |
-| `Window::current()` | The component's window | Throws | Throws | Throws | Throws | Throws |
+| `Window::current()` | The component's window | Throws | Throws | Throws | Throws | The page's window |
 | `Dialog` | The component's dialog | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP |
 | `AsyncTask`, `Concurrency::run()` | Yes | Yes | Yes | Refused | Yes | Refused |
 | An event that implements `BroadcastsGlobally` | Every window hears it | Sent to the app | Sent to the app | Sent to the app | Sent to the app | Sent to the app |

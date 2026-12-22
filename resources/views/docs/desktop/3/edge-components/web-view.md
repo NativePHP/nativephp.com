@@ -120,7 +120,7 @@ A page uses the facades as a [job](../background-work/jobs) does:
 - A dialog is shown by the app's PHP, and its callbacks run there when the user answers, after the request has ended. Give it a callback class or an event class. See [Dialogs and Alerts](../desktop-features/dialogs-and-alerts#from-a-page).
 - An event that implements `BroadcastsGlobally` is sent to the app. Its listeners run there, and every open window and every page hears it.
 - `Notification`, `Clipboard`, `System`, `ChildProcess` and the other facades work as they do in a component.
-- A page does not know which window it is in yet, so `Window::current()` and a window call with no key throw. Name the window, as in `Window::close('settings')`.
+- `Window::current()` is the window the page is in, so a window call with no key acts on it, as in `Window::close()`. A dialog with `asSheet()` hangs on that window too.
 - A page cannot start [async tasks](../background-work/async-tasks) or call `Concurrency::run()`, as its PHP is done once it has answered the request.
 
 See [Where Your Code Runs](../the-basics/where-your-code-runs) for each of them side by side.
@@ -221,7 +221,6 @@ A page of your app runs its script with your app's reach: it may call your plugi
 
 ### Not yet
 
-- A page does not know which window it is in, so a window call in a page names its window.
 - A page in a separate window, `window.open()`, and a link with `target="_blank"` to a page of your app.
 - Vite's dev server, a page that reloads after you save a file, and the web inspector and console.
 - A streamed response, such as `wire:stream` or server-sent events. The page gets the whole response at once.

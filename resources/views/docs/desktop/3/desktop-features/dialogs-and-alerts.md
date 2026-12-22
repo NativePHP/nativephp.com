@@ -217,7 +217,7 @@ A closure crosses as a copy, so assigning to `$this` inside it changes nothing. 
 
 ### From a page
 
-A dialog asked for in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) is shown by the app's PHP too, as one from a job is. Every page hears every answer, in its script and in its Livewire components.
+A dialog asked for in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) is shown by the app's PHP too, as one from a job is. Every page hears every answer, in its script and in its Livewire components. With no key, `asSheet()` hangs the dialog on the window the page is in.
 
 `remember()` keeps the alert's id in the session, and `PendingAlert::lastId()` reads it back on the next request, so a Livewire component can tell the answer to its own alert from the others:
 
