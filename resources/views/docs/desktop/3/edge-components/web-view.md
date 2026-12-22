@@ -75,7 +75,7 @@ Run `npm run build` before you run the app. The files in `public` are served as 
 
 ### Forms, logins and storage
 
-Forms, uploads, redirects and the requests that axios or Inertia send work as in a browser. Cookies, `localStorage`, `sessionStorage` and IndexedDB are kept when the app quits, so a user who logged in stays logged in. Every web view of your app shares one session.
+Forms, uploads, redirects and the requests that axios or Inertia send work as in a browser. Cookies, `localStorage` and IndexedDB are kept when the app quits, so a user who logged in stays logged in. `sessionStorage` is empty again after a quit, as in a browser. Every web view of your app shares one session.
 
 ### Files and prompts
 
