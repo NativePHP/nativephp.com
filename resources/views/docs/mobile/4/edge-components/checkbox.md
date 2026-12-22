@@ -26,11 +26,18 @@ Here `agreed` is a public boolean property on your component — the `@php` line
 
 ## Props
 
-- `value` - Current checked state (optional, boolean, default: `false`)
+- `value` - Current checked state (optional, boolean, default: `false`). Bind it (`:value="$checked"`): a static
+  `value="false"` is a non-empty string and counts as `true`
 - `label` - Inline label rendered to the right of the box (optional, string)
 - `disabled` - Disable the checkbox (optional, boolean, default: `false`)
-- `sync-mode` - `live | blur | debounce` (optional, string; set by `native:model` modifiers)
-- `debounce-ms` - Debounce interval when `sync-mode` is `debounce` (optional, int)
+- `supporting` - Helper text below the checkbox (optional, string). Drawn in `theme.destructive` while the checkbox
+  is in its error state
+- `is-error` - Show the error state: destructive tint and supporting text (optional, boolean, default: `false`).
+  `error` and `isError` are also accepted. See [Validation errors](#validation-errors)
+- `error-for` - Validation field whose first error message this checkbox shows (optional, string, default: the
+  `native:model` property). `errorFor` is also accepted
+- `sync-mode` / `debounce-ms` - Set by `native:model` modifiers. Accepted, but the renderers send every toggle at
+  once, so they have no effect
 - `a11y-label` - Accessibility label (optional)
 - `a11y-hint` - Accessibility hint (optional)
 
@@ -40,15 +47,30 @@ Here `agreed` is a public boolean property on your component — the `@php` line
 
 <aside>
 
-Margin classes position the checkbox; the check, border, and label colors come from the theme.
+Margin classes position the checkbox; the check, border, and label colors come from the theme. Padding and style
+classes (`p-*`, `bg-*`, `border-*`, `rounded-*`) are ignored.
 
 </aside>
+
+## Validation errors
+
+On a screen that uses the [`ValidatesInput`](../digging-deeper/validation) trait, a checkbox shows its field's first
+error message on its own: it turns on the error state and replaces `supporting` with the message. The field is the
+`native:model` property, or the `error-for` attribute when you bind the value yourself. A truthy `is-error`
+skips the lookup: the error state shows with your own `supporting` text.
+
+@verbatim
+```blade static
+<native:checkbox label="I agree to the terms" native:model="agreed" />
+
+<native:checkbox label="I agree to the terms" :value="$agreed" @change="setAgreed" error-for="agreed" />
+```
+@endverbatim
 
 ## Two-way Binding
 
 Use `native:model` for automatic two-way binding with a public boolean property on your component. The `live`,
-`blur`, and `debounce` modifiers set `sync-mode` (and `debounce-ms`) for you, though for a discrete tap every
-toggle is a single event.
+`blur`, and `debounce` modifiers are accepted, but every toggle is sent as soon as it happens.
 
 @verbatim
 ```blade
@@ -113,5 +135,7 @@ Checkbox::make()
 - `disabled(bool $value = true)` - Disable the checkbox
 - `a11yLabel(string $value)` - Accessibility label
 - `a11yHint(string $value)` - Accessibility hint
-- `syncMode(string $mode)`, `debounceMs(int $ms)` - Set by `native:model` modifiers
+- `supporting(string $text)` - Helper text below the checkbox
+- `error(bool $on = true)` - Show the error state
+- `syncMode(string $mode)`, `debounceMs(int $ms)` - Set by `native:model` modifiers; no effect on the renderers
 - `onChange(string $method)` - Component method invoked on toggle

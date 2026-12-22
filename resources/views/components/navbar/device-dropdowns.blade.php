@@ -57,6 +57,14 @@
             subtitle="Get started with Desktop"
             icon="docs"
         />
+        @foreach (config('docs.prerelease_versions.desktop', []) as $betaVersion)
+            <x-navbar.device-dropdown-item
+                href="/docs/desktop/{{ $betaVersion }}/getting-started/introduction"
+                title="Documentation (v{{ $betaVersion }} beta)"
+                subtitle="Preview the next version"
+                icon="docs"
+            />
+        @endforeach
         @if($showShowcase)
             <x-navbar.device-dropdown-item
                 href="{{ route('showcase', 'desktop') }}"

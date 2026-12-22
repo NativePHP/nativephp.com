@@ -5,8 +5,10 @@ order: 150
 
 ## Overview
 
-A segmented single-choice selector. Each option is a pressable pill in a horizontal bar; the active one fills with
-`theme.primary`. The group owns the selected-index state.
+A segmented single-choice selector, drawn as the platform's segmented control: a `UISegmentedControl` on iOS and a
+Material 3 segmented button row on Android. The active segment fills with `theme.primary`, and Android also shows a
+check on it. On iOS the control stretches to the available width; on Android it is as wide as its segments. The group
+owns the selected-index state.
 
 Use this for short, mutually-exclusive choices that fit on one row. For more options or longer labels use a
 [`<native:tab-row>`](tab-row) or [`<native:select>`](select).
@@ -25,12 +27,21 @@ Use this for short, mutually-exclusive choices that fit on one row. For more opt
 
 ## Props
 
-- `options` - Array of option labels (required, array of strings)
-- `value` / `selected-index` - Currently selected index (optional, int, default: `0`)
+- `options` - Array of option labels (required, array of strings). Keys are dropped: an associative array becomes
+  its values in order, and the bound value is always the position
+- `value` / `selected-index` - Currently selected index (optional, int, default: `0`). `selectedIndex` is also
+  accepted
 - `disabled` - Disable the group (optional, boolean, default: `false`)
-- `sync-mode` - How selection changes sync back to your component: `live | blur | debounce` (optional, usually set by `native:model` modifiers)
+- `sync-mode` - Accepted for `native:model` modifiers but has no effect: every tap is sent at once, so
+  `native:model.blur` and `native:model.debounce` behave like `native:model` (optional, string)
 - `a11y-label` - Accessibility label (optional)
-- `a11y-hint` - Accessibility hint (optional)
+
+<aside>
+
+Style classes (`bg-*`, `border-*`, `rounded-*`) are ignored on a button group: its colors come from the theme.
+Layout classes such as margins and widths still apply.
+
+</aside>
 
 ## Events
 
@@ -106,6 +117,5 @@ ButtonGroup::make()
 - `selectedIndex(int $index)` - Currently selected index
 - `disabled(bool $value = true)` - Disable the group
 - `a11yLabel(string $value)` - Accessibility label
-- `a11yHint(string $value)` - Accessibility hint
-- `syncMode(string $mode)` - `live | blur | debounce` (set by `native:model` modifiers)
+- `syncMode(string $mode)` - Set by `native:model` modifiers; no effect on the renderers
 - `onChange(string $method)` - Component method invoked on change

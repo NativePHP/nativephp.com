@@ -1,4 +1,4 @@
-<x-layout title="Blog">
+<x-layout title="Terms of Service">
     {{-- Hero --}}
     <section
         class="mx-auto mt-10 w-full max-w-3xl md:mt-14"
@@ -47,10 +47,10 @@
                     aria-hidden="true"
                 />
                 <time
-                    datetime="2026-05-18"
+                    datetime="2026-12-04"
                     class="text-sm"
                 >
-                    May 18, 2026
+                    December 4, 2026
                 </time>
             </div>
         </header>
@@ -83,8 +83,17 @@
             <p>
                 Please read these Terms of Service ("Terms", "Terms and
                 Conditions", "Terms of Use") carefully before using the
-                nativephp.com website (the "Service", "Platform") operated by
-                Bifrost Technology, LLC ("us", "we", or "our").
+                nativephp.com website or the Bifrost build and distribution
+                service at bifrost.nativephp.com (together, the "Service",
+                "Platform"), both operated by Bifrost Technology, LLC ("us",
+                "we", or "our").
+            </p>
+
+            <p>
+                Everything in these Terms applies to both nativephp.com and
+                Bifrost unless a section says it only covers one of them. The
+                <a href="#bifrost">Bifrost</a> section below sets out the extra
+                terms that apply when you use Bifrost.
             </p>
 
             <p>
@@ -178,6 +187,173 @@
                 rightful owner, unless otherwise prohibited by law.
             </p>
 
+            <h2 id="bifrost">Bifrost</h2>
+
+            <p>
+                Bifrost is a hosted service that builds, signs and distributes
+                apps made with NativePHP. It can build Your apps from Your source
+                code repository, store and use Your signing credentials, upload
+                builds to app stores, deliver over-the-air updates to installed
+                apps, provision backend services, and offer AI-assisted features.
+                This section applies in addition to the rest of these Terms
+                whenever You use Bifrost.
+            </p>
+
+            <h3>Teams</h3>
+            <p>
+                Bifrost accounts belong to teams. Subscriptions, build credits,
+                projects and credentials belong to the team, not to an
+                individual member. The team owner is responsible for the team's
+                subscription and for everyone they invite. Anyone You give an
+                owner or admin role can manage the team's projects, credentials
+                and builds.
+            </p>
+
+            <h3>Your Code, Credentials and Apps</h3>
+            <p>
+                You keep all rights in Your source code, assets, signing
+                credentials and the apps You build with Bifrost ("Your
+                Content"). You give us a limited licence to access, copy, store,
+                build, sign, package and transmit Your Content only as needed to
+                provide Bifrost to You.
+            </p>
+            <p>You are responsible for:</p>
+            <ul>
+                <li>
+                    having the right to use the code, assets, credentials and
+                    accounts You connect to Bifrost;
+                </li>
+                <li>
+                    the apps You build and distribute, including their content,
+                    their compliance with law, and any obligations You have to
+                    Your own users;
+                </li>
+                <li>
+                    keeping Your Apple Developer, Google Play, GitHub, Laravel
+                    Cloud and other third-party accounts in good standing and
+                    complying with their terms;
+                </li>
+                <li>
+                    keeping backups of Your source code and signing credentials.
+                    Bifrost is not a backup service. If You lose an Android
+                    upload key or other credential, we may not be able to
+                    recover it for You.
+                </li>
+            </ul>
+
+            <h3>Acting on Your Behalf</h3>
+            <p>
+                When You connect a third-party account or upload credentials,
+                You authorise us to use them on Your behalf for the actions You
+                ask Bifrost to take. Depending on what You set up, this can
+                include cloning Your repositories, creating and using signing
+                certificates and provisioning profiles, registering test devices
+                with Apple, uploading builds to App Store Connect, TestFlight
+                and Google Play, publishing over-the-air updates, and creating
+                resources in Your Laravel Cloud account.
+            </p>
+            <p>
+                Actions You start through the Bifrost dashboard, its API, its
+                MCP server, an automated workflow or an AI agent acting with
+                Your access token are treated as actions taken by You.
+            </p>
+            <p>
+                We do not control Apple, Google or any other app store, and we
+                do not promise that any build will pass review, be accepted, or
+                stay available in a store.
+            </p>
+
+            <h3>Over-the-Air Updates</h3>
+            <p>
+                Over-the-air ("OTA") updates let You change an installed app
+                without a new store submission. You are responsible for making
+                sure every OTA update You publish complies with the rules of the
+                store the app was distributed through, including Apple's and
+                Google's rules on downloading and running code. Breaking those
+                rules can lead to an app being removed or an account being
+                suspended. We are not responsible for that outcome.
+            </p>
+
+            <h3>Plans, Build Credits and Limits</h3>
+            <p>
+                Bifrost subscriptions are billed monthly or yearly in advance
+                through our payment provider, Stripe. Each plan includes limits
+                on team members, apps and builds per billing period, as shown
+                on the pricing page when You subscribe. We may change plans and
+                prices for future billing periods with notice.
+            </p>
+            <ul>
+                <li>
+                    Builds included with a plan reset each billing period and
+                    do not roll over.
+                </li>
+                <li>
+                    Build credits You buy separately, including through
+                    automatic top-up, do not expire and carry over between
+                    billing periods. They can only be used while Your team has
+                    an active subscription.
+                </li>
+                <li>
+                    If You turn on automatic top-up, You authorise us to charge
+                    Your saved payment method for the amount You choose
+                    whenever Your credits run low. We turn automatic top-up off
+                    if a payment fails.
+                </li>
+                <li>
+                    Promotional or complimentary builds we grant may have an
+                    expiry date, which we will tell You about when we grant
+                    them.
+                </li>
+            </ul>
+            <p>
+                A build counts against Your allowance when it starts, whether
+                it succeeds or not. We may put reasonable limits on how many
+                builds run at once and how long a build can run.
+            </p>
+
+            <h3>AI Features</h3>
+            <p>
+                Some Bifrost features use AI models provided by third parties,
+                for example to diagnose failed builds or to generate app code.
+                AI output can be wrong or incomplete. Review it before You rely
+                on it or ship it. You are responsible for code and changes You
+                accept from an AI feature. Our
+                <a href="{{ route('privacy-policy') }}#bifrost">Privacy Policy</a>
+                explains what data these features send to AI providers.
+            </p>
+
+            <h3>Acceptable Use of Bifrost</h3>
+            <p>
+                In addition to our Code of Conduct, You must not use Bifrost to:
+            </p>
+            <ul>
+                <li>
+                    build or distribute malware, spyware, or apps designed to
+                    deceive people or harvest their data without consent;
+                </li>
+                <li>
+                    build apps that infringe someone else's intellectual
+                    property or that break the law where they are distributed;
+                </li>
+                <li>
+                    use build machines for anything other than building Your
+                    apps, such as mining cryptocurrency or running unrelated
+                    workloads;
+                </li>
+                <li>
+                    try to access other teams' code, credentials or builds, or
+                    probe or attack our infrastructure;
+                </li>
+                <li>
+                    share one subscription across separate organisations to get
+                    around plan limits.
+                </li>
+            </ul>
+            <p>
+                We may cancel builds, suspend projects or close accounts that
+                break these rules.
+            </p>
+
             <h2>Refund Policy</h2>
 
             <h3>Platform Subscription</h3>
@@ -193,6 +369,19 @@
                 renewal has been processed, You will not be entitled to a
                 refund for that billing period, in whole or in part, regardless
                 of usage.
+            </p>
+
+            <h3>Bifrost Subscriptions and Build Credits</h3>
+            <p>
+                The Platform Subscription terms above also apply to Bifrost
+                subscriptions. Build credits, build packs and automatic top-ups
+                are non-refundable once purchased, including any that remain
+                unused when You cancel. Builds are not refunded because a build
+                failed, because a store rejected it, or because of a problem in
+                Your code, configuration or credentials. If a build fails
+                because of a fault in Bifrost itself, contact
+                <a href="mailto:support@nativephp.com">support@nativephp.com</a>
+                and we may restore the credit at our discretion.
             </p>
 
             <h3>Plugin Purchases</h3>
@@ -256,6 +445,25 @@
                 to access Content arising from any cancellation or deletion,
                 including any claims of interference with business or
                 contractual relations.
+            </p>
+
+            <h3>Cancelling or Leaving Bifrost</h3>
+            <p>
+                When a Bifrost subscription ends, Your team can no longer start
+                builds or publish updates, but we keep Your projects,
+                credentials, builds and logs so You can pick up where You left
+                off if You subscribe again. Apps You already built and
+                distributed keep working, but You cannot publish new builds or
+                over-the-air updates for them through Bifrost until You
+                subscribe again.
+            </p>
+            <p>
+                To have a Bifrost account, team or project and its stored data
+                deleted, email
+                <a href="mailto:support@nativephp.com">support@nativephp.com</a>
+                from the email address on the account. Before You do, download
+                anything You want to keep and make sure You have copies of Your
+                signing credentials. Once deleted, they cannot be recovered.
             </p>
 
             <h2>Third-Party Plugins</h2>

@@ -49,10 +49,11 @@ v4's headline is [SuperNative](../architecture/super-native) — fully native UI
 but there are **two breaking changes to your dependencies**: the minimum PHP version has gone up, and a handful of
 APIs that used to be separate plugins are now core built-ins.
 
-### PHP 8.4 is now the minimum
+### PHP 8.3 or later
 
-v3 ran on PHP 8.3. `nativephp/mobile` v4 requires **PHP 8.4 or later**, so upgrade your CLI PHP before running
-`composer update` or Composer will refuse to resolve. See [Environment Setup](environment-setup) for the full
+`nativephp/mobile` v4 runs on **PHP 8.3 or later**. Versions 4.0 to 4.4 required PHP 8.4; 4.5 restored 8.3 support. If
+you pin an older v4 release, make sure your CLI PHP matches before running `composer update`, or Composer will refuse
+to resolve. See [Environment Setup](environment-setup) for the full
 list of requirements.
 
 ### Device, Dialog, File and System are now built in
@@ -124,7 +125,7 @@ See [Web View](../edge-components/web-view) for the full picture.
 ```json
 "require": {
     "nativephp/mobile": "~3.1.0" // [tl! remove]
-    "nativephp/mobile": "~4.0.0" // [tl! add]
+    "nativephp/mobile": "^4.0" // [tl! add]
 }
 ```
 

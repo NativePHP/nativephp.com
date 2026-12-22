@@ -75,12 +75,13 @@ Create your functions in `resources/android/src/`. Use your own vendor-namespace
 ```kotlin
 package com.myvendor.plugins.myplugin
 
+import androidx.fragment.app.FragmentActivity
 import com.nativephp.mobile.bridge.BridgeFunction
 import com.nativephp.mobile.bridge.BridgeResponse
 
 object MyPluginFunctions {
 
-    class DoSomething : BridgeFunction {
+    class DoSomething(private val activity: FragmentActivity) : BridgeFunction {
         override fun execute(parameters: Map<String, Any>): Map<String, Any> {
             val option = parameters["option"] as? String ?: ""
 
@@ -100,39 +101,41 @@ your code is isolated from other plugins and the core NativePHP code.
 
 ## Calling from PHP
 
-Create a facade method that calls your bridge function:
+Create a facade method that calls your bridge function. `nativephp_call()` returns the JSON of the map your native code
+returned; success data is not wrapped in a `data` key:
 
 ```php
 class MyPlugin
 {
-    public function doSomething(array $options = []): mixed
+    public function doSomething(array $options = []): ?array
     {
-        if (function_exists('nativephp_call')) {
-            $result = nativephp_call('MyPlugin.DoSomething', json_encode($options));
+        $result = nativephp_call('MyPlugin.DoSomething', json_encode($options));
+        $decoded = $result ? json_decode($result, true) : null;
 
-            return json_decode($result)?->data;
+        if (! is_array($decoded) || ($decoded['status'] ?? null) === 'error') {
+            return null;
         }
 
-        return null;
+        return $decoded;
     }
 }
 ```
 
 ## Error Handling
 
-Return errors from native code using `BridgeResponse.error()`:
+Return errors from native code using `BridgeResponse.error()` with a code and a message:
 
 ```swift
 // Swift
-return BridgeResponse.error(message: "Something went wrong")
+return BridgeResponse.error(code: "MY_ERROR", message: "Something went wrong")
 ```
 
 ```kotlin
 // Kotlin
-return BridgeResponse.error("Something went wrong")
+return BridgeResponse.error("MY_ERROR", "Something went wrong")
 ```
 
-The error message is available in PHP through the response.
+PHP receives `{"status": "error", "code": "MY_ERROR", "message": "Something went wrong", "data": {}}`.
 
 ## Official Plugins & Dev Kit
 

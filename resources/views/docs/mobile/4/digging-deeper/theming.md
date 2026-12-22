@@ -47,8 +47,7 @@ platforms — tune disabled contrast by adjusting those two tokens, not per-comp
 
 ## Color values
 
-Anywhere you author a color — a theme token, an element color prop (`headline-color`, badge colors, swipe-action
-tints), or an arbitrary-value class (`bg-[#…]`) — the same formats are accepted:
+Theme tokens and element color props (`headline-color`, badge colors, swipe-action tints) accept the same formats:
 
 | Format | Examples |
 | --- | --- |
@@ -67,7 +66,17 @@ tints), or an arbitrary-value class (`bg-[#…]`) — the same formats are accep
 ],
 ```
 
-Alpha hex is always authored in CSS `#RRGGBBAA` order — the framework converts to what each platform expects.
+Color classes are narrower. `bg-*`, `text-*` and `border-*` take a palette name (`bg-red-300`), `white`, `black`,
+`transparent`, a `theme-*` token, or hex in brackets (`bg-[#8B5CF680]`). The opacity modifier goes after the class,
+outside the brackets: `bg-red-300/20`, `bg-[#8B5CF6]/50`. Inside the brackets only hex works, so `bg-[#8B5CF6/50]` and
+`bg-[red-300]` are dropped.
+
+The raw `bg` and `border-color` attributes, and the `:dark` array, are not converted at all. They're passed to the
+renderer as written, which reads an 8-digit value alpha first (`#AARRGGBB`), so stick to classes for colors with
+alpha. See [Layout & Styling › Style](../edge-components/layout#style).
+
+Everywhere else, alpha hex is authored in CSS `#RRGGBBAA` order and the framework converts it to what each platform
+expects.
 Components render color tokens **solid**; when you want a translucent or tonal fill, put the opacity on the token
 (`'secondary' => 'fuchsia-500/70'`) rather than expecting the renderer to soften it. Dark-mode auto-derivation
 preserves the alpha byte.

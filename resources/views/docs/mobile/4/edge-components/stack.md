@@ -27,7 +27,7 @@ Accepts any EDGE elements as children. Children are rendered in order, with late
 ones.
 
 Each child is **placed at its natural size and centered** in the stack's bounds. Give a child `w-full` or `h-full` to
-force it to fill the stack.
+force it to fill the stack. `items-*` and `justify-*` on the stack don't change this.
 
 ## Supported Tailwind classes
 
@@ -89,9 +89,10 @@ In a real app the base layer would typically be a `<native:image>` avatar (e.g.
 
 <aside>
 
-For corner-anchored placement (e.g. a status dot pinned to the bottom-right of an avatar), wrap your content in a
-`<native:column class="relative">` parent and use `<native:column class="absolute bottom-[0] right-[0]">` for the
-anchored child. See [Positioning](../the-basics/positioning).
+For corner-anchored placement (e.g. a status dot pinned to the bottom-right of an avatar), give the stack's child
+`absolute` and an inset, such as `<native:column class="absolute bottom-0 right-0">`. The stack pins it to those
+edges. On iOS an absolute child doesn't count toward the size of a stack with no `w-*` / `h-*`; on Android it does. See
+[Positioning](../the-basics/positioning).
 
 </aside>
 

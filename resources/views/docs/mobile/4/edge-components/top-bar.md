@@ -57,8 +57,8 @@ subtitle, swap an action icon, or flip a title and it re-renders when the underl
 
 <aside>
 
-`<native:top-bar>` is hoisted out of the content flow, so it can sit anywhere at the root of your Blade — the
-framework lifts it onto the chrome root regardless of where you declared it. Only **one** top bar per screen is
+`<native:top-bar>` is hoisted out of the content flow when it is the root of your Blade or a direct child of the
+root, in any position among its siblings. A bar nested deeper isn't hoisted. Only **one** top bar per screen is
 hoisted; a second is left in the tree.
 
 </aside>
@@ -66,50 +66,91 @@ hoisted; a second is left in the tree.
 ## Props
 
 - `title` - The title text (optional, string)
-- `subtitle` - A small line under the title (optional, string)
-- `back` - Show the back chevron (optional, boolean). Alias of `show-navigation-icon`
-- `show-navigation-icon` - Show the back chevron (optional, boolean)
+- `subtitle` - A small line under the title (optional, string). On iOS, a subtitle in `large` or `automatic` mode needs iOS 26 or later; `inline` shows it on every version
+- `back` - Show the back chevron (optional, boolean, default: `false`). Alias of `show-navigation-icon`
+- `show-navigation-icon` - Show the back chevron (optional, boolean, default: `false`)
 - `background-color` - Bar background color. Hex string (optional)
-- `text-color` - Title and icon color. Also the default tint for `<native:top-bar-action>` icons (optional)
-- `font-name` - Custom font for the title/subtitle: a `resources/fonts/` token or [config alias](text#font-aliases--the-app-wide-default) (optional)
-- `display-mode` - Title display mode: `inline`, `large`, or `automatic` (optional, default: `inline`)
-- `scroll-behavior` - How the bar reacts to content scrolling: `collapse`, `pinned`, or `enterAlways` (optional)
-- `elevation` - Hairline thickness at the bottom of the bar in dp (optional, int)
-- `search-placeholder` - Placeholder for an attached native search field (optional). See [Search](../digging-deeper/search)
-- `search-on-query` - Screen method invoked as the search text changes (optional)
-- `search-debounce-ms` - Debounce for `search-on-query` in milliseconds (optional, default: `300`)
+- `text-color` - Title and icon color. Also the default tint for `<native:top-bar-action>` icons (optional). On iOS it colors the back chevron, the actions and an `inline` title; a `large` or `automatic` title only switches between light and dark text to suit it. On Android it applies only together with `background-color`, which otherwise gets white text
+- `font-name` - Custom font for the title/subtitle: a `resources/fonts/` token or [config alias](text#font-aliases--the-app-wide-default) (optional). On iOS it applies only in `inline` mode
+- `display-mode` - Title display mode: `inline`, `large`, or `automatic` (optional, default: `inline`). On Android, `large` draws Material's large top app bar and `automatic` draws the small bar
+- `scroll-behavior` - How the bar reacts to content scrolling: `collapse`, `pinned`, or `enterAlways` (optional, default: `collapse` when `display-mode="large"`, otherwise `pinned`). Android maps these to Material's scroll behaviors. On iOS the value only decides whether an attached search field stays visible (`collapse`, `pinned`) or tucks away as you scroll
+- `elevation` - Separation under the bar (optional, int). Only a [custom bar](#custom-bars) draws it — a hairline on iOS, a shadow of that many dp on Android; the native bar ignores it
+- `search-placeholder` - Placeholder for an attached native search field. The field only shows when this is non-empty (optional). See [Search](../digging-deeper/search#nav-bar-search-field)
+- `search-on-query` - Name of the screen method that receives the search text as it changes (optional)
+- `search-debounce-ms` - Debounce for `search-on-query` in milliseconds; `0` sends every keystroke (optional, default: `300`)
 - `custom` - Keep the bar in the content tree as an ordinary drawn element instead of hoisting it (optional, boolean). See [Custom bars](#custom-bars)
 
-<aside>
-
-`elevation` renders as a thin hairline at the bottom of the bar — not a SwiftUI shadow. SwiftUI shadows are obscured
-by sibling content in a flex column, so a hairline is used instead. Set to `0` to disable.
-
-</aside>
+The camelCase spellings (`backgroundColor`, `textColor`, `fontName`, `showNavigationIcon`, `displayMode`,
+`scrollBehavior`, `searchPlaceholder`, `searchOnQuery`, `searchDebounceMs`) are accepted too.
 
 ## Children
 
-A `<native:top-bar>` can contain up to 10 `<native:top-bar-action>` elements, displayed on the trailing edge.
-
-On Android, the first 3 actions are shown as icon buttons; additional actions collapse into an overflow menu (⋮).
-On iOS, if more than 5 actions are provided, they collapse into an overflow menu.
+A `<native:top-bar>` holds any number of `<native:top-bar-action>` elements, drawn on the trailing edge, and
+optionally one [`<native:top-bar-title>`](#custom-title). The native bar draws every action; there is no automatic
+overflow menu, so keep the count small and group extras into a [menu](#action-menus).
 
 ### `<native:top-bar-action>` Props
 
 - `id` - Unique identifier (required)
 - `icon` - A named [icon](icon#icon-name-reference) — the cross-platform fallback (optional if a platform icon is given)
 - `ios-icon` / `android-icon` - Per-platform icon overrides: an enum case (`App\Icons\Ios`, `App\Icons\Android`, `App\Icons\AndroidOutlined`) or a raw symbol string. `ios` / `android` are accepted as shorthand (optional). See [Platform icons](#platform-icons)
-- `material-variant` - Material style hint for Android, e.g. `outlined` (optional). Set automatically when you use an `AndroidOutlined` enum case
-- `label` - Text label. Used for accessibility and displayed in overflow menus (optional but recommended)
-- `url` - A URL to navigate to when tapped (optional)
-- `destructive` - Render in the destructive (red) tint (optional, boolean)
+- `material-variant` - Material style hint for Android, e.g. `outlined` (optional). Set automatically when you use an `AndroidOutlined` enum case. It currently has no effect: Android draws the filled glyph
+- `label` - Text label. The screen-reader name of the button, and the row text when the action is a menu item. Shown in the bar only with `show-label` (optional but recommended)
+- `show-label` - Show `label` in the bar, as text or beside the icon (optional, boolean)
+- `image` - A remote image (an avatar, say) drawn in a 28pt circle in place of the icon. The icon shows while it loads or if it fails, so set one too (optional)
+- `url` - A URL to navigate to when tapped (optional). See the note below
+- `transition` - The transition for the `url` navigation, as a snake_case [transition](../the-basics/routing#custom-transitions) value such as `slide_from_bottom` or `fade` (optional, default: `none`)
+- `disabled` - Grey the action out and ignore taps (optional, boolean)
+- `destructive` - Render a menu item in red. A button in the bar isn't tinted (optional, boolean)
+- `divider` - Make this item a separator line inside a menu (optional, boolean)
+
+Boolean props are cast with PHP's `(bool)`, so `disabled="false"` is a non-empty string and counts as `true`. Bind
+them instead: `:disabled="false"`, `:disabled="! $canSave"`.
+
+`image-shape`, `subtitle` and `checked` are also accepted, but the top bar doesn't draw them; they're for menus
+attached with `:menu` / `:context-menu` (see [Menus](menus#item-reference)).
 
 <aside>
 
-Any `url` that doesn't match a registered native route will exit to the web view and load that URL there. To call a
-method on your screen instead of navigating, use `@tap="methodName"`.
+A `url` that matches a native route navigates natively. A path that matches no native route exits to the web view,
+and a URL on another host opens in the system browser (with the `nativephp/mobile-browser` plugin installed). See
+[Leaving the app](../the-basics/routing#leaving-the-app). To call a method on your screen instead of navigating, use
+`@tap="methodName"`; it takes precedence over `url`.
 
 </aside>
+
+### Action menus
+
+Nest `<native:top-bar-action>`s inside an action to turn it into a pull-down menu (SwiftUI `Menu` / Compose
+`DropdownMenu`). Tapping the parent opens the menu; each child is a row.
+
+@verbatim
+```blade static
+<native:top-bar title="Thread">
+    <native:top-bar-action id="more" icon="ellipsis" a11y-label="More options">
+        <native:top-bar-action id="mute" label="Mute" icon="bell.slash" @tap="mute" />
+        <native:top-bar-action id="sep" :divider="true" />
+        <native:top-bar-action id="delete" label="Delete" icon="trash" :destructive="true" @tap="delete" />
+    </native:top-bar-action>
+</native:top-bar>
+```
+@endverbatim
+
+### Custom title
+
+Put elements inside a `<native:top-bar-title>` to draw them in the bar's centered title slot instead of the `title`
+string — a logo or wordmark. It's the Blade form of the [`NavBar` builder's `titleView()`](../the-basics/layouts#custom-title-view--logo).
+On iOS it forces the inline display mode. It has no attributes of its own.
+
+@verbatim
+```blade static
+<native:top-bar>
+    <native:top-bar-title>
+        <native:image src="images/logo.png" class="h-[24]" />
+    </native:top-bar-title>
+</native:top-bar>
+```
+@endverbatim
 
 ### Platform icons
 
@@ -135,8 +176,8 @@ shorthand) override it per platform. Each override accepts a generated enum case
 ```
 @endverbatim
 
-On iOS the SF Symbol wins and no Material variant is emitted; on Android the Material glyph (plus any outlined
-variant) wins; when the platform can't be determined the shared `icon` string is used verbatim.
+On iOS the SF Symbol wins and no Material variant is emitted; on Android the Material glyph wins (an outlined
+variant is passed along but currently draws filled); when the platform can't be determined the shared `icon` string is used verbatim.
 
 [Custom icons](icon#custom-icons) <x-docs.version-badge since="4.7" /> work here too: put an SVG in `resources/icons`
 and pass `custom:<name>` as `icon` or as either override.
@@ -147,10 +188,19 @@ Add the boolean `custom` attribute to keep a bar in the content tree as an ordin
 for a design the system bar can't express. It is **not** hoisted onto the native chrome root, but it *still*
 suppresses the layout's top bar for that slot, so you never get two bars.
 
+A custom bar is drawn by the `nativephp/mobile-ui` plugin as a simple row: back chevron (only with `back`), title and
+subtitle, then the actions as icon buttons. It draws `elevation` (a hairline on iOS, a shadow on Android). It doesn't
+draw action menus, labels or images. Platform differences:
+
+- Android shows the first three actions in the bar and puts the rest in an overflow (⋮) menu; iOS shows them all.
+- On Android, an action whose `url` is an app path, or a URL on the app's own host, navigates in the app. An external
+  `http(s)` URL, or a non-web scheme such as `mailto:` or `tel:`, opens in the system.
+
 @verbatim
 ```blade static
-<native:top-bar custom background-color="#0891b2">
-    {{-- Draw whatever you like; this bar renders inline, not as native chrome --}}
+<native:top-bar custom title="Orders" background-color="#0891b2">
+    {{-- Renders inline, not as native chrome. Only top-bar actions are drawn as children --}}
+    <native:top-bar-action id="filter" icon="filter" label="Filter" @tap="openFilters" />
 </native:top-bar>
 ```
 @endverbatim
@@ -188,7 +238,8 @@ class ItemDetail extends NativeComponent
 ```
 
 Non-null fields override the layout's `NavBar`; null fields fall through. `action()` appends to whatever the layout
-already declared. See the [`NavBarOptions` reference](../the-basics/layouts#navbar--the-top-bar) in Layouts.
+already declared. `navigationOptions()` applies to a layout's bar, not to an inline `<native:top-bar>`. See the
+[`NavBarOptions` reference](../the-basics/layouts#navbaroptions--per-screen-top-bar) in Layouts.
 
 ### Hiding the nav bar on a screen
 

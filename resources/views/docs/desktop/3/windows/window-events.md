@@ -1,0 +1,155 @@
+---
+title: Window Events
+order: 4
+---
+
+A component hears the events of its window, such as a change of focus or size, with `#[On]`, and code anywhere in your app hears all of them with Laravel's `Event::listen()`:
+
+```php
+use SuperNative\Core\Attributes\On;
+use SuperNative\Core\Edge\NativeComponent;
+use SuperNative\Desktop\Window\Events\WindowFocused;
+
+class Inbox extends NativeComponent
+{
+    public array $messages = [];
+
+    #[On(WindowFocused::class)]
+    public function refresh(): void
+    {
+        $this->messages = Message::unread()->latest()->get()->all();
+    }
+}
+```
+
+## The events
+
+The events are in `SuperNative\Desktop\Window\Events`. Each carries `$id`, the key of the window it is about, and `$surface`, the number `Window::id($key)` returns for that window.
+
+| Event | Fired when the window | Also carries |
+|---|---|---|
+| `WindowShown` | Appears on screen, when it opens or is shown again | |
+| `WindowHidden` | Is hidden | |
+| `WindowFocused` | Takes focus | |
+| `WindowBlurred` | Loses focus | |
+| `WindowResized` | Has a new size, once the size settles | `$width`, `$height` |
+| `WindowMaximized`, `WindowUnmaximized` | Is zoomed, or zoomed back | |
+| `WindowMinimized` | Goes to the Dock | |
+| `WindowFullscreened`, `WindowUnfullscreened` | Enters or leaves full screen | |
+| `WindowClosed` | Closes | `$reloading` |
+
+A window that opens fires `WindowShown`, then `WindowFocused`. A click on a window that is already on screen fires `WindowFocused` alone. `WindowResized` fires once when the user stops dragging, and only when the size changed, so moving a window fires none.
+
+## In a component
+
+A handler hears the events of the component's window. To hear another window's events, name it by `id` in the `when` filter:
+
+```php
+// The settings window closed, whichever window this component is in.
+#[On(WindowClosed::class, when: ['id' => 'settings'])]
+public function settingsClosed(): void
+{
+    $this->preferences = Preferences::current();
+}
+```
+
+The handler's parameters receive the event's properties by name:
+
+```php
+#[On(WindowResized::class)]
+public function resized(int $width, int $height): void
+{
+    $this->compact = $width < 900;
+}
+```
+
+A filter on another property, such as `when: ['width' => 800]`, names no window, so that handler still hears only the component's window. Inside any handler, `Window::current()` is the window the component is in, and `$id` is the window the event is about.
+
+A component never hears its own window close, as the component leaves the window first. Put that cleanup in [`unmount()`](../components/lifecycle-hooks#unmount).
+
+Only a window whose handler ran renders again, so switching between windows costs nothing for components that do not listen.
+
+## With a listener
+
+`Event::listen()` hears each event once, wherever it is registered:
+
+```php
+use Illuminate\Support\Facades\Event;
+use SuperNative\Desktop\Window\Events\WindowClosed;
+
+Event::listen(function (WindowClosed $event) {
+    if (str_starts_with($event->id, 'invoice:') && ! $event->reloading) {
+        RecentInvoices::forget($event->id);
+    }
+});
+```
+
+A listener runs outside every component, so a `Window` call without a key has no current window there. Pass the key the event carries, as in `Window::focus($event->id)`.
+
+`$reloading` is `true` when the window closed for a reload during development and will come back, so skip anything you would only do for a real close. `WindowClosed` fires for `main` like any other window.
+
+## Reading a window's state
+
+A handle answers what macOS knows about its window:
+
+```php
+$state = Window::get('settings')->state();
+
+// ['title' => 'Settings', 'x' => 120, 'y' => 80, 'width' => 600, 'height' => 480,
+//  'focused' => true, 'visible' => true, 'minimized' => false, 'maximized' => false,
+//  'fullscreen' => false, 'alwaysOnTop' => false]
+```
+
+Positions are in points from the top left of the primary display, and the size is the size of the content. For a single answer, `Window::isOpen($key)` and `Window::isFocused($key)` are shorter.
+
+## Recipe: pausing a poll while the window is in the background
+
+A dashboard need not poll a server while the user works elsewhere. [`skipRender()`](../components/actions#skipping-the-render) keeps the window as it is on a poll that does nothing:
+
+```php
+use SuperNative\Core\Attributes\On;
+use SuperNative\Core\Attributes\Poll;
+use SuperNative\Desktop\Window\Events\WindowBlurred;
+use SuperNative\Desktop\Window\Events\WindowFocused;
+
+public bool $active = true;
+
+#[On(WindowFocused::class)]
+public function resume(): void
+{
+    $this->active = true;
+    $this->refresh();
+}
+
+#[On(WindowBlurred::class)]
+public function pause(): void
+{
+    $this->active = false;
+}
+
+#[Poll(15000)]
+public function refresh(): void
+{
+    if (! $this->active) {
+        $this->skipRender();
+
+        return;
+    }
+
+    $this->stats = Stats::latest();
+}
+```
+
+## Testing
+
+Window events are Laravel events, so a test may dispatch one to run your listeners:
+
+```php
+use SuperNative\Desktop\Window\Events\WindowClosed;
+
+WindowClosed::dispatch('invoice:42');
+
+expect(RecentInvoices::has('invoice:42'))->toBeFalse();
+```
+
+To assert what your code does to windows in response, use [`Window::fake()`](opening-windows#testing).

@@ -143,7 +143,7 @@ public function restock(string $sku): void
 When a screen listens for an event only through filters and none of them matches, no method runs. The screen also
 does not re-render, unless something else is there for the event:
 
-- a closure registered with `->on()`;
+- a closure registered with `registerNativeEventListener()`;
 - a fluent callback that waits for it, such as [`->buttonPressed()`](dialogs#handling-button-presses) on an alert;
 - a Laravel listener that is registered for the event class, or for an interface that the class implements.
 
@@ -170,22 +170,24 @@ so `$this->emit('item-picked', 5)` does not match.
 
 A component event is part of an interaction, so the screen renders whether or not a filter matched.
 
-## Listening with ->on()
+## Listening at runtime
 
-For a listener you register at runtime — for example inside `mount()`, or conditionally — use the fluent `->on()`
-method with a closure:
+For a listener you register at runtime — for example inside `mount()`, or conditionally — pass the event and a
+closure to `registerNativeEventListener()`:
 
 ```php
 public function mount(): void
 {
-    $this->on(OrderShipped::class, function ($event) {
+    $this->registerNativeEventListener(OrderShipped::class, function ($event) {
         $this->status = "Shipped: {$event->trackingNumber}";
     });
 }
 ```
 
-Use `#[On]` for the common case (a fixed listener declared on the class) and `->on()` when you need to wire one up
-dynamically.
+The closure runs every time the event arrives while the screen is alive, bound to the screen, and gets the payload
+as an object. Use `#[On]` for the common case (a fixed listener declared on the class) and
+`registerNativeEventListener()` when you need to wire one up dynamically. Plugins build their own fluent APIs on it,
+such as Vibe's [`->on()`](../digging-deeper/websockets).
 
 ## Where events come from
 
@@ -196,8 +198,8 @@ its screen is the one on top.
 
 ## App-wide Laravel listeners
 
-On an EDGE screen, `#[On]` and `->on()` receive the native event's payload directly. Ordinary native events do
-not automatically pass through Laravel's event dispatcher.
+On an EDGE screen, `#[On]` methods and `registerNativeEventListener()` closures receive the native event's payload
+directly. Ordinary native events do not automatically pass through Laravel's event dispatcher.
 
 An event class can opt into Laravel dispatch by implementing `Native\Mobile\Events\Concerns\BroadcastsGlobally`.
 When that native event arrives, NativePHP constructs the event object from its payload and calls Laravel's
@@ -281,9 +283,9 @@ listeners hear every device event.
 One device event is handed out in this order:
 
 1. the fluent callback that waits for it, which runs once;
-2. the closures registered with `->on()`;
-3. Laravel's listeners, when the event [broadcasts globally](#broadcasting-globally);
-4. the `#[On]` methods of the screen.
+2. Laravel's listeners, when the event [broadcasts globally](#broadcasting-globally);
+3. then, for the screen and then each of its [nested components](nested-components), the closures that component
+   registered with `registerNativeEventListener()`, followed by its `#[On]` methods.
 
 ## Where an event is heard
 
@@ -292,7 +294,7 @@ it started, unless its class implements [`BroadcastsGlobally`](#broadcasting-glo
 
 | Direction | What happens | Needs `BroadcastsGlobally` |
 | --- | --- | --- |
-| Device to screen | The device sends an event, and the `#[On]` methods of the live screen run | No |
+| Device to screen | The device sends an event, and the `#[On]` methods of the live screen and its nested components run | No |
 | Device to Laravel | That event is also sent through `event()`, so `Event::listen` hears it | Yes |
 | Screen to Laravel | A method on your screen calls `event()`. Laravel's listeners hear it, as in any Laravel app | No |
 | Laravel to screen | An event fired with `event()` also runs the `#[On]` methods of the live screen | Yes |
@@ -316,8 +318,9 @@ public function onResume(): void
 }
 ```
 
-A device event reaches the screen only, never a nested component. The same goes for a marked event from `event()`.
-The screen hears them and hands what a child needs down as a [prop](nested-components#props).
+A device event reaches the screen and every [nested component](nested-components) on it, so a child can declare its
+own `#[On]` methods for it. A marked event from `event()` reaches the screen only, never a nested component: the
+screen hears it and hands what a child needs down as a [prop](nested-components#props).
 
 ## Broadcasting globally
 
