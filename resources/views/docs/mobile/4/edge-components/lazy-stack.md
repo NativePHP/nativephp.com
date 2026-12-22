@@ -35,7 +35,7 @@ the very top sees new children come in.
   the ends, and the content scrolls through the padding. `contentPadding` is also accepted
 - `shows-indicators` - Show the scroll indicator (optional, boolean, default: `true`) [iOS]. Android's lazy column has
   no scroll indicator. Bind it to turn it off: `:shows-indicators="false"`. `showsIndicators` is also accepted
-- `scroll-y` <x-docs.version-badge since="4.11" /> <x-docs.version-badge package="mobile-ui" since="0.13" /> - A
+- `scroll-y` <x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" /> - A
   [`SharedValue`](../digging-deeper/native-motion#scrolling) that follows the scroll position, in points from the start
   of the content (optional)
 

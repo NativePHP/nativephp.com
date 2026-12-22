@@ -48,7 +48,7 @@ scrolls, and the next render emits the new slice.
   `:shows-indicators="false"`. `showsIndicators` is also accepted.
 - `transparent` - Let the screen behind the list show through instead of the system list background (optional,
   boolean, default: `false`) [iOS]
-- `scroll-y` / `scroll-x` <x-docs.version-badge since="4.11" /> <x-docs.version-badge package="mobile-ui" since="0.13" /> - A
+- `scroll-y` / `scroll-x` <x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" /> - A
   [`SharedValue`](../digging-deeper/native-motion#scrolling) that follows the scroll position, in points from the start
   of the content (optional)
 

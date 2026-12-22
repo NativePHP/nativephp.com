@@ -181,7 +181,7 @@ it('polls the native recording status on demand', function () {
 
 ## Motions
 
-<x-docs.version-badge since="4.11" />
+<x-docs.version-badge since="4.10.2" />
 
 [Native Motion](../digging-deeper/native-motion) doesn't play under test. `finishMotions()` lets every motion that has a
 `finished` callback reach its end, which runs the callback and re-renders:

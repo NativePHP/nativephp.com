@@ -57,7 +57,7 @@ All [shared layout and style attributes](layout) are supported, plus:
   first move jumps and later ones animate. The position the view opens at always jumps
 - `auto-scroll-token` - Ask for the same `auto-scroll-to` child again: a new token counts as a new request, so the view
   scrolls back even when the index hasn't changed (optional, string or int)
-- `scroll-y` / `scroll-x` <x-docs.version-badge since="4.11" /> <x-docs.version-badge package="mobile-ui" since="0.13" /> - A
+- `scroll-y` / `scroll-x` <x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" /> - A
   [`SharedValue`](../digging-deeper/native-motion#scrolling) that follows the scroll position, in points from the start
   of the content (optional)
 

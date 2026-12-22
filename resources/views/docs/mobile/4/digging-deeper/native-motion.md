@@ -5,10 +5,18 @@ order: 75
 
 ## Overview
 
-<x-docs.version-badge since="4.11" /> <x-docs.version-badge package="mobile-ui" since="0.13" />
+<x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" />
 
 Native Motion animates your screens from PHP. You say what should move and how, once. The phone plays it on the UI
 thread, so it stays smooth while PHP is busy.
+
+<aside>
+
+Although 4.10.2 is a patch release, Native Motion is native code. After updating, rebuild your app with
+`php artisan native:install --force`. A `composer update` or an over-the-air update alone won't add it to an app that's
+already installed.
+
+</aside>
 
 It's built on [shared values](gestures#shared-values): numbers that live on the native side, which elements follow.
 This card follows your finger, holds back the further you pull it, fades as it goes, and springs home when you let go:

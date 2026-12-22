@@ -5,7 +5,7 @@ order: 314
 
 ## Overview
 
-<x-docs.version-badge since="4.11" /> <x-docs.version-badge package="mobile-ui" since="0.13" />
+<x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" />
 
 Draws a line or a shape from SVG path data. Use it for icons, routes, charts and anything else that should draw itself,
 march along or turn into something else.

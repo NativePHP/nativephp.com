@@ -81,7 +81,7 @@ shared values and interpolation formulas, and [Native Motion](../digging-deeper/
 
 ## Springing back
 
-<x-docs.version-badge since="4.11" /> <x-docs.version-badge package="mobile-ui" since="0.13" />
+<x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" />
 
 Without snap points, content stays where the finger leaves it. Start a motion in the `@dragEnd` handler to send it
 somewhere. It carries on at the speed the finger had:

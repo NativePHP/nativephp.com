@@ -57,7 +57,7 @@ If both `left-` and `right-` are set, the child stretches between them. Likewise
 
 ## Children larger than their parent
 
-<x-docs.version-badge changed="4.11" />
+<x-docs.version-badge changed="4.10.2" />
 
 An absolute child with a fixed size keeps it, even when its parent is smaller, and hangs over the edges. Add
 `overflow-hidden` to the parent to [cut off](../edge-components/layout#clipping) what sticks out.

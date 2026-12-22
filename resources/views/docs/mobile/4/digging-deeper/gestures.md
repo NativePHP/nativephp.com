@@ -68,7 +68,7 @@ Formulas are chainable — each call returns a new derived value, so you can sta
 $drag->clamp(0, 200)->multiply(0.5)->add(20);
 ```
 
-Animatable props that accept a shared value: `translate-x`, `translate-y`, `scale`, `rotate`, and `opacity`. From 4.11
+Animatable props that accept a shared value: `translate-x`, `translate-y`, `scale`, `rotate`, and `opacity`. From 4.10.2
 sizes, corners, colors and more [do too](native-motion#following-a-value).
 
 Everything above runs natively on the UI thread — as the finger moves, the bound props update at the display's
@@ -159,7 +159,7 @@ slide to their new place and size, new ones fade in, and removed ones fade out. 
 A bare `animate-layout` turns it on; `:animate-layout="false"` leaves it off. The fluent form is
 `->animateLayout()`.
 
-Children move on a spring. To set the timing yourself <x-docs.version-badge since="4.11" />, add any of these to the
+Children move on a spring. To set the timing yourself <x-docs.version-badge since="4.10.2" />, add any of these to the
 container:
 
 - `layout-duration` - In milliseconds (default: `300`)
@@ -168,7 +168,7 @@ container:
 
 ### Enter and exit
 
-<x-docs.version-badge since="4.11" />
+<x-docs.version-badge since="4.10.2" />
 
 `enter` animates an element when it's added, including when its screen opens. `exit` animates it when it's removed from
 its container:

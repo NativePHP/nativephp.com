@@ -35,7 +35,7 @@ All [shared layout and style attributes](layout) are supported, plus:
 
     Values outside 1-7 are clamped to the nearest supported weight.
 - `color` - Text color as hex string (optional, default: the theme's text color, which follows dark mode). It can also
-  [follow a shared value](../digging-deeper/native-motion#colors) <x-docs.version-badge since="4.11" /> <x-docs.version-badge package="mobile-ui" since="0.13" />
+  [follow a shared value](../digging-deeper/native-motion#colors) <x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" />
 - `text-align` - Alignment: `left`, `center`, or `right` — a label, a `TextAlign` case, or the integer `0`/`1`/`2` (optional, default: `left`).
   `start` and `leading` also mean left, `end` and `trailing` right, `centre` and `middle` center
 - `max-lines` - Maximum lines before truncating with ellipsis (optional, int)

@@ -43,7 +43,7 @@ In a real app you would typically loop a collection property on your component (
   default: `false`)
 - `shows-indicators` - Show scroll indicators (optional, boolean, default: `false`) [iOS]. Android's lazy grids draw
   none. `showsIndicators` works too
-- `scroll-y` / `scroll-x` <x-docs.version-badge since="4.11" /> <x-docs.version-badge package="mobile-ui" since="0.13" /> - A
+- `scroll-y` / `scroll-x` <x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" /> - A
   [`SharedValue`](../digging-deeper/native-motion#scrolling) that follows the scroll position, in points from the start
   of the content (optional)
 

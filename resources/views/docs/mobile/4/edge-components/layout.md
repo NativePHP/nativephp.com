@@ -342,9 +342,9 @@ These also work on any element. Each is covered in full on the linked page:
 - `translate-x`, `translate-y`, `scale`, `rotate`, `animate-duration`, `animate-easing`, `animate-delay`,
   `animate-loop`, `animate-layout`, `press-scale`, `press-opacity`, `press-translate-y` - See
   [Gestures & Animation](../digging-deeper/gestures)
-- `scale-x`, `scale-y`, `rotate-x`, `rotate-y` <x-docs.version-badge since="4.11" /> - Scale along one axis, or turn in depth. They work like
+- `scale-x`, `scale-y`, `rotate-x`, `rotate-y` <x-docs.version-badge since="4.10.2" /> - Scale along one axis, or turn in depth. They work like
   `scale` and `rotate`, and can [follow a shared value](../digging-deeper/native-motion#following-a-value) too
-- `enter`, `exit`, `enter-duration`, `enter-delay`, `exit-duration`, `stagger` <x-docs.version-badge since="4.11" /> - Animate elements as they
+- `enter`, `exit`, `enter-duration`, `enter-delay`, `exit-duration`, `stagger` <x-docs.version-badge since="4.10.2" /> - Animate elements as they
   come and go. See [Enter and exit](../digging-deeper/gestures#enter-and-exit)
 - `selectable` - Makes the element's text selectable (`true`), or opts a subtree back out (`false`). Same as the
   `select-text` / `select-none` classes; see [Text › Text selection](text#text-selection)
@@ -500,7 +500,7 @@ The parser recognizes the classes listed below. `N` is Tailwind's spacing scale,
 | Margin | `m-N`, `mx-N`, `my-N`, `mt-N`, `mr-N`, `mb-N`, `ml-N`, arbitrary `m-[N]` etc., and negatives (`-mt-4`, `-mx-[12]`) |
 | Gap | `gap-N`, `gap-[N]` (uniform — no `gap-x-*` or `gap-y-*`) |
 | Position | `absolute`, `relative`, `top-N`, `right-N`, `bottom-N`, `left-N`, `inset-N`, `inset-x-N`, `inset-y-N`, arbitrary `top-[N]` etc., and negatives (`-right-2`, `-top-[6]`). See [Positioning](../the-basics/positioning) |
-| Clipping <x-docs.version-badge since="4.11" /> | `overflow-hidden`, `overflow-visible`. See [Clipping](#clipping) |
+| Clipping <x-docs.version-badge since="4.10.2" /> | `overflow-hidden`, `overflow-visible`. See [Clipping](#clipping) |
 | Flex direction | `flex-row`, `flex-col` |
 | Flex | `flex-1`, `flex-grow` / `grow`, `flex-grow-0` / `grow-0`, `flex-shrink` / `shrink`, `flex-shrink-0` / `shrink-0`, `flex-wrap`, `flex-nowrap`, `flex-wrap-reverse` |
 | Display <x-docs.version-badge since="4.5" /> | `hidden`; `flex`, `inline-flex`, `block`, `inline-block` and `grid` show the element again (for `hidden md:flex`) |
@@ -565,7 +565,7 @@ dropped. Inside the brackets, only hex works (`#RGB`, `#RGBA`, `#RRGGBB`, `#RRGG
 
 ### Clipping
 
-<x-docs.version-badge since="4.11" />
+<x-docs.version-badge since="4.10.2" />
 
 `overflow-hidden` cuts off whatever hangs over an element's edges, following its rounded corners. `overflow-visible` is
 the default. On Android a corner radius alone doesn't cut off the children, so add `overflow-hidden` when they should
@@ -579,7 +579,7 @@ follow the corners:
 ```
 @endverbatim
 
-Before 4.11 these classes were ignored. If your views already use `overflow-hidden`, check them when you upgrade, as
+Before 4.10.2 these classes were ignored. If your views already use `overflow-hidden`, check them when you upgrade, as
 they now clip.
 
 ### Gradients
