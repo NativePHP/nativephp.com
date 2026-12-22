@@ -149,7 +149,7 @@ const scan = await BridgeCall('AcmeScanner.Scan', { folder: '/Users/ada/Desktop'
 const device = JSON.parse((await Device.getInfo()).info);
 ```
 
-`BridgeCall()` calls a [bridge function of one of your plugins](../digging-deeper/plugins#bridge-functions) by name, and returns what it answers. Besides those, a page's script may show an alert with `Dialog.alert()`, open a web or mail link with `Browser.open()`, and read `Device.getInfo()`. Any other call throws. For the rest of the desktop, call one of your routes and use the facades in its controller.
+`BridgeCall()` calls a [bridge function of one of your plugins](../plugins/building-plugins#bridge-functions) by name, and returns what it answers. Besides those, a page's script may show an alert with `Dialog.alert()`, open a web or mail link with `Browser.open()`, and read `Device.getInfo()`. Any other call throws. For the rest of the desktop, call one of your routes and use the facades in its controller.
 
 An alert from script has no callbacks, so give it an id and listen for its answer:
 
