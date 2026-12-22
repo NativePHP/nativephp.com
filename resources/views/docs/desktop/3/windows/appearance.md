@@ -136,6 +136,14 @@ Route::window('palette', ['/palette'])
 
 It takes `sidebar`, `titlebar`, `menu`, `popover`, `header`, `sheet`, `hud`, `fullscreen-ui`, `tooltip`, `content`, `selection`, `window`, `under-window` and `under-page`. `light`, `dark`, `medium-light`, `ultra-dark` and `appearance-based` use the window background material, and `lightVibrancy()` and `darkVibrancy()` are shorthands for two of them. `blendBackgroundBehindWindow()` uses `under-window`. Another name throws an exception.
 
+When you combine `vibrancy()` or `transparent()` with `backgroundColor()`, the last call decides. To tint a material, set a translucent color after it:
+
+```php
+Route::window('palette', ['/palette'])
+    ->vibrancy('sidebar')
+    ->backgroundColor('#401E3A5F');
+```
+
 ## Behavior
 
 | Setting | The window |
