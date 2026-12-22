@@ -79,7 +79,11 @@ With `collapsible`, the user may collapse a pane by dragging its divider past th
 
 When a split view is the outermost element of a window's view, you may mark its first pane `sidebar`, and the window draws it as a native sidebar. A sidebar can always be collapsed, so it needs no `collapsible`. The user shows and hides it from the View menu, with Control-Command-S or with the sidebar button in the title bar, and it collapses when the window gets too narrow. A pane marked `sidebar` anywhere else fails to render.
 
+A window shows its component and nothing around it, so the sidebar always comes from the split view in your view. The `side-nav` of mobile, with its items and groups, is a phone's navigation drawer, which the Mac does not draw. On the Mac, you may use sidebar items and groups in a sidebar pane in its place.
+
 A sidebar pane holds any elements, such as a search field, rows in a [scroll view](scroll-views) and a footer. [A sidebar with search and a footer](#recipe-a-sidebar-with-search-and-a-footer) builds one.
+
+The sidebar pane scrolls when its rows are taller than the window. A sidebar pane that holds a [scroll view](scroll-views), a [list](../edge-components/lists) or another element that scrolls by itself leaves the scrolling to that element, so you may keep a search field above the part that scrolls and a button below it.
 
 ### A layout for several components
 
@@ -152,9 +156,11 @@ Elements you put inside an item take the place of the label, the icon and the ba
 
 Elements in the default colors follow the row's highlight, and colors you set stay as they are.
 
+Sidebar rows, their text and their icons follow the sidebar icon size the user picks in System Settings, small, medium or large, as the sidebars of other Mac apps do.
+
 ## Sidebar groups
 
-A `<native:sidebar-group>` gathers items under a `heading`, with an optional `icon`. The user clicks the heading to fold it and open it again, and `:expanded="false"` starts it closed. Groups may nest:
+A `<native:sidebar-group>` gathers items under a `heading`. At the top of the sidebar, a group is a section heading, in the small gray text of a Mac sidebar, after its `icon` if it has one, and its items are not indented under it. A group inside another group is a row like its items, with a chevron before it, and its items are indented under it. The user clicks the heading or the row to fold the group and open it again, and `:expanded="false"` starts it closed. Groups may nest:
 
 @verbatim
 ```blade
@@ -168,6 +174,27 @@ A `<native:sidebar-group>` gathers items under a `heading`, with an optional `ic
         <native:sidebar-item url="/projects/atlas/tasks" icon="checklist">Tasks</native:sidebar-item>
         <native:sidebar-item url="/projects/atlas/files" icon="doc">Files</native:sidebar-item>
     </native:sidebar-group>
+</native:sidebar-group>
+```
+@endverbatim
+
+### Remembering open groups
+
+A group remembers whether the user left it open or closed:
+
+- The first time it is drawn, with nothing remembered, `expanded` decides.
+- After that, it starts as the user left it, whatever `expanded` says. That holds when your component is drawn again, such as when the user moves to another component with the same layout, and after a relaunch in a window declared with `rememberState()`.
+- When your component changes `expanded` while the app runs, the group follows it, and remembers that.
+- `:remember="false"` turns this off, and the group starts as `expanded` says each time.
+
+To have a window remember its sidebar after a relaunch, declare `rememberState()` on its route. Called on a window from `Window::open()`, it reaches the window after its first frame, too late for the sidebar to start as the user left it.
+
+A group is known by its heading and the headings of the groups it is in, so it keeps its state when other groups come and go. A group whose `expanded` follows your data, such as one that opens when there are errors, should have `:remember="false"`:
+
+@verbatim
+```blade
+<native:sidebar-group heading="Errors" :expanded="$failures->isNotEmpty()" :remember="false">
+    {{-- ... --}}
 </native:sidebar-group>
 ```
 @endverbatim
@@ -251,6 +278,8 @@ Route::window('main', function () {
 @endverbatim
 
 In any window, a split view with an `id` keeps its dividers while the app runs. With `APP_DEBUG` on, your log names a split view without an `id` in a window with `rememberState()`. A pane with `:collapsed` or `native:model` collapses as your property says, and is not remembered.
+
+Declare `rememberState()` on the window's route, as above. Called on a window from `Window::open()`, it reaches the window after its first frame, too late for the dividers to start where the user left them.
 
 ## Responding to a resize or a collapse
 
@@ -708,4 +737,5 @@ A split handle takes classes and elements, which are its look.
 |---|---|
 | `heading` | The text above its items |
 | `icon` | An icon before the heading |
-| `expanded` | `false` starts the group closed |
+| `expanded` | `false` starts the group closed the first time. After that, the group starts as the user left it, unless your component changes `expanded` while the app runs |
+| `remember` | `false` starts the group as `expanded` says each time |
