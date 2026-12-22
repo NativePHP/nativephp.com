@@ -229,7 +229,7 @@ You may dispatch a task from a job, a scheduled task or a PHP child process as w
 
 <x-docs.diagrams.async-task-child />
 
-A task cannot dispatch tasks.
+A task cannot dispatch tasks. Neither can a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app), as its PHP is done once it has answered the request.
 
 ## Things to keep in mind
 

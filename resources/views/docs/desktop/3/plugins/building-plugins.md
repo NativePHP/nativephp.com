@@ -118,6 +118,14 @@ class Scanner
 
 A bridge function also answers in a job, an async task and a child process.
 
+A [page of your app in a web view](../edge-components/web-view#javascript) may call it from script with `BridgeCall()`, by the name in the plugin's manifest:
+
+```js
+import { BridgeCall } from '#nativephp';
+
+const { files } = await BridgeCall('AcmeScanner.Scan', { folder: '/Users/ada/Desktop' });
+```
+
 ## Events
 
 Native code tells your PHP that something happened by sending an event, with the class name of a PHP event and a payload:
@@ -433,7 +441,7 @@ The build passes the command mobile's options and the architecture it builds for
 
 ## A facade that works from a job
 
-In a job, an async task or a child process, a facade call runs in that PHP. When a method needs the app's PHP, such as one that keeps state for the components, mark it, and a call to it is carried to the app's PHP, and its result comes back:
+In a job, an async task, a child process or a page in a web view, a facade call runs in that PHP. When a method needs the app's PHP, such as one that keeps state for the components, mark it, and a call to it is carried to the app's PHP, and its result comes back:
 
 ```php
 use Illuminate\Support\Facades\Facade;
