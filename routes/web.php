@@ -115,6 +115,9 @@ Route::redirect('docs/mobile/4/edge-components/card', '/docs/mobile/4/edge-compo
 Route::redirect('docs/mobile/4/getting-started/contributing', '/contributing', 301);
 Route::redirect('docs/mobile/getting-started/contributing', '/contributing', 301);
 
+// Desktop v3: the Layout Classes page is now called Tailwind.
+Route::redirect('docs/desktop/3/layout/layout-classes', '/docs/desktop/3/layout/tailwind', 301);
+
 // Webhook routes (must be outside web middleware for CSRF bypass)
 Route::post('opencollective/contribution', [OpenCollectiveWebhookController::class, 'handle'])->name('opencollective.webhook');
 

@@ -173,8 +173,9 @@ See [Filtering with when](events#filtering-with-when) for the rules.
 <aside>
 
 String-form `#[On('...')]` (component events) and class-form `#[On(PhotoTaken::class)]` (native device events)
-are different mechanisms sharing one attribute. Class-form listeners stay on the screen — see
-[Events](events).
+are different mechanisms sharing one attribute. Class-form listeners hear device events on any component, the screen
+and its nested components alike; an event fired with `event()` reaches the screen only — see
+[Events](events#the-live-screen).
 
 </aside>
 

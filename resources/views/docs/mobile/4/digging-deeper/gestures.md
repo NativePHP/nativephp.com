@@ -61,8 +61,25 @@ $drag->clamp(0, 200)->multiply(0.5)->add(20);
 Animatable props that accept a shared value: `translate-x`, `translate-y`, `scale`, `rotate`, and `opacity`.
 
 Everything above runs natively on the UI thread — as the finger moves, the bound props update at the display's
-refresh rate with no PHP involved. If you need the PHP-side number (for example, the current snapshot with its
-formula applied), call `->value()` on the shared value.
+refresh rate with no PHP involved.
+
+### Reading and setting the value in PHP
+
+Gestures move a shared value on the native side and never write it back to PHP. `->value()` returns what PHP
+knows: the value the shared value was made with, or the last one you passed to `->setValue()`, with any formula
+applied. It doesn't follow a drag.
+
+To keep where a drag ended, take the position the gesture area's [`@dragEnd`](../edge-components/gesture-area#events)
+handler receives and store it with `->setValue()`. On a pan with snap points, setting the value from PHP springs the
+content to it, which is how you close a swiped row. Keep the shared value in a component property so the same one is used on every render; see
+[Swipe to reveal](../edge-components/gesture-area#swipe-to-reveal) for a worked example.
+
+```php
+public function settled(float $x, float $y): void
+{
+    $this->offset->setValue($x);
+}
+```
 
 ## Property animations
 
@@ -89,6 +106,11 @@ Toggle `$shown` in a method and the panel eases into place — there's no animat
 
 - `animate-duration` — length in milliseconds (e.g. `250`). Without it, a change snaps instantly.
 - `animate-easing` — the curve: `linear`, `ease-in`, `ease-out`, or `ease-in-out`.
+- `animate-delay` — milliseconds to wait before the animation starts. On a looping animation it offsets the start
+  once, so several looping elements with different delays run out of phase.
+
+The transform values are in fixed units: `translate-x` and `translate-y` in points from the element's laid-out
+position, `scale` as a factor (`1` is natural size), and `rotate` in degrees.
 
 Combine transforms freely under one duration — a card can slide, fade, and scale at once by animating
 `translate-y`, `opacity`, and `scale` together.
@@ -104,6 +126,27 @@ Set `animate-loop` to repeat an animation continuously — a pulsing dot, a brea
 </native:column>
 ```
 @endverbatim
+
+### Layout changes
+
+Add `animate-layout` to a container to animate its children between renders: children that are in both renders
+slide to their new place and size, new ones fade in, and removed ones fade out. Give children in a loop a
+`native:key` so each one is matched to itself:
+
+@verbatim
+```blade static
+<native:column animate-layout class="gap-2">
+    @foreach ($tasks as $task)
+        <native:row native:key="task-{{ $task->id }}" class="p-3 bg-theme-surface rounded-xl">
+            <native:text>{{ $task->title }}</native:text>
+        </native:row>
+    @endforeach
+</native:column>
+```
+@endverbatim
+
+A bare `animate-layout` turns it on; `:animate-layout="false"` leaves it off. The fluent form is
+`->animateLayout()`.
 
 ## Press feedback
 

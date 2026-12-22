@@ -24,6 +24,14 @@ their native pull-to-refresh spinner, with system haptics on iOS.
 
 The refreshable container wants the full height of the screen — run it in your app to feel the pull gesture.
 
+## Props
+
+All [shared layout and style attributes](layout) are supported, plus:
+
+- `shows-indicators` - Show the scroll indicators (optional, boolean, default: `true`). iOS only: Android draws no
+  indicators here, so it ignores it. Bind it to hide them, `:shows-indicators="false"`: a static
+  `shows-indicators="false"` is a non-empty string and counts as `true`. `showsIndicators` is also accepted
+
 ## Events
 
 - `@refresh` - Component method called when the user pulls down past the release threshold (optional, string)
@@ -90,4 +98,5 @@ Refreshable::make()
 
 - `make()` - Create a refreshable container
 - `onRefresh(string $method)` - Component method called on pull-to-refresh
+- `showsIndicators(bool $value = true)` - Show or hide the scroll indicators (iOS only)
 - `addChild(Element $child)` - Append a child to the scrollable content (inherited from the base `Element`)

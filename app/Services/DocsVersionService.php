@@ -4,8 +4,19 @@ namespace App\Services;
 
 class DocsVersionService
 {
-    public function determineCanonicalUrl(string $platform, string $page): string
+    public function determineCanonicalUrl(string $platform, string $page, int|string|null $version = null): string
     {
+        // A prerelease page names itself as canonical. Pointing at
+        // the stable page would tell search engines the page is
+        // only a copy of one that describes another version.
+        if ($version !== null && in_array((int) $version, config("docs.prerelease_versions.{$platform}", []))) {
+            return route('docs.show', [
+                'platform' => $platform,
+                'version' => $version,
+                'page' => $page,
+            ]);
+        }
+
         $latestVersion = $platform === 'mobile' ? config('docs.latest_versions.mobile') : config('docs.latest_versions.desktop');
 
         $page = $this->resolveOldVersionApisWithPluginsCorePage($platform, $latestVersion, $page);

@@ -1,0 +1,187 @@
+---
+title: Text Inputs
+order: 50
+---
+
+An input is the text field of macOS, and a textarea is one with more lines. Bind either to a property of your component with `native:model`, and the property holds what the user types:
+
+@verbatim
+```blade
+<native:column class="p-6 gap-4">
+    <native:input
+        native:model="name"
+        label="Name"
+        placeholder="Ada Lovelace"
+    />
+
+    <native:input
+        native:model="email"
+        type="email"
+        label="Email"
+        description="We never share it"
+    />
+
+    <native:textarea native:model="notes" label="Notes" />
+
+    <native:button @press="save">Save</native:button>
+</native:column>
+```
+@endverbatim
+
+```php
+use SuperNative\Core\Edge\NativeComponent;
+
+class EditContact extends NativeComponent
+{
+    public string $name = '';
+
+    public string $email = '';
+
+    public string $notes = '';
+
+    public function save(): void
+    {
+        // ...
+    }
+}
+```
+
+An input takes the width there is. The `label` is above it and the `description` below it.
+
+## Types
+
+<x-docs.element-shot name="inputs" alt="Text inputs with labels, a description, an icon and a password field, above a textarea, as macOS draws them" />
+
+The `type` of an input is `text` (the default), `email`, `password`, `number`, `tel` or `url`. Any other type throws an `InvalidArgumentException`. A `password` input hides its text, and `viewable` adds a button that shows it:
+
+@verbatim
+```blade
+<native:input native:model="password" type="password" label="Password" viewable />
+```
+@endverbatim
+
+`autocomplete` tells macOS what the input holds, so it may offer to fill it in: `username`, `email`, `password`, `new-password` or `one-time-code`:
+
+@verbatim
+```blade
+<native:input
+    native:model="email"
+    type="email"
+    autocomplete="username"
+    label="Email"
+/>
+
+<native:input
+    native:model="password"
+    type="password"
+    autocomplete="password"
+    label="Password"
+/>
+```
+@endverbatim
+
+## Icons, prefixes and limits
+
+An input may have an `icon` and an `icon-trailing`, a `prefix` and a `suffix` inside its box, and a spinner while `loading` is true:
+
+@verbatim
+```blade
+<native:input
+    native:model="query"
+    icon="search"
+    placeholder="Search"
+    :loading="$searching"
+/>
+
+<native:input native:model="amount" prefix="$" suffix="USD" />
+```
+@endverbatim
+
+A `disabled` input is paler and takes no input. The text of a `readonly` input may be selected and copied. `maxlength` limits how many characters may be typed.
+
+## Return and the focus
+
+Return calls the method `@submit` names, with the text, and moves the focus to the input whose `ref` `next-focus` names. `next-focus` finds a `ref` in the same window, modal or popover:
+
+@verbatim
+```blade
+<native:input native:model="email" type="email" autofocus next-focus="password" />
+<native:input native:model="password" type="password" ref="password" @submit="signIn" />
+```
+@endverbatim
+
+`autofocus` gives an input the focus as it appears. If your component swaps one part for another in the same place, give each part a `native:key`, or the new inputs take the place of the old ones and none takes the focus.
+
+## Textareas
+
+A textarea takes the attributes and the classes of an input, and `rows`:
+
+@verbatim
+```blade
+<native:textarea native:model="notes" label="Notes" />
+<native:textarea native:model="notes" rows="8" />
+<native:textarea native:model="notes" rows="auto" max-lines="12" />
+```
+@endverbatim
+
+Without `rows` it has 4 lines. With a number it has that many, and with `auto` it grows with its text. `min-lines` and `max-lines` win over `rows`, so `max-lines="12"` lets a textarea grow from 4 lines to 12. With `h-full` it fills the height of its column. `<native:input multiline>` is the same element. Return adds a line in a textarea, so give its form a button.
+
+## When your property is updated
+
+By default your property is updated with each keystroke. `native:model.blur` updates it when the input loses the focus, and `native:model.debounce.300ms` when the user pauses for that long. A click on Save still finds the text typed last. See [Data Binding](../components/data-binding#when-the-property-is-updated).
+
+## Showing errors
+
+A component that uses the `ValidatesInput` trait shows the first error of a field in red, in place of the `description` of the input bound to it. If the field has another name than the property, name it with `error-for`. You may also set the error state yourself with `invalid`, which gives the input a red border where it has a border. See [Validation](../components/validation).
+
+## The box of an input
+
+`variant="filled"` gives an input a fill. A class for the background, the padding, the corners or the border starts the input from a default box: the system's text field background, which follows the appearance, a thin border, corners of 6 points and a padding of 4 by 8. Each class changes the part it names:
+
+@verbatim
+```blade
+<native:input native:model="query" class="rounded-full" />
+<native:input native:model="query" class="px-4 bg-slate-100 dark:bg-slate-800" />
+<native:input native:model="query" class="border-2 border-indigo-500 text-indigo-700" />
+<native:input native:model="query" class="border-0 border-b rounded-none" />
+```
+@endverbatim
+
+A gradient background, `shadow-*` and `glass` start a box too, and an input draws each side and each corner as the classes say, dashed and dotted borders included. `bg-transparent` takes the background away. Classes for the size, the margin or the text color work on every input without starting a box. The text size is the input's `size` (`sm`, `md` or `lg`) and its font the `font` attribute, so classes for those do nothing.
+
+`variant="bare"` starts from nothing: the input has what your classes draw. `variant="outline"` is the system's field whatever the classes say. Any other variant throws an `InvalidArgumentException`.
+
+An input keeps its text and the focus when a class changes its look, unless the class changes its width, its height or its margin.
+
+## Selection and the caret
+
+`@selectionChange` calls your method with the text and where the selection starts and ends, as `method(string $text, int $start, int $end)`. A textarea also takes `@caretChange`, which hands your method a `SuperNative\Core\UI\Caret` with the place the caret is drawn at.
+
+To place the caret when your code changes the text, bind `:selection` to an offset, or to a start and an end:
+
+@verbatim
+```blade
+<native:textarea
+    native:model="body"
+    :selection="[$start, $end]"
+    @selectionChange="selected"
+/>
+```
+@endverbatim
+
+A password input reports neither.
+
+## Inputs written for mobile
+
+The tags `outlined-text-input`, `filled-text-input` and `bare-text-input` work too, and an input accepts their attribute names: `supporting`, `leading-icon`, `trailing-icon`, `secure`, `revealable`, `error`, `read-only` and `max-length`.
+
+## What desktop ignores
+
+These raise no error:
+
+| Attribute | Why |
+|---|---|
+| `keyboard`, `autocapitalize`, `submit-label` | They are about an on-screen keyboard |
+| `keep-focus-on-submit` | An input on desktop keeps the focus |
+| The `leading-*` classes | macOS sets the height of a line in a field |
+| On a `bare-text-input`: `label`, `supporting`, `prefix`, `suffix`, the icons, `revealable`, `loading` | It draws its text alone |

@@ -1,0 +1,6 @@
+<x-docs.tailwind.preview name="tracking" :rows="true" label="The words Quarterly report four times, with tracking-tight, tracking-normal, tracking-wide and tracking-widest, the letters further apart each time.">
+<div class="flex items-baseline gap-4"><span class="w-32 shrink-0 text-right font-mono text-[11px] leading-4 text-zinc-500 dark:text-zinc-400">tracking-tight</span><span class="text-lg font-medium tracking-tight text-zinc-900 dark:text-white">Quarterly report</span></div>
+<div class="flex items-baseline gap-4"><span class="w-32 shrink-0 text-right font-mono text-[11px] leading-4 text-zinc-500 dark:text-zinc-400">tracking-normal</span><span class="text-lg font-medium tracking-normal text-zinc-900 dark:text-white">Quarterly report</span></div>
+<div class="flex items-baseline gap-4"><span class="w-32 shrink-0 text-right font-mono text-[11px] leading-4 text-zinc-500 dark:text-zinc-400">tracking-wide</span><span class="text-lg font-medium tracking-wide text-zinc-900 dark:text-white">Quarterly report</span></div>
+<div class="flex items-baseline gap-4"><span class="w-32 shrink-0 text-right font-mono text-[11px] leading-4 text-zinc-500 dark:text-zinc-400">tracking-widest</span><span class="text-lg font-medium tracking-widest text-zinc-900 dark:text-white">Quarterly report</span></div>
+</x-docs.tailwind.preview>

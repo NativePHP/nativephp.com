@@ -31,7 +31,7 @@ return [
     */
 
     'prerelease_versions' => [
-        'desktop' => [],
+        'desktop' => [3],
         'mobile' => [],
     ],
 
@@ -54,6 +54,7 @@ return [
         'desktop' => [
             1 => ['1.0'],
             2 => ['2.0', '2.1', '2.2'],
+            3 => ['3.0'],
         ],
         'mobile' => [
             1 => ['1.0', '1.1'],
@@ -121,7 +122,46 @@ return [
     */
 
     'renamed_pages' => [
-        'desktop' => [],
+        'desktop' => [
+            // Where several pages became one, the switcher maps that
+            // page back to the one listed last, so put the v2 one
+            // a v3 reader should land on below the other ones.
+            3 => [
+                'getting-started/status' => 'getting-started/beta-status',
+
+                // The facade pages of The Basics moved into Desktop Features
+                'the-basics/alerts' => 'desktop-features/dialogs-and-alerts',
+                'the-basics/dialogs' => 'desktop-features/dialogs-and-alerts',
+                'the-basics/application' => 'desktop-features/the-application',
+                'the-basics/application-menu' => 'desktop-features/menus',
+                'the-basics/menu-bar' => 'desktop-features/menu-bar-apps',
+                'the-basics/notifications' => 'desktop-features/notifications',
+                'the-basics/clipboard' => 'desktop-features/clipboard',
+                'the-basics/global-hotkeys' => 'desktop-features/global-shortcuts',
+                'the-basics/screens' => 'desktop-features/displays',
+                'the-basics/shell' => 'desktop-features/files-and-links',
+                'the-basics/power-monitor' => 'desktop-features/system',
+                'the-basics/system' => 'desktop-features/system',
+                'the-basics/windows' => 'windows/opening-windows',
+                'the-basics/settings' => 'data/settings',
+
+                // Digging Deeper pages that moved into their own sections
+                'digging-deeper/child-processes' => 'background-work/child-processes',
+                'digging-deeper/queues' => 'background-work/jobs',
+                'digging-deeper/databases' => 'data/databases',
+                'digging-deeper/files' => 'data/files',
+                'digging-deeper/php-binaries' => 'digging-deeper/php',
+
+                // The per-facade testing pages became one page of fakes
+                'testing/basics' => 'testing/introduction',
+                'testing/global-shortcut' => 'testing/fakes',
+                'testing/power-monitor' => 'testing/fakes',
+                'testing/shell' => 'testing/fakes',
+                'testing/windows' => 'testing/fakes',
+                'testing/queue-worker' => 'testing/background-work',
+                'testing/child-process' => 'testing/background-work',
+            ],
+        ],
         'mobile' => [
             4 => [
                 'the-basics/native-components' => 'the-basics/native-ui',

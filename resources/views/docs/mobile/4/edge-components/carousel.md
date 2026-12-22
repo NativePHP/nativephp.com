@@ -5,8 +5,11 @@ order: 180
 
 ## Overview
 
-A horizontal paging carousel. Each child is sized to `item-width` and laid out in a horizontally-scrolling lazy
-stack with `item-spacing` between items.
+A horizontally scrolling carousel. On iOS each child is `item-width` wide, laid out in a lazy horizontal stack with
+`item-spacing` between items and 16pt of padding at each end; it scrolls freely, without snapping, and the
+scroll indicator is hidden. On Android it is a
+Material 3 carousel: by default a multi-browse carousel, where `item-width` is the preferred width of the large item
+and the items beside it shrink as they scroll out, and a swipe snaps to an item.
 
 @verbatim
 ```blade
@@ -23,11 +26,16 @@ stack with `item-spacing` between items.
 
 ## Props
 
-- `item-width` - Width of each child in dp (optional, float, default: `200`)
-- `item-spacing` - Spacing between items in dp (optional, float, default: `8`)
-- `variant` - Reserved for future variants (optional, string)
+- `item-width` - Width of each child in dp (optional, float, default: `200`). `itemWidth` is also accepted
+- `item-spacing` - Spacing between items in dp (optional, float, default: `8`). `itemSpacing` is also accepted.
+  `0` puts the items edge to edge; a negative value uses the default
+- `variant` - Android carousel type (optional, string, default: `multi_browse`) [Android]:
+    - `multi_browse` — Material multi-browse carousel; `item-width` is the preferred width of the large item
+    - `uncontained` — every item keeps `item-width`, and items scroll past the edge
+
+  iOS ignores `variant` and always draws fixed-width items
 - `a11y-label` - Accessibility label (optional)
-- `a11y-hint` - Accessibility hint (optional)
+- `a11y-hint` - Accessibility hint (optional) [Android]. iOS doesn't read it
 
 ## Children
 
@@ -79,8 +87,7 @@ wrapping a [`<native:row>`](row).
 ```
 @endverbatim
 
-Use `rounded-full` (a class) to make the avatar circular — the `border-radius` *attribute* is not
-read on images. The initials layer underneath the image acts as a fallback: it shows while the
+`rounded-full` makes the avatar circular. The initials layer underneath the image acts as a fallback: it shows while the
 avatar is loading, or whenever `$contact->avatar` is empty.
 
 ## Element
@@ -96,6 +103,6 @@ Carousel::make($child1, $child2, $child3)
 - `make(Element ...$children)` - Create a carousel with children
 - `itemWidth(float $width)` - Width per item
 - `itemSpacing(float $spacing)` - Spacing between items
-- `variant(string $variant)` - Variant identifier (reserved)
+- `variant(string $variant)` - `multi_browse` (default) or `uncontained` [Android]
 - `a11yLabel(string $value)` - Accessibility label
-- `a11yHint(string $value)` - Accessibility hint
+- `a11yHint(string $value)` - Accessibility hint [Android]

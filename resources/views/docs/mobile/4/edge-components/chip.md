@@ -5,11 +5,12 @@ order: 200
 
 ## Overview
 
-A compact selectable tag with a boolean active state and an optional leading icon. Renders as a capsule.
+A compact selectable tag with a boolean active state and an optional leading icon. Renders as a capsule on iOS and as
+a Material 3 `FilterChip`, with its default rounded corners, on Android.
 
 When selected, the chip fills with `theme.primary` and uses `theme.onPrimary` for content. When unselected, it uses
-`theme.surfaceVariant` with a `theme.outline` 1pt stroke. Colors come from the theme; the capsule radius defaults to
-fully rounded and can be adjusted with `rounded-*` classes.
+`theme.surfaceVariant` with a `theme.outline` 1pt stroke. Colors and shape come from the theme: style and padding
+classes (`bg-*`, `border-*`, `rounded-*`, `p-*`) are ignored, while margins and other layout classes apply.
 
 @verbatim
 ```blade
@@ -25,7 +26,8 @@ fully rounded and can be adjusted with `rounded-*` classes.
 ## Props
 
 - `label` - Chip text (optional, string). Can also be passed as the first argument to `make()`
-- `selected` / `value` - Whether the chip is active (optional, boolean, default: `false`)
+- `selected` / `value` - Whether the chip is active (optional, boolean, default: `false`). Bind it
+  (`:selected="$on"`): a static `selected="false"` is a non-empty string and counts as `true`
 - `icon` - Leading [icon](icon#icon-name-reference) name (optional, string)
 - `ios-icon` / `android-icon` <x-docs.version-badge package="mobile-ui" since="0.4" /> - Per-platform overrides for the leading icon: an [SF Symbol](icon#ios-sf-symbols)
   name on iOS, a [Material Icon](icon#android-material-icons) name on Android. `icon` is the fallback on whichever
@@ -38,6 +40,9 @@ fully rounded and can be adjusted with `rounded-*` classes.
 ## Events
 
 - `@change` - Component method called when toggled. Receives the new boolean value
+- `@press` - Component method called on tap. With `@press` set, the chip does not toggle itself and `@change` is not
+  called: the handler owns the selection, and the chip shows whatever `selected` you send back. Use it when one
+  property drives several chips (see [Filter chip row](#filter-chip-row))
 
 ## Two-way Binding
 
@@ -67,15 +72,16 @@ property — like the `@{{ $filterOnSale ? ... }}` echo above — re-renders wit
 @php $filter = 'all'; @endphp
 
 <native:row class="w-full gap-2 p-4">
-    <native:chip label="All"     :selected="$filter === 'all'"     @change="setFilter('all')" />
-    <native:chip label="Active"  :selected="$filter === 'active'"  @change="setFilter('active')" />
-    <native:chip label="Archive" :selected="$filter === 'archive'" @change="setFilter('archive')" />
+    <native:chip label="All"     :selected="$filter === 'all'"     @press="setFilter('all')" />
+    <native:chip label="Active"  :selected="$filter === 'active'"  @press="setFilter('active')" />
+    <native:chip label="Archive" :selected="$filter === 'archive'" @press="setFilter('archive')" />
 </native:row>
 ```
 @endverbatim
 
 Here `$filter` is a public string property and `setFilter()` is a public method on your component that assigns it —
-driving `selected` from one property keeps the row single-select.
+driving `selected` from one property keeps the row single-select. `@press` matters here: with `@change`, tapping the
+active chip would toggle it off on the device even though `$filter` hasn't changed.
 
 ### With icon
 
@@ -115,5 +121,6 @@ Chip::make('Verified')
   Leading icon; pass `ios:` / `android:` for per-platform symbols
 - `disabled(bool $value = true)` - Disable the chip
 - `a11yLabel(string $value)`, `a11yHint(string $value)` - Accessibility
-- `syncMode(string $mode)` - Set by `native:model` modifiers
+- `syncMode(string $mode)` - Set by `native:model` modifiers; no effect on the renderers
 - `onChange(string $method)` - Component method invoked on toggle
+- `onPress(string $method)` - Tap handler that owns the selection; the chip no longer toggles itself

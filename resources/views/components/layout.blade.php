@@ -121,8 +121,10 @@
         "
         class="min-h-screen overflow-x-clip bg-white font-poppins antialiased selection:bg-black selection:text-[#b4a9ff] dark:bg-[#050714] dark:text-white"
     >
-        @if (now()->isBefore('2027-01-01T00:00:00Z'))
-            <x-bifrost-birthday-banner />
+        @if (now()->isBefore('2026-12-01T12:00:00Z'))
+            <x-black-friday-banner />
+        @elseif (now()->isBefore('2027-01-01T00:00:00Z'))
+            <x-bifrost-waitlist-banner />
         @else
             <x-newsletter-banner />
         @endif
@@ -138,6 +140,7 @@
         <x-footer />
 
         <x-newsletter-modal />
+        <x-bifrost-waitlist-modal :user="auth()->user()" />
 
         <x-impersonate::banner />
 

@@ -42,17 +42,29 @@ All [shared layout and style attributes](layout) are supported, plus:
 
 - `axis` - Scroll direction: `vertical`, `horizontal`, or `both` (optional, default: `vertical`). `both` enables 2D
   panning for content that's larger than the viewport in both dimensions — give the inner content explicit dimensions
-  larger than the viewport for there to be anything to pan to
+  larger than the viewport for there to be anything to pan to. `both` is iOS-only: Android scrolls vertically
 - `horizontal` - Scroll horizontally instead of vertically (optional, boolean, default: `false`). `axis="horizontal"` is
   the modern equivalent
-- `shows-indicators` - Show scroll indicators (optional, boolean, default: `true`) [iOS]
+- `shows-indicators` - Show scroll indicators (optional, boolean, default: `true`) [iOS]. `showsIndicators` works too
 - `scroll-anchor` - Set to `bottom` for chat-style behavior: the view opens at the latest item and auto-scrolls on new
-  content while the user is near the bottom (optional)
+  content (optional). iOS follows only while the user is within about 24pt of the bottom; Android always scrolls to new
+  content
+- `auto-scroll-to` - Scroll the child at this index into view (optional, int). It indexes the scroll view's own
+  children, so content wrapped in one `<native:column>` is index `0`. The view moves when the value changes, not on
+  every render. An index past the last child waits until that child exists. Wins over `scroll-anchor="bottom"`.
+  Ignored when `axis="both"`. See [Scrolling to a child](#scrolling-to-a-child)
+- `auto-scroll-animated` - Animate every `auto-scroll-to` move (optional, boolean, default: `false`). Without it the
+  first move jumps and later ones animate. The position the view opens at always jumps
+- `auto-scroll-token` - Ask for the same `auto-scroll-to` child again: a new token counts as a new request, so the view
+  scrolls back even when the index hasn't changed (optional, string or int)
 
 <aside>
 
 Android `LazyRow` / `LazyColumn` don't render scrollbars by default, so `shows-indicators` is effectively iOS-only.
 The prop is silently accepted on Android.
+
+Bind boolean attributes with `:` — `:horizontal="false"`, `:shows-indicators="false"`. A static string such as
+`horizontal="false"` is a non-empty string, so it counts as `true`. A bare `horizontal` means `true`.
 
 </aside>
 
@@ -130,7 +142,7 @@ bounds the preview so there's something to scroll — in a real chat screen you'
 
 @verbatim
 ```blade
-<native:scroll-view scroll-anchor="bottom" class="w-full h-[100] rounded-xl border border-theme-outline">
+<native:scroll-view scroll-anchor="bottom" class="w-full h-[200] rounded-xl border border-theme-outline">
     <native:column class="w-full gap-2 p-4">
         @foreach($messages as $message)
             <native:text class="text-base text-theme-on-surface-variant">{{ $message->body }}</native:text>
@@ -146,6 +158,31 @@ When using vertical scrolling, make sure to set width to fill on both the scroll
 stretches across the full screen width.
 
 </aside>
+
+### Scrolling to a child
+
+Bind `auto-scroll-to` to the index of the child to bring into view. Change the token to scroll back to the same child
+after the user has scrolled away:
+
+@verbatim
+```blade static
+<native:scroll-view
+    fill
+    :auto-scroll-to="$selectedIndex"
+    :auto-scroll-token="$scrollRequest"
+    auto-scroll-animated
+>
+    @foreach($sections as $section)
+        <native:column class="w-full p-4 gap-2">
+            <native:text class="text-lg font-semibold">{{ $section->title }}</native:text>
+        </native:column>
+    @endforeach
+</native:scroll-view>
+```
+@endverbatim
+
+Here each section is a direct child of the scroll view, so `$selectedIndex` counts sections. Increment
+`$scrollRequest` in your component each time you want the view to go back to `$selectedIndex`.
 
 ### Centering short content
 
@@ -188,13 +225,15 @@ use Native\Mobile\Edge\Elements\ScrollView;
 
 ScrollView::make()
     ->horizontal()
-    ->both()
     ->showsIndicators(false)
-    ->autoScrollTo(0);
+    ->autoScrollTo(0)
+    ->autoScrollAnimated();
 ```
 
 - `make(Element ...$children)` - Create a scroll view with children
 - `horizontal(bool $value = true)` - Scroll horizontally instead of vertically
-- `both()` - Enable 2D panning on both axes
+- `both()` - Enable 2D panning on both axes [iOS]. Use it instead of `horizontal()`, not with it
 - `showsIndicators(bool $value = true)` - Toggle scroll indicators [iOS]
 - `autoScrollTo(int $index)` - Programmatically scroll to the child at `$index`
+- `autoScrollAnimated(bool $value = true)` - Animate every `autoScrollTo()` move
+- `autoScrollToken(string|int|null $token)` - A new token asks for the `autoScrollTo()` child again; `null` or `''` clears it

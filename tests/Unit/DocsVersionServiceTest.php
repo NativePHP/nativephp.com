@@ -173,4 +173,101 @@ class DocsVersionServiceTest extends TestCase
             $this->docsVersionService->resolvePageForVersion('mobile', 3, 'the-basics/layouts'),
         );
     }
+
+    #[Test]
+    public function a_prerelease_page_names_itself_as_canonical(): void
+    {
+        config(['docs.prerelease_versions.desktop' => [3]]);
+
+        $url = $this->docsVersionService->determineCanonicalUrl(
+            platform: 'desktop',
+            page: 'desktop-features/notifications',
+            version: 3,
+        );
+
+        $this->assertEquals(route('docs.show', [
+            'platform' => 'desktop',
+            'version' => 3,
+            'page' => 'desktop-features/notifications',
+        ]), $url);
+    }
+
+    #[Test]
+    public function a_stable_page_keeps_pointing_at_the_latest_version_when_its_version_is_given(): void
+    {
+        config(['docs.prerelease_versions.desktop' => [3]]);
+
+        $url = $this->docsVersionService->determineCanonicalUrl(
+            platform: 'desktop',
+            page: 'getting-started/introduction',
+            version: 1,
+        );
+
+        $this->assertEquals(route('docs.show', [
+            'platform' => 'desktop',
+            'version' => config('docs.latest_versions.desktop'),
+            'page' => 'getting-started/introduction',
+        ]), $url);
+    }
+
+    #[Test]
+    public function it_maps_desktop_v2_pages_to_their_v3_sections_and_back(): void
+    {
+        $this->assertSame(
+            'desktop-features/notifications',
+            $this->docsVersionService->resolvePageForVersion('desktop', 3, 'the-basics/notifications'),
+        );
+        $this->assertSame(
+            'the-basics/notifications',
+            $this->docsVersionService->resolvePageForVersion('desktop', 2, 'desktop-features/notifications'),
+        );
+
+        $this->assertSame(
+            'background-work/jobs',
+            $this->docsVersionService->resolvePageForVersion('desktop', 3, 'digging-deeper/queues'),
+        );
+        $this->assertSame(
+            'getting-started/beta-status',
+            $this->docsVersionService->resolvePageForVersion('desktop', 3, 'getting-started/status'),
+        );
+
+        $this->assertSame(
+            'getting-started/installation',
+            $this->docsVersionService->resolvePageForVersion('desktop', 2, 'getting-started/installation'),
+        );
+        $this->assertSame(
+            'the-basics/app-lifecycle',
+            $this->docsVersionService->resolvePageForVersion('desktop', 3, 'the-basics/app-lifecycle'),
+        );
+    }
+
+    #[Test]
+    public function a_desktop_v3_page_made_of_several_v2_pages_maps_back_to_the_last_one_listed(): void
+    {
+        $this->assertSame(
+            'desktop-features/dialogs-and-alerts',
+            $this->docsVersionService->resolvePageForVersion('desktop', 3, 'the-basics/alerts'),
+        );
+        $this->assertSame(
+            'the-basics/dialogs',
+            $this->docsVersionService->resolvePageForVersion('desktop', 2, 'desktop-features/dialogs-and-alerts'),
+        );
+        $this->assertSame(
+            'the-basics/system',
+            $this->docsVersionService->resolvePageForVersion('desktop', 2, 'desktop-features/system'),
+        );
+    }
+
+    #[Test]
+    public function every_desktop_rename_starts_at_a_v2_page_and_ends_at_a_slug_v2_does_not_have(): void
+    {
+        foreach (config('docs.renamed_pages.desktop.3') as $old => $new) {
+            $this->assertFileExists(resource_path("views/docs/desktop/2/{$old}.md"));
+
+            // A v3 slug that v2 has as well would break the switcher,
+            // as the v3 page would map back to the renamed v2 page
+            // and never reach the v2 page that shares its slug.
+            $this->assertFileDoesNotExist(resource_path("views/docs/desktop/2/{$new}.md"));
+        }
+    }
 }
