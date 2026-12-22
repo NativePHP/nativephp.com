@@ -159,6 +159,13 @@ slide to their new place and size, new ones fade in, and removed ones fade out. 
 A bare `animate-layout` turns it on; `:animate-layout="false"` leaves it off. The fluent form is
 `->animateLayout()`.
 
+Children move on a spring. To set the timing yourself <x-docs.version-badge since="4.11" />, add any of these to the
+container:
+
+- `layout-duration` - In milliseconds (default: `300`)
+- `layout-easing` - Any [easing](native-motion#timing), such as `ease-out-back`
+- `layout-delay` - How long to wait first, in milliseconds
+
 ### Enter and exit
 
 <x-docs.version-badge since="4.11" />
@@ -187,15 +194,59 @@ Both take one of these effects:
 - `fade` - Fades in place
 - `fade-up`, `fade-down`, `fade-left`, `fade-right` - Moves a little that way as it fades
 - `slide-up`, `slide-down`, `slide-left`, `slide-right` - Moves that way by the element's own size, without fading
-- `zoom` - Grows as it fades in, shrinks as it fades out
-- `bounce` - The same with a bounce
+- `zoom`, `drop` - Grows into place, or shrinks into place, as it fades in
+- `bounce` - Like `zoom`, with a bounce
+- `bounce-up`, `bounce-down`, `bounce-left`, `bounce-right` - Slides in and bounces to a stop
+- `flip-x`, `flip-y` - Turns over like a card
+- `stretch-x`, `stretch-y` - Unfolds from its middle
+- `rotate-left`, `rotate-right` - Swings in as it fades
+- `roll-left`, `roll-right` - Rolls in from the side
+- `pinwheel` - Spins as it grows
+- `light-speed-left`, `light-speed-right` - Races in, leaning, and brakes
 
-Set the timing with these, all in milliseconds:
+Set the timing with these. Times are in milliseconds:
 
-- `enter-duration` - How long it takes to come in (default: `300`, or `500` for `bounce`)
+- `enter-duration` - How long it takes to come in (default: `300`, and longer for the ones that bounce, turn or roll)
+- `enter-easing`, `exit-easing` - Any [easing](native-motion#timing), such as `ease-out-back`
 - `enter-delay` - How long it waits first
 - `exit-duration` - How long it takes to go out (default: `200`)
 - `stagger` - Goes on the container. Each child added at the same time comes in this much later than the one before
+- `skip-enter` - Goes on the container. What's in it when the screen opens is just there. What comes later still enters
+
+#### Your own effects
+
+Pass an array to say how the element looks before it comes in, or once it's gone:
+
+@verbatim
+```blade static
+<native:column
+    :enter="['opacity' => 0, 'translate-y' => '50%', 'rotate' => -8]"
+    :exit="['opacity' => 0, 'scale' => 0.9]">
+```
+@endverbatim
+
+Or describe looks along the way, by the percentage of the time:
+
+@verbatim
+```blade static
+<native:column :enter="[0 => ['scale' => 0], 60 => ['scale' => 1.15], 80 => ['scale' => 0.95]]">
+```
+@endverbatim
+
+A look can have `opacity`, `translate-x`, `translate-y`, `scale`, `scale-x`, `scale-y`, `rotate`, `rotate-x`, `rotate-y`,
+`skew-x` and `skew-y`. Moves are in points, or in percent of the element's own size when written like `'50%'`.
+
+#### When it has come in
+
+`@@entered` runs a method once the element is in place:
+
+@verbatim
+```blade static
+<native:text native:key="count-{{ $count }}" enter="zoom" @entered="countDown">{{ $count }}</native:text>
+```
+@endverbatim
+
+#### Good to know
 
 Give elements in a loop a `native:key`, so the right one is animated. The elements that stay jump to their new places,
 unless the container has `animate-layout` as well.

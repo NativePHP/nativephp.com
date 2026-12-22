@@ -114,12 +114,25 @@ PHP samples the closure when you call `timing()`, so unlike [`map()`](#your-own-
 
 ### Springs
 
-`spring()` has no duration. You shape it with physics instead:
+The quickest way to shape a spring is to say how long it takes and how much it bounces, from `0` (not at
+all) to just under `1` (nearly forever):
+
+```php
+$this->y->spring(to: 0, ms: 400, bounce: 0.3);
+```
+
+It settles in about that time. Leave one of the two out and you get `500` milliseconds or no bounce.
+
+Or set the physics yourself. `ms` and `bounce` replace `stiffness` and `damping`, so use one pair or the other:
 
 - `stiffness` - How hard it pulls. Higher is faster (default: `200`)
 - `damping` - How quickly it settles. Lower bounces more (default: `20`)
 - `mass` - How heavy it feels. Higher is slower (default: `1`)
+
+Either way you can also pass:
+
 - `velocity` - Starting speed, in units per second
+- `overshoot` - Pass `false` to stop dead at the target instead of swinging past it
 
 Leave out `velocity` and the spring carries on at the speed the value already has. Start one in a `@dragEnd` handler
 and it picks up the speed of the finger, so there's no visible seam.
@@ -142,6 +155,12 @@ public function released(float $x, float $y): void
 
 `velocity` sets the starting speed, and `deceleration` is the share of the speed left after each millisecond. The
 default of `0.998` matches iOS lists; `0.99` stops sooner.
+
+With `rubberBand` it runs a little past the edge and springs back, as a list does. It needs `min`, `max` or both:
+
+```php
+$this->x->decay(min: 0, max: 300, rubberBand: true);
+```
 
 ### Sequences, delays and repeats
 
@@ -208,7 +227,8 @@ Your screen renders again after the callback, as it does after any other handler
 - a finger, another motion, `setValue()` or `stop()` cuts it short
 - the screen or child component that started it is no longer showing
 
-A motion that repeats forever never ends, so giving it a `finished` callback throws an exception.
+A motion that repeats forever never ends, so giving it a `finished` callback throws an exception. It stops when the
+screen or child component that started it closes.
 
 ### Stopping and jumping
 
@@ -232,18 +252,42 @@ Bind a shared value to any of these, on any element:
 | `scale`, `scale-x`, `scale-y` | A factor, where `1` is its own size. `scale-x` and `scale-y` apply on top of `scale` |
 | `rotate` | Degrees |
 | `rotate-x`, `rotate-y` | Degrees, turning in depth like a card being flipped |
+| `skew-x`, `skew-y` | Degrees it leans over |
 | `opacity` | `0` to `1` |
+| `blur` | Points |
+| `elevation` | How high it floats, which sets its shadow |
+| `glow-radius`, `glow-opacity` | Points, and `0` to `1` |
 | `width`, `height` | Points |
-| `border-radius` | Points |
-| `bg`, `border-color`, and `color` on text | A color, from [`interpolateColors()`](#colors) |
+| `padding`, `margin`, and each side of them, such as `padding-top` | Points |
+| `gap` on a row or column | Points |
+| `border-width`, `border-radius` | Points |
+| `border-radius-top-left`, `-top-right`, `-bottom-right`, `-bottom-left` | Points. These win over `border-radius` |
+| `bg`, `border-color`, `glow-color`, and `color` on text | A color, from [`interpolateColors()`](#colors) |
+| `gradient-from`, `gradient-via`, `gradient-to` | A color. The classes say which way the gradient goes, such as `bg-gradient-to-b` |
+| `text`, `font-size`, `letter-spacing` on text | See [Text](#text) |
 
-Any number of elements can follow the same value.
+Any number of elements can follow the same value. [`<native:path>`](../edge-components/path#following-a-value) has a few
+more of its own.
+
+An element scales and turns around its center. `transform-origin` picks another point: a side or a corner, or `[x, y]`
+from `0` to `1`. This bar grows from its left end:
+
+@verbatim
+```blade static
+<native:row :scale-x="$progress" transform-origin="left" class="w-full h-2 bg-theme-primary" />
+```
+@endverbatim
+
+`rotate-x` and `rotate-y` look deeper from close by. `perspective` says how far away the eye is, in points. It's `576`
+unless you set it, and it can't follow a value.
+
+On Android, an element that leans with `skew-x` or `skew-y` still takes taps where it would be upright.
 
 <aside>
 
-Transforms and opacity are the cheapest to animate, because nothing else on the screen has to move. A changing `width`
-or `height` lays out the elements around it again on every frame. If scaling or moving the element looks just as good,
-do that instead.
+Transforms and opacity are the cheapest to animate, because nothing else on the screen has to move. Anything that
+changes an element's size, such as `width`, `padding`, `gap` or `font-size`, lays out the elements around it again on
+every frame. If scaling or moving the element looks just as good, do that instead.
 
 </aside>
 
@@ -252,7 +296,8 @@ do that instead.
 Elements rarely want the raw number. These methods each give you a new value that follows the first one:
 
 - `interpolate([0, 100, 200], [0, 1, 0])` - Map one range to another, through two or more stops. Outside the range it
-  stays at the first or last output
+  stays at the first or last output. Pass `extend: true` to carry on along the same line, or `'below'` or `'above'` for
+  one side only
 - `clamp($min, $max)` - Keep it within a range
 - `add()`, `subtract()`, `multiply()`, `divide()` - With a number or another shared value
 - `min()`, `max()` - The lower or higher of it and a number or another shared value
@@ -281,6 +326,58 @@ an exception.
 <native:row :bg="$scroll->interpolateColors([0, 120], ['transparent', 'slate-900'])" class="w-full h-[56]" />
 ```
 @endverbatim
+
+Two colors that are far apart meet in a grey. Pass `'oklab'` as the third argument to keep the brightness even on the
+way, or `'hsv'` to go around the color wheel, through the colors in between:
+
+```php
+$heat = $this->pace->interpolateColors([0, 1], ['blue-500', 'yellow-400'], 'oklab');
+```
+
+### Text
+
+`text()` writes a value out as a number, for a counter that runs without PHP. `time()` writes seconds as a clock does,
+such as `4:05`:
+
+@verbatim
+```blade static
+<native:text :text="$total->text(decimals: 2, prefix: '$', separator: ',')" />
+<native:text :text="$elapsed->time()" />
+```
+@endverbatim
+
+`text()` takes `decimals`, `prefix`, `suffix`, `separator` (between thousands) and `point`. `time()` takes `decimals`,
+`prefix` and `suffix`.
+
+`font-size` is in points and `letter-spacing` in parts of the font size, so `-0.025` is `tracking-tight`.
+
+### Along a path
+
+`along()` follows SVG path data as the value goes from `0` to `1`. It gives you an `x`, a `y` and the `angle` the line
+has there:
+
+```php
+$car = $this->lap->along($track);
+```
+
+@verbatim
+```blade static
+<native:stack class="w-[320] h-[240]">
+    <native:path :d="$track" view-box="0 0 320 240" stroke="slate-300" stroke-width="12" />
+    <native:column
+        :translate-x="$car->x->subtract(12)"
+        :translate-y="$car->y->subtract(12)"
+        :rotate="$car->angle"
+        class="absolute top-0 left-0 w-[24] h-[24] rounded-lg bg-red-500" />
+</native:stack>
+```
+@endverbatim
+
+It keeps one speed all the way around. `x` and `y` are in the units of the path, so draw the path at the size of its
+`view-box`. Subtract half the element's size to put its middle on the line. For a value with another range, pass it as
+`along($track, from: 0, to: 42)`.
+
+[`<native:path>`](../edge-components/path) can also draw itself and turn into another shape.
 
 ## Your own functions
 
@@ -351,7 +448,7 @@ private function revs(): float
 ### Good to know
 
 - Every path must return a number. `true` and `false` count as `1` and `0`.
-- All numbers are floats.
+- All numbers are floats. A whole number and a float count as the same type, so `$x->value() === 1` works.
 - Dividing by `0` gives `0` instead of throwing.
 - Write one function per line. Two on the same line can be impossible to tell apart, and then you get an exception that
   says so.
@@ -391,8 +488,17 @@ A [gesture area](../edge-components/gesture-area) writes its drag to `pan-x` and
 ```
 @endverbatim
 
-The value only reads the scroll position. Animating it doesn't scroll the page. On iOS it drops below `0` while the
-content is pulled past the start.
+It works the other way around too. Animate the value and the page scrolls along:
+
+```php
+public function toTop(): void
+{
+    $this->scroll->spring(to: 0);
+}
+```
+
+A finger on the page ends that motion, and so does reaching the end of the content. On iOS the value drops below `0`
+while the content is pulled past the start.
 
 <aside>
 
@@ -430,13 +536,71 @@ is how upright it is: `0` lying flat, `90` upright. Both are in degrees, and mos
 
 The sensor only runs while something on the screen follows it.
 
-The device owns the keyboard and tilt values, so PHP can't set or animate them.
+### Other sensors
+
+`SharedValue::sensor()` is one axis of a sensor:
+
+| Sensor | Axes | What it says |
+|--------|------|--------------|
+| `accelerometer` | `x`, `y`, `z` | How the device is being moved, without gravity, in m/s² |
+| `gyroscope` | `x`, `y`, `z` | How fast it turns, in degrees per second |
+| `gravity` | `x`, `y`, `z` | Which way is down, in m/s² |
+| `magnetic-field` | `x`, `y`, `z` | In microtesla |
+| `rotation` | `yaw`, `pitch`, `roll` | How it's turned, in degrees |
+
+`x` points to the right of a device held upright, `y` up and `z` out of the screen.
+
+```php
+$drop = SharedValue::sensor('gravity', 'x')->multiply(4);
+```
+
+A simulator has no sensors, so there they all stay at `0`.
+
+### Time
+
+`SharedValue::clock()` counts seconds, on every frame, from when something on the screen first follows it. Use it for
+movement that has no end to animate to:
+
+@verbatim
+```blade static
+<native:icon name="cloud" :translate-y="SharedValue::clock()->map(fn (float $s) => sin($s * 2) * 8)" />
+```
+@endverbatim
+
+The device owns the keyboard, tilt, the sensors and the clock, so PHP can't set or animate them.
+
+### An element's own size
+
+Sometimes only the phone knows how big something is, such as a paragraph of text. `measure-width` and `measure-height`
+write an element's size to a shared value, and `measure-x` and `measure-y` its place on the screen, all in points. This
+panel opens to exactly the height of what's in it:
+
+@verbatim
+```blade static
+<native:column :height="$open->multiply($tall)" class="w-full overflow-hidden">
+    <native:column :measure-height="$tall" class="w-full p-4">
+        <native:text>{{ $answer }}</native:text>
+    </native:column>
+</native:column>
+```
+@endverbatim
+
+```php
+public function toggle(): void
+{
+    $this->isOpen = ! $this->isOpen;
+
+    $this->open->spring(to: $this->isOpen ? 1 : 0, ms: 400);
+}
+```
+
+Transforms don't count: an element at half `scale` still measures its full size.
 
 ## When two things want the same value
 
 The latest one wins:
 
-- **A finger or a scroll during a motion** takes over, and the motion ends.
+- **A finger during a motion** takes over, and the motion ends.
 - **A motion started after a drag** takes over from where the finger left the value, at the speed it had.
 - **A second motion** replaces the first, from wherever that one had got to.
 
@@ -452,6 +616,30 @@ told where a finger or a scroll has moved it, or how far along a motion is.
 To find out where a drag ended, use the arguments of
 [`@dragEnd`](../edge-components/gesture-area#events).
 
+### When a value changes
+
+`onChange()` runs PHP when a value changes, whatever moved it. Watch something that changes seldom, such as whether a
+drag has gone far enough:
+
+```php
+public bool $armed = false;
+
+public function mount(): void
+{
+    $this->x = SharedValue::make();
+
+    $this->x->map(fn (float $x) => $x > 120)
+        ->onChange(fn (bool $armed) => $this->armed = $armed);
+}
+```
+
+The callback runs once when the drag passes `120` and once when it comes back, and your screen renders after each.
+
+PHP gets one change at a time, always the latest. Watching the position itself works, but it keeps PHP busy for the
+whole drag and skips most of the numbers in between. A change that is undone right away can go unnoticed too.
+
+It ends when the screen or child component closes. To end it sooner, call `onChange(null)` on the same value or formula.
+
 ## Reduce Motion
 
 People can ask their phone for less movement, with Reduce Motion on iOS or by removing animations on Android. Native
@@ -459,9 +647,17 @@ Motion follows that setting without any work from you:
 
 - A motion goes straight to its end, and its `finished` callback still runs.
 - One that repeats forever doesn't start.
-- Tilt stays at its first reading.
+- Tilt and the other sensors stay at their first reading, and the clock stays at `0`.
 
 Dragging and scrolling still work as usual, because the person is doing the moving.
+
+If a motion tells people something by moving, such as a countdown, mark it as `essential()` and it always plays:
+
+```php
+$this->ring->animate(Motion::timing(0, ms: 10_000, easing: 'linear')->essential());
+```
+
+Use it sparingly. People turn this setting on because movement can make them feel ill.
 
 ## Testing
 
@@ -477,6 +673,15 @@ Native::test(CardStack::class)
 
 A motion started by one of those callbacks waits for the next `finishMotions()`. If nothing is waiting, the assertion
 fails.
+
+`moveValue()` moves a value as a finger would, which runs its `onChange()` callbacks:
+
+```php
+$screen = Native::test(Card::class);
+
+$screen->moveValue($screen->get('x'), 130)
+    ->assertSet('armed', true);
+```
 
 `value()` works out formulas and your own functions in PHP, so you can test the math on its own:
 
