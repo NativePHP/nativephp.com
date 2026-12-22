@@ -16,18 +16,43 @@ ChildProcess::node(
 
 ## Installing
 
-Require the package and register it. Your app's next build includes it:
+Require the package, then download Node:
 
 ```shell
 composer require nativephp/plugin-node
-php artisan native:plugin:register nativephp/plugin-node
-```
-
-The first build downloads Node for the platform and architecture it builds for into `nativephp/plugins/nativephp/plugin-node/` in your project, and checks the download against its checksum. Later builds use that copy. To download Node ahead of time, such as before you go offline, run:
-
-```shell
 php artisan node:download
 ```
+
+The command downloads Node for the architecture of your machine, checks the download against its checksum, and puts the program in `nativephp/plugins/nativephp/plugin-node/` in your project. Then add the program to the [`bundle` list](../../data/bundled-files) in `config/native/desktop.php`, so each build copies it into your app:
+
+```php
+'bundle' => [
+    'macos-arm64' => [
+        'nativephp/plugins/nativephp/plugin-node/arm64/node' => 'bin/node',
+    ],
+    'macos-x64' => [
+        'nativephp/plugins/nativephp/plugin-node/x64/node' => 'bin/node',
+    ],
+],
+```
+
+A build stops when a file it needs from the list is missing. To build for the other architecture too, download its program with `php artisan node:download --arch=x64` or `--arch=arm64`.
+
+The plugin needs no registering with `native:plugin:register`, as Laravel finds it by itself.
+
+## Updating
+
+An update of the plugin may bring a newer Node, so run `php artisan node:download` again after `composer update`. It replaces the program when the plugin brings another version, and downloads nothing when you already have the right one. If you build for both architectures, run it for each. If you would like Composer to run it after each update, add it to the scripts in your app's `composer.json`:
+
+```json
+"scripts": {
+    "post-update-cmd": [
+        "@php artisan node:download"
+    ]
+}
+```
+
+Keep the downloaded program out of git, as it is larger than 100 MB. If your `.gitignore` does not cover the `nativephp` folder yet, add `/nativephp` to it. Everyone who clones your project, and your CI, then runs `php artisan node:download` once after `composer install` and before the first build.
 
 ## Choosing a Node version
 
@@ -41,14 +66,14 @@ The plugin carries Node 26, the default, and Node 24. To choose the line, publis
 |
 | Here you may choose the Node LTS line that is bundled with your app.
 | Any LTS line which Node itself still supports may be chosen here.
-| The build will list the available lines if you choose another.
+| The node:download command lists the lines if you pick another.
 |
 */
 
 'version' => 26,
 ```
 
-The next build downloads the line you chose. When the plugin does not carry that line, every build, `native:run` included, throws an `UnsupportedNodeVersionException`. Its message names the line you chose, the plugin's version and the lines it carries. A line that Node no longer supports, while the plugin still carries it, gives a warning, and the build goes on.
+Run `php artisan node:download` after you change the line, and your next build ships it. When the plugin does not carry the line you chose, the command stops with an error that names the lines it does carry. A line that Node no longer supports, while the plugin still carries it, gives a warning, and Node is downloaded all the same.
 
 ## Running a script
 
@@ -66,7 +91,7 @@ ChildProcess::node(
 
 The script must be inside the folder `base_path()` points at. Anything else is refused with a `StartupError`. The script runs in your app's root folder, so a relative path in it starts there. Your `.env` does not reach the script, so pass any key it needs in `env`.
 
-The rest works as it does for `ChildProcess::start()`. `persistent`, `handlesOwnShutdown` and `middleware` take the same values, the script's output arrives as `MessageReceived` and `ErrorReceived` events, and `stop()`, `restart()` and `message()` take its alias. The full signature is `node($cmd, $alias, $env, $persistent, $handlesOwnShutdown, $middleware)`. See [Child Processes](../../background-work/child-processes).
+The rest works as it does for `ChildProcess::start()`. `persistent`, `handlesOwnShutdown` and `middleware` take the same values, the script's output arrives as `MessageReceived` and `ErrorReceived` events, and `stop()`, `restart()` and `message()` take its alias. When Node is not in the build, `node()` throws a `NodeNotBundledException` that tells you how to add it. The full signature is `node($cmd, $alias, $env, $persistent, $handlesOwnShutdown, $middleware)`. See [Child Processes](../../background-work/child-processes).
 
 ## Bundling your JavaScript
 
@@ -137,4 +162,4 @@ The Node line is your setting, and the plugin's version follows semantic version
 
 - [Child Processes](../../background-work/child-processes): the events, stopping and restarting, and output middleware.
 - [Bundled Files](../../data/bundled-files): the files and programs your app ships with.
-- [Building Plugins](../building-plugins): how a plugin downloads files when your app is built.
+- [Building Plugins](../building-plugins): how a plugin downloads files for your app.

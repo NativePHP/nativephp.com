@@ -50,7 +50,7 @@ The project your app is built from on macOS, and the build itself. Each platform
 
 ### `nativephp/plugins/`
 
-The files that plugins download when your app is built, such as the [Node runtime](../plugins/core/node-runtime), in a folder for each plugin. A build downloads only what is missing there.
+The files that plugins download, such as the [Node runtime](../plugins/core/node-runtime), in a folder for each plugin. You download them with the plugin's own command, and list them under `bundle` in `config/native/desktop.php` to ship them with your app. See [Bundled Files](../data/bundled-files#files-from-a-plugin). Keep these files out of git, and run the command again on a fresh clone.
 
 ### `nativephp.lock`
 

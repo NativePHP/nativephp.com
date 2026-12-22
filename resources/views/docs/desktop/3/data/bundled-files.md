@@ -62,13 +62,30 @@ There is no layer for every platform. A file that is the same everywhere, such a
 $presets = json_decode(file_get_contents(base_path('resources/data/presets.json')), true);
 ```
 
+### Files from a plugin
+
+Your app chooses every file it ships, and a [plugin](../plugins/introduction) never adds one by itself. When a plugin has files for your app, its README gives you the lines to add to the list:
+
+```php
+'bundle' => [
+    'macos' => [
+        'vendor/acme/video/resources/bundle/thumbnail.sh' => 'bin/acme-thumbnail',
+    ],
+    'macos-arm64' => [
+        'nativephp/plugins/nativephp/plugin-node/arm64/node' => 'bin/node',
+    ],
+],
+```
+
+A file that comes with the plugin's package has a path in `vendor`. A file that the plugin downloads is in `nativephp/plugins/<vendor>/<package>/`, and you run the plugin's own command to download it. Builds do not download files for you.
+
 ## Programs
 
 A destination in `bin/` makes the file a program. The build sets its executable permission, and the `bin` folder is first on `PATH` for your app's PHP and for every child process.
 
 `bin` is flat: every file in it is a program, found by its own name, and a folder inside `bin` fails the build. Every file outside `bin` is a plain file. It is not made executable, and it is not on `PATH`. A file that is not a program, such as a config file or a library, does not belong in `bin`.
 
-Your programs share `bin` with the programs of your [plugins](../plugins/introduction), so give each one a name no other program is likely to take, such as `uptime-agent` rather than `agent`.
+Your own programs and the ones you list from a plugin share `bin`, so give each one a name no other program is likely to take, such as `uptime-agent` rather than `agent`.
 
 ## Finding your files
 
@@ -119,13 +136,11 @@ Use `PATH` for this, and call your own programs from PHP with `Bundled::bin()`. 
 
 `native:run` and every other build copy the files of the layers they build for. Each build:
 
-- Fails on a key it does not know, and on a source that does not exist.
+- Fails on a key it does not know, and on a source that does not exist. When a plugin downloads the missing file, the message names the plugin, so you know whose README to open.
 - Fails when a program under `macos-arm64` is not built for Apple silicon, or one under `macos-x64` is not built for Intel Macs.
 - Leaves every source you list out of your app's copy of your project, for every layer, so a program does not ship twice.
 - Copies each file byte for byte.
 - Prints one line with the number of files, the number of programs and their total size.
-
-Plugins may ship files too. When a plugin's file has a destination one of yours has, your file wins, and the build says so in one line. See [Building Plugins](../plugins/building-plugins#when-files-collide).
 
 ## During development
 
@@ -141,5 +156,5 @@ Bundle what your app needs to run, and what changes only when you release a new 
 
 - [Files](files): the disks for the user's folders and your app's own data.
 - [Child Processes](../background-work/child-processes): running a program beside your app.
-- [Building Plugins](../plugins/building-plugins): how a plugin ships files and programs.
-- [Node Runtime](../plugins/core/node-runtime): a plugin that ships the Node runtime.
+- [Building Plugins](../plugins/building-plugins): how a plugin offers files and programs to your app.
+- [Node Runtime](../plugins/core/node-runtime): a plugin that downloads the Node runtime for your app.

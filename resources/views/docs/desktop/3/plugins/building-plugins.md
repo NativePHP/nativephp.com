@@ -3,7 +3,7 @@ title: Building Plugins
 order: 200
 ---
 
-A plugin is a Laravel package with a manifest, `nativephp.json`, that tells the build what to add to each app that registers it: native code to compile, elements to draw, settings for the app and files to ship. On macOS, a plugin's native code is Swift, listed in the `macos` section of its manifest, and `native:run` compiles it into each app that lists the plugin:
+A plugin is a Laravel package with a manifest, `nativephp.json`, that tells the build what to add to each app that registers it: native code to compile, elements to draw and settings for the app. On macOS, a plugin's native code is Swift, listed in the `macos` section of its manifest, and `native:run` compiles it into each app that lists the plugin:
 
 ```json
 {
@@ -57,7 +57,7 @@ acme-scanner/
 │   └── Facades/Scanner.php
 └── resources/
     ├── macos/                    The native code for macOS
-    └── bundle/                   Files the plugin ships with each app
+    └── bundle/                   Files an app may bundle
 ```
 
 ## The manifest
@@ -66,7 +66,9 @@ The manifest has the same shape as a mobile plugin's. What is the same everywher
 
 An entry under `macos` replaces a top-level entry with the same `name` or `type`, so the Mac may answer a shared function with different native code. Keep what only the Mac has under `macos`, as NativePHP for Mobile leaves out a plugin whose top-level functions lack an iOS or Android class.
 
-A plugin is a desktop plugin when it has a `macos` section, a desktop part under `assets`, or an `assets_class`. A plugin that only ships files needs no native code and no `macos` section, as the [Node runtime plugin](core/node-runtime) shows. Keep `macos` out of the manifest's `platforms` list, as that stops the plugin from loading on a phone.
+A plugin is a desktop plugin when it has a `macos` section. Keep `macos` out of the manifest's `platforms` list, as that stops the plugin from loading on a phone.
+
+A package that only brings PHP and files for the app, as the [Node runtime plugin](core/node-runtime) does, needs no manifest and no registering. Give it the Composer type `library`, as NativePHP looks for a manifest in every package of a plugin type.
 
 The `namespace` must be a valid PHP identifier, such as `AcmeScanner`. A registered plugin whose manifest cannot be read, or breaks a rule like this one, fails the build with the plugin's name and the reason.
 
@@ -317,37 +319,22 @@ A plugin that needs an API key or a token declares it under `secrets`, the key m
 
 ## Shipping files
 
-A plugin that ships files with each app, such as a program it runs, lists them under `assets`, the key mobile plugins use. Desktop reads its own parts, beside mobile's `ios` and `android`:
-
-```json
-{
-    "assets": {
-        "macos-arm64": {
-            "bundle/macos-arm64/ffmpeg": "bin/acme-ffmpeg"
-        },
-        "macos-x64": {
-            "bundle/macos-x64/ffmpeg": "bin/acme-ffmpeg"
-        }
-    }
-}
-```
-
-Each part maps a source, a path from the plugin's `resources/` folder as on mobile, to a destination in the app. The parts are the layers of an app's own [`bundle` list](../data/bundled-files), and they work the same way:
-
-- `macos` ships in every Mac build, `macos-arm64` in builds for Apple silicon, and `macos-x64` in builds for Intel Macs. Where `macos` and the architecture's part list one destination, the architecture's file wins.
-- A destination in `bin/` makes the file a program: the build sets its executable permission and puts it on `PATH` by its own name. `bin` is flat, and every file outside it is a plain file.
-- Files arrive byte for byte. Mobile fills `${UPPER_CASE}` placeholders in the text files a plugin ships, while desktop copies every file as it is.
-- A source that does not exist fails the build. On mobile, a missing source is skipped with a warning.
-- Desktop skips `ios` and `android`. Any other key it does not know gives a warning that names your plugin and the key, and the build goes on.
-- The build leaves every listed source out of the app's copy of `vendor`, so a program does not ship twice.
-
-There is no part for every platform. A file that is the same everywhere needs no entry, as your plugin's folder ships with the app. Find it from your own code:
+An app chooses every file it ships, so a plugin does not add files to a build by itself. If your plugin has a file for the app, such as a program it runs, put it in your package and give the lines for the app's [`bundle` list](../data/bundled-files) in your README:
 
 ```php
-$presets = json_decode(file_get_contents(dirname(__DIR__).'/resources/presets.json'), true);
+'bundle' => [
+    'macos-arm64' => [
+        'vendor/acme/video/resources/bundle/macos-arm64/ffmpeg' => 'bin/acme-ffmpeg',
+    ],
+    'macos-x64' => [
+        'vendor/acme/video/resources/bundle/macos-x64/ffmpeg' => 'bin/acme-ffmpeg',
+    ],
+],
 ```
 
-Your plugin finds the files it bundled with [`Bundled`](../data/bundled-files#finding-your-files), as the app does:
+Suggest destinations with your plugin's name in them, as an app and all its plugins share them: a prefix for a program, such as `bin/acme-ffmpeg`, and a folder for any other file, such as `acme-video/`. Your code asks for the file by that destination, so tell developers to keep it as it is.
+
+Your plugin finds the files with [`Bundled`](../data/bundled-files#finding-your-files), as the app does:
 
 ```php
 use Illuminate\Support\Facades\Process;
@@ -356,37 +343,84 @@ use SuperNative\Desktop\Bundled\Bundled;
 $result = Process::run([Bundled::bin('acme-ffmpeg'), '-i', $video, '-frames:v', '1', $poster]);
 ```
 
+`Bundled::bin()` and `Bundled::path()` throw a `FileNotBundledException` when the app does not list the file. You may catch it, and throw an exception that repeats the steps from your README.
+
+A file that is the same on every platform needs no entry, as your plugin's folder ships with the app. Find it from your own code:
+
+```php
+$presets = json_decode(file_get_contents(dirname(__DIR__).'/resources/presets.json'), true);
+```
+
+Desktop does not use the `assets` key of a manifest. A plugin that also supports mobile may have it there for its phone builds.
+
 ## Downloading files
 
 **When you need this:** a file is too big for a Composer package, or there is one for every platform and architecture, such as a runtime.
 
-Name a class under `assets_class`:
+Give your plugin an Artisan command that downloads the file into `nativephp/plugins/<vendor>/<package>/` in the app's project. Download to a temporary name first, and move the file to its place once it matches its checksum, so a download that is cut short never ends up in an app:
 
-```json
+```php
+namespace Acme\Video\Commands;
+
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use SuperNative\Desktop\Facades\System;
+
+class DownloadFfmpeg extends Command
 {
-    "assets_class": "Acme\\Video\\VideoFiles"
+    protected $signature = 'acme-video:download {--arch= : "arm64" or "x64"}';
+
+    protected const CHECKSUMS = [
+        'arm64' => '5c1f...',
+        'x64' => 'a90b...',
+    ];
+
+    public function handle(): int
+    {
+        $architecture = $this->option('arch') ?: System::arch();
+        $folder = base_path("nativephp/plugins/acme/video/{$architecture}");
+        $download = "{$folder}/ffmpeg.download";
+
+        File::ensureDirectoryExists($folder);
+
+        Http::timeout(600)->sink($download)->get("https://acme.test/ffmpeg-8.0-{$architecture}")->throw();
+
+        if (hash_file('sha256', $download) !== self::CHECKSUMS[$architecture]) {
+            File::delete($download);
+
+            $this->components->error('The download does not match its checksum. Please try again.');
+
+            return self::FAILURE;
+        }
+
+        File::move($download, "{$folder}/ffmpeg");
+
+        $this->components->info('ffmpeg 8.0 is ready.');
+
+        return self::SUCCESS;
+    }
 }
 ```
 
-The class implements `SuperNative\Desktop\Bundled\Contracts\BundlesFiles`. When an app is built, the build hands the class the platform and the architecture it builds for, and a download folder of the plugin's own in the app's project, `nativephp/plugins/<vendor>/<package>/`. The class downloads what is missing into that folder, checks each file against its checksum, and gives back each file with its destination, as `assets` lists them. The build treats these files and the plugin's `assets` as one list.
+Keep the version out of the path, so the lines in an app's `bundle` list stay right when your plugin moves to a newer file. In your README, name the command and the lines to add:
 
-One class serves every platform. It runs in every build, `native:run` included, and not while `native:watch` runs. When it throws, the build stops, so say in the exception's message what went wrong and how to fix it.
+```php
+'bundle' => [
+    'macos-arm64' => [
+        'nativephp/plugins/acme/video/arm64/ffmpeg' => 'bin/acme-ffmpeg',
+    ],
+    'macos-x64' => [
+        'nativephp/plugins/acme/video/x64/ffmpeg' => 'bin/acme-ffmpeg',
+    ],
+],
+```
 
-For such a plugin, `native:plugin:register` says that the class downloads files when the app is built. To let developers download ahead of time, give your plugin an Artisan command that calls the same class, as the [Node runtime plugin](core/node-runtime) does with `node:download`.
-
-## When files collide
-
-An app and its plugins share one set of destinations, so two files may claim one path:
-
-- Within one list, the more specific layer wins: `macos-arm64` over `macos`.
-- The app's own file wins over a plugin's, and the build says so in one line.
-- Two plugins with one destination fail the build. The error names both plugins and the path, and suggests a prefix.
-
-Give each destination your plugin's name, so it stays your own: a prefix for a program, such as `bin/acme-ffmpeg`, and a folder for any other file, such as `acme-video/`.
+Also mention that the command has to run again after an update of your plugin, and on a fresh clone of the project. If a developer forgets it on a fresh clone, the build stops and points them to your README. After an update, the older file is still there and ships without a message, so you may want to suggest the command as a `post-update-cmd` script, as the [Node runtime plugin](core/node-runtime#updating) does.
 
 ## Lifecycle hooks
 
-**When you need this:** your plugin has to run code while an app is built, such as checking a licence before the native code is compiled. For files, use [`assets`](#shipping-files) and [`assets_class`](#downloading-files) instead.
+**When you need this:** your plugin has to run code while an app is built, such as checking a licence before the native code is compiled. For files, see [Shipping files](#shipping-files) instead.
 
 A hook is an Artisan command your plugin registers. Name it under `macos.hooks`:
 
@@ -486,7 +520,7 @@ Run the validator before you build, from an app that has your plugin installed:
 php artisan native:plugin:validate
 ```
 
-It checks every installed plugin, or only the one whose folder you pass. For the Mac it checks that the manifest loads and its `namespace` is valid, that the native code files in `macos.sources` exist and define each bridge function and renderer the manifest names, that `macos.info_plist` holds keys and values, that the `assets` keys are known and their sources exist, that the `assets_class` implements `BundlesFiles`, and that the hooks name commands.
+It checks every installed plugin, or only the one whose folder you pass. For the Mac it checks that the manifest loads and its `namespace` is valid, that the native code files in `macos.sources` exist and define each bridge function and renderer the manifest names, that `macos.info_plist` holds keys and values, and that the hooks name commands.
 
 A build runs the same checks on every registered plugin and fails on a broken one, as it fails when two registered plugins share a namespace, a bridge function name or an element type.
 
@@ -537,8 +571,6 @@ FakeBridge::macro('assertScanned', function (string $folder) {
 | `namespace` | The plugin's name in its native code, such as `AcmeScanner`. Its files go into a folder of that name |
 | `bridge_functions` | The functions its PHP calls, each with a `name` and the type that answers it on each platform: `macos`, or `ios` when one Swift type serves the iPhone and the Mac |
 | `components` | The element types it brings, each with its `type`, its PHP `element` class, its Blade component under `blade` when it has one, and its view under `macos_renderer`, or `ios_renderer` when one view serves both |
-| `assets` | The files the plugin ships with each app, in a part for each platform. See [Shipping files](#shipping-files) |
-| `assets_class` | A class that downloads files when the app is built. See [Downloading files](#downloading-files) |
 | `secrets` | The environment variables the plugin needs. See [Secrets](#secrets) |
 | `macos.sources` | The native code files and folders to compile into the app, by name |
 | `macos.source_path` | Where those files are, when they are not in `resources/macos` |
@@ -554,5 +586,5 @@ FakeBridge::macro('assertScanned', function (string $folder) {
 
 - [Introduction](introduction): installing and registering a plugin.
 - [Bundled Files](../data/bundled-files): the files an app ships with, and how code finds them.
-- [Node Runtime](core/node-runtime): a plugin that downloads its runtime when the app is built.
+- [Node Runtime](core/node-runtime): a plugin that downloads files with a command of its own.
 - [Where Your Code Runs](../the-basics/where-your-code-runs): the app's PHP, and the PHP of a job, a task and a child.
