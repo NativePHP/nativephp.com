@@ -39,7 +39,27 @@ A window that sets no minimum is at least 760 by 560 points, from the `window` o
 
 `position($x, $y)` places the window's top-left corner, in points from the top left of the primary display. To move an open window, call `Window::position($x, $y, $animated, $key)`.
 
-`rememberState()` saves the window's size and position under its key, so the window opens where the user left it, also after a relaunch. It remembers the dividers of the window's [split views](../layout/split-views-and-sidebars#remembering-the-dividers) too.
+### Remembering the window
+
+`rememberState()` saves the window's size and position under its key, so the window opens where the user left it, also after a relaunch. It also remembers what the user did to the elements in the window that have an `id`: the dividers of a [split view](../layout/split-views-and-sidebars#remembering-the-dividers), whether a [sidebar group](../layout/split-views-and-sidebars#remembering-open-groups) is open, and the columns of a table.
+
+Pass `false` for what the window should not remember:
+
+```php
+Route::window('inspector', ['/inspector'])
+    ->width(320)
+    ->rememberState(position: false);
+```
+
+| Argument | What the window remembers |
+|---|---|
+| `size` | Its size |
+| `position` | Where it is on the screen |
+| `splitViews` | The dividers and the collapsed panes of its split views |
+| `sidebarGroups` | Which of its sidebar groups are open |
+| `tables` | The widths, the order and the hidden columns of its tables |
+
+An argument covers every element of its kind in the window. To leave out one of them, give it no `id`.
 
 ## Title bar
 
@@ -167,7 +187,7 @@ Every setting below works on a `Route::window()` declaration and on a window han
 | `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `maxHeight` | A size in points |
 | `position` | `$x`, `$y` in points |
 | `resizable`, `movable`, `minimizable`, `maximizable`, `closable`, `focusable`, `fullscreenable`, `hasShadow` | A boolean, `true` by default |
-| `rememberState` | None |
+| `rememberState` | `size`, `position`, `splitViews`, `sidebarGroups` and `tables`, each a boolean, `true` by default |
 | `title` | A string |
 | `titleBarStyle` | `default`, `hidden`, `hiddenInset` or `customButtonsOnHover` |
 | `titleBarHidden`, `titleBarHiddenInset`, `titleBarButtonsOnHover` | None |
