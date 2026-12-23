@@ -40,7 +40,7 @@ Then uncomment the `default` worker under `queue_workers`:
 ],
 ```
 
-The workers start once your first window has drawn, and stop when the app quits.
+Once your first window has drawn, your app starts to look for jobs. A worker starts when a job is waiting for it, and stops again after a minute with no job, or when the app quits.
 
 ## Configuring workers
 
@@ -63,7 +63,7 @@ Each entry under `queue_workers` is a worker, under a name you choose. A job dis
 BuildReport::dispatch($month)->onQueue('reports');
 ```
 
-Every key a worker takes is in the [Reference](#reference). Each worker costs about 34 MB of memory for as long as your app runs, so add only the ones your jobs need. A value that cannot work, such as `threads => 0`, stops the app's boot with an error.
+Every key a worker takes is in the [Reference](#reference). A worker uses no memory while there is no job for it, and about 34 MB while it runs, so add only the ones your jobs need. A value that cannot work, such as `threads => 0`, stops the app's boot with an error.
 
 A job dispatched to a name that no worker lists waits in the database, and your log gets a warning.
 
@@ -137,11 +137,11 @@ public function handle(): void
 
 ## Things to keep in mind
 
-- **The connection is always `database`.** Jobs live in your app's SQLite file, whatever `QUEUE_CONNECTION` says.
+- **The connection is always `database`.** Jobs live in your app's own SQLite database, whatever `QUEUE_CONNECTION` and `DB_QUEUE_CONNECTION` say. When your app sets either one to something else, your log gets a warning as the app starts.
 - **A quit cuts a running job off,** and it counts as attempted. With Laravel's default of one try, it lands in `failed_jobs`, so give a job a higher `$tries` if it should run again later.
 - **A timeout is logged, and never enforced.** A job that never ends keeps its worker busy until the app restarts.
 - **A worker runs job after job in one PHP,** as with `queue:work`, so a static property or a singleton that one job leaves behind is there in the next. After a job that used 90% of its `memory_limit`, the worker starts afresh.
-- **An idle worker** finds a new job within its `sleep`.
+- **A dispatch does not wake a worker.** A worker that has stopped is started within its `sleep` once a job is waiting for it, and takes about 100 ms to start. A running worker finds the job on its next pass.
 - **Two workers on one name need `retry_after`.** A job that runs longer than the connection's `retry_after`, 90 seconds by default, may be taken by a second worker.
 - **`dispatchSync()` in a component holds every window,** as it runs the job in your app's PHP. `dispatchAfterResponse()` runs at once as well.
 
@@ -177,7 +177,7 @@ The keys of a worker under `queue_workers`:
 | `queues` | `['default']` | The names the worker takes jobs from, in this order |
 | `memory_limit` | `128` | PHP's memory limit for the worker, in MB |
 | `timeout` | `60` | Seconds a job may take before it is logged as slow. It is not enforced |
-| `sleep` | `3` | Seconds the worker waits after finding no job |
+| `sleep` | `3` | How often, in seconds, your app looks for a job while the worker has stopped, and how long a running worker waits after finding no job. With `0`, your app looks ten times a second while the worker has stopped |
 | `threads` | `1` | How many workers run with this entry's settings |
 | `tries` | Laravel's default | As `--tries`. A job's `$tries` wins |
 | `backoff` | Laravel's default | As `--backoff`. A job's `$backoff` wins |

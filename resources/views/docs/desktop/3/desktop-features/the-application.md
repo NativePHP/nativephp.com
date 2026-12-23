@@ -40,12 +40,15 @@ Use `show()` after a call to `hide()`, and `focus()` everywhere else. An app tha
 ## The version and the process
 
 ```php
-AppShell::version();   // '1.4.0'
-AppShell::pid();       // 48213
-AppShell::uptime();    // 312.4, the seconds since the app started
+AppShell::version();          // '1.4.0'
+AppShell::frameworkVersion(); // 'v3.0.0'
+AppShell::pid();              // 48213
+AppShell::uptime();           // 312.4, the seconds since the app started
 ```
 
 `version()` answers the `version` from `config/native/desktop.php` that the app was built with, followed by `-dev` in a development build. `pid()` and `uptime()` answer `null` outside the app, as in a test.
+
+`frameworkVersion()` answers the version of SuperNative Desktop your app runs on, as Composer installed it: the release tag, such as `v3.0.0`, or for a branch install the name of the branch, such as `main`. Composer records it on each `composer install` and `composer update`. It needs no running app, so it answers in a test too.
 
 ## Recent documents
 

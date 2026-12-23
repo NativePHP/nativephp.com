@@ -100,7 +100,7 @@ A `color` attribute colors the bar.
 
 ## Activity indicators
 
-An activity indicator is the spinning wheel of macOS. Its `size` is `sm`, `md` (the default) or `lg`, and a `color` colors it:
+An activity indicator is the spinning wheel of macOS. Its `size` is `sm`, `md` (the default) or `lg`, for 16, 32 or 48 points, and a `color` colors it:
 
 @verbatim
 ```blade

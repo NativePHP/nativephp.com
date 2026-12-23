@@ -124,8 +124,10 @@ Wherever it was fired, a marked event ends up in the app's PHP:
 | The app's PHP: a component, a listener, `NativeAppServiceProvider::boot()` | In the app | The component of every open window |
 | A job, a scheduled task, the work of an async task, a PHP child process | In the app, and not where it was fired | The component of every open window |
 | The output middleware of a child process | In the app | The component of every open window |
-| A page of your app in a [web view](../edge-components/web-view) | In that page's PHP | None yet |
+| A page of your app in a [web view](../edge-components/web-view) | In the app, and not in the page | The component of every open window, and the script of every page |
 | `php artisan` in your terminal, outside the app | Where it was fired | None |
+
+Wherever it was fired inside your app, a marked event also reaches the script of every page in a web view, and the Livewire components there. See [Web View](../edge-components/web-view#native-events).
 
 ## From the app to a child process
 

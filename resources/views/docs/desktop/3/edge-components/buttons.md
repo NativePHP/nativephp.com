@@ -46,7 +46,7 @@ The `variant` says what a button is for, and macOS draws it in the matching styl
 |---|---|
 | `primary` | Filled with the accent color. The default |
 | `secondary` | A bordered button |
-| `accent` | A bordered button with its label in the accent color |
+| `accent` | A label in the accent color, with no border |
 | `destructive` | Filled red |
 | `success` | Filled green |
 | `ghost` | A label with no border |

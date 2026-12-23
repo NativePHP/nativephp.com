@@ -37,7 +37,17 @@ The debugging skill teaches your agent these commands, which it runs from your p
 
 You may run them yourself too. To watch dumps as they come in, run `php artisan native:dumps --follow` in a second terminal.
 
+Without `--app`, a command reads your project's development build. To read another app, pass `--app=` with an id that `native:apps` lists:
+
+```shell
+php artisan native:errors --app=com.example.notes.dev
+```
+
 Your app keeps its data in a separate SQLite file, not in your project's database. Boost's `database-schema` and `database-query` tools read it through the `nativephp` connection, which only reads.
+
+## The release build
+
+A build from `native:build` is your app's release build. It has your app's own id, where the development build adds `.dev` to it, so the two keep their data and their logs apart. When this Mac has a release build of your app, the window's **Release build** line says so, and your agent can read it too: `native:logs --release` reads its logs, and the `nativephp_release` connection reads its database. Both only read.
 
 ## What it never does
 

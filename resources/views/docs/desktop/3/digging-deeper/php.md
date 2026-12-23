@@ -75,6 +75,8 @@ A value is a string, a number or a bool, and `true` becomes `1`. PHP reads value
 
 `native:run` stops on a value PHP would cut short or lose, such as one with a `=` or a `(` in it, and shows you how to write it. A value with an operator passes and arrives changed, so quote that one yourself.
 
+OPcache is on, and keeps the code it compiles in memory. Its file cache stays off: `native:run` stops on a setting whose name starts with `opcache.file_cache`.
+
 ### A PHP child process
 
 A [child process](../background-work/child-processes) started with `ChildProcess::php()` or `ChildProcess::artisan()` gets your `phpIni()` settings too, and you may add settings for that one process with `iniSettings`:
@@ -89,7 +91,7 @@ ChildProcess::php(
 );
 ```
 
-A process's settings show in the system's process list, so they are no place for a secret.
+A process's settings show in the system's process list, so they are no place for a secret. `iniSettings` refuses the settings of OPcache's file cache too.
 
 ### Jobs
 

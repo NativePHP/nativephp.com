@@ -155,6 +155,8 @@ public function buildClicked(): void
 
 `#[On]` hears your events that implement `BroadcastsGlobally`, and the events of the desktop: window, child process, system and notification events, dialog answers, menu clicks, and the files and links your app is opened with. A window event reaches the component of that window, unless `when` names another window. See [Events](../components/events) for the rest of the rules.
 
+A page of your app in a web view hears the same events, in its script and in its Livewire components. See [Web View](../edge-components/web-view#native-events).
+
 ## A Laravel listener
 
 A listener hears every event of its class, from every window, dialog or notification. Register it as you would in any Laravel app:

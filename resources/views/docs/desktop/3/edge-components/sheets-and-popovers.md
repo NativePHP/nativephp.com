@@ -55,6 +55,28 @@ Escape closes a modal, and so does its close button over the top right corner of
 
 A [dialog](../desktop-features/dialogs-and-alerts) that you open while a modal shows hangs from the modal. A modal that you hide while a dialog is open waits until the user has answered it.
 
+### A modal for the rows of a list
+
+When the rows of a list or a [lazy stack](lists#lazy-stacks) open a modal, declare one modal after the list, and let the row say what it is for:
+
+@verbatim
+```blade
+<native:column class="flex-1">
+    <native:lazy-stack class="w-full flex-1 gap-2">
+        @foreach ($projects as $project)
+            <native:button native:key="{{ $project->id }}" @press="edit({{ $project->id }})">{{ $project->name }}</native:button>
+        @endforeach
+    </native:lazy-stack>
+
+    <native:modal :visible="$editing" @dismiss="cancel">
+        <native:input native:model="name" label="Name" />
+    </native:modal>
+</native:column>
+```
+@endverbatim
+
+A modal in every row is rendered and sent for every row, though only one ever shows. A lazy stack also builds only the rows in view, so a modal inside a row that is scrolled away does not open.
+
 ## Closing
 
 `@dismiss` is called when the user closes a modal or a popover. A popover closes at once. A modal stays until your handler sets `visible` to false, so you may first ask the user something, such as whether to drop their changes, with an [alert](../desktop-features/dialogs-and-alerts).
@@ -86,6 +108,26 @@ A popover points at the [stack](../layout/stacks#stack) it is in. `placement` pu
 @endverbatim
 
 A popover is as large as its content, and scrolls what does not fit on the screen. A list in a popover is 250 points tall, unless you give it a height, such as `h-96`. Any other `placement` throws an `InvalidArgumentException`.
+
+## Tooltips
+
+You may give any element a `tooltip`. The Mac shows it in a help tag once the pointer has rested on the element for about a third of a second, and VoiceOver reads it as the element's help. `tooltip:kbd` adds the keys of a shortcut to the end of the text:
+
+@verbatim
+```blade
+<native:button icon="save" a11y-label="Save" tooltip="Save the file" tooltip:kbd="⌘S" @press="save" />
+```
+@endverbatim
+
+That tag reads "Save the file  ⌘S". The Mac places a tooltip itself, so `tooltip:position`, `tooltip:align`, `tooltip:gap` and `tooltip:offset` do nothing. To show something at a set side of an element, use a [popover](#popovers).
+
+If you build an element in PHP, the `tooltip` method gives it a tooltip, and its `kbd` argument the keys of a shortcut:
+
+```php
+use SuperNative\Core\UI\Elements\Button;
+
+Button::make()->icon('save')->tooltip('Save the file', kbd: '⌘S');
+```
 
 ## Panes that slide in and out
 

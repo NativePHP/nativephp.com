@@ -5,7 +5,7 @@ order: 3
 
 ## Introduction
 
-Your components run in the app's PHP, which draws every window. Jobs, scheduled tasks, async tasks and child processes each run in a separate PHP. They share your app's database and storage folder, and nothing that lives in memory. This page shows what you may call in each.
+Your components run in the app's PHP, which draws every window. Jobs, scheduled tasks, async tasks, child processes and the pages of your app in a web view each run in a separate PHP. They share your app's database and storage folder, and nothing that lives in memory. This page shows what you may call in each.
 
 <x-docs.diagrams.where-code-runs />
 
@@ -25,17 +25,21 @@ A job and a scheduled task may dispatch async tasks, and an async task may not. 
 
 A [child process](../background-work/child-processes) is a separate process, started with `ChildProcess::start()` for any program, or with `ChildProcess::php()` and `ChildProcess::artisan()` for PHP. A PHP child runs the PHP inside your app, opens your app's database and may dispatch async tasks.
 
+## A page in a web view
+
+A [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) is an ordinary Laravel route, built with Blade, Livewire, Inertia or your own JavaScript. Each web view runs its pages in a separate PHP inside your app, so a slow request does not hold up your windows. A page uses the facades as a job does, and cannot start async tasks, as its PHP is done once it has answered. Unlike a job, a page has a current window: `Window::current()` is the window the page is in, so a window call without a key acts on it. Its script may call your plugins' bridge functions and hears the same events as your components. See [Web View](../edge-components/web-view#using-nativephp-in-a-page).
+
 ## Calls that run in the app's PHP
 
-Your windows, menus and menu bar items live in the memory of the app's PHP. So when a job, a task or a child process calls `Window::open()`, a `MenuBar` method or a menu method, the call is carried to the app's PHP, which runs it and sends back the answer.
+Your windows, menus and menu bar items live in the memory of the app's PHP. So when a job, a task, a child process or a page calls `Window::open()`, a `MenuBar` method or a menu method, the call is carried to the app's PHP, which runs it and sends back the answer.
 
-A closure you hand such a call crosses as a copy, so changing `$this` inside it never reaches the job, task or child.
+A closure you hand such a call crosses as a copy, so changing `$this` inside it never reaches the job, task, child or page.
 
-A dialog asked for in a job, a task or a child process belongs to no component. Its callbacks run in the app's PHP when the user answers, even after the job or the process has ended. See [Dialogs and Alerts](../desktop-features/dialogs-and-alerts).
+A dialog asked for in a job, a task, a child process or a page belongs to no component. Its callbacks run in the app's PHP when the user answers, even after the job or the process has ended. See [Dialogs and Alerts](../desktop-features/dialogs-and-alerts).
 
 ## Events
 
-An event that implements `BroadcastsGlobally` is sent to the app wherever you fire it. Laravel's listeners for it run in the app's PHP, and the component of every open window hears it. Any other event stays in the PHP that fired it, with the listeners there. See [Responding to Events](../the-basics/responding-to-events).
+An event that implements `BroadcastsGlobally` is sent to the app wherever you fire it. Laravel's listeners for it run in the app's PHP, and the component of every open window hears it, as does the script of every page in a web view. Any other event stays in the PHP that fired it, with the listeners there. See [Responding to Events](../the-basics/responding-to-events).
 
 ## What is not shared
 
@@ -49,14 +53,14 @@ A job worker runs one job after another in the same PHP, as Laravel's `queue:wor
 
 ## Reference
 
-| | A component | A job | A scheduled task | An async task | A child process |
-|---|---|---|---|---|---|
-| Runs in | The app's PHP | A job worker, inside your app | A thread inside your app | A worker inside your app | A separate process |
-| Holds up your windows while it runs | Yes | No | No | No | No |
-| Models, the cache, files, HTTP, `Settings` | Yes | Yes | Yes | Yes | Yes |
-| `Notification`, `Clipboard`, `Dock`, `System`, `AppShell`, `GlobalShortcut`, `ChildProcess` | Yes | Yes | Yes | Yes | Yes |
-| `Window`, `MenuBar`, `AppShell::menu()` | Yes | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP |
-| `Window::current()` | The component's window | Throws | Throws | Throws | Throws |
-| `Dialog` | The component's dialog | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP |
-| `AsyncTask`, `Concurrency::run()` | Yes | Yes | Yes | Refused | Yes |
-| An event that implements `BroadcastsGlobally` | Every window hears it | Sent to the app | Sent to the app | Sent to the app | Sent to the app |
+| | A component | A job | A scheduled task | An async task | A child process | A page in a web view |
+|---|---|---|---|---|---|---|
+| Runs in | The app's PHP | A job worker, inside your app | A thread inside your app | A worker inside your app | A separate process | Its web view's PHP, inside your app |
+| Holds up your windows while it runs | Yes | No | No | No | No | No |
+| Models, the cache, files, HTTP, `Settings` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `Notification`, `Clipboard`, `Dock`, `System`, `AppShell`, `GlobalShortcut`, `ChildProcess` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `Window`, `MenuBar`, `AppShell::menu()` | Yes | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP | Runs in the app's PHP |
+| `Window::current()` | The component's window | Throws | Throws | Throws | Throws | The page's window |
+| `Dialog` | The component's dialog | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP | Shown by the app's PHP |
+| `AsyncTask`, `Concurrency::run()` | Yes | Yes | Yes | Refused | Yes | Refused |
+| An event that implements `BroadcastsGlobally` | Every window hears it | Sent to the app | Sent to the app | Sent to the app | Sent to the app | Sent to the app |
