@@ -32,6 +32,10 @@ public function confirmDelete(): void
 
 If the component that asked goes away before the user answers, the dialog closes and nothing runs. Notifications take no closures, as a click on one may come after your app has quit and started again. Give them a class.
 
+### When a closure won't do
+
+A closure from a component is the simple and usual way, as dialogs, alerts and a component's own menus always fire while their component is there. The exception is a callback that keeps firing after its component may be gone, such as that of a [Filesystem Watcher](../plugins/core/filesystem-watcher#from-a-component) watch, which refuses a closure that uses the component's `$this`. There, do the work in a [Laravel listener](#a-laravel-listener), and update the component with [`#[On]`](#on-a-component).
+
 ## A callback class
 
 A callback class has a public `handle()` method, which is called with the answer. The container builds it, so its constructor may ask for services. You may generate one with `native:make-callback`, and `--for` types `handle()` with the answer you name:
@@ -150,6 +154,8 @@ public function buildClicked(): void
 ```
 
 `#[On]` hears your events that implement `BroadcastsGlobally`, and the events of the desktop: window, child process, system and notification events, dialog answers, menu clicks, and the files and links your app is opened with. A window event reaches the component of that window, unless `when` names another window. See [Events](../components/events) for the rest of the rules.
+
+A page of your app in a web view hears the same events, in its script and in its Livewire components. See [Web View](../edge-components/web-view#native-events).
 
 ## A Laravel listener
 

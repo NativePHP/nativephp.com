@@ -35,7 +35,7 @@ A [pressable](buttons#pressable) is the element to use for a custom control: wit
 
 ## Elements that take the click themselves
 
-A button and a chip take `@press` and no other event on this page. A toggle, a checkbox, a radio group, a select, a button group, a text input, a slider, a date picker and a web view use the click for what they do, so they call none of these events: use their `@change`. A list item calls `@press` for a click on the row, beside its controls.
+A button and a chip take `@press` and no other event on this page. A toggle, a checkbox, a radio group, a select, a button group, a text input, a slider, a date picker and a web view use the click for what they do, so they call none of these events: use their `@change`. A list item calls `@press` for a click on the row, beside its controls. In a list the user selects rows in, a click selects the row, and a double click or Return calls `@press`. See [Selecting rows](lists#selecting-rows).
 
 ## Holding
 

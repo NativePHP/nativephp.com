@@ -85,6 +85,14 @@ $menu->link('Documentation', 'https://nativephp.com/docs')->openInBrowser();
 
 A `checkbox()` flips its check mark. The `radio()` items next to each other, up to a separator, form a group, and a click turns one on and the others off. The click carries the new state as `$checked`. The [reference](#reference) lists every item and option.
 
+### Shortcuts while a text field has focus
+
+While a text field or a text area has focus, the keys it edits with reach it before a menu item with the same shortcut: Backspace and the arrow keys with Command or Option, and Forward Delete with Option, each with or without Shift. Every other shortcut runs its menu item. So you may give a Delete item `CmdOrCtrl+Backspace`. In a search field it deletes to the start of the line, and with a list focused it runs your item:
+
+```php
+$menu->item('Delete')->accelerator('CmdOrCtrl+Backspace');
+```
+
 ### Links
 
 A link opens a path of your app in the window that owns it, or in the key window. A web address needs `openInBrowser()`, which opens it in the default browser:
@@ -106,7 +114,7 @@ $menu->role(MenuRole::Copy);
 $menu->role(MenuRole::Quit, 'Quit Atlas');
 ```
 
-The whole menus are `AppMenu`, `FileMenu`, `EditMenu`, `ViewMenu`, `WindowMenu` and `Help`. The single items are `About`, `Hide`, `HideOthers`, `Unhide`, `Quit`, `Undo`, `Redo`, `Cut`, `Copy`, `Paste`, `PasteAndMatchStyle`, `SelectAll`, `Minimize`, `Zoom`, `Close` and `ToggleFullScreen`.
+The whole menus are `AppMenu`, `FileMenu`, `EditMenu`, `ViewMenu`, `WindowMenu` and `Help`. The single items are `About`, `Hide`, `HideOthers`, `Unhide`, `Quit`, `Undo`, `Redo`, `Cut`, `Copy`, `Paste`, `PasteAndMatchStyle`, `SelectAll`, `Minimize`, `Zoom`, `Close`, `ToggleFullScreen` and `ToggleSidebar`. `ToggleSidebar` is the item of the View menu that shows and hides the [sidebar](../layout/split-views-and-sidebars#a-windows-sidebar) of the key window, with Control-Command-S.
 
 ### Menu classes and closures
 
@@ -183,7 +191,9 @@ A `<native:pressable>` takes a `:menu` that opens on a left click and a `:contex
 ```
 @endverbatim
 
-The callback runs as a handler of the component that drew the element, so `$this` is that component. A `<native:button>` takes a `:menu` in the same way, see [Buttons](../edge-components/buttons).
+The callback runs as a handler of the component that drew the element, so `$this` is that component. A `<native:button>` takes a `:menu` in the same way, see [Buttons](../edge-components/buttons). The rows of a list take a `:context-menu` too, and a `list-item` also a `:trailing-menu`, see [Row menus](../edge-components/lists#row-menus).
+
+A menu left open across a render keeps working: its items run the callbacks they had when it opened.
 
 ## Changing a menu
 
@@ -259,6 +269,52 @@ While a callback of the bar, the Dock or a menu bar item runs, the key window is
 ### From a job, a task or a child process
 
 `AppShell::menu()`, `Dock::menu()`, `Window::menu()` and each `refreshMenu()` work from a job, an async task and a child process too. They run in the app's PHP, so a click runs the callbacks there. A closure crosses as a copy, so prefer a class name.
+
+## Menus that outlive a component
+
+A closure written in a component has that component as `$this`. Inline closures are the simple way for an element's menu, which fires only while its component is there and goes away with it.
+
+A window keeps its menu when it opens again under the same key. So if a component sets its window's menu in an action, the closures stay pointed at that component, and a new component in that window never sees what they change. Set the menu in `mount()` instead, so each new component sets it again and the closures reach the newest one, or give the menu a class.
+
+The app's menu, the Dock menu and a menu bar item's menus outlive the component that sets them. A closure there that uses `$this`, or `[$this, 'method']`, keeps running on that component after the user navigates away or closes its window. It changes state nobody sees, and a component the user comes back to is a new one that never hears of it. After a hot reload, it runs nothing until the component sets the menu again.
+
+Give such a menu a [class of its own](#menu-classes-and-closures). Its closures have the menu as `$this`, never a component, and everything the menu does stays in one place. To update your components from a click, fire an event that implements [`BroadcastsGlobally`](../digging-deeper/broadcasting) and listen for it with `#[On]`. Every open component hears that event, while `MenuItemClicked` reaches only the component of the key window:
+
+```php
+namespace App\Menus;
+
+use App\Events\ProjectPinned;
+use SuperNative\Desktop\Menu\MenuBuilder;
+
+class ProjectMenu extends MenuBuilder
+{
+    public function __construct(public int $projectId)
+    {
+        $this->item('Pin project')
+            ->clicked(fn () => ProjectPinned::dispatch($this->projectId));
+    }
+}
+```
+
+Pass the menu plain values, such as an id, rather than the component itself:
+
+```php
+use App\Events\ProjectPinned;
+use App\Menus\ProjectMenu;
+use SuperNative\Core\Attributes\On;
+use SuperNative\Desktop\Facades\Dock;
+
+public function open(int $projectId): void
+{
+    Dock::menu(fn () => new ProjectMenu($projectId));
+}
+
+#[On(ProjectPinned::class)]
+public function pinned(int $projectId): void
+{
+    $this->pinnedId = $projectId;
+}
+```
 
 ## Recipe: recent projects
 

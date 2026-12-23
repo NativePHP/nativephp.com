@@ -35,6 +35,8 @@ The working directory defaults to `base_path()`, and must be an absolute path. W
 
 An app opened from the Dock or the Finder gets a short `PATH`, without Homebrew or nvm, so give a program its full path, or pass a `PATH` in `env`, as above. Your `.env` does not reach the program either, so pass any key it needs in `env`. A key set to `null` is removed.
 
+To run a program you ship with your app, start it with the path [`Bundled::bin()`](../data/bundled-files#finding-your-files) gives. To run a JavaScript file, use the [Node runtime plugin](../plugins/core/node-runtime), which adds `ChildProcess::node()`.
+
 When the program cannot start, nothing throws: `start()` returns a process whose `pid` is `null`, your log gets the reason, and a `StartupError` event follows.
 
 ## Running PHP
@@ -231,6 +233,22 @@ public function handle(): void
 ```
 
 When a task fails with no `failed()` callback, or a callback throws, the child reports the exception and exits with 1. A child you stop does not wait for its tasks.
+
+## Macros
+
+`ChildProcess` is macroable, so your app or a plugin may add a method of its own, usually in the `boot()` method of a service provider. A macro runs on the instance you call it on, so `$this->start()` inside it starts the program as any other start does:
+
+```php
+use SuperNative\Desktop\Facades\ChildProcess;
+
+ChildProcess::macro('ruby', function (array $cmd, string $alias, ?array $env = null) {
+    return $this->start(['ruby', ...$cmd], $alias, base_path(), $env);
+});
+
+ChildProcess::ruby(['scripts/import.rb', '--since=yesterday'], 'import');
+```
+
+You may register a macro through the facade, as above, or on the `SuperNative\Desktop\ChildProcess\ChildProcess` class. Under `ChildProcess::fake()`, the macro runs on the fake, so the start it makes is recorded like any other, and `assertStarted()` sees it. A method that is neither the class's own nor a macro throws a `BadMethodCallException`.
 
 ## Testing
 

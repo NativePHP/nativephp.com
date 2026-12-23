@@ -47,7 +47,7 @@ A control on a side calls the method `on-leading-change` or `on-trailing-change`
 ```
 @endverbatim
 
-A click on the row calls its `@press`, and a `disabled` row calls nothing. `:trailing-menu` puts a menu on the trailing side, with the items a [menu](../desktop-features/menus) takes, while a click on the rest of the row still calls `@press`.
+A click on the row calls its `@press`, unless the user selects rows in the list, as [Selecting rows](#selecting-rows) shows. A `disabled` row calls nothing. `:trailing-menu` puts a menu on the trailing side, with the items a [menu](../desktop-features/menus) takes, and leaves the click on the rest of the row as it is. A row may also have a menu that opens on a right click, see [Row menus](#row-menus).
 
 ## Row actions
 
@@ -77,6 +77,98 @@ The actions of a row show on a two-finger swipe, and in the menu a right click o
 @endverbatim
 
 `:leading-actions` takes the same shape for the other edge. A row with `@swipeDelete` and no trailing actions gets a Delete action that calls it.
+
+## Selecting rows
+
+If you would like the user to select rows, bind the list to a property with `native:model`, and give each row a `value`:
+
+@verbatim
+```blade
+<native:list class="flex-1" native:model="selected" multiple>
+    @foreach ($messages as $message)
+        <native:list-item
+            native:key="{{ $message->id }}"
+            value="{{ $message->id }}"
+            headline="{{ $message->subject }}"
+            @press="open({{ $message->id }})"
+        />
+    @endforeach
+</native:list>
+```
+@endverbatim
+
+```php
+public array $selected = [];
+```
+
+With `multiple`, your property holds an array of the values of the selected rows, in the order of the rows. Without it, the property holds the value of the one selected row, or `null`. A value keeps its type when you echo it alone, as `value="@{{ $message->id }}"` does, so the ids above arrive as integers.
+
+Any element can be a row. A row without a `value` cannot be selected, and neither can a `disabled` one. An `@change` beside `native:model` is called with the new selection, see [Data Binding](../components/data-binding#reacting-to-a-change).
+
+### The mouse and the keyboard
+
+The user selects rows as in any list on a Mac:
+
+- A click selects one row. A Command-click adds a row to the selection or takes it out, and a Shift-click selects every row up to the one clicked.
+- Command-A, or Select All in the Edit menu, selects every row.
+- The up and down arrow keys move the selection, and extend it while Shift is held.
+
+The selected rows are drawn in the accent color while the list has the focus in the front window, and in gray otherwise. Text and icons on the accent color turn white, unless you gave them a color of their own.
+
+### Pressing a row
+
+In a list the user selects rows in, a click on a row selects it and does not call the row's `@press`. A double click on the row calls it, and so does Return, once for each selected row from the top down. A button, a toggle or a text with a `@press` in the row keeps its own click, and leaves the selection as it is. The row's own `@longPress` and `@doubleTap` are not called.
+
+### Setting the selection in your code
+
+The binding goes both ways. When your code sets the property, the list selects the rows that have those values. A value that no row has is left out of the selection, but it stays in your property. So when your component removes a row the user had selected, take its value out yourself:
+
+```php
+public function delete(int $id): void
+{
+    Message::destroy($id);
+
+    $this->selected = array_values(array_diff($this->selected, [$id]));
+}
+```
+
+While your app has yet to handle a change of the selection, the list holds back the changes after it and sends only the newest, so a held arrow key does not flood your component with them. A press, a menu item or anything else the user does next is sent after that change, so your method always finds the selection the user saw.
+
+## Row menus
+
+A row may have a `:context-menu`, which opens on a right click, with the items a [menu on an element](../desktop-features/menus#an-element) takes. A `list-item` takes one, and so does a `pressable` row. A `list-item` with [actions](#row-actions) shows them after the items of its menu.
+
+In a list the user selects rows in, a right click opens the row's menu and leaves the selection as it is. The row has a ring around it while its menu is open. Pass each item what it needs to know about its row. A menu often acts on the whole selection when its row is part of it, and on its own row otherwise:
+
+@verbatim
+```blade
+@use('SuperNative\Desktop\Facades\Menu')
+
+<native:list-item
+    native:key="{{ $message->id }}"
+    value="{{ $message->id }}"
+    headline="{{ $message->subject }}"
+    :context-menu="[
+        Menu::item('Archive')->clicked(fn () => $this->archive($message->id)),
+    ]"
+/>
+```
+@endverbatim
+
+```php
+public function archive(int $id): void
+{
+    $ids = in_array($id, $this->selected, true) ? $this->selected : [$id];
+
+    Message::whereIn('id', $ids)->update(['archived' => true]);
+}
+```
+
+## Animated changes
+
+A list animates its rows when your component moves, adds or removes them, as a [sorted list](drag-and-drop#animating-changes) does. A row that moves slides to its new place, a new row fades in, and a row that goes away fades out. The `native:key` of each row is how the list knows it is the same row.
+
+Nothing animates when a window first shows a component, after a hot reload or after `Window::reload()`. When the user has turned on Reduce Motion in macOS, the rows change without animating. A virtual list and a lazy stack do not animate their rows.
 
 ## Sections and headers
 
@@ -163,7 +255,7 @@ public function showRange(int $first, int $last): void
 
 | Element | Use it for |
 |---|---|
-| `list` | Rows with lines, sections, actions or menus |
+| `list` | Rows with lines, sections, actions, menus or a selection |
 | `lazy-stack` | A feed that changes often |
 | `lazy-grid` | Cells in columns |
 | `virtual-list` | Any number of rows, of which you send the ones near the view alone |
@@ -245,4 +337,4 @@ class Contacts extends NativeComponent
 
 A Mac has no pull to refresh, so a list ignores `on-refresh` and `@refresh`, with one line in the log. Put a button that loads the content again above the list instead.
 
-A list has no selection, and its rows cannot be reordered or moved through with the arrow keys.
+The user cannot drag the rows of a list into a new order. A `native:column` with `native:sort` can, see [Sorting a list](drag-and-drop#sorting-a-list).

@@ -118,7 +118,7 @@ Each component's view then wraps its content in the layout:
 ```
 @endverbatim
 
-Give the split view an `id`, so the sidebar keeps the width the user gave it as they move between components. [Remembering the dividers](#remembering-the-dividers) keeps it after a relaunch too.
+As the user moves between components that share a layout, the sidebar stays in place at the width the user gave it, and only the panes beside it change. If your app has several layouts, give the split view of each an `id` of its own. [Remembering the dividers](#remembering-the-dividers) keeps the width after a relaunch too.
 
 ## Sidebar items
 
@@ -130,7 +130,7 @@ A `<native:sidebar-item>` is a row of a Mac sidebar, with the text between its t
 ```
 @endverbatim
 
-A `badge` of 0 is hidden. An item is active when the window shows its `url` or a path below it, so an item for `/invoices` is also active on `/invoices/12`. An item for `/` is active on `/` alone. `:active` overrides that:
+A `badge` of 0 is hidden. The item whose `url` is closest to the path your window shows is active. On `/settings/billing` that is the item for `/settings/billing`, or the one for `/settings` when your sidebar has no such item. An item for `/` is active on `/` alone. `:active` overrides that:
 
 @verbatim
 ```blade
@@ -726,7 +726,7 @@ A split handle takes classes and elements, which are its look.
 | Attribute | |
 |---|---|
 | The text between the tags | The label |
-| `url` | The path a click navigates to. The item is active on it and on the paths below it |
+| `url` | The path a click navigates to. The item closest to the window's path is active |
 | `icon` | An icon before the label |
 | `badge` | A count after the label, hidden when it is 0 |
 | `active` | Marks the item active, or not, whatever path the window shows |

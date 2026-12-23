@@ -12,7 +12,7 @@ When the user opens your app, these steps run in order:
 3. `boot()` of your `NativeAppServiceProvider` runs, once. It opens the windows your app starts with.
 4. `ApplicationBooted` fires, once the starting windows are open.
 
-Your job workers start once the first window shows, or a few seconds later in an app that opens none. Your scheduled tasks run when they are due.
+Your app starts to look for jobs once the first window shows, or a few seconds later in an app that opens none, and a job worker starts when a job is waiting for it. Your scheduled tasks run when they are due.
 
 ## The provider
 

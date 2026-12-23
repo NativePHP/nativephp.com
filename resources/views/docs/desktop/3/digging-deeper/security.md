@@ -115,6 +115,8 @@ If you start a shell yourself, as `['sh', '-c', '...']`, never build its string 
 
 Script on a [page of your app in a web view](../edge-components/web-view) can reach your app's routes, so protect them as you protect a website: with `auth` middleware, `@csrf` in your forms and validation of every request.
 
+That script may also call your plugins' bridge functions, show alerts and hear every native event, and so may any script the page loads. Load script that ships with your app, and take extra care with script from other sites or HTML built from user input.
+
 A web view that shows a page from the internet runs that site's script once you turn on `javascript`. Turn it on only for sites you trust.
 
 ## Your dependencies

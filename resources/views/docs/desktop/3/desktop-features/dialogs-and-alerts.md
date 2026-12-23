@@ -215,6 +215,38 @@ class ImportRows implements ShouldQueue
 
 A closure crosses as a copy, so assigning to `$this` inside it changes nothing. A sheet needs a window key there: `asSheet('editor')`.
 
+### From a page
+
+A dialog asked for in a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) is shown by the app's PHP too, as one from a job is. Every page hears every answer, in its script and in its Livewire components. With no key, `asSheet()` hangs the dialog on the window the page is in.
+
+`remember()` keeps the alert's id in the session, and `PendingAlert::lastId()` reads it back on the next request, so a Livewire component can tell the answer to its own alert from the others:
+
+```php
+use Livewire\Attributes\On;
+use Livewire\Component;
+use SuperNative\Desktop\Dialog\Events\ButtonPressed;
+use SuperNative\Desktop\Dialog\PendingAlert;
+use SuperNative\Desktop\Facades\Dialog;
+
+class Reports extends Component
+{
+    public function confirmDelete(): void
+    {
+        Dialog::alert('Delete this report?', 'This cannot be undone.', ['Cancel', 'Delete'])->remember();
+    }
+
+    #[On('native:'.ButtonPressed::class)]
+    public function answered(int $index, ?string $id = null): void
+    {
+        if ($id === PendingAlert::lastId() && $index === 1) {
+            // ...
+        }
+    }
+}
+```
+
+Both work as they do in NativePHP for Mobile, so code you share between the two may call them.
+
 ## Recipe: choosing an export folder
 
 A settings component lets the user pick the folder exports go to, and remembers it in [Settings](../data/settings):

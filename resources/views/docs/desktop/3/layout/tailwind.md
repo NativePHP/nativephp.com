@@ -97,7 +97,7 @@ A column places its children from top to bottom and a row from left to right, as
 ```
 @endverbatim
 
-As on the web, a size such as `w-64` is where an element starts: it shrinks when the line is short of room, down to its `min-w-*` if it has one. Add `shrink-0` to keep it, as for a sidebar of a set width. `max-w-*` caps any size. A slider, a text input, a list, a scroll view and a web view take the rest of a row only when you give them `flex-1`.
+As on the web, a size such as `w-64` is where an element starts: it shrinks when the line is short of room, down to its `min-w-*` if it has one. No element is made narrower than what it holds, one with `flex-1` included, so a row that is too narrow for all of its content runs past its end rather than drawing one child over the next. Add `shrink-0` to keep a size, as for a sidebar of a set width. `max-w-*` caps any size. A slider, a text input, a list, a scroll view and a web view take the rest of a row only when you give them `flex-1`.
 
 ### Aligning children
 
@@ -359,6 +359,63 @@ The `dark:` prefix applies a class in the dark appearance. It works on backgroun
 
 When the user switches macOS between light and dark, the window changes at once, without running your PHP. [Styling](../components/styling#dark-mode) shows how to keep your app in one appearance.
 
+## Hover and pressed
+
+A `hover:` class styles an element while the pointer is over it, and an `active:` class while the user holds the mouse button down on it, as on the web:
+
+@verbatim
+```blade
+<native:pressable
+    class="p-3 rounded-lg bg-white hover:bg-zinc-100 active:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:active:bg-zinc-700 cursor-pointer"
+    @press="open"
+>
+    <native:text>Open</native:text>
+</native:pressable>
+```
+@endverbatim
+
+Both take a background, the text color, a border, the corners, opacity and a shadow. You may write them before or after `dark:`, and in the dark a `hover:` color applies unless you give a `dark:hover:` one. A control that draws its own box, such as a button, takes from `hover:` only what it takes from its other classes.
+
+The pressed look goes when the user drags the pointer off the element, and comes back if it returns before the button is let go. When `hover:` and `active:` set the same class, `active:` wins. Space and Return flash the pressed look, as on a Mac button, and a disabled element shows neither look.
+
+A [pressable](../edge-components/buttons#pressable) shrinks a little while it is pressed, unless it has an `active:` class. Once a press starts dragging a [sort item](../edge-components/drag-and-drop#styling-a-drag), its `dragging:` look takes over.
+
+A breakpoint in front of `hover:` or `active:`, such as `md:hover:bg-zinc-100`, is not supported, and neither are `group-hover:` and `group-active:`.
+
+## Cursors
+
+A `cursor-*` class sets the cursor over an element, in its padding too but not in its margin:
+
+@verbatim
+```blade
+<native:text class="underline text-indigo-600 cursor-pointer" @press="openTerms">Terms</native:text>
+```
+@endverbatim
+
+A disabled element shows the arrow, unless its class is `cursor-not-allowed`. A breakpoint in front of a `cursor-*` class, such as `md:cursor-pointer`, is not supported. Each class shows this cursor of the Mac:
+
+| Class | What the Mac shows |
+|---|---|
+| `cursor-auto`, `cursor-default` | The arrow |
+| `cursor-pointer` | The pointing hand |
+| `cursor-text` | The I-beam |
+| `cursor-vertical-text` | The I-beam for vertical text |
+| `cursor-crosshair`, `cursor-cell` | The crosshair |
+| `cursor-grab`, `cursor-move`, `cursor-all-scroll` | The open hand |
+| `cursor-grabbing` | The closed hand |
+| `cursor-not-allowed`, `cursor-no-drop` | The arrow with a crossed-out circle |
+| `cursor-copy` | The arrow with a plus, as for a drag that copies |
+| `cursor-alias` | The arrow with a small curved arrow, as for a drag that makes an alias |
+| `cursor-context-menu` | The arrow with a small menu |
+| `cursor-none` | Nothing: the pointer is hidden while it is over the element |
+| `cursor-zoom-in`, `cursor-zoom-out` | The magnifying glass with a plus or a minus. The arrow before macOS 15 |
+| `cursor-col-resize`, `cursor-ew-resize` | The left and right resize cursor |
+| `cursor-row-resize`, `cursor-ns-resize` | The up and down resize cursor |
+| `cursor-n-resize`, `cursor-e-resize`, `cursor-s-resize`, `cursor-w-resize` | The resize cursor of that edge |
+| `cursor-ne-resize`, `cursor-nw-resize`, `cursor-se-resize`, `cursor-sw-resize`, `cursor-nesw-resize`, `cursor-nwse-resize` | The resize cursor of that corner. The arrow before macOS 15 |
+| `cursor-wait`, `cursor-progress`, `cursor-help` | The arrow, as the Mac has no cursor for these |
+
+
 ## Breakpoints
 
 A breakpoint prefix applies a class from a window width up, as on the web: a class without a prefix applies at every width, and `md:flex-row` takes over from 768 points. Desktop measures the width of the window the element is in, a sidebar included, and redraws as the user resizes it, without running your PHP.
@@ -392,6 +449,20 @@ A breakpoint combines with `dark:` in either order: `md:dark:bg-zinc-900`. Break
 
 A class with `macos:` applies on the Mac only, and one with `ios:` or `android:` on that platform only, so one view can serve all three: `p-4 macos:p-6`.
 
+## Important classes
+
+If you would like a class to win over the others, you may add Tailwind's important modifier to it, at the end as in `bg-red-500!`, or in front as in `!bg-red-500`. Behind a prefix it goes at the very end, as in `dark:bg-red-500!`, and Tailwind 3's form in front of the class works there too: `dark:!bg-red-500`.
+
+An important class wins over every class for the same property that is not important, whether that class comes from `dark:`, a breakpoint or a state such as `dragging:`. So this pressable stays red in the dark as well:
+
+@verbatim
+```blade
+<native:pressable class="p-3 rounded-lg bg-red-500! dark:bg-zinc-900" @press="remove">
+    <native:text class="text-white">Remove</native:text>
+</native:pressable>
+```
+@endverbatim
+
 ## Not supported
 
 Desktop does not support these classes. They raise no error:
@@ -404,5 +475,6 @@ Desktop does not support these classes. They raise no error:
 | `dark:` on any other class, such as `dark:text-lg`, `dark:font-bold`, `dark:border-2`, `dark:shadow-lg` or `dark:from-*` | [Dark mode](#dark-mode) lists the classes it works on |
 | `dark:text-*` on a button | A button ignores it |
 | `leading-*` on a button or an input | macOS sets the height of a line in a control |
-| `hover:`, `focus:` and the other state prefixes | `dragging:` and `drag-over:` are the exception, on [a drag](../edge-components/drag-and-drop#styling-a-drag) |
+| `focus:`, `group-hover:`, `group-active:` and the other state prefixes | [`hover:` and `active:`](#hover-and-pressed) work, and so do `dragging:` and `drag-over:` on [a drag](../edge-components/drag-and-drop#styling-a-drag) |
+| A breakpoint in front of `hover:`, `active:` or `cursor-*`, such as `md:hover:bg-zinc-100` | Give the class without the breakpoint |
 | `bg-theme-*`, `text-theme-*`, `border-theme-*` | Mobile's theme colors. Desktop has no theme to take them from |

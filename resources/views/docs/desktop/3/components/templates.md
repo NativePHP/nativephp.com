@@ -56,6 +56,20 @@ The short form only applies to views a component renders, so a `<button>` in a w
 
 A tag that looks like an element, such as one with a hyphen in its name, but that no element claims fails to compile with `APP_DEBUG` on, and the error screen names it. With it off, the tag is logged and left out.
 
+To show text that looks like a tag, such as a code sample, keep it in PHP and echo it. Written in the view itself, even as a string inside `@{{ }}` or `@@include`, it is read as a tag:
+
+@verbatim
+```blade
+@php
+    $sample = '<invoice-row paid>';
+@endphp
+
+<native:text>{{ $sample }}</native:text>
+```
+@endverbatim
+
+A property of the component works the same way.
+
 ## Attributes
 
 An element takes its options as attributes. A plain attribute is a string. Prefix it with a colon to pass a PHP expression, as you would on a Blade component:

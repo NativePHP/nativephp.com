@@ -50,7 +50,7 @@ The panel is a borderless window under the icon. Its key is the item's key, and 
 
 The declaration takes the item's `icon()`, `label()`, `tooltip()` and `contextMenu()`, and the window settings a panel may have: `width()`, `height()`, `minWidth()`, `minHeight()`, `maxWidth()`, `maxHeight()`, `resizable()`, `alwaysOnTop()`, `hasShadow()`, `backgroundColor()`, `transparent()`, `vibrancy()`, `lightVibrancy()`, `darkVibrancy()`, `blendBackgroundBehindWindow()` and `showOnAllWorkspaces()`.
 
-The panel hides when it loses focus, unless it is `alwaysOnTop()`. Navigating to a path it owns shows it under its icon:
+The panel hides when it loses focus, unless it is `alwaysOnTop()`. When a menu bar manager such as Bartender hides the icon off screen, the panel shows at the top right of the screen instead. Navigating to a path it owns shows it under its icon:
 
 ```php
 Window::navigate('/tasks/42');
@@ -75,6 +75,8 @@ MenuBar::create('builds')->icon('hammer')->menu(BuildsMenu::class);
 
 `menu()` and `contextMenu()` take what every menu takes: a menu class name, a closure, a `MenuBuilder` or a list of items. See [Menus](menus). An item with only one of the two opens it on both clicks.
 
+A menu set from a component outlives that component, so give it a menu class rather than closures that use the component's `$this`. See [Menus that outlive a component](menus#menus-that-outlive-a-component).
+
 ## A callback
 
 An item may also run your code on a left click, such as a switch:
@@ -87,6 +89,8 @@ MenuBar::create('awake')
 ```
 
 An item has one left-click action at most: a panel, `clicked()` or `menu()`. A second one throws an `InvalidArgumentException`. To switch, take the first away with `null`: `->menu(null)->clicked(ToggleKeepAwake::class)`.
+
+If a component sets `clicked()`, give it a callback class or an event class rather than a closure that uses `$this`. Such a closure keeps running on that component after the user navigates away or closes its window, and the click paints nothing, since an item with `clicked()` has no panel and its click reaches no component. An event class that implements `BroadcastsGlobally` reaches every open component. See [Menus that outlive a component](menus#menus-that-outlive-a-component).
 
 ## Changing an item
 
@@ -105,7 +109,7 @@ MenuBar::show('tasks');
 MenuBar::remove('tasks');
 ```
 
-`label('')` and `tooltip('')` take the text away. `show()`, `hide()` and `resize()` act on the panel, and `openMenu()` opens the item's menu from code. `MenuBar::get()` throws a `MenuBarItemNotPresentException` for a key that is not in the menu bar.
+`label('')` and `tooltip('')` take the text away. `show()`, `hide()` and `resize()` act on the panel, and `openMenu()` opens the item's menu from code. When the icon is hidden off screen, the menu opens at the top right of the screen, in your app's [theme](the-application#theme) rather than the menu bar's. `MenuBar::get()` throws a `MenuBarItemNotPresentException` for a key that is not in the menu bar.
 
 ## Icons
 

@@ -92,7 +92,7 @@ Window::close('settings');
 
 Each returns a boolean, and a key that is not open answers `false` and does nothing.
 
-With no key, the method acts on the current window: the window whose component is handling the current click or event. `Window::current()` returns its handle. Outside such a handler, a call without a key throws a `NoCurrentWindowException`:
+With no key, the method acts on the current window: the window whose component is handling the current click or event, or the window a [page of your app in a web view](../edge-components/web-view#a-page-of-your-app) is in. `Window::current()` returns its handle. Anywhere else, a call without a key throws a `NoCurrentWindowException`:
 
 ```php
 public function done(): void
