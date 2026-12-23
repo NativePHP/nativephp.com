@@ -41,7 +41,7 @@ A pane lays out its children as a column does, and takes the same classes, such 
 ```
 @endverbatim
 
-Panes without a width share the room the other panes leave, and grow and shrink with the window. `:resizable="false"` keeps a pane at its size.
+Panes without a width share the room the other panes leave, and grow and shrink with the window. A pane marked `fixed` stays at its size, and the user cannot drag its divider.
 
 A split view fills the window when it is the outermost element of your view, and a pane when it is the only element in one. Beside other elements in a column, give it `flex-1`.
 
@@ -714,7 +714,7 @@ Each pane holds the photo at the full size of the split view, so the photo stays
 | Attribute | |
 |---|---|
 | `class` | `w-*` is the width it starts at, and `min-w-*` and `max-w-*` the widths the user may drag it between. A stacked pane takes `h-*`, `min-h-*` and `max-h-*` |
-| `resizable` | `false` keeps it at its size |
+| `fixed` | Keeps it at its size |
 | `collapsible` | Lets the user collapse it. A sidebar can be collapsed without it |
 | `collapsed` | Collapses the pane, or shows it. `native:model` may bind it |
 | `sidebar` | Draws the first pane as the window's sidebar |
