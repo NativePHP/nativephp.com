@@ -69,7 +69,7 @@ Each build names a plugin that is installed but not registered, and leaves it ou
 
 ## When your app is built
 
-Each build names the plugins it compiled, with their native code files, their elements and their bridge functions. A registered plugin with a broken manifest or a missing secret, or one that shares a namespace, a bridge function or an element type with another, fails the build with the reason.
+Each build names the plugins it compiled, with their native code files, their elements and their bridge functions. A registered plugin with a broken manifest is skipped, and the build prints the reason. A plugin with a missing secret, or one that shares a namespace, a bridge function or an element type with another, fails the build.
 
 ## Core plugins
 
