@@ -33,15 +33,25 @@ Per Material 3, backdrop and surface colors come from `theme.background`. The cl
 
 ## Props
 
-- `visible` - Whether the modal is shown (required, boolean)
-- `dismissible` - Render a close icon and allow swipe-to-dismiss (optional, boolean, default: `true`)
+- `visible` - Whether the modal is shown (required, boolean). Bind it (`:visible="$open"`): a static
+  `visible="false"` is a non-empty string and counts as `true`
+- `dismissible` - Render a close button (a circled X at the top trailing corner on iOS, a `Close` button at the top
+  leading corner on Android), and on Android let the back button close the modal (optional, boolean,
+  default: `true`). `dismissable` is also accepted. Bind `:dismissible="false"` to turn it off
+- `transition` - How the modal comes and goes (optional, string, default: `slide`):
+    - `slide` — slides up from the bottom
+    - `fade` — fades in over the screen and out again. A fading modal keeps drawing what it last showed while it
+      fades out, so you can empty it as you close it
+- `morph-from` - The `ref` of an image on the screen that grows into the modal as it opens and shrinks back as it
+  closes (optional, string). See [Morphing an image](#morphing-an-image)
+- `morph-to` - The `ref` of the image inside the modal that `morph-from` grows into (optional, string)
 - `a11y-label` - Accessibility label (optional)
-- `a11y-hint` - Accessibility hint (optional)
 
 ## Events
 
-- `@dismiss` - Component method called when the user dismisses the modal (close button tap or swipe). Always handle
-  this to keep your `visible` state in sync
+- `@dismiss` - Component method called when the user dismisses the modal: a tap on the close button, or on Android
+  the back button. A full-screen modal has no swipe-to-dismiss. Always handle this to keep your `visible` state in
+  sync
 
 ## Children
 
@@ -50,7 +60,7 @@ auto-supplied close button (when `dismissible`).
 
 <aside>
 
-The `@dismiss` callback only fires from explicit user actions (close button tap or system swipe-to-dismiss).
+The `@dismiss` callback only fires from explicit user actions (the close button, or Android's back button).
 Programmatically setting `visible` to `false` from PHP does not fire the callback.
 
 </aside>
@@ -101,6 +111,29 @@ Programmatically setting `visible` to `false` from PHP does not fire the callbac
 ```
 @endverbatim
 
+### Morphing an image
+
+Name an image on the screen with `morph-from` and an image inside the modal with `morph-to`, both by their `ref`. As
+the modal fades in, the picture flies from where the first is drawn to where the second is, and as it fades out it
+flies back. This is the photo viewer's opening. A morph always fades the modal, whatever its `transition`.
+
+@verbatim
+```blade static
+@foreach ($photos as $photo)
+    <native:pressable @press="view({{ $photo->id }})">
+        <native:image ref="thumb-{{ $photo->id }}" :src="$photo->url" fit="cover" class="w-[100] h-[100]" />
+    </native:pressable>
+@endforeach
+
+<native:modal :visible="$viewing !== null" :morph-from="'thumb-'.$viewing?->id" morph-to="viewed-photo" @dismiss="close">
+    <native:image ref="viewed-photo" :src="$viewing?->url" fit="contain" class="w-full h-full" />
+</native:modal>
+```
+@endverbatim
+
+To page the modal to another image, move both names to the new pair. When the image on the screen is off screen, or
+either image hasn't loaded, the modal just fades.
+
 ## Element
 
 ```php
@@ -115,6 +148,7 @@ Modal::make()
 - `make()` - Create a modal
 - `visible(bool $value = true)` - Toggle visibility
 - `dismissible(bool $value = true)` - Allow user dismissal
+- `transition(string $transition)` - `fade`; any other value restores the default slide
+- `morphFrom(string $ref)`, `morphTo(string $ref)` - Image refs for the morph; an empty string clears one
 - `a11yLabel(string $value)` - Accessibility label
-- `a11yHint(string $value)` - Accessibility hint
 - `onDismiss(string $method)` - Component method invoked on dismissal

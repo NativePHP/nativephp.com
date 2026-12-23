@@ -60,11 +60,12 @@ conflicts:
 // resources/android/src/MyPluginFunctions.kt
 package com.myvendor.plugins.myplugin
 
+import androidx.fragment.app.FragmentActivity
 import com.nativephp.mobile.bridge.BridgeFunction
 import com.nativephp.mobile.bridge.BridgeResponse
 
 object MyPluginFunctions {
-    class DoSomething : BridgeFunction {
+    class DoSomething(private val activity: FragmentActivity) : BridgeFunction {
         override fun execute(parameters: Map<String, Any>): Map<String, Any> {
             return BridgeResponse.success(mapOf("status" to "done"))
         }

@@ -30,8 +30,16 @@ Here `plan` is a public string property on your component — the `@php` line st
 - `value` - Currently selected `value` string (optional). Use `native:model` for two-way binding
 - `label` - Label text rendered above the group (optional, string)
 - `disabled` - Disable the entire group (optional, boolean, default: `false`)
+- `supporting` - Helper text below the group (optional, string). Drawn in `theme.destructive` while the group is in
+  its error state
+- `is-error` - Show the error state (optional, boolean, default: `false`). `error` and `isError` are also accepted
+- `error-for` - Validation field whose first error message the group shows (optional, string, default: the
+  `native:model` property). `errorFor` is also accepted. See [Validation errors](#validation-errors)
+- `sync-mode` - Set by `native:model` modifiers. Accepted, but every selection is sent at once, so it has no effect
 - `a11y-label` - Accessibility label (optional)
 - `a11y-hint` - Accessibility hint (optional)
+
+Style classes (`bg-*`, `border-*`, `rounded-*`) are ignored on the group and its radios; colors come from the theme.
 
 ## Events
 
@@ -62,11 +70,20 @@ so the `@{{ $billing }}` echo updates as soon as you tap a different option.
 
 `<native:radio>` declares a single option:
 
-- `value` - The option's value (required, string). Must be unique within the group
+- `value` - The option's value (required, string). Must be unique within the group. `radioValue` is also accepted
 - `label` - Inline label (optional, string)
 - `disabled` - Disable just this option (optional, boolean, default: `false`)
-- `a11y-label` - Accessibility label (optional)
-- `a11y-hint` - Accessibility hint (optional)
+
+A radio's own `a11y-label` and `a11y-hint` are accepted but not read by either platform.
+
+Put only `<native:radio>` elements directly in the group: iOS leaves out any other child, while Android draws it.
+
+## Validation errors
+
+On a screen that uses the [`ValidatesInput`](../digging-deeper/validation) trait, the group shows its field's first
+error message on its own: it turns on the error state and replaces `supporting` with the message. The field is the
+`native:model` property, or `error-for` when you bind `:value` yourself. A truthy `is-error` skips the lookup and
+keeps your own `supporting` text.
 
 ## Examples
 
@@ -126,7 +143,9 @@ RadioGroup::make(
 - `label(string $text)` - Group label
 - `disabled(bool $value = true)` - Disable the group
 - `a11yLabel(string $value)`, `a11yHint(string $value)` - Accessibility
-- `syncMode(string $mode)` - Set by `native:model` modifiers
+- `supporting(string $text)` - Helper text below the group
+- `error(bool $on = true)` - Show the error state
+- `syncMode(string $mode)` - Set by `native:model` modifiers; no effect on the renderers
 - `onChange(string $method)` - Component method invoked on selection change
 
 ### `Radio` methods
@@ -134,4 +153,3 @@ RadioGroup::make(
 - `make(string $value = '')` - Create a radio with a value
 - `label(string $label)` - Inline label
 - `disabled(bool $value = true)` - Disable the option
-- `a11yLabel(string $value)`, `a11yHint(string $value)` - Accessibility

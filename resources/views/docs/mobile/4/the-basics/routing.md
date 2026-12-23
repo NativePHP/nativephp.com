@@ -53,6 +53,9 @@ $this->back();
 Pops the current screen off the stack and returns to whatever was beneath it. The default transition is a slide-out
 to the right.
 
+On the first screen of the stack there's nothing to pop, so `back()` follows the platform instead: on iOS it does
+nothing, and on Android it moves the app to the background, as the system back button does.
+
 ## Replacing the current screen
 
 ```php
@@ -78,6 +81,16 @@ $this->exitToWeb('/dashboard');
 Tear down the native UI stack and load the given URL in the web view. Use this for screens that aren't part of the
 native experience.
 
+## Leaving the app
+
+`navigate()`, `replace()` and `exitToWeb()` hand a URL that points outside the app — another host, or a scheme with no
+host such as `mailto:` or `tel:` — to the system browser, and the current screen stays put. This needs the
+`nativephp/mobile-browser` plugin; without it the call does nothing. A full URL on the app's own host (from `url()` or
+`route()`) is reduced to its path and routed natively.
+
+The same applies to a `url` on a top-bar action, a bottom-nav item or `@navigate`. A path that matches no native
+route exits to the web view.
+
 ## Custom transitions
 
 Chain `transition()` after a navigation method to override the default animation:
@@ -88,11 +101,16 @@ use Native\Mobile\Edge\Transition;
 $this->navigate('/item/42')->transition(Transition::SlideFromBottom);
 ```
 
+`navigate()`, `replace()` and `back()` also take the transition as an argument:
+`$this->navigate('/item/42', transition: Transition::SlideFromBottom)`, `$this->back(Transition::SlideToBottom)`.
+
 Available cases:
 
 - `Transition::SlideFromRight` - default for `navigate()`
 - `Transition::SlideFromLeft` - default for `back()`
 - `Transition::SlideFromBottom` - modal-style presentation
+- `Transition::SlideToBottom` - modal-style dismissal: the outgoing screen slides down off the bottom edge, revealing
+  the screen beneath. Pair it with `SlideFromBottom`. It has no `@navigate` modifier; use it from PHP
 - `Transition::Fade` - default for `replace()`
 - `Transition::FadeFromBottom` - subtle vertical fade
 - `Transition::ScaleFromCenter` - zoom-in effect

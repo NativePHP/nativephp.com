@@ -5,8 +5,8 @@ order: 380
 
 ## Overview
 
-A continuous (or stepped) value selector. The active track and thumb use `theme.primary` — there are no
-per-instance color overrides.
+A continuous (or stepped) value selector. The active track uses `theme.primary` on both platforms, and so
+does the thumb on Android; iOS keeps the system thumb. There are no per-instance color overrides.
 
 `native:model` is supported with `live` / `blur` / `debounce` modifiers — useful for keeping PHP round-trips
 under control while the user drags.
@@ -29,6 +29,11 @@ under control while the user drags.
 - `max` - Maximum value (optional, float, default: `1`)
 - `step` - Snap increment (optional, float, default: `0` for continuous)
 - `disabled` - Disable the slider (optional, boolean, default: `false`)
+- `sync-mode` - When changes are sent: `live` (every drag tick), `blur` (once, on release) or `debounce` (optional,
+  string, default: `live`). Usually set by the `native:model` modifiers, but it also applies to a plain `@change`.
+  `syncMode` is also accepted
+- `debounce-ms` - Idle time before a `debounce` change is sent, in milliseconds (optional, int, default: `300`).
+  `debounceMs` is also accepted
 - `a11y-label` - Accessibility label (optional)
 - `a11y-hint` - Accessibility hint (optional)
 
@@ -38,7 +43,8 @@ under control while the user drags.
 
 <aside>
 
-Margin classes position the slider; the active track and thumb colors come from the theme.
+Margin classes position the slider; its colors come from the theme. Padding and style
+classes (`p-*`, `bg-*`, `border-*`, `rounded-*`) are ignored.
 
 </aside>
 
@@ -117,5 +123,5 @@ Slider::make()
 - `value(float $val)`, `min(float $val)`, `max(float $val)`, `step(float $val)` - Range / current value
 - `disabled(bool $value = true)` - Disable the slider
 - `a11yLabel(string $value)`, `a11yHint(string $value)` - Accessibility
-- `syncMode(string $mode)`, `debounceMs(int $ms)` - Set by `native:model` modifiers
+- `syncMode(string $mode)`, `debounceMs(int $ms)` - When changes are sent; set by `native:model` modifiers
 - `onChange(string $method)` - Component method invoked on change

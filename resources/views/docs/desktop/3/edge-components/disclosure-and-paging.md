@@ -3,7 +3,7 @@ title: Disclosure and Paging
 order: 100
 ---
 
-An accordion shows or hides a part of your component, a carousel scrolls a strip of items sideways, and a pager shows one page at a time:
+An accordion shows or hides a part of your component, and a pager shows one page at a time:
 
 @verbatim
 ```blade
@@ -21,7 +21,7 @@ An accordion shows or hides a part of your component, a carousel scrolls a strip
 
 ## Accordions
 
-<x-docs.element-shot name="disclosure" alt="A carousel of three photos above three accordions, the first one open, as macOS draws them" />
+<x-docs.element-shot name="disclosure" alt="A strip of three photos above three accordions, the first one open, as macOS draws them" />
 
 An accordion has a header, which the user clicks, and content, which shows while `expanded` is true. `@change` hands your method the new state:
 
@@ -38,27 +38,29 @@ An accordion has a state and no value, so `native:model` does not bind it.
 
 ## Carousels
 
-A carousel places its children side by side, in a strip that scrolls sideways and stops at the start of an item. `:item-width` sets the width of each item, 200 points by default, and `:item-spacing` the space between them, 8 by default:
+The `carousel` is an element of mobile, and the Mac does not draw it. For items side by side in a strip that scrolls sideways and stops at the start of an item, you may use a horizontal [scroll view](../layout/scroll-views#snapping) with a row in it, and the snap classes:
 
 @verbatim
 ```blade
-<native:carousel :item-width="240" :item-spacing="12">
-    @foreach ($albums as $album)
-        <native:pressable
-            native:key="{{ $album->id }}"
-            class="gap-2"
-            @press="open({{ $album->id }})"
-        >
-            <native:image
-                src="{{ $album->cover }}"
-                class="w-full h-40 rounded-lg"
-                fit="cover"
-            />
+<native:scroll-view horizontal class="w-full snap-x snap-mandatory">
+    <native:row class="gap-3 px-4">
+        @foreach ($albums as $album)
+            <native:pressable
+                native:key="{{ $album->id }}"
+                class="w-60 gap-2 snap-start"
+                @press="open({{ $album->id }})"
+            >
+                <native:image
+                    src="{{ $album->cover }}"
+                    class="w-full h-40 rounded-lg"
+                    fit="cover"
+                />
 
-            <native:text class="font-medium">{{ $album->title }}</native:text>
-        </native:pressable>
-    @endforeach
-</native:carousel>
+                <native:text class="font-medium">{{ $album->title }}</native:text>
+            </native:pressable>
+        @endforeach
+    </native:row>
+</native:scroll-view>
 ```
 @endverbatim
 

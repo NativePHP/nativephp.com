@@ -43,7 +43,8 @@ drop a frame. The new architecture has a dedicated lane for these. SharedValues 
 updated on the UI thread by gestures and animations at the display's full frame rate. PHP holds a handle and hears
 about the outcome. The per-frame work never crosses into PHP at all.
 
-You get Reanimated-style, gesture-driven motion, written in Blade.
+You get Reanimated-style, gesture-driven motion, written in PHP and Blade. See
+[Native Motion](../digging-deeper/native-motion).
 
 ## What can you expect?
 

@@ -9,7 +9,7 @@ For changes prior to v3, see the [v2 documentation](/docs/mobile/2/getting-start
 ## {{ $release->name ?: $release->tag_name }}
 **Released: {{ \Carbon\Carbon::parse($release->published_at)->format('F j, Y') }}**
 
-{{ $release->getBodyForMarkdown() }}
+{{ $release->getBodyForDocs() }}
 ---
 @empty
 @endforelse

@@ -179,6 +179,22 @@ it('polls the native recording status on demand', function () {
 });
 ```
 
+## Motions
+
+<x-docs.version-badge since="4.10.2" />
+
+[Native Motion](../digging-deeper/native-motion) doesn't play under test. `finishMotions()` lets every motion that has a
+`finished` callback reach its end, which runs the callback and re-renders:
+
+```php
+Native::test(CardStack::class)
+    ->call('released', 200, 0)
+    ->finishMotions()
+    ->assertDontSee('First card');
+```
+
+A motion started by one of those callbacks waits for the next `finishMotions()`.
+
 ## Search
 
 For screens that override `onSearchQuery()`, run a query through the same handler the runloop uses. `search($query)`

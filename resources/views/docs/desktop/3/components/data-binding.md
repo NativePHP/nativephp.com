@@ -32,7 +32,7 @@ Declare the property with the type of the value its element sends:
 |---|---|
 | `toggle`, `checkbox`, `chip` | A boolean |
 | `radio-group`, `select` | The chosen value, as a string |
-| `button-group`, `tab-row` | The index of the chosen option, as an integer |
+| `button-group` | The index of the chosen option, as an integer |
 | `input`, `textarea` and the other text inputs | A string |
 | `slider` | A float. See [Sliders](../edge-components/values-and-dates#sliders) for its rounding |
 | `date-picker` | A string |

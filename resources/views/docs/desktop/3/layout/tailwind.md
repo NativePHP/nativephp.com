@@ -316,6 +316,16 @@ An image is always cut to its own rounded corners, and a [scroll view](scroll-vi
 
 Without a color, the lines have the system's separator color, as a [divider](stacks#divider) does. In a [split view](split-views-and-sidebars#dividers), the same classes style the dividers the user drags.
 
+### Scroll snapping
+
+The snap classes make a [scroll view](scroll-views#snapping) come to rest at its children:
+
+| Class | What it does |
+|---|---|
+| `snap-x`, `snap-y` | On a scroll view, snaps as it scrolls sideways, or down |
+| `snap-mandatory`, `snap-proximity` | On a scroll view, always comes to rest at a child, or only near one. `snap-proximity` is the default |
+| `snap-start`, `snap-center`, `snap-end` | On a child, the edge of the child that lines up with the scroll view |
+
 ## Effects
 
 These classes give an element a shadow, an opacity, a blur, a glow or glass.

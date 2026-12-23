@@ -19,12 +19,34 @@ also supports CSS-style absolute positioning.
 ```
 @endverbatim
 
-- `absolute` - Take this element out of flex flow and position it relative to the nearest positioned ancestor
+- `absolute` - Take this element out of flex flow and position it within its parent
 - `relative` - Default; element flows normally
 - `top-[N]` - Inset from the parent's top edge (dp)
 - `right-[N]` - Inset from the parent's right edge (dp)
 - `bottom-[N]` - Inset from the parent's bottom edge (dp)
 - `left-[N]` - Inset from the parent's left edge (dp)
+- `inset-N`, `inset-x-N`, `inset-y-N` - The same inset on all four edges, on left and right, or on top and bottom.
+  `inset-0` stretches the child over its whole parent
+
+The edges also take the spacing scale (`top-4` is 16dp), and negative values hang the child outside its parent:
+`-top-2`, `-right-[6]`.
+
+## Attributes and PHP
+
+The classes set the same layout fields as these attributes:
+
+- `position-type` - `0` relative, `1` absolute (int)
+- `position-top`, `position-right`, `position-bottom`, `position-left` - Insets in dp (float)
+
+In PHP, `->absolute()` takes the element out of the flow and `->insets()` sets the edges: one value for all four,
+two for vertical and horizontal, or four for top, right, bottom and left.
+
+<aside>
+
+An edge set to `0` through an attribute or `insets()` counts as not set, so `position-bottom="0"` doesn't anchor
+anything. To pin an edge at zero, use a class: `bottom-0`, `inset-0`, `inset-x-0`.
+
+</aside>
 
 ## Anchor convention
 
@@ -32,6 +54,13 @@ When `right-[N]` is set and `left-` is unset, the child anchors to the parent's 
 `bottom-`. This mirrors CSS `position: absolute` shorthand.
 
 If both `left-` and `right-` are set, the child stretches between them. Likewise for `top-` and `bottom-`.
+
+## Children larger than their parent
+
+<x-docs.version-badge changed="4.10.2" />
+
+An absolute child with a fixed size keeps it, even when its parent is smaller, and hangs over the edges. Add
+`overflow-hidden` to the parent to [cut off](../edge-components/layout#clipping) what sticks out.
 
 ## Common pattern: floating action button
 
@@ -56,8 +85,8 @@ Absolute children only occupy their placed bounds — siblings receive scroll an
 
 <aside>
 
-`<native:stack>` does **not** currently honor `position-type: absolute` for its children — it uses its own custom
-Layout to center children at their natural size. Use a `<native:row>` or `<native:column>` as the parent when you
-need absolute positioning.
+Inside a `<native:stack>`, an absolute child is pinned by its insets, which is handy for a badge over an icon, but it
+isn't stretched: when both `left-` and `right-` (or `top-` and `bottom-`) are set, `left-` and `top-` win. Use a
+`<native:row>` or `<native:column>` as the parent when you need `inset-0` to fill it.
 
 </aside>

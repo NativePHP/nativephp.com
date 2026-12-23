@@ -35,19 +35,17 @@ An accordion wraps two child tags: a [`<native:accordion-header>`](#props) holdi
 taps the header.
 
 Both platforms draw their own trailing chevron — the `DisclosureGroup` indicator on iOS, a rotating Material
-arrow on Android — so don't add one to your header content. Tapping anywhere on the header row toggles the
-section on both platforms.
+arrow on Android — so don't add one to your header content. Tapping the header row toggles the section.
 
 ## Props
 
 - `expanded` - Whether the content area is open (optional, boolean, default: `false`). This is a live binding,
   not just a mount-time hint — assigning the bound property from PHP animates the group open or closed at any
-  point, so patterns like "expand all" work
-- `a11y-label` - Accessibility label (optional)
-- `a11y-hint` - Accessibility hint (optional)
-
-`<native:accordion-header>` and `<native:accordion-content>` take no props of their own beyond the same
-`a11y-label` / `a11y-hint` pair — they exist to mark which children belong to which slot.
+  point, so patterns like "expand all" work. Bind it (`:expanded="$open"`): a static `expanded="false"` is a
+  non-empty string and counts as `true`
+`<native:accordion-header>` and `<native:accordion-content>` take no props of their own — they exist to mark which
+children belong to which slot. The accordion and its slots accept `a11y-label` / `a11y-hint`, but neither platform's
+renderer reads them yet; label the header's own content instead.
 
 ## Events
 
@@ -129,7 +127,7 @@ event only when your component needs to know.
 use Native\Mobile\UI\Elements\Accordion;
 use Native\Mobile\UI\Elements\AccordionContent;
 use Native\Mobile\UI\Elements\AccordionHeader;
-use Native\Mobile\UI\Elements\Text;
+use Native\Mobile\Edge\Elements\Text;
 
 Accordion::make(
     AccordionHeader::make(Text::make('Specifications')),
@@ -142,8 +140,5 @@ Accordion::make(
 - `make(Element ...$children)` - Create an accordion from its header and content children
 - `expanded(bool $expanded)` - Open or close the content area
 - `onChange(string $method)` - Component method invoked when the user toggles the section
-- `a11yLabel(string $value)` - Accessibility label
-- `a11yHint(string $value)` - Accessibility hint
 
-`AccordionHeader::make(...)` and `AccordionContent::make(...)` take their child elements the same way and
-expose only the two a11y setters.
+`AccordionHeader::make(...)` and `AccordionContent::make(...)` take their child elements the same way.

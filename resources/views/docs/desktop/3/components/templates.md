@@ -145,4 +145,4 @@ public function render(): Element
 }
 ```
 
-The layout elements, `text` and `image` are in `SuperNative\Core\Edge\Elements`, and the controls are in `SuperNative\Core\UI\Elements`. An event attribute becomes a method that starts with `on`, so `@press` is `onPress()`.
+The layout elements, `text` and `image` are in `SuperNative\Core\Edge\Elements`, and the controls are in `SuperNative\Core\UI\Elements`. The split view, its panes and the sidebar elements are the desktop's own, in `SuperNative\Desktop\Element`. An event attribute becomes a method that starts with `on`, so `@press` is `onPress()`.

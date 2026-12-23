@@ -250,7 +250,7 @@ class DocsMcpServerPageTest extends TestCase
     {
         $text = $this->callTool('list_edge_components', ['platform' => 'mobile', 'version' => '4']);
 
-        $this->assertStringContainsString('Tags: <native:list>, <native:list-item>, <native:list-section>', $text);
+        $this->assertStringContainsString('Tags: <native:list>, <native:list-item>, <native:list-placeholder>, <native:list-section>, <native:sticky-header>', $text);
         $this->assertStringContainsString('<native:outlined-text-input>', $text);
         $this->assertStringContainsString('get_edge_component', $text);
     }
@@ -295,7 +295,7 @@ class DocsMcpServerPageTest extends TestCase
         $this->assertStringContainsString('`on-end-reached`', $text);
         $this->assertStringNotContainsString('## List Item', $text);
         $this->assertStringNotContainsString('## List Section', $text);
-        $this->assertStringContainsString('Also on this page: <native:list-item>, <native:list-section>', $text);
+        $this->assertStringContainsString('Also on this page: <native:list-item>, <native:list-placeholder>, <native:list-section>, <native:sticky-header>', $text);
     }
 
     #[Test]
@@ -366,7 +366,7 @@ class DocsMcpServerPageTest extends TestCase
         $list = $this->getJson('/api/mcp/edge-components/mobile/4')->assertOk();
 
         $listPage = collect($list->json('edge_components'))->firstWhere('slug', 'list');
-        $this->assertSame(['list', 'list-item', 'list-section'], $listPage['tags']);
+        $this->assertSame(['list', 'list-item', 'list-placeholder', 'list-section', 'sticky-header'], $listPage['tags']);
 
         $this->getJson('/api/mcp/edge-components/mobile/4/list-item')
             ->assertOk()

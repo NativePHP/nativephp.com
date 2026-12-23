@@ -5,7 +5,8 @@ order: 140
 
 ## Overview
 
-A native button. Renders as a SwiftUI `Button` with `buttonStyle(...)` on iOS and a Material3 `Button` on Android.
+A native button. Renders as a SwiftUI `Button` with `buttonStyle(...)` on iOS. On Android it's a Material3 `Button`;
+`secondary` uses `FilledTonalButton` and `ghost` uses `TextButton`.
 
 Visual styling follows Model 3 — colors, radius, shadow, and typography come from the theme. There are intentionally
 **no per-instance** color, background, border, radius, shadow, font-size, or font-weight overrides. For full visual
@@ -26,25 +27,31 @@ Slot content is treated as plain text — nested tags are stripped and whitespac
 `icon-trailing` props to add icons rather than nesting elements in the slot.
 
 - `label` - Button text (optional if using slot content)
-- `variant` - Semantic style: `primary` (default), `secondary`, `destructive`, `ghost`. Each fills its theme
-  token solid; for a softer tonal fill, set opacity on the token itself (e.g. `'secondary' => 'fuchsia-500/70'`
-  in `config/native-ui.php`) — see [Theming](../digging-deeper/theming)
+- `variant` - Semantic style: `primary` (default), `secondary`, `destructive`, `success`, `accent`, `ghost`, or the
+  name of any color token in your theme. Each fills its theme token solid; for a softer tonal fill, set opacity on
+  the token itself (e.g. `'secondary' => 'fuchsia-500/70'` in `config/native-ui.php`) — see
+  [Theming](../digging-deeper/theming). See [Theme token variants](#theme-token-variants)
 - `size` - `sm`, `md` (default), `lg`
 - `icon` - A leading [icon](icon#icon-name-reference) name (optional)
 - `ios-icon` / `android-icon` <x-docs.version-badge package="mobile-ui" since="0.4" /> - Per-platform overrides for the leading icon: an [SF Symbol](icon#ios-sf-symbols)
   name on iOS, a [Material Icon](icon#android-material-icons) name on Android. `icon` is the fallback on whichever
   platform has no override — or skip it and declare only per-platform icons. `iosIcon` / `androidIcon` and the
   `<native:icon>`-style `ios` / `android` are accepted as aliases
-- `icon-trailing` - A trailing [icon](icon#icon-name-reference) name (optional)
+- `icon-trailing` - A trailing [icon](icon#icon-name-reference) name (optional). `iconTrailing` is also accepted
 - `ios-icon-trailing` / `android-icon-trailing` <x-docs.version-badge package="mobile-ui" since="0.4" /> - Per-platform overrides for the trailing icon, mirroring
   `ios-icon` / `android-icon` (camelCase aliases accepted; no `ios` / `android` shorthand for this slot)
 - `font` - Custom font for the label: a `resources/fonts/` file token or a config alias like `accent` (optional, string) — see [Text › Custom fonts](text#custom-fonts)
-- `line-height` - Label line height as a multiplier of the font size (optional, float)
-- `line-height-px` - Label line height as an absolute value in pixels (optional, float)
-- `disabled` - Disable the button (optional, boolean, default: `false`). Disabled buttons render with the theme's
-  `surface-variant` fill and `on-surface-variant` label on both platforms
-- `loading` - Show a spinner in place of the leading icon and prevent presses (optional, boolean, default: `false`).
-  Styled like `disabled` while the spinner runs
+- `line-height` - Label line height as a multiplier of the font size (optional, float). `lineHeight` is also accepted
+- `line-height-px` - Label line height as an absolute value in pixels (optional, float). `lineHeightPx` is also
+  accepted
+- `disabled` - Disable the button (optional, boolean, default: `false`). Filled variants render with the theme's
+  `surface-variant` fill and `on-surface-variant` label on both platforms. `ghost` has no fill and only changes its
+  label color. A `glass` button on iOS uses the system's disabled dimming
+- `loading` - Show a spinner in place of both icons, next to the label, and prevent presses (optional, boolean,
+  default: `false`). Styled like `disabled` while the spinner runs
+
+`disabled` and `loading` are on whenever the value is non-empty, so a static `disabled="false"` still disables the
+button. Bind them instead: `:disabled="$saving"`.
 - `a11y-label` - Accessibility label override (optional)
 - `a11y-hint` - Accessibility hint (optional)
 - `menu` - Attach a tap-to-open dropdown menu — an array of [`NavAction`](menus) items. Tapping opens the menu
@@ -59,6 +66,9 @@ Slot content is treated as plain text — nested tags are stripped and whitespac
 Layout attributes (`width`, `height`, `flex-grow`, `margin`, `align-self`) flow through to position the button
 inside its parent. Per-instance `padding`, `bg`, `border-*`, `border-radius`, `elevation`, `opacity`, `font-*`
 attributes are intentionally dropped before reaching the renderer.
+
+The `glass` classes (`glass`, `glass:prominent`, `glass:clear`, `glass:interactive`) are the exception: on iOS they
+give the button a Liquid Glass style, or a bordered style before iOS 26. Android ignores them.
 
 </aside>
 
@@ -76,6 +86,21 @@ attributes are intentionally dropped before reaching the renderer.
 </native:column>
 ```
 @endverbatim
+
+### Theme token variants
+
+Any `variant` that isn't one of the built-in names is looked up as a color token in your theme. The button fills with
+that token and draws its label in the matching `on-` token (`variant="brand"` uses `brand` and `on-brand`), or in
+`on-primary` when the theme has no `on-` token for it. Both are sent in their light and dark shades. A name the theme
+doesn't have draws as `primary`.
+
+@verbatim
+```blade
+<native:button label="Upgrade" variant="brand" @press="upgrade" />
+```
+@endverbatim
+
+This lets you pick a button's color at runtime, say one per user, while the colors still live in the theme.
 
 ### Sizes
 
@@ -162,7 +187,7 @@ Button::make('Save')
 ```
 
 - `make(string $label = '')` - Create a button with an optional label
-- `variant(string $value)` - `primary | secondary | destructive | ghost`
+- `variant(string $value)` - `primary | secondary | destructive | success | accent | ghost`, or a theme color token
 - `size(string $value)` - `sm | md | lg`
 - `font(string $name)` - Custom label font (file token or config alias)
 - `icon(?string $name = null, IosSymbol|string|null $ios = null, AndroidSymbol|string|null $android = null)` -
