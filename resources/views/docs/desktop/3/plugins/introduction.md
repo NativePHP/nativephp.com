@@ -75,8 +75,11 @@ Each build names the plugins it compiled, with their native code files, their el
 
 The first-party plugins for the desktop:
 
-- [Node Runtime](core/node-runtime): downloads the Node runtime for your app, and runs JavaScript files from your app with it.
+- [Camera](core/camera): takes photos, records videos, and lets the user pick images and videos from their files.
+- [Microphone](core/microphone): records audio, with pause and resume.
+- [Network Status](core/network): tells your app whether it is online, and over what kind of connection.
 - [Filesystem Watcher](core/filesystem-watcher): tells your app when files change in the folders you choose.
+- [Node Runtime](core/node-runtime): downloads the Node runtime for your app, and runs JavaScript files from your app with it.
 
 ## See also
 
