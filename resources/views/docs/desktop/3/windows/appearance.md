@@ -98,7 +98,7 @@ A window gets its sidebar from the view it shows. Make a [split view](../layout/
 @verbatim
 ```blade
 <native:split-view>
-    <native:pane sidebar width="220" min-width="180">
+    <native:pane sidebar class="w-[220] min-w-[180]">
         <native:sidebar-item url="/inbox" icon="tray">Inbox</native:sidebar-item>
         <native:sidebar-item url="/archive" icon="archivebox">Archive</native:sidebar-item>
     </native:pane>

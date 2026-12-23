@@ -8,7 +8,7 @@ A `<native:split-view>` places its `<native:pane>` elements side by side, and th
 @verbatim
 ```blade
 <native:split-view>
-    <native:pane sidebar width="220" min-width="180" max-width="320">
+    <native:pane sidebar class="w-[220] min-w-[180] max-w-[320]">
         <native:sidebar-item url="/notes" icon="doc.text">All notes</native:sidebar-item>
         <native:sidebar-item url="/notes/starred" icon="star">Starred</native:sidebar-item>
         <native:sidebar-item url="/notes/deleted" icon="trash">Recently deleted</native:sidebar-item>
@@ -25,44 +25,44 @@ A `<native:split-view>` places its `<native:pane>` elements side by side, and th
 
 ## Panes
 
-A pane lays out its children as a column does, and takes the same classes, such as `p-*`, `gap-*` and `bg-*`. `width` is the width a pane starts at, in points, and `min-width` and `max-width` hold it between two sizes while the user drags:
+A pane lays out its children as a column does, and takes the same classes, such as `p-*`, `gap-*` and `bg-*`. A `w-*` class is the width a pane starts at, and `min-w-*` and `max-w-*` hold it between two sizes while the user drags:
 
 @verbatim
 ```blade
 <native:split-view>
-    <native:pane width="280" min-width="220" max-width="400">
+    <native:pane class="w-[280] min-w-[220] max-w-[400]">
         {{-- the list --}}
     </native:pane>
 
-    <native:pane min-width="360">
+    <native:pane class="min-w-[360]">
         {{-- the details --}}
     </native:pane>
 </native:split-view>
 ```
 @endverbatim
 
-Panes without a `width` share the room the other panes leave, and grow and shrink with the window. `:resizable="false"` keeps a pane at its size.
+Panes without a width share the room the other panes leave, and grow and shrink with the window. `:resizable="false"` keeps a pane at its size.
 
 A split view fills the window when it is the outermost element of your view, and a pane when it is the only element in one. Beside other elements in a column, give it `flex-1`.
 
 ## Stacking and nesting
 
-`flex-col` stacks the panes from top to bottom, and a stacked pane takes `height`, `min-height` and `max-height`. A pane may hold another split view, so a window may show a sidebar beside an editor with a console under it:
+`flex-col` stacks the panes from top to bottom, and a stacked pane takes `h-*`, `min-h-*` and `max-h-*`. A pane may hold another split view, so a window may show a sidebar beside an editor with a console under it:
 
 @verbatim
 ```blade
 <native:split-view>
-    <native:pane sidebar width="220">
+    <native:pane sidebar class="w-[220]">
         {{-- the files --}}
     </native:pane>
 
     <native:pane>
         <native:split-view class="flex-col">
-            <native:pane min-height="200">
+            <native:pane class="min-h-[200]">
                 {{-- the editor --}}
             </native:pane>
 
-            <native:pane height="160" min-height="80" collapsible>
+            <native:pane class="h-[160] min-h-[80]" collapsible>
                 {{-- the console --}}
             </native:pane>
         </native:split-view>
@@ -93,7 +93,7 @@ When the rows lead to several components, each of them draws the split view. You
 ```blade
 {{-- resources/views/components/layouts/app.blade.php --}}
 <native:split-view id="sidebar">
-    <native:pane sidebar width="220" min-width="180" max-width="320">
+    <native:pane sidebar class="w-[220] min-w-[180] max-w-[320]">
         <native:sidebar-item url="/notes" icon="doc.text">All notes</native:sidebar-item>
         <native:sidebar-item url="/notes/starred" icon="star">Starred</native:sidebar-item>
         <native:sidebar-item url="/notes/deleted" icon="trash">Recently deleted</native:sidebar-item>
@@ -217,7 +217,7 @@ In a split view that is the outermost element of a window's view, you may mark t
         {{-- the document --}}
     </native:pane>
 
-    <native:pane inspector width="260" min-width="220" collapsible>
+    <native:pane inspector class="w-[260] min-w-[220]" collapsible>
         {{-- its details --}}
     </native:pane>
 </native:split-view>
@@ -249,7 +249,7 @@ A `<native:split-handle>` between two panes gives their divider a custom look, d
 @verbatim
 ```blade
 <native:split-view>
-    <native:pane width="320">
+    <native:pane class="w-[320]">
         {{-- the list --}}
     </native:pane>
 
@@ -294,7 +294,7 @@ Declare `rememberState()` on the window's route, as above. Called on a window fr
 
 @verbatim
 ```blade
-<native:pane width="300" min-width="220" @resize="listResized">
+<native:pane class="w-[300] min-w-[220]" @resize="listResized">
     {{-- the list --}}
 </native:pane>
 ```
@@ -313,7 +313,7 @@ On a pane that can be collapsed, `:collapsed` collapses the pane or shows it, an
 
 @verbatim
 ```blade
-<native:pane height="160" collapsible :collapsed="$consoleHidden" @change="consoleToggled">
+<native:pane class="h-[160]" collapsible :collapsed="$consoleHidden" @change="consoleToggled">
     {{-- the console --}}
 </native:pane>
 ```
@@ -332,7 +332,7 @@ public function consoleToggled(bool $collapsed): void
 
 @verbatim
 ```blade
-<native:pane height="160" collapsible native:model="consoleHidden">
+<native:pane class="h-[160]" collapsible native:model="consoleHidden">
     {{-- the console --}}
 </native:pane>
 ```
@@ -394,7 +394,7 @@ class Mailbox extends NativeComponent
 @verbatim
 ```blade
 <native:split-view id="mail">
-    <native:pane sidebar width="200" min-width="160" max-width="280">
+    <native:pane sidebar class="w-[200] min-w-[160] max-w-[280]">
         <native:sidebar-group heading="Mailboxes">
             <native:sidebar-item url="/" icon="tray" :badge="$this->unread">Inbox</native:sidebar-item>
             <native:sidebar-item url="/mailboxes/drafts" icon="doc">Drafts</native:sidebar-item>
@@ -403,7 +403,7 @@ class Mailbox extends NativeComponent
         </native:sidebar-group>
     </native:pane>
 
-    <native:pane width="320" min-width="260">
+    <native:pane class="w-[320] min-w-[260]">
         <native:list class="flex-1">
             @foreach ($this->messages as $message)
                 <native:list-item
@@ -415,7 +415,7 @@ class Mailbox extends NativeComponent
         </native:list>
     </native:pane>
 
-    <native:pane min-width="360">
+    <native:pane class="min-w-[360]">
         @if ($this->message)
             {{-- the message --}}
         @else
@@ -464,7 +464,7 @@ class Notes extends NativeComponent
 @verbatim
 ```blade
 <native:split-view id="notes">
-    <native:pane sidebar width="240" min-width="200" max-width="320">
+    <native:pane sidebar class="w-[240] min-w-[200] max-w-[320]">
         <native:input native:model.debounce.300ms="search" placeholder="Search folders" />
 
         <native:scroll-view class="flex-1">
@@ -547,11 +547,11 @@ class QueryEditor extends NativeComponent
     </native:row>
 
     <native:split-view id="query" class="flex-col flex-1">
-        <native:pane min-height="160">
+        <native:pane class="min-h-[160]">
             <native:textarea native:model="sql" class="h-full" />
         </native:pane>
 
-        <native:pane height="180" min-height="80" collapsible native:model="consoleHidden">
+        <native:pane class="h-[180] min-h-[80]" collapsible native:model="consoleHidden">
             <native:scroll-view class="flex-1">
                 @foreach ($lines as $line)
                     <native:text>{{ $line }}</native:text>
@@ -614,7 +614,7 @@ class Tasks extends NativeComponent
 @verbatim
 ```blade
 <native:split-view id="tasks">
-    <native:pane min-width="320">
+    <native:pane class="min-w-[320]">
         <native:button @press="toggleInspector">Details</native:button>
 
         <native:list class="flex-1">
@@ -630,8 +630,7 @@ class Tasks extends NativeComponent
 
     <native:pane
         inspector
-        width="280"
-        min-width="240"
+        class="w-[280] min-w-[240]"
         collapsible
         :collapsed="$inspectorHidden"
         @change="inspectorToggled"
@@ -655,7 +654,7 @@ A map above a list of places, with a grabber in place of the line. The handle sp
 @verbatim
 ```blade
 <native:split-view class="flex-col divide-y-0">
-    <native:pane min-height="120">
+    <native:pane class="min-h-[120]">
         <native:image src="img/map.png" class="w-full h-full" fit="cover" />
     </native:pane>
 
@@ -663,7 +662,7 @@ A map above a list of places, with a grabber in place of the line. The handle sp
         <native:rect class="w-9 h-1 rounded-full bg-zinc-300" />
     </native:split-handle>
 
-    <native:pane height="280" min-height="120">
+    <native:pane class="h-[280] min-h-[120]">
         {{-- the list of places --}}
     </native:pane>
 </native:split-view>
@@ -683,7 +682,7 @@ Dragging the round handle reveals more of one photo and less of the other. A spl
     <native:text>The Ring Nebula, in color</native:text>
 
     <native:split-view class="w-[640] h-[400] divide-x-2 divide-white">
-        <native:pane width="320" min-width="0" class="items-start">
+        <native:pane class="w-[320] min-w-0 items-start">
             <native:image src="photos/ring-nebula-bw.jpg" class="w-[640] h-[400]" fit="cover" />
         </native:pane>
 
@@ -691,7 +690,7 @@ Dragging the round handle reveals more of one photo and less of the other. A spl
             <native:icon name="arrow.left.and.right" />
         </native:split-handle>
 
-        <native:pane min-width="0" class="items-end">
+        <native:pane class="min-w-0 items-end">
             <native:image src="photos/ring-nebula.jpg" class="w-[640] h-[400]" fit="cover" />
         </native:pane>
     </native:split-view>
@@ -699,7 +698,7 @@ Dragging the round handle reveals more of one photo and less of the other. A spl
 ```
 @endverbatim
 
-Each pane holds the photo at the full size of the split view, so the photo stays put while the pane narrows and cuts it off. `items-start` and `items-end` pin each photo to its outer edge, and `min-width="0"` lets the user drag either pane away completely.
+Each pane holds the photo at the full size of the split view, so the photo stays put while the pane narrows and cuts it off. `items-start` and `items-end` pin each photo to its outer edge, and `min-w-0` lets the user drag either pane away completely.
 
 ## Reference
 
@@ -714,8 +713,7 @@ Each pane holds the photo at the full size of the split view, so the photo stays
 
 | Attribute | |
 |---|---|
-| `width`, `height` | The size it starts at, in points. `height` is for a stacked pane |
-| `min-width`, `max-width`, `min-height`, `max-height` | The sizes the user may drag it between |
+| `class` | `w-*` is the width it starts at, and `min-w-*` and `max-w-*` the widths the user may drag it between. A stacked pane takes `h-*`, `min-h-*` and `max-h-*` |
 | `resizable` | `false` keeps it at its size |
 | `collapsible` | Lets the user collapse it. A sidebar can be collapsed without it |
 | `collapsed` | Collapses the pane, or shows it. `native:model` may bind it |
