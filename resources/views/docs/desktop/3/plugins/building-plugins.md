@@ -522,7 +522,7 @@ php artisan native:plugin:validate
 
 It checks every installed plugin, or only the one whose folder you pass. For the Mac it checks that the manifest loads and its `namespace` is valid, that the native code files in `macos.sources` exist and define each bridge function and renderer the manifest names, that `macos.info_plist` holds keys and values, and that the hooks name commands.
 
-A build runs the same checks on every registered plugin and fails on a broken one, as it fails when two registered plugins share a namespace, a bridge function name or an element type.
+A build skips a registered plugin whose manifest is broken, prints the reason, and goes on without it. It fails when two registered plugins share a namespace, a bridge function name or an element type.
 
 ## Testing
 
