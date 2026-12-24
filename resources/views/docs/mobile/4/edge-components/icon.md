@@ -468,7 +468,7 @@ draws `check`, `close` and `more` circled, Android draws them plain.
 
 | Icon | Description |
 |------|-------------|
-| `favorite`, `heart` | Favorite or like |
+| `favorite`, `heart` | Favorite or like. Since Mobile 4.9, `heart` draws an outline on iOS and a filled heart on Android. Use `favorite` for a filled heart on both platforms. |
 | `star` | Star or rating |
 | `bookmark` | Bookmark |
 | `image`, `photo` | Image or photo |
