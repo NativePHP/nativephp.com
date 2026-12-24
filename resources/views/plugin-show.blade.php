@@ -301,7 +301,7 @@
                         aria-labelledby="plugin-title"
                     >
                         @if ($plugin->readme_html)
-                            {!! $plugin->rendered_readme_html !!}
+                            {!! \App\Support\PluginReadme::sanitizeHtml($plugin->rendered_readme_html) !!}
                         @else
                             <div class="rounded-xl border border-gray-200 bg-gray-50 p-8 text-center dark:border-gray-700 dark:bg-slate-800/50">
                                 <p class="text-gray-500 dark:text-gray-400">

@@ -89,7 +89,7 @@
             "
             class="prose prose-gray mt-8 max-w-none dark:prose-invert"
         >
-            {!! $plugin->license_html !!}
+            {!! \App\Support\PluginReadme::sanitizeHtml($plugin->license_html) !!}
         </article>
     </section>
 </x-layout>

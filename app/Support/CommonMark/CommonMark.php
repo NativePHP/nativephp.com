@@ -35,6 +35,25 @@ class CommonMark
         return static::$converter->convert($markdown)->getContent();
     }
 
+    /**
+     * Render repository-supplied Markdown as data, without Blade or remote embeds.
+     */
+    public static function convertUntrustedToHtml(string $markdown): string
+    {
+        $environment = new Environment([
+            'html_input' => 'escape',
+            'allow_unsafe_links' => false,
+            'max_nesting_level' => 10,
+        ]);
+
+        $environment->addExtension(new CommonMarkCoreExtension);
+        $environment->addExtension(new GithubFlavoredMarkdownExtension);
+        $environment->addRenderer(Heading::class, new HeadingRenderer);
+        $environment->addRenderer(BlockQuote::class, new AlertBlockQuoteRenderer, 10);
+
+        return (new MarkdownConverter($environment))->convert($markdown)->getContent();
+    }
+
     protected static function getConverter(): MarkdownConverter
     {
         if (static::$converter === null) {

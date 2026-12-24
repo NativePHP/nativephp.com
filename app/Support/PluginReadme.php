@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Plugin;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 class PluginReadme
 {
@@ -15,6 +17,37 @@ class PluginReadme
      * Matches LICENSE, LICENCE, UNLICENSE, COPYING and suffixed variants such as LICENSE-MIT.
      */
     protected const LICENSE_NAME = '/^(?:(?:un)?licen[sc]e|copying)(?:[-_][a-z0-9.]+)?$/';
+
+    /**
+     * Filter stored repository HTML at the display boundary, including older records.
+     */
+    public static function sanitizeHtml(string $html): string
+    {
+        $config = (new HtmlSanitizerConfig)
+            ->allowRelativeLinks()
+            ->allowRelativeMedias()
+            ->allowLinkSchemes(['https', 'http', 'mailto'])
+            ->allowMediaSchemes(['https', 'http'])
+            ->withMaxInputLength(500000);
+
+        foreach (['p', 'br', 'hr', 'strong', 'b', 'em', 'i', 'del', 's', 'blockquote', 'ul', 'li', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'pre', 'kbd', 'div', 'span', 'details', 'summary', 'dl', 'dt', 'dd', 'sup', 'sub'] as $element) {
+            $config = $config->allowElement($element, ['class']);
+        }
+
+        foreach (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as $element) {
+            $config = $config->allowElement($element, ['id']);
+        }
+
+        $config = $config
+            ->allowElement('a', ['href', 'title', 'class'])
+            ->allowElement('img', ['src', 'alt', 'title', 'width', 'height'])
+            ->allowElement('code', ['class'])
+            ->allowElement('ol', ['start'])
+            ->allowElement('th', ['align', 'colspan', 'rowspan'])
+            ->allowElement('td', ['align', 'colspan', 'rowspan']);
+
+        return (new HtmlSanitizer($config))->sanitize($html);
+    }
 
     /**
      * Point links to a plugin's license file at the license page we host for it.

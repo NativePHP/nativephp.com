@@ -80,6 +80,21 @@ class PluginReadmeLicenseLinkTest extends TestCase
             ->assertDontSee('<a href="LICENSE.md">', false);
     }
 
+    public function test_existing_readme_html_is_filtered_when_displayed(): void
+    {
+        $html = '<h2 id="existing-heading">Existing heading</h2><p><strong>Existing text</strong></p><script></script><iframe title="Legacy embedded frame"></iframe>';
+        $plugin = $this->createPaidPlugin($html);
+
+        $this->get(route('plugins.show', $plugin->routeParams()))
+            ->assertStatus(200)
+            ->assertSee('<h2 id="existing-heading">Existing heading</h2>', false)
+            ->assertSee('<strong>Existing text</strong>', false)
+            ->assertDontSee('<script></script>', false)
+            ->assertDontSee('title="Legacy embedded frame"', false);
+
+        $this->assertSame($html, $plugin->fresh()->readme_html);
+    }
+
     public function test_multiple_license_links_are_all_rerouted(): void
     {
         $plugin = $this->createPaidPlugin(

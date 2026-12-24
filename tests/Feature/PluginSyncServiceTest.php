@@ -71,6 +71,44 @@ class PluginSyncServiceTest extends TestCase
         $this->assertSame('release/v1.2.3', $plugin->latest_version);
     }
 
+    public function test_repository_markdown_is_rendered_as_data_for_both_readme_and_license(): void
+    {
+        $markdown = <<<'MARKDOWN'
+            ## Example heading
+
+            {{ 'example-value' }}
+
+            **Formatted text**
+
+            <span>Raw HTML example</span>
+            MARKDOWN;
+
+        Http::fake([
+            '*/releases/latest' => Http::response([], 404),
+            '*/tags*' => Http::response([]),
+            '*/contents/README.md' => Http::response(['content' => base64_encode($markdown)]),
+            '*/contents/LICENSE.md' => Http::response(['content' => base64_encode($markdown)]),
+            '*/contents/composer.json' => Http::response(['content' => base64_encode(json_encode(['name' => 'acme/test-plugin']))]),
+            '*' => Http::response([], 404),
+        ]);
+
+        $plugin = Plugin::factory()->create([
+            'name' => 'acme/test-plugin',
+            'repository_url' => 'https://github.com/acme/test-plugin',
+        ]);
+
+        $this->assertTrue((new PluginSyncService)->sync($plugin));
+        $plugin->refresh();
+
+        foreach ([$plugin->readme_html, $plugin->license_html] as $html) {
+            $this->assertStringContainsString("{{ 'example-value' }}", html_entity_decode($html, ENT_QUOTES));
+            $this->assertStringContainsString('<h2 id="example-heading">Example heading', $html);
+            $this->assertStringContainsString('<strong>Formatted text</strong>', $html);
+            $this->assertStringContainsString('&lt;span&gt;Raw HTML example&lt;/span&gt;', $html);
+            $this->assertStringNotContainsString('<span>Raw HTML example</span>', $html);
+        }
+    }
+
     public function test_raw_fallback_uses_the_release_commit_and_never_reads_main(): void
     {
         $base = 'https://api.github.com/repos/acme/test-plugin';
