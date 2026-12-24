@@ -2,9 +2,7 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasLabel;
-
-enum PluginCategory: string implements HasLabel
+enum PluginCategory: string
 {
     case Media = 'media';
     case Security = 'security';
@@ -27,11 +25,6 @@ enum PluginCategory: string implements HasLabel
             self::System => 'System',
             self::UiAndAnimation => 'UI & Animation',
         };
-    }
-
-    public function getLabel(): string
-    {
-        return $this->label();
     }
 
     /**

@@ -141,7 +141,9 @@ class PluginResource extends Resource
                     ->columns(1)
                     ->schema([
                         Forms\Components\CheckboxList::make('categories')
-                            ->options(PluginCategory::class)
+                            ->options(collect(PluginCategory::cases())->mapWithKeys(
+                                fn (PluginCategory $category): array => [$category->value => $category->label()]
+                            ))
                             ->columns(4),
 
                         Forms\Components\Placeholder::make('category_suggestions_display')
