@@ -118,11 +118,11 @@ class PluginSyncService
         }
 
         if ($readme) {
-            $updateData['readme_html'] = CommonMark::convertToHtml($readme);
+            $updateData['readme_html'] = CommonMark::convertUntrustedToHtml($readme);
         }
 
         if ($license) {
-            $updateData['license_html'] = CommonMark::convertToHtml($license);
+            $updateData['license_html'] = CommonMark::convertUntrustedToHtml($license);
         }
 
         if ($latestTag) {

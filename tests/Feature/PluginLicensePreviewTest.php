@@ -37,6 +37,19 @@ class PluginLicensePreviewTest extends TestCase
         return $plugin;
     }
 
+    public function test_existing_license_html_is_filtered_when_displayed(): void
+    {
+        $html = '<p><strong>License terms</strong></p><iframe title="Legacy license frame"></iframe>';
+        $plugin = $this->createPaidPluginWithLicense(['status' => 'approved', 'approved_at' => now(), 'license_html' => $html]);
+
+        $this->get(route('plugins.license', $plugin->routeParams()))
+            ->assertStatus(200)
+            ->assertSee('<strong>License terms</strong>', false)
+            ->assertDontSee('title="Legacy license frame"', false);
+
+        $this->assertSame($html, $plugin->fresh()->license_html);
+    }
+
     public function test_guest_cannot_view_pending_paid_plugin_license(): void
     {
         $plugin = $this->createPaidPluginWithLicense();
