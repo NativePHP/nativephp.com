@@ -11,6 +11,7 @@ enum PluginCategory: string
     case Payments = 'payments';
     case Analytics = 'analytics';
     case System = 'system';
+    case UiAndAnimation = 'ui-animation';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum PluginCategory: string
             self::Payments => 'Payments',
             self::Analytics => 'Analytics',
             self::System => 'System',
+            self::UiAndAnimation => 'UI & Animation',
         };
     }
 
@@ -38,6 +40,7 @@ enum PluginCategory: string
             self::Payments => 'in-app purchases, subscriptions, payment providers like Stripe and PayPal, wallets, or ads',
             self::Analytics => 'usage analytics, crash reporting, tracking, metrics or telemetry',
             self::System => 'device and operating system features like device info, battery, sensors, haptics, the clipboard, keyboard, screen orientation and brightness, the status bar, splash screen, app icon, widgets, background tasks, the file picker, contacts, calendar, geolocation, maps or health data',
+            self::UiAndAnimation => 'native UI components, themes, styling, layouts, gestures, transitions, animations like Lottie, or visual effects',
         };
     }
 }

@@ -42,6 +42,20 @@ class PluginCategoriesTest extends TestCase
         $this->assertSame([PluginCategory::Media, PluginCategory::System], $plugin->fresh()->categories->all());
     }
 
+    public function test_ui_and_animation_can_be_assigned_on_the_plugin_form(): void
+    {
+        $plugin = Plugin::factory()->approved()->categories(PluginCategory::Media)->create();
+
+        Livewire::actingAs($this->admin)
+            ->test(EditPlugin::class, ['record' => $plugin->getRouteKey()])
+            ->assertSee('UI &amp; Animation', false)
+            ->fillForm(['categories' => [PluginCategory::Media->value, PluginCategory::UiAndAnimation->value]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame([PluginCategory::Media, PluginCategory::UiAndAnimation], $plugin->fresh()->categories->all());
+    }
+
     public function test_jevs_suggestions_are_shown_with_how_sure_it_is(): void
     {
         $plugin = Plugin::factory()->approved()->create([
