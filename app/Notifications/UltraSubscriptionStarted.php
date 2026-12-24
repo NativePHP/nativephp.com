@@ -28,14 +28,17 @@ class UltraSubscriptionStarted extends Notification implements ShouldQueue, Tran
             ? "Welcome to Ultra, {$notifiable->first_name}!"
             : 'Welcome to Ultra!';
 
+        $supportAddress = config('mail.support_address');
+
         return (new MailMessage)
+            ->replyTo($supportAddress, 'NativePHP Support')
             ->subject('Welcome to NativePHP Ultra')
             ->greeting($greeting)
             ->line('Thank you for subscribing to Ultra. Your support directly funds NativePHP and the open source projects the ecosystem is built on.')
             ->line('A receipt for this payment will arrive separately from Stripe, our payment processor.')
             ->line('You can manage your subscription and explore everything your Ultra membership unlocks from your Ultra dashboard.')
             ->action('Go to Your Ultra Dashboard', route('customer.ultra.index'))
-            ->line("If you have any questions, just reply to this email and we'll be happy to help.")
+            ->line("If you have any questions, email us at {$supportAddress} and we'll be happy to help.")
             ->salutation("Happy coding!\n\nThe NativePHP Team")
             ->success();
     }
