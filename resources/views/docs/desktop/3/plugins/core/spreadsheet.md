@@ -94,15 +94,15 @@ public function bold(): void
 }
 ```
 
-On a page, leave out `rows` and `columns`, so that the sheet ends where your array does, and give it the height of its rows, with a point for the last line. `h-0` and `w-0` on the headings take away the letters and the numbers. This page has the costs of a trip in a card:
+On a page, leave out `rows` and `columns`, so that the sheet ends where your array does, and give it the height of its rows. `h-0` and `w-0` on the headings take away the letters and the numbers, and `w-full` lets a column fill the room that the others leave. This page has the costs of a trip in a card:
 
 <x-docs.gallery-window name="trip-page" alt="A page about a trip to Lisbon with a small month beside its costs in a small sheet, above a list of bookings" />
 
 @verbatim
 ```blade
-<native:spreadsheet :cells="$cells" :formulas="$costs" @edit="edit" class="w-full h-[{{ count($cells) * 28 + 1 }}]">
+<native:spreadsheet :cells="$cells" :formulas="$costs" @edit="edit" class="w-full h-[{{ count($cells) * 28 }}]">
     <native:spreadsheet-heading class="h-0 w-[110]" />
-    <native:spreadsheet-heading range="A" class="w-[174]" />
+    <native:spreadsheet-heading range="A" class="w-full" />
     <native:spreadsheet-row class="h-7">
         <native:spreadsheet-heading class="w-0" />
         <native:spreadsheet-cell class="px-2" />
@@ -112,8 +112,6 @@ On a page, leave out `rows` and `columns`, so that the sheet ends where your arr
 </native:spreadsheet>
 ```
 @endverbatim
-
-The columns keep the width of their class, also in a wider card, so pick widths that fill it together.
 
 ## Ranges
 
@@ -144,7 +142,7 @@ Without classes, the sheet follows the system settings of the user. A tag for ea
 
 | Tag | What it is |
 |---|---|
-| `spreadsheet-heading` | The letters above the columns. Its width is that of the column. |
+| `spreadsheet-heading` | The letters above the columns. Its width is that of the column, and `w-full` is the room that the other columns leave. |
 | `spreadsheet-row` | The rows. Its height is that of the row, and its other classes are for all of its cells. |
 | `spreadsheet-heading`, in a row | The numbers beside the rows. |
 | `spreadsheet-cell` | The cells. |
@@ -170,6 +168,17 @@ You may also give `:range` an array, such as the names of the cells your compone
 While that array is empty, the tag is for no cell.
 
 Every cell has a line around it. A color such as `border-zinc-200` changes that, `border-b-2` makes one side thicker, and `border-0` takes it away.
+
+### The width of columns
+
+`w-full` gives a column the room that the others leave. When several columns have it, they share that room. Each stays at least 100 points wide, and the sheet scrolls when they do not fit:
+
+```blade
+<native:spreadsheet-heading range="A" class="w-full" />
+<native:spreadsheet-heading range="B:D" class="w-24" />
+```
+
+With `resizable`, a column keeps the width the user drags it to, also one with `w-full`. A double click on the edge of its heading makes that one fill the room again, and makes any other column as wide as its longest text.
 
 ### The selection
 
