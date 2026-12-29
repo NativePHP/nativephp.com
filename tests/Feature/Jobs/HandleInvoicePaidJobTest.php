@@ -4,8 +4,10 @@ namespace Tests\Feature\Jobs;
 
 use App\Jobs\CreateAnystackLicenseJob;
 use App\Jobs\HandleInvoicePaidJob;
+use App\Jobs\UpdateAnystackLicenseExpiryJob;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\License;
 use App\Models\Plugin;
 use App\Models\PluginBundle;
 use App\Models\Product;
@@ -19,7 +21,10 @@ use Illuminate\Support\Facades\Notification;
 use Laravel\Cashier\SubscriptionItem;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Stripe\Collection as StripeCollection;
+use Stripe\Exception\ApiConnectionException;
 use Stripe\Invoice;
+use Stripe\Service\InvoicePaymentService;
 use Stripe\Service\SubscriptionService;
 use Stripe\StripeClient;
 use Stripe\Subscription;
@@ -402,6 +407,156 @@ class HandleInvoicePaidJobTest extends TestCase
         Notification::assertNothingSentTo($buyer);
     }
 
+    #[Test]
+    public function it_looks_up_the_payment_intent_when_the_invoice_does_not_carry_one(): void
+    {
+        Notification::fake();
+
+        $buyer = User::factory()->create(['stripe_id' => 'cus_test_buyer']);
+        $cart = Cart::factory()->for($buyer)->create();
+        $products = Product::factory()->active()->count(2)->create();
+
+        foreach ($products as $product) {
+            CartItem::create([
+                'cart_id' => $cart->id,
+                'product_id' => $product->id,
+                'product_price_at_addition' => 4900,
+            ]);
+        }
+
+        $invoice = $this->createCurrentManualInvoice($buyer, ['cart_id' => (string) $cart->id], amountPaid: 9800);
+
+        $invoicePayments = $this->createMock(InvoicePaymentService::class);
+        $invoicePayments->expects($this->once())
+            ->method('all')
+            ->with(['invoice' => $invoice->id, 'status' => 'paid'])
+            ->willReturn(StripeCollection::constructFrom([
+                'object' => 'list',
+                'data' => [[
+                    'id' => 'inpay_test',
+                    'object' => 'invoice_payment',
+                    'status' => 'paid',
+                    'payment' => ['type' => 'payment_intent', 'payment_intent' => 'pi_test_looked_up'],
+                ]],
+            ]));
+        $this->bindStripeClient(invoicePayments: $invoicePayments);
+
+        (new HandleInvoicePaidJob($invoice))->handle();
+
+        $this->assertSame(
+            ['pi_test_looked_up', 'pi_test_looked_up'],
+            $buyer->productLicenses()->pluck('stripe_payment_intent_id')->all(),
+        );
+    }
+
+    #[Test]
+    public function it_does_not_look_for_a_payment_intent_when_nothing_was_charged(): void
+    {
+        Notification::fake();
+
+        $buyer = User::factory()->create(['stripe_id' => 'cus_test_buyer']);
+        $product = Product::factory()->active()->create();
+
+        $invoicePayments = $this->createMock(InvoicePaymentService::class);
+        $invoicePayments->expects($this->never())->method('all');
+        $this->bindStripeClient(invoicePayments: $invoicePayments);
+
+        $invoice = $this->createCurrentManualInvoice($buyer, ['product_id' => (string) $product->id], amountPaid: 0);
+
+        (new HandleInvoicePaidJob($invoice))->handle();
+
+        $this->assertNull($buyer->productLicenses()->sole()->stripe_payment_intent_id);
+    }
+
+    #[Test]
+    public function it_creates_no_license_when_the_payment_intent_lookup_fails(): void
+    {
+        Notification::fake();
+
+        $buyer = User::factory()->create(['stripe_id' => 'cus_test_buyer']);
+        $product = Product::factory()->active()->create();
+
+        $invoicePayments = $this->createMock(InvoicePaymentService::class);
+        $invoicePayments->method('all')->willThrowException(new ApiConnectionException('Stripe is unreachable'));
+        $this->bindStripeClient(invoicePayments: $invoicePayments);
+
+        $invoice = $this->createCurrentManualInvoice($buyer, ['product_id' => (string) $product->id], amountPaid: 29900);
+
+        try {
+            (new HandleInvoicePaidJob($invoice))->handle();
+            $this->fail('The job should fail so that it can be retried.');
+        } catch (ApiConnectionException) {
+            $this->assertDatabaseCount('product_licenses', 0);
+            Notification::assertNothingSentTo($buyer);
+        }
+    }
+
+    #[Test]
+    public function it_handles_a_new_ultra_subscription_in_the_current_invoice_format(): void
+    {
+        Notification::fake();
+        config(['subscriptions.plans.max.stripe_price_id' => 'price_test_max']);
+
+        $user = User::factory()->create(['stripe_id' => 'cus_test123']);
+        $subscription = $this->createLocalSubscription($user, 'price_test_max');
+
+        $this->mockStripeSubscriptionRetrieve('sub_test123');
+
+        (new HandleInvoicePaidJob(
+            $this->createCurrentSubscriptionInvoice(Invoice::BILLING_REASON_SUBSCRIPTION_CREATE)
+        ))->handle();
+
+        Notification::assertSentTo($user, UltraSubscriptionStarted::class);
+        $this->assertEquals(25000, $subscription->fresh()->price_paid);
+    }
+
+    #[Test]
+    public function it_renews_a_license_in_the_current_invoice_format(): void
+    {
+        Bus::fake([UpdateAnystackLicenseExpiryJob::class]);
+        config([
+            'subscriptions.plans.max.stripe_price_id' => 'price_test_max',
+            'subscriptions.plans.max.stripe_extra_seat_price_id' => 'price_test_seat',
+        ]);
+
+        $user = User::factory()->create(['stripe_id' => 'cus_test123']);
+        $subscription = $this->createLocalSubscription($user, 'price_test_max');
+        $license = License::factory()->for($user)->create([
+            'subscription_item_id' => $subscription->items()->sole()->id,
+        ]);
+
+        $subscriptions = $this->createMock(SubscriptionService::class);
+        $subscriptions->expects($this->once())
+            ->method('retrieve')
+            ->with('sub_test123')
+            ->willReturn(Subscription::constructFrom([
+                'id' => 'sub_test123',
+                'items' => [
+                    'object' => 'list',
+                    'data' => [
+                        ['id' => 'si_seat', 'object' => 'subscription_item', 'price' => ['id' => 'price_test_seat']],
+                        [
+                            'id' => 'si_test123',
+                            'object' => 'subscription_item',
+                            'price' => ['id' => 'price_test_max'],
+                            'current_period_end' => now()->addYear()->timestamp,
+                        ],
+                    ],
+                ],
+            ]));
+        $this->bindStripeClient(subscriptions: $subscriptions);
+
+        (new HandleInvoicePaidJob(
+            $this->createCurrentSubscriptionInvoice(Invoice::BILLING_REASON_SUBSCRIPTION_CYCLE)
+        ))->handle();
+
+        Bus::assertDispatched(
+            UpdateAnystackLicenseExpiryJob::class,
+            fn (UpdateAnystackLicenseExpiryJob $job): bool => $job->license->is($license),
+        );
+        $this->assertEquals(25000, $subscription->fresh()->price_paid);
+    }
+
     public static function subscriptionPlanProvider(): array
     {
         return [
@@ -463,6 +618,96 @@ class HandleInvoicePaidJobTest extends TestCase
             'metadata' => ['product_id' => (string) $productId],
             'lines' => [],
         ]);
+    }
+
+    /**
+     * A one-off invoice as API versions from 2025-03-31 (Basil) onwards send it.
+     *
+     * @param  array<string, string>  $metadata
+     */
+    private function createCurrentManualInvoice(User $buyer, array $metadata, int $amountPaid): Invoice
+    {
+        return Invoice::constructFrom([
+            'id' => 'in_test_'.uniqid(),
+            'object' => 'invoice',
+            'billing_reason' => Invoice::BILLING_REASON_MANUAL,
+            'customer' => $buyer->stripe_id,
+            'currency' => 'usd',
+            'total' => $amountPaid,
+            'amount_paid' => $amountPaid,
+            'parent' => null,
+            'metadata' => $metadata,
+            'lines' => ['object' => 'list', 'data' => []],
+        ]);
+    }
+
+    /**
+     * A subscription invoice as API versions from 2025-03-31 (Basil) onwards send it.
+     */
+    private function createCurrentSubscriptionInvoice(string $billingReason): Invoice
+    {
+        $line = fn (string $itemId, string $priceId): array => [
+            'id' => 'il_'.$itemId,
+            'object' => 'line_item',
+            'parent' => [
+                'type' => 'subscription_item_details',
+                'subscription_item_details' => [
+                    'subscription' => 'sub_test123',
+                    'subscription_item' => $itemId,
+                    'proration' => false,
+                ],
+            ],
+            'pricing' => [
+                'type' => 'price_details',
+                'price_details' => ['price' => $priceId, 'product' => 'prod_test'],
+            ],
+        ];
+
+        config(['subscriptions.plans.max.stripe_extra_seat_price_id' => 'price_test_seat']);
+
+        return Invoice::constructFrom([
+            'id' => 'in_test_'.uniqid(),
+            'object' => 'invoice',
+            'billing_reason' => $billingReason,
+            'customer' => 'cus_test123',
+            'currency' => 'usd',
+            'total' => 25000,
+            'amount_paid' => 25000,
+            'parent' => [
+                'type' => 'subscription_details',
+                'subscription_details' => ['subscription' => 'sub_test123', 'metadata' => []],
+            ],
+            'metadata' => [],
+            'lines' => [
+                'object' => 'list',
+                'data' => [$line('si_seat', 'price_test_seat'), $line('si_test123', 'price_test_max')],
+            ],
+        ]);
+    }
+
+    private function createLocalSubscription(User $user, string $priceId): \Laravel\Cashier\Subscription
+    {
+        $subscription = \Laravel\Cashier\Subscription::factory()
+            ->for($user, 'user')
+            ->active()
+            ->create(['stripe_id' => 'sub_test123', 'stripe_price' => $priceId]);
+
+        SubscriptionItem::factory()
+            ->for($subscription, 'subscription')
+            ->create(['stripe_id' => 'si_test123', 'stripe_price' => $priceId]);
+
+        return $subscription;
+    }
+
+    private function bindStripeClient(
+        ?InvoicePaymentService $invoicePayments = null,
+        ?SubscriptionService $subscriptions = null,
+    ): void {
+        $stripeClient = $this->createMock(StripeClient::class);
+        $stripeClient->invoicePayments = $invoicePayments;
+        $stripeClient->subscriptions = $subscriptions;
+
+        $this->app->bind(StripeClient::class, fn () => $stripeClient);
     }
 
     private function mockStripeSubscriptionRetrieve(string $subscriptionId): void

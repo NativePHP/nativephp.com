@@ -8,6 +8,7 @@ use App\Models\Team;
 use Carbon\Carbon;
 use Flux;
 use Livewire\Component;
+use RuntimeException;
 
 class TeamManager extends Component
 {
@@ -163,8 +164,10 @@ class TeamManager extends Component
         if ($subscription) {
             try {
                 $stripeSubscription = $subscription->asStripeSubscription();
-                $periodStart = Carbon::createFromTimestamp($stripeSubscription->current_period_start);
-                $periodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end);
+                $planItem = Subscription::planItem($stripeSubscription)
+                    ?? throw new RuntimeException('The Stripe subscription has no plan item.');
+                $periodStart = Carbon::createFromTimestamp($planItem->current_period_start);
+                $periodEnd = Carbon::createFromTimestamp($planItem->current_period_end);
                 $totalDays = $periodStart->diffInDays($periodEnd);
                 $remainingDays = now()->diffInDays($periodEnd, false);
 

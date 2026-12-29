@@ -13,8 +13,11 @@ use Laravel\Cashier\Cashier;
 use Livewire\Livewire;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
+use Stripe\Collection;
 use Stripe\Exception\InvalidRequestException;
+use Stripe\Invoice;
 use Stripe\StripeClient;
+use Stripe\Subscription as StripeSubscription;
 use Tests\TestCase;
 
 class MobilePricingTest extends TestCase
@@ -615,7 +618,8 @@ class MobilePricingTest extends TestCase
         $subscriptionsMock->shouldReceive('retrieve')->andReturn($stripeSubscription);
 
         $invoicesMock = Mockery::mock();
-        $invoicesMock->shouldReceive('upcoming')
+        $invoicesMock->shouldReceive('createPreview')
+            ->once()
             ->andThrow(new InvalidRequestException('No upcoming invoices for customer'));
 
         $stripeMock = Mockery::mock(StripeClient::class);
@@ -628,6 +632,61 @@ class MobilePricingTest extends TestCase
             ->call('previewUpgrade')
             ->assertSet('upgradePreview', null)
             ->assertOk();
+    }
+
+    #[Test]
+    public function preview_upgrade_separates_prorations_from_the_new_plan_charge()
+    {
+        $user = $this->createSubscribedUser(self::PRO_PRICE_ID);
+        Auth::login($user);
+
+        $line = fn (int $amount, bool $proration): array => [
+            'id' => 'il_'.uniqid(),
+            'object' => 'line_item',
+            'amount' => $amount,
+            'currency' => 'usd',
+            'parent' => [
+                'type' => 'subscription_item_details',
+                'subscription_item_details' => ['proration' => $proration],
+            ],
+        ];
+
+        $subscriptionsMock = Mockery::mock();
+        $subscriptionsMock->shouldReceive('retrieve')->andReturn(StripeSubscription::constructFrom([
+            'id' => 'sub_test',
+            'items' => [
+                'object' => 'list',
+                'data' => [[
+                    'id' => 'si_test',
+                    'price' => ['id' => self::PRO_PRICE_ID, 'recurring' => ['usage_type' => 'licensed']],
+                ]],
+            ],
+        ]));
+
+        $invoicesMock = Mockery::mock();
+        $invoicesMock->shouldReceive('createPreview')->once()->andReturn(Invoice::constructFrom([
+            'id' => 'upcoming_in_test',
+            'object' => 'invoice',
+            'customer' => $user->stripe_id,
+            'currency' => 'usd',
+        ]));
+        $invoicesMock->shouldReceive('allLines')->once()->andReturn(Collection::constructFrom([
+            'object' => 'list',
+            'data' => [$line(-5000, true), $line(20000, true), $line(35000, false)],
+        ]));
+
+        $stripeMock = Mockery::mock(StripeClient::class);
+        $stripeMock->subscriptions = $subscriptionsMock;
+        $stripeMock->invoices = $invoicesMock;
+
+        $this->app->bind(StripeClient::class, fn () => $stripeMock);
+
+        Livewire::test(MobilePricing::class)
+            ->call('previewUpgrade')
+            ->assertSet('upgradePreview.raw_amount_due', 15000)
+            ->assertSet('upgradePreview.is_prorated', true)
+            ->assertSet('upgradePreview.new_charge', '$200.00')
+            ->assertSet('upgradePreview.credit', '$50.00');
     }
 
     #[Test]

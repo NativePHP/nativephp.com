@@ -153,7 +153,7 @@ class MobilePricing extends Component
             foreach ($invoice->invoiceLineItems() as $item) {
                 $raw = $item->asStripeInvoiceLineItem();
 
-                if (! $raw->proration) {
+                if (! $item->isProration()) {
                     $newPlanCharge += $raw->amount;
                 } elseif ($raw->amount < 0) {
                     $prorationCredit += abs($raw->amount);

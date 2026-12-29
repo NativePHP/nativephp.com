@@ -27,6 +27,9 @@ use Laravel\Cashier\Events\WebhookReceived;
 use Laravel\Cashier\Subscription;
 use Laravel\Pennant\Feature;
 use Livewire\Livewire;
+use Stripe\Service\SubscriptionService;
+use Stripe\StripeClient;
+use Stripe\Subscription as StripeSubscription;
 use Tests\TestCase;
 
 class TeamManagementTest extends TestCase
@@ -504,6 +507,44 @@ class TeamManagementTest extends TestCase
         ]);
 
         $this->assertTrue($member->hasProductLicense($product));
+    }
+
+    public function test_team_manager_shows_the_renewal_date_and_pro_rata_from_the_plan_item(): void
+    {
+        $this->travelTo('2026-07-01 00:00:00');
+        config(['subscriptions.plans.max.stripe_extra_seat_price_id' => 'price_test_seat']);
+
+        [$owner, $team] = $this->createTeamWithOwner();
+
+        $subscriptions = $this->createMock(SubscriptionService::class);
+        $subscriptions->method('retrieve')->willReturn(StripeSubscription::constructFrom([
+            'id' => $owner->subscription()->stripe_id,
+            'items' => [
+                'object' => 'list',
+                'data' => [
+                    ['id' => 'si_seat', 'object' => 'subscription_item', 'quantity' => 2, 'price' => ['id' => 'price_test_seat', 'unit_amount' => 4800]],
+                    [
+                        'id' => 'si_plan',
+                        'object' => 'subscription_item',
+                        'quantity' => 1,
+                        'price' => ['id' => self::MAX_PRICE_ID, 'unit_amount' => 35000],
+                        'current_period_start' => now()->subDays(100)->timestamp,
+                        'current_period_end' => now()->addDays(100)->timestamp,
+                    ],
+                ],
+            ],
+        ]));
+
+        $stripeClient = $this->createMock(StripeClient::class);
+        $stripeClient->subscriptions = $subscriptions;
+        $this->app->bind(StripeClient::class, fn () => $stripeClient);
+
+        Livewire::actingAs($owner)
+            ->test(TeamManager::class, ['team' => $team])
+            ->assertViewHas('renewalDate', 'Oct 9, 2026')
+            ->assertViewHas('proRataFraction', 0.5)
+            ->assertViewHas('planPrice', 350)
+            ->assertViewHas('extraSeatsQty', 2);
     }
 
     // ========================================

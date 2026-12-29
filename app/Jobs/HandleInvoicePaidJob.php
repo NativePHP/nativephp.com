@@ -20,6 +20,7 @@ use App\Notifications\PluginSaleCompleted;
 use App\Notifications\PurchaseReceipt;
 use App\Notifications\UltraSubscriptionStarted;
 use App\Support\GitHubOAuth;
+use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -33,6 +34,7 @@ use Laravel\Cashier\SubscriptionItem;
 use RuntimeException;
 use Stripe\Invoice;
 use Stripe\StripeObject;
+use Stripe\Subscription as StripeSubscription;
 use UnexpectedValueException;
 
 class HandleInvoicePaidJob implements ShouldQueue
@@ -40,6 +42,8 @@ class HandleInvoicePaidJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $maxExceptions = 1;
+
+    private ?string $paymentIntentId = null;
 
     public function __construct(public Invoice $invoice) {}
 
@@ -74,7 +78,7 @@ class HandleInvoicePaidJob implements ShouldQueue
         $this->notifyUltraSubscriber();
 
         // Get the subscription to check for renewal metadata
-        $subscription = Cashier::stripe()->subscriptions->retrieve($this->invoice->subscription);
+        $subscription = Cashier::stripe()->subscriptions->retrieve($this->subscriptionId());
 
         // Check if this is our "renewal" process (new subscription for existing legacy license)
         $isRenewal = isset($subscription->metadata['renewal']) && $subscription->metadata['renewal'] === 'true';
@@ -113,14 +117,14 @@ class HandleInvoicePaidJob implements ShouldQueue
         }
 
         // Get the subscription item
-        if (blank($subscriptionItemId = $this->findPlanLineItem()->subscription_item)) {
+        if (blank($subscriptionItemId = $this->subscriptionItemId($this->findPlanLineItem()))) {
             throw new UnexpectedValueException('Failed to retrieve the Stripe subscription item id from invoice lines.');
         }
 
         $subscriptionItemModel = SubscriptionItem::query()->where('stripe_id', $subscriptionItemId)->firstOrFail();
 
         // Calculate new expiry date from subscription period end
-        $newExpiryDate = Date::createFromTimestamp($subscription->current_period_end);
+        $newExpiryDate = $this->currentPeriodEnd($subscription);
 
         // Link the subscription to the existing license (expiry will be updated by Anystack job)
         $license->update([
@@ -144,7 +148,7 @@ class HandleInvoicePaidJob implements ShouldQueue
     private function handleSubscriptionRenewal(): void
     {
         // Get the subscription item ID from the invoice line
-        if (blank($subscriptionItemId = $this->findPlanLineItem()->subscription_item)) {
+        if (blank($subscriptionItemId = $this->subscriptionItemId($this->findPlanLineItem()))) {
             throw new UnexpectedValueException('Failed to retrieve the Stripe subscription item id from invoice lines.');
         }
 
@@ -159,10 +163,10 @@ class HandleInvoicePaidJob implements ShouldQueue
         }
 
         // Get the subscription to find the current period end
-        $subscription = Cashier::stripe()->subscriptions->retrieve($this->invoice->subscription);
+        $subscription = Cashier::stripe()->subscriptions->retrieve($this->subscriptionId());
 
         // Update the license expiry date to match the subscription's current period end
-        $newExpiryDate = Date::createFromTimestamp($subscription->current_period_end);
+        $newExpiryDate = $this->currentPeriodEnd($subscription);
 
         // Update the Anystack license expiry date (which will also update the database on success)
         dispatch(new UpdateAnystackLicenseExpiryJob($license, $newExpiryDate));
@@ -172,7 +176,7 @@ class HandleInvoicePaidJob implements ShouldQueue
             'license_key' => $license->key,
             'old_expiry' => $license->getOriginal('expires_at'),
             'new_expiry' => $newExpiryDate,
-            'subscription_id' => $this->invoice->subscription,
+            'subscription_id' => $this->subscriptionId(),
             'invoice_id' => $this->invoice->id,
         ]);
 
@@ -518,7 +522,7 @@ class HandleInvoicePaidJob implements ShouldQueue
             'user_id' => $user->id,
             'product_id' => $product->id,
             'stripe_invoice_id' => $this->invoice->id,
-            'stripe_payment_intent_id' => $this->invoice->payment_intent,
+            'stripe_payment_intent_id' => $this->paymentIntentId(),
             'price_paid' => $amount,
             'currency' => strtoupper($this->invoice->currency),
             'purchased_at' => now(),
@@ -652,7 +656,7 @@ class HandleInvoicePaidJob implements ShouldQueue
             'user_id' => $user->id,
             'plugin_id' => $plugin->id,
             'stripe_invoice_id' => $this->invoice->id,
-            'stripe_payment_intent_id' => $this->invoice->payment_intent,
+            'stripe_payment_intent_id' => $this->paymentIntentId(),
             'price_paid' => $amount,
             'price_tier' => $priceTier,
             'currency' => strtoupper($this->invoice->currency),
@@ -678,7 +682,7 @@ class HandleInvoicePaidJob implements ShouldQueue
             'plugin_id' => $plugin->id,
             'plugin_bundle_id' => $bundle->id,
             'stripe_invoice_id' => $this->invoice->id,
-            'stripe_payment_intent_id' => $this->invoice->payment_intent,
+            'stripe_payment_intent_id' => $this->paymentIntentId(),
             'price_paid' => $allocatedAmount,
             'currency' => strtoupper($this->invoice->currency),
             'is_grandfathered' => false,
@@ -741,11 +745,11 @@ class HandleInvoicePaidJob implements ShouldQueue
      */
     private function updateSubscriptionPricePaid(): void
     {
-        if (! $this->invoice->subscription) {
+        if (! $subscriptionId = $this->subscriptionId()) {
             return;
         }
 
-        $subscription = \Laravel\Cashier\Subscription::where('stripe_id', $this->invoice->subscription)->first();
+        $subscription = \Laravel\Cashier\Subscription::where('stripe_id', $subscriptionId)->first();
 
         if ($subscription) {
             $invoiceTotal = $this->invoice->total ?? 0;
@@ -762,7 +766,9 @@ class HandleInvoicePaidJob implements ShouldQueue
     private function findPlanLineItem(): ?StripeObject
     {
         foreach ($this->invoice->lines->data as $line) {
-            if ($line->price && Subscription::isExtraSeatPrice($line->price->id)) {
+            $priceId = $this->priceId($line);
+
+            if ($priceId && Subscription::isExtraSeatPrice($priceId)) {
                 continue;
             }
 
@@ -770,6 +776,81 @@ class HandleInvoicePaidJob implements ShouldQueue
         }
 
         return null;
+    }
+
+    /**
+     * The Stripe subscription this invoice bills for.
+     *
+     * The invoice comes from a webhook, in the shape of whichever API version the webhook endpoint
+     * is set to. Stripe moved several invoice fields in its 2025-03-31 (Basil) version, so the
+     * lookups below check the current location first and then the one older versions use.
+     */
+    private function subscriptionId(): ?string
+    {
+        return $this->invoice->parent->subscription_details->subscription
+            ?? $this->invoice->subscription
+            ?? null;
+    }
+
+    private function priceId(StripeObject $line): ?string
+    {
+        return $line->pricing->price_details->price
+            ?? $line->price->id
+            ?? null;
+    }
+
+    private function subscriptionItemId(?StripeObject $line): ?string
+    {
+        return $line->parent->subscription_item_details->subscription_item
+            ?? $line->subscription_item
+            ?? null;
+    }
+
+    /**
+     * The payment intent that paid this invoice, which refunds and developer payouts depend on.
+     *
+     * Current API versions leave it off the invoice and list it under the invoice's payments,
+     * which webhooks don't include. A lookup that fails is left to throw, so the job fails before
+     * it creates a license that could be neither refunded nor paid out.
+     */
+    private function paymentIntentId(): ?string
+    {
+        if (isset($this->invoice->payment_intent)) {
+            return $this->invoice->payment_intent;
+        }
+
+        if (($this->invoice->amount_paid ?? $this->invoice->total) <= 0) {
+            return null;
+        }
+
+        if ($this->paymentIntentId) {
+            return $this->paymentIntentId;
+        }
+
+        $payments = Cashier::stripe()->invoicePayments->all([
+            'invoice' => $this->invoice->id,
+            'status' => 'paid',
+        ]);
+
+        $this->paymentIntentId = collect($payments->data)
+            ->map(fn (StripeObject $invoicePayment): ?string => $invoicePayment->payment->payment_intent ?? null)
+            ->filter()
+            ->first();
+
+        if (! $this->paymentIntentId) {
+            Log::warning('No payment intent found for paid invoice', ['invoice_id' => $this->invoice->id]);
+        }
+
+        return $this->paymentIntentId;
+    }
+
+    private function currentPeriodEnd(StripeSubscription $subscription): CarbonInterface
+    {
+        if (! $planItem = Subscription::planItem($subscription)) {
+            throw new UnexpectedValueException('Failed to find the plan on the Stripe subscription.');
+        }
+
+        return Date::createFromTimestamp($planItem->current_period_end);
     }
 
     private function sendDeveloperSaleNotifications(string $invoiceId): void
@@ -799,12 +880,12 @@ class HandleInvoicePaidJob implements ShouldQueue
     {
         $line = $this->findPlanLineItem();
 
-        if (! $line || ! $line->price) {
+        if (! $line || ! $priceId = $this->priceId($line)) {
             return;
         }
 
         try {
-            $plan = Subscription::fromStripePriceId($line->price->id);
+            $plan = Subscription::fromStripePriceId($priceId);
         } catch (RuntimeException) {
             return;
         }
