@@ -59,9 +59,61 @@ php artisan native:plugin:register nativephp/plugin-spreadsheet
 | `id` | Remembers the sizes the user gave the columns and rows. |
 | `autofocus` | Gives the sheet the keys when it comes into view, and each time this turns from false to true. |
 
-The keys of the array count from 0, and you may leave out the rows and cells that are empty. A number is on the right of its cell, and anything else on the left. Format a value yourself when it has to look different, with `Number::currency()` for example, and give it `text-right`.
+The keys of the array count from 0, and you may leave out the rows and cells that are empty. A number is on the right of its cell, and anything else on the left. Format a value yourself when it has to look different, with `number_format()` for example, and give it `text-right`.
 
 A large sheet opens as fast as a small one, as only the cells in view are drawn. An edit sends the rows around it to the window, and not the rest of your array.
+
+## A whole app or a part of a page
+
+The sheet fills the space you give it and scrolls when its cells need more, so you may build a whole app around it or put a small one on a page.
+
+For an app, give it the room beside your other elements with `flex-1`, and `rows` and `columns` for empty cells to type in. The list of documents, the toolbar and the formula bar in the picture are elements of the app itself, and work with the property that has the selection:
+
+@verbatim
+```blade
+<native:column class="w-full h-full">
+    <native:row class="w-full p-2">
+        <native:button @press="bold">Bold</native:button>
+    </native:row>
+
+    <native:spreadsheet :cells="$cells" :rows="200" :columns="26" native:model="selection" @edit="edit" class="w-full flex-1">
+        <native:spreadsheet-cell :range="$bold" class="font-bold" />
+    </native:spreadsheet>
+</native:column>
+```
+@endverbatim
+
+```php
+public string $selection = 'A1';
+
+public array $bold = [];
+
+public function bold(): void
+{
+    $this->bold[] = $this->selection;
+}
+```
+
+On a page, leave out `rows` and `columns`, so that the sheet ends where your array does, and give it the height of its rows, with a point for the last line. `h-0` and `w-0` on the headings take away the letters and the numbers. This page has the costs of a trip in a card:
+
+<x-docs.gallery-window name="trip-page" alt="A page about a trip to Lisbon with a small month beside its costs in a small sheet, above a list of bookings" />
+
+@verbatim
+```blade
+<native:spreadsheet :cells="$cells" :formulas="$costs" @edit="edit" class="w-full h-[{{ count($cells) * 28 + 1 }}]">
+    <native:spreadsheet-heading class="h-0 w-[110]" />
+    <native:spreadsheet-heading range="A" class="w-[174]" />
+    <native:spreadsheet-row class="h-7">
+        <native:spreadsheet-heading class="w-0" />
+        <native:spreadsheet-cell class="px-2" />
+    </native:spreadsheet-row>
+    <native:spreadsheet-cell range="D" readonly />
+    <native:spreadsheet-row range="1" readonly class="font-semibold" />
+</native:spreadsheet>
+```
+@endverbatim
+
+The columns keep the width of their class, also in a wider card, so pick widths that fill it together.
 
 ## Ranges
 
