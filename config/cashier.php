@@ -42,12 +42,19 @@ return [
     | your Stripe webhook handling controllers. The tolerance setting will
     | check the drift between the current time and the signed request's.
     |
+    | The events are the ones "cashier:webhook" subscribes a new endpoint to.
+    | Cashier doesn't listen for "invoice.paid" itself, but we rely on it to
+    | issue licenses and to process purchases and subscription renewals.
+    |
     */
 
     'webhook' => [
         'secret' => env('STRIPE_WEBHOOK_SECRET'),
         'tolerance' => env('STRIPE_WEBHOOK_TOLERANCE', 300),
-        'events' => WebhookCommand::DEFAULT_EVENTS,
+        'events' => [
+            ...WebhookCommand::DEFAULT_EVENTS,
+            'invoice.paid',
+        ],
     ],
 
     /*
