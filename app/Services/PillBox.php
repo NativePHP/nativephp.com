@@ -58,13 +58,15 @@ class PillBox extends TextBox
         $x = $position->x();
         $y = $position->y();
 
-        $this->canvas()->drawRectangle($x + $radius, $y, function (RectangleFactory $rectangle) use ($width, $height, $radius): void {
+        $this->canvas()->drawRectangle(function (RectangleFactory $rectangle) use ($x, $y, $width, $height, $radius): void {
+            $rectangle->at($x + $radius, $y);
             $rectangle->size(max(0, $width - ($radius * 2)), $height);
             $rectangle->background($this->backgroundColor);
         });
 
         foreach ([$x + $radius, $x + $width - $radius] as $centerX) {
-            $this->canvas()->drawCircle($centerX, $y + $radius, function (CircleFactory $circle) use ($height): void {
+            $this->canvas()->drawCircle(function (CircleFactory $circle) use ($centerX, $y, $height, $radius): void {
+                $circle->at($centerX, $y + $radius);
                 $circle->diameter($height);
                 $circle->background($this->backgroundColor);
             });

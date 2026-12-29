@@ -9,6 +9,10 @@ use App\Services\ArticleImageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Encoders\JpegEncoder;
+use Intervention\Image\Encoders\PngEncoder;
+use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 use Tests\Concerns\InteractsWithMcpOAuth;
 use Tests\TestCase;
@@ -35,12 +39,12 @@ class AdminUploadMediaTest extends TestCase
      */
     protected function makeHeroPayload(int $width = 1600, int $height = 840, string $format = 'jpeg'): array
     {
-        $image = ImageManager::gd()->create($width, $height)->fill('3366ff');
+        $image = ImageManager::usingDriver(GdDriver::class)->createImage($width, $height)->fill('3366ff');
 
         $encoded = match ($format) {
-            'png' => $image->toPng(),
-            'webp' => $image->toWebp(80),
-            default => $image->toJpeg(85),
+            'png' => $image->encode(new PngEncoder),
+            'webp' => $image->encode(new WebpEncoder(80)),
+            default => $image->encode(new JpegEncoder(85)),
         };
 
         $binary = $encoded->toString();

@@ -37,7 +37,7 @@ class PluginOgLayout extends NativePhpLayout
                 ->font($this->config->theme->getDescriptionFont())
                 ->size(28)
                 ->hAlign('center')
-                ->vAlign('middle')
+                ->vAlign('center')
                 ->box($this->mountArea()->box->width(), 56);
 
             if ($index === 0) {
