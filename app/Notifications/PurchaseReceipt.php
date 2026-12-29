@@ -28,14 +28,17 @@ class PurchaseReceipt extends Notification implements ShouldQueue, Transactional
             ? "Thank you, {$notifiable->first_name}!"
             : 'Thank you for your purchase!';
 
+        $supportAddress = config('mail.support_address');
+
         return (new MailMessage)
+            ->replyTo($supportAddress, 'NativePHP Support')
             ->subject('Thank you for your purchase')
             ->greeting($greeting)
             ->line('Your order is complete. Thank you for supporting NativePHP — every purchase helps fund the open source projects the ecosystem is built on.')
             ->line('A receipt for this payment will arrive separately from Stripe, our payment processor.')
             ->line('You can review your order history and access everything you have purchased from your dashboard.')
             ->action('View Your Dashboard', route('customer.purchase-history.index'))
-            ->line("If you have any questions, just reply to this email and we'll be happy to help.")
+            ->line("If you have any questions, email us at {$supportAddress} and we'll be happy to help.")
             ->salutation("Happy coding!\n\nThe NativePHP Team")
             ->success();
     }
