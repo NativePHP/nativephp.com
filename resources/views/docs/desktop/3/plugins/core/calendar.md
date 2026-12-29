@@ -51,6 +51,53 @@ This is the same app with `view="month"`. A day with more items than fit says ho
 
 <x-docs.gallery-window name="calendar-month" alt="The same calendar app showing the month of December, with the meetings of each day as short bars and a conference that runs over three days" />
 
+## A whole app or a part of a page
+
+The calendar fills the space you give it, so you may build a whole app around it or put a small one on a page.
+
+For an app, give it the room beside your other elements with `flex-1`. The app in the pictures has a sidebar that decides which items are shown, and buttons that change the view and the date. Those are elements of your own, and the calendar reads the properties they change:
+
+@verbatim
+```blade
+<native:column class="w-full h-full">
+    <native:row class="w-full p-3 gap-2 items-center">
+        <native:text class="flex-1 text-xl font-bold">{{ $date->format('F Y') }}</native:text>
+        <native:button @press="previous">Previous</native:button>
+        <native:button @press="next">Next</native:button>
+    </native:row>
+
+    <native:calendar view="{{ $view }}" :value="$date" @move="reschedule" class="w-full flex-1">
+        {{-- Your items --}}
+    </native:calendar>
+</native:column>
+```
+@endverbatim
+
+On a page, give it a height. This page has a month in a card, which shows when the trip is and lets the user pick a day to see its plans:
+
+<x-docs.gallery-window name="trip-page" alt="A page about a trip to Lisbon with a small month beside its costs in a small sheet, above a list of bookings" />
+
+@verbatim
+```blade
+<native:calendar view="month" :value="$day" @dayPress="choose" class="w-full h-72">
+    <native:calendar-heading class="text-[10]" />
+    <native:calendar-day :date="$day" class="bg-sky-50" />
+    <native:calendar-item start="2027-04-10" end="2027-04-15" all-day class="px-1 py-0.5 rounded bg-sky-500">
+        <native:text class="text-[10] text-white">Lisbon</native:text>
+    </native:calendar-item>
+</native:calendar>
+```
+@endverbatim
+
+```php
+public function choose(CarbonImmutable $day): void
+{
+    $this->day = $day;
+}
+```
+
+Without an event such as `@move` or `@create`, the user can't change anything in it. In days this narrow, a short `more-label` such as `+:count` fits better.
+
 ## Items
 
 An item needs a `start`. Its `end` is the moment it is over, and an hour after the start when you leave it out. Both take a date object or a string, and a day alone, such as `2026-12-28`, is that day in every time zone.
