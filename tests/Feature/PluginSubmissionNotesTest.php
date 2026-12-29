@@ -9,6 +9,7 @@ use App\Models\Plugin;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class PluginSubmissionNotesTest extends TestCase
@@ -28,7 +29,7 @@ class PluginSubmissionNotesTest extends TestCase
         return $user;
     }
 
-    /** @test */
+    #[Test]
     public function creating_a_plugin_does_not_accept_notes(): void
     {
         $user = $this->createUserWithGitHub();
@@ -38,7 +39,7 @@ class PluginSubmissionNotesTest extends TestCase
             ->assertDontSee('Any notes for the review team');
     }
 
-    /** @test */
+    #[Test]
     public function creating_a_plugin_does_not_accept_support_channel(): void
     {
         $user = $this->createUserWithGitHub();
@@ -48,7 +49,7 @@ class PluginSubmissionNotesTest extends TestCase
             ->assertDontSee('Support Channel');
     }
 
-    /** @test */
+    #[Test]
     public function draft_plugin_notes_can_be_updated_via_show_page(): void
     {
         $user = $this->createUserWithGitHub();
@@ -67,7 +68,7 @@ class PluginSubmissionNotesTest extends TestCase
         $this->assertEquals('Please review this quickly, we have a launch deadline.', $plugin->notes);
     }
 
-    /** @test */
+    #[Test]
     public function draft_plugin_support_channel_email_can_be_updated_via_show_page(): void
     {
         $user = $this->createUserWithGitHub();
@@ -84,7 +85,7 @@ class PluginSubmissionNotesTest extends TestCase
         $this->assertEquals('help@example.com', $plugin->support_channel);
     }
 
-    /** @test */
+    #[Test]
     public function draft_plugin_support_channel_url_can_be_updated_via_show_page(): void
     {
         $user = $this->createUserWithGitHub();
@@ -101,7 +102,7 @@ class PluginSubmissionNotesTest extends TestCase
         $this->assertEquals('https://example.com/support', $plugin->support_channel);
     }
 
-    /** @test */
+    #[Test]
     public function draft_plugin_rejects_invalid_support_channel(): void
     {
         $user = $this->createUserWithGitHub();
@@ -116,7 +117,7 @@ class PluginSubmissionNotesTest extends TestCase
             ->assertHasErrors('supportChannel');
     }
 
-    /** @test */
+    #[Test]
     public function draft_plugin_rejects_empty_support_channel_on_save(): void
     {
         $user = $this->createUserWithGitHub();
@@ -131,7 +132,7 @@ class PluginSubmissionNotesTest extends TestCase
             ->assertHasErrors('supportChannel');
     }
 
-    /** @test */
+    #[Test]
     public function draft_plugin_rejects_empty_description_on_save(): void
     {
         $user = $this->createUserWithGitHub();
@@ -146,7 +147,7 @@ class PluginSubmissionNotesTest extends TestCase
             ->assertHasErrors('description');
     }
 
-    /** @test */
+    #[Test]
     public function plugin_factory_with_notes_state_works(): void
     {
         $plugin = Plugin::factory()->withNotes('Custom note')->create();
@@ -154,7 +155,7 @@ class PluginSubmissionNotesTest extends TestCase
         $this->assertEquals('Custom note', $plugin->notes);
     }
 
-    /** @test */
+    #[Test]
     public function plugin_factory_with_support_channel_state_works(): void
     {
         $plugin = Plugin::factory()->withSupportChannel('support@myplugin.dev')->create();

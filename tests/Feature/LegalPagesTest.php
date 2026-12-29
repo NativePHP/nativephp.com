@@ -3,13 +3,14 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class LegalPagesTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function terms_of_service_covers_bifrost(): void
     {
         $this->get('/terms-of-service')
@@ -21,7 +22,7 @@ class LegalPagesTest extends TestCase
             ->assertSee('Bifrost Subscriptions and Build Credits');
     }
 
-    /** @test */
+    #[Test]
     public function privacy_policy_covers_bifrost(): void
     {
         $this->get('/privacy-policy')
@@ -33,7 +34,7 @@ class LegalPagesTest extends TestCase
             ->assertSee('How Long We Keep It');
     }
 
-    /** @test */
+    #[Test]
     public function terms_link_to_the_bifrost_section_of_the_privacy_policy(): void
     {
         $this->get('/terms-of-service')
@@ -41,7 +42,7 @@ class LegalPagesTest extends TestCase
             ->assertSee('href="'.route('privacy-policy').'#bifrost"', false);
     }
 
-    /** @test */
+    #[Test]
     public function legal_pages_have_their_own_page_titles(): void
     {
         $this->get('/terms-of-service')

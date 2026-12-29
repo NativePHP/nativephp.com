@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Laravel\Cashier\Events\WebhookHandled;
 use Laravel\Cashier\SubscriptionItem;
+use PHPUnit\Framework\Attributes\Test;
 use Stripe\Customer;
 use Stripe\StripeClient;
 use Tests\TestCase;
@@ -19,7 +20,7 @@ class HandleCustomerSubscriptionCreatedJobTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function it_does_not_dispatch_create_anystack_license_job()
     {
         $this->createTestData('John Doe');
@@ -34,7 +35,7 @@ class HandleCustomerSubscriptionCreatedJobTest extends TestCase
         Bus::assertNotDispatched(CreateAnystackLicenseJob::class);
     }
 
-    /** @test */
+    #[Test]
     public function it_fails_when_customer_has_no_email()
     {
         $mockCustomer = Customer::constructFrom([

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\Test;
 use Stripe\Customer;
 use Tests\TestCase;
 
@@ -14,7 +15,7 @@ class CreateUserFromStripeCustomerTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function it_creates_a_user_with_correct_attributes()
     {
         $customer = Customer::constructFrom([
@@ -37,7 +38,7 @@ class CreateUserFromStripeCustomerTest extends TestCase
         $this->assertTrue(Hash::isHashed($user->password));
     }
 
-    /** @test */
+    #[Test]
     public function it_fails_when_a_user_with_the_same_stripe_id_already_exists()
     {
         $existingUser = User::factory()->create([
@@ -58,7 +59,7 @@ class CreateUserFromStripeCustomerTest extends TestCase
         $this->assertEquals($existingUser->id, User::first()->id);
     }
 
-    /** @test */
+    #[Test]
     public function it_fails_when_a_user_with_the_same_email_already_exists()
     {
         $existingUser = User::factory()->create([
@@ -79,7 +80,7 @@ class CreateUserFromStripeCustomerTest extends TestCase
         $this->assertEquals($existingUser->id, User::first()->id);
     }
 
-    /** @test */
+    #[Test]
     public function it_handles_a_null_name_in_stripe_customer()
     {
         $customer = Customer::constructFrom([
@@ -98,7 +99,7 @@ class CreateUserFromStripeCustomerTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function it_fails_when_customer_has_no_email()
     {
         $customer = Customer::constructFrom([

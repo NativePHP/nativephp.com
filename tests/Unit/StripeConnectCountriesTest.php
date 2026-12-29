@@ -3,11 +3,12 @@
 namespace Tests\Unit;
 
 use App\Support\StripeConnectCountries;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 class StripeConnectCountriesTest extends TestCase
 {
-    /** @test */
+    #[Test]
     public function all_returns_all_supported_countries(): void
     {
         $countries = StripeConnectCountries::all();
@@ -18,7 +19,7 @@ class StripeConnectCountriesTest extends TestCase
         $this->assertArrayHasKey('DE', $countries);
     }
 
-    /** @test */
+    #[Test]
     public function is_supported_returns_true_for_valid_country(): void
     {
         $this->assertTrue(StripeConnectCountries::isSupported('US'));
@@ -26,21 +27,21 @@ class StripeConnectCountriesTest extends TestCase
         $this->assertTrue(StripeConnectCountries::isSupported('FR'));
     }
 
-    /** @test */
+    #[Test]
     public function is_supported_returns_false_for_invalid_country(): void
     {
         $this->assertFalse(StripeConnectCountries::isSupported('XX'));
         $this->assertFalse(StripeConnectCountries::isSupported('ZZ'));
     }
 
-    /** @test */
+    #[Test]
     public function is_supported_is_case_insensitive(): void
     {
         $this->assertTrue(StripeConnectCountries::isSupported('us'));
         $this->assertTrue(StripeConnectCountries::isSupported('gb'));
     }
 
-    /** @test */
+    #[Test]
     public function default_currency_returns_correct_currency(): void
     {
         $this->assertEquals('USD', StripeConnectCountries::defaultCurrency('US'));
@@ -50,13 +51,13 @@ class StripeConnectCountriesTest extends TestCase
         $this->assertEquals('JPY', StripeConnectCountries::defaultCurrency('JP'));
     }
 
-    /** @test */
+    #[Test]
     public function default_currency_returns_null_for_unsupported_country(): void
     {
         $this->assertNull(StripeConnectCountries::defaultCurrency('XX'));
     }
 
-    /** @test */
+    #[Test]
     public function available_currencies_returns_array(): void
     {
         $currencies = StripeConnectCountries::availableCurrencies('US');
@@ -65,7 +66,7 @@ class StripeConnectCountriesTest extends TestCase
         $this->assertContains('USD', $currencies);
     }
 
-    /** @test */
+    #[Test]
     public function available_currencies_returns_multiple_for_european_countries(): void
     {
         $currencies = StripeConnectCountries::availableCurrencies('DE');
@@ -75,13 +76,13 @@ class StripeConnectCountriesTest extends TestCase
         $this->assertContains('USD', $currencies);
     }
 
-    /** @test */
+    #[Test]
     public function available_currencies_returns_empty_for_unsupported_country(): void
     {
         $this->assertEmpty(StripeConnectCountries::availableCurrencies('XX'));
     }
 
-    /** @test */
+    #[Test]
     public function is_valid_currency_for_country_validates_correctly(): void
     {
         $this->assertTrue(StripeConnectCountries::isValidCurrencyForCountry('US', 'USD'));
@@ -91,7 +92,7 @@ class StripeConnectCountriesTest extends TestCase
         $this->assertFalse(StripeConnectCountries::isValidCurrencyForCountry('JP', 'USD'));
     }
 
-    /** @test */
+    #[Test]
     public function supported_country_codes_returns_array_of_codes(): void
     {
         $codes = StripeConnectCountries::supportedCountryCodes();
@@ -101,7 +102,7 @@ class StripeConnectCountriesTest extends TestCase
         $this->assertCount(103, $codes);
     }
 
-    /** @test */
+    #[Test]
     public function currency_name_returns_correct_name(): void
     {
         $this->assertEquals('US Dollar', StripeConnectCountries::currencyName('USD'));
@@ -110,13 +111,13 @@ class StripeConnectCountriesTest extends TestCase
         $this->assertEquals('Japanese Yen', StripeConnectCountries::currencyName('JPY'));
     }
 
-    /** @test */
+    #[Test]
     public function currency_name_returns_code_for_unknown_currency(): void
     {
         $this->assertEquals('ZZZ', StripeConnectCountries::currencyName('ZZZ'));
     }
 
-    /** @test */
+    #[Test]
     public function every_used_currency_has_a_name(): void
     {
         $countries = StripeConnectCountries::all();
@@ -128,42 +129,42 @@ class StripeConnectCountriesTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function india_is_not_in_supported_countries(): void
     {
         $this->assertFalse(StripeConnectCountries::isSupported('IN'));
         $this->assertArrayNotHasKey('IN', StripeConnectCountries::all());
     }
 
-    /** @test */
+    #[Test]
     public function taiwan_is_not_in_supported_countries(): void
     {
         $this->assertFalse(StripeConnectCountries::isSupported('TW'));
         $this->assertArrayNotHasKey('TW', StripeConnectCountries::all());
     }
 
-    /** @test */
+    #[Test]
     public function south_korea_is_not_in_supported_countries(): void
     {
         $this->assertFalse(StripeConnectCountries::isSupported('KR'));
         $this->assertArrayNotHasKey('KR', StripeConnectCountries::all());
     }
 
-    /** @test */
+    #[Test]
     public function nigeria_is_not_in_supported_countries(): void
     {
         $this->assertFalse(StripeConnectCountries::isSupported('NG'));
         $this->assertArrayNotHasKey('NG', StripeConnectCountries::all());
     }
 
-    /** @test */
+    #[Test]
     public function namibia_is_not_in_supported_countries(): void
     {
         $this->assertFalse(StripeConnectCountries::isSupported('NA'));
         $this->assertArrayNotHasKey('NA', StripeConnectCountries::all());
     }
 
-    /** @test */
+    #[Test]
     public function countries_we_cannot_pay_on_the_full_agreement_require_the_recipient_service_agreement(): void
     {
         $this->assertTrue(StripeConnectCountries::requiresRecipientServiceAgreement('MX'));
@@ -177,7 +178,7 @@ class StripeConnectCountriesTest extends TestCase
         );
     }
 
-    /** @test */
+    #[Test]
     public function us_canada_uk_switzerland_and_eea_countries_use_the_full_service_agreement(): void
     {
         $this->assertFalse(StripeConnectCountries::requiresRecipientServiceAgreement('US'));
@@ -189,7 +190,7 @@ class StripeConnectCountriesTest extends TestCase
         $this->assertFalse(StripeConnectCountries::requiresRecipientServiceAgreement('us'));
     }
 
-    /** @test */
+    #[Test]
     public function every_full_service_agreement_country_is_supported(): void
     {
         foreach (StripeConnectCountries::FULL_SERVICE_AGREEMENT_COUNTRIES as $code) {
@@ -197,7 +198,7 @@ class StripeConnectCountriesTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function each_country_has_required_keys(): void
     {
         foreach (StripeConnectCountries::all() as $code => $details) {

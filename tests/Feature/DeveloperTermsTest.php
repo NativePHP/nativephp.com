@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Pennant\Feature;
 use Livewire\Livewire;
 use Mockery;
+use PHPUnit\Framework\Attributes\Test;
 use Stripe\Exception\InvalidRequestException;
 use Tests\TestCase;
 
@@ -28,7 +29,7 @@ class DeveloperTermsTest extends TestCase
         Feature::define(ShowPlugins::class, true);
     }
 
-    /** @test */
+    #[Test]
     public function developer_terms_page_is_accessible(): void
     {
         $response = $this->get('/developer-terms');
@@ -37,7 +38,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSee('Plugin Developer Terms and Conditions');
     }
 
-    /** @test */
+    #[Test]
     public function developer_terms_page_contains_key_sections(): void
     {
         $response = $this->get('/developer-terms');
@@ -49,7 +50,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSee('Plugin Pricing and Discounts');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_requires_terms_acceptance(): void
     {
         $user = User::factory()->create();
@@ -60,7 +61,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSessionHasErrors('accepted_plugin_terms');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_rejects_unchecked_terms(): void
     {
         $user = User::factory()->create();
@@ -73,7 +74,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSessionHasErrors('accepted_plugin_terms');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_records_terms_acceptance(): void
     {
         $user = User::factory()->create();
@@ -106,7 +107,7 @@ class DeveloperTermsTest extends TestCase
         );
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_does_not_overwrite_existing_terms_acceptance(): void
     {
         $user = User::factory()->create();
@@ -141,7 +142,7 @@ class DeveloperTermsTest extends TestCase
         $this->assertEquals('GBP', $developerAccount->payout_currency);
     }
 
-    /** @test */
+    #[Test]
     public function developer_account_has_accepted_plugin_terms_returns_true_when_accepted(): void
     {
         $account = DeveloperAccount::factory()->withAcceptedTerms()->create();
@@ -149,7 +150,7 @@ class DeveloperTermsTest extends TestCase
         $this->assertTrue($account->hasAcceptedPluginTerms());
     }
 
-    /** @test */
+    #[Test]
     public function developer_account_has_accepted_plugin_terms_returns_false_when_not_accepted(): void
     {
         $account = DeveloperAccount::factory()->create();
@@ -157,7 +158,7 @@ class DeveloperTermsTest extends TestCase
         $this->assertFalse($account->hasAcceptedPluginTerms());
     }
 
-    /** @test */
+    #[Test]
     public function developer_account_has_accepted_current_terms_returns_false_for_old_version(): void
     {
         $account = DeveloperAccount::factory()->withAcceptedTerms('0.9')->create();
@@ -166,7 +167,7 @@ class DeveloperTermsTest extends TestCase
         $this->assertFalse($account->hasAcceptedCurrentTerms());
     }
 
-    /** @test */
+    #[Test]
     public function developer_account_has_accepted_current_terms_returns_true_for_current_version(): void
     {
         $account = DeveloperAccount::factory()->withAcceptedTerms()->create();
@@ -174,7 +175,7 @@ class DeveloperTermsTest extends TestCase
         $this->assertTrue($account->hasAcceptedCurrentTerms());
     }
 
-    /** @test */
+    #[Test]
     public function terms_of_service_mentions_third_party_plugins(): void
     {
         $response = $this->get('/terms-of-service');
@@ -183,7 +184,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSee('Third-Party Plugins');
     }
 
-    /** @test */
+    #[Test]
     public function privacy_policy_mentions_third_party_plugin_purchases(): void
     {
         $response = $this->get('/privacy-policy');
@@ -192,7 +193,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSee('Third-Party Plugin Purchases');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_page_renders_for_new_developer(): void
     {
         $user = User::factory()->create();
@@ -204,7 +205,7 @@ class DeveloperTermsTest extends TestCase
             ->assertSee('Start Selling Plugins');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_page_redirects_when_fully_onboarded(): void
     {
         $user = User::factory()->create();
@@ -217,7 +218,7 @@ class DeveloperTermsTest extends TestCase
             ->assertRedirect(route('customer.developer.dashboard'));
     }
 
-    /** @test */
+    #[Test]
     public function plugin_create_page_renders_for_github_connected_user(): void
     {
         $user = User::factory()->create([
@@ -235,7 +236,7 @@ class DeveloperTermsTest extends TestCase
             ->assertSee('Select Repository');
     }
 
-    /** @test */
+    #[Test]
     public function plugin_create_page_shows_github_required_for_non_connected_user(): void
     {
         $user = User::factory()->create([
@@ -249,7 +250,7 @@ class DeveloperTermsTest extends TestCase
             ->assertSee('GitHub Connection Required');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_requires_country(): void
     {
         $user = User::factory()->create();
@@ -263,7 +264,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSessionHasErrors('country');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_rejects_invalid_country_code(): void
     {
         $user = User::factory()->create();
@@ -278,7 +279,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSessionHasErrors('country');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_requires_payout_currency(): void
     {
         $user = User::factory()->create();
@@ -292,7 +293,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSessionHasErrors('payout_currency');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_rejects_india_as_unsupported_country(): void
     {
         $user = User::factory()->create();
@@ -307,7 +308,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSessionHasErrors('country');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_rejects_taiwan_as_unsupported_country(): void
     {
         $user = User::factory()->create();
@@ -322,7 +323,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSessionHasErrors('country');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_handles_stripe_error_gracefully(): void
     {
         $user = User::factory()->create();
@@ -344,7 +345,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSessionHasErrors('country');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_rejects_invalid_currency_for_country(): void
     {
         $user = User::factory()->create();
@@ -359,7 +360,7 @@ class DeveloperTermsTest extends TestCase
         $response->assertSessionHasErrors('payout_currency');
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_start_stores_country_and_currency_on_developer_account(): void
     {
         $user = User::factory()->create();
@@ -391,7 +392,7 @@ class DeveloperTermsTest extends TestCase
         $this->assertEquals('EUR', $developerAccount->payout_currency);
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_page_shows_country_and_currency_fields(): void
     {
         $user = User::factory()->create();
@@ -403,7 +404,7 @@ class DeveloperTermsTest extends TestCase
             ->assertStatus(200);
     }
 
-    /** @test */
+    #[Test]
     public function onboarding_component_updates_currency_when_country_changes(): void
     {
         $user = User::factory()->create();
