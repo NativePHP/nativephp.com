@@ -75,6 +75,7 @@ Each build names the plugins it compiled, with their native code files, their el
 
 The first-party plugins for the desktop:
 
+- [Calendar](core/calendar): shows a day, a week, a month or a year of items that the user may move, resize and add.
 - [Camera](core/camera): takes photos, records videos, and lets the user pick images and videos from their files.
 - [Microphone](core/microphone): records audio, with pause and resume.
 - [Network Status](core/network): tells your app whether it is online, and over what kind of connection.
