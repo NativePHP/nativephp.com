@@ -6,6 +6,8 @@ use App\Models\Article;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 use RuntimeException;
 
@@ -72,7 +74,7 @@ class AdminArticleMediaService
         }
 
         try {
-            $image = ImageManager::gd()->read($binary);
+            $image = ImageManager::usingDriver(GdDriver::class)->decodeBinary($binary);
         } catch (\Throwable $e) {
             throw new RuntimeException('Could not decode image content: '.$e->getMessage(), previous: $e);
         }
@@ -93,7 +95,7 @@ class AdminArticleMediaService
         }
 
         // Prefer WebP for MCP uploads (smaller for CDN).
-        $encoded = $image->toWebp(self::WEBP_QUALITY);
+        $encoded = $image->encode(new WebpEncoder(self::WEBP_QUALITY));
         $encodedBinary = $encoded->toString();
 
         if (strlen($encodedBinary) > self::MAX_DECODED_BYTES) {
@@ -302,7 +304,7 @@ class AdminArticleMediaService
     protected function describeExisting(string $path): array
     {
         $binary = Storage::disk(self::DISK)->get($path);
-        $image = ImageManager::gd()->read($binary);
+        $image = ImageManager::usingDriver(GdDriver::class)->decodeBinary($binary);
         $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         $contentType = match ($extension) {
             'webp' => 'image/webp',

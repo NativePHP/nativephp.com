@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Article;
 use App\Models\Plugin;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Colors\Rgb\Color;
 use SimonHamp\TheOg\BorderPosition;
 use SimonHamp\TheOg\Image;
 use SimonHamp\TheOg\Interfaces\Layout;
@@ -79,7 +78,7 @@ class OgImageService
             ->backgroundColor('#ffffff')
             ->titleColor('#141624')
             ->descriptionColor('#141624')
-            ->border(BorderPosition::All, new Color(80, 91, 147), 5)
+            ->border(BorderPosition::All, '#505b93', 5)
             ->watermark(public_path('logo.svg'))
             ->url($url)
             ->save($fullPath);

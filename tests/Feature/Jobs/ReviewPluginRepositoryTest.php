@@ -7,6 +7,7 @@ use App\Models\Plugin;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class ReviewPluginRepositoryTest extends TestCase
@@ -48,7 +49,7 @@ class ReviewPluginRepositoryTest extends TestCase
         return $fakes;
     }
 
-    /** @test */
+    #[Test]
     public function it_detects_ios_android_and_js_support_from_repo_tree(): void
     {
         $plugin = Plugin::factory()->create([
@@ -69,7 +70,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertTrue($checks['supports_js']);
     }
 
-    /** @test */
+    #[Test]
     public function it_reports_missing_platform_directories(): void
     {
         $plugin = Plugin::factory()->create([
@@ -87,7 +88,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertFalse($checks['supports_js']);
     }
 
-    /** @test */
+    #[Test]
     public function it_only_counts_blobs_not_trees_for_directory_check(): void
     {
         $plugin = Plugin::factory()->create([
@@ -105,7 +106,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertFalse($checks['supports_android']);
     }
 
-    /** @test */
+    #[Test]
     public function it_detects_nativephp_mobile_dependency(): void
     {
         $plugin = Plugin::factory()->create([
@@ -123,7 +124,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertEquals('^3.0.0', $checks['mobile_sdk_constraint']);
     }
 
-    /** @test */
+    #[Test]
     public function it_reports_missing_mobile_sdk_dependency(): void
     {
         $plugin = Plugin::factory()->create([
@@ -138,7 +139,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertNull($checks['mobile_sdk_constraint']);
     }
 
-    /** @test */
+    #[Test]
     public function it_detects_ios_and_android_min_versions_from_nativephp_json(): void
     {
         $plugin = Plugin::factory()->create([
@@ -158,7 +159,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertEquals('24', $checks['android_min_version']);
     }
 
-    /** @test */
+    #[Test]
     public function it_reports_missing_min_versions_when_no_nativephp_json(): void
     {
         $plugin = Plugin::factory()->create([
@@ -175,7 +176,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertNull($checks['android_min_version']);
     }
 
-    /** @test */
+    #[Test]
     public function it_reports_missing_min_version_when_nativephp_json_has_partial_data(): void
     {
         $plugin = Plugin::factory()->create([
@@ -194,7 +195,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertNull($checks['android_min_version']);
     }
 
-    /** @test */
+    #[Test]
     public function it_stores_results_in_review_checks_and_stamps_reviewed_at(): void
     {
         $plugin = Plugin::factory()->create([
@@ -220,7 +221,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertTrue($plugin->review_checks['requires_mobile_sdk']);
     }
 
-    /** @test */
+    #[Test]
     public function it_returns_failed_checks_when_no_repository_url(): void
     {
         $plugin = Plugin::factory()->create([
@@ -235,7 +236,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertNotNull($plugin->fresh()->review_checks);
     }
 
-    /** @test */
+    #[Test]
     public function it_uses_the_repos_default_branch_not_hardcoded_main(): void
     {
         $plugin = Plugin::factory()->create([
@@ -259,7 +260,7 @@ class ReviewPluginRepositoryTest extends TestCase
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '/git/trees/main'));
     }
 
-    /** @test */
+    #[Test]
     public function it_detects_license_file_in_repo(): void
     {
         $plugin = Plugin::factory()->create([
@@ -276,7 +277,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertTrue($checks['has_license_file']);
     }
 
-    /** @test */
+    #[Test]
     public function it_detects_license_md_file_in_repo(): void
     {
         $plugin = Plugin::factory()->create([
@@ -293,7 +294,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertTrue($checks['has_license_file']);
     }
 
-    /** @test */
+    #[Test]
     public function it_reports_missing_license_file(): void
     {
         $plugin = Plugin::factory()->create([
@@ -309,7 +310,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertFalse($checks['has_license_file']);
     }
 
-    /** @test */
+    #[Test]
     public function it_does_not_count_license_directory_as_license_file(): void
     {
         $plugin = Plugin::factory()->create([
@@ -325,7 +326,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertFalse($checks['has_license_file']);
     }
 
-    /** @test */
+    #[Test]
     public function it_detects_release_version_from_github_release(): void
     {
         $plugin = Plugin::factory()->create([
@@ -340,7 +341,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertEquals('v1.0.0', $checks['release_version']);
     }
 
-    /** @test */
+    #[Test]
     public function it_falls_back_to_tags_when_no_release_exists(): void
     {
         $plugin = Plugin::factory()->create([
@@ -365,7 +366,7 @@ class ReviewPluginRepositoryTest extends TestCase
         $this->assertEquals('v0.5.0', $checks['release_version']);
     }
 
-    /** @test */
+    #[Test]
     public function it_reports_missing_release_version(): void
     {
         $plugin = Plugin::factory()->create([

@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class CustomerPluginReviewChecksTest extends TestCase
@@ -76,7 +77,7 @@ class CustomerPluginReviewChecksTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function submitting_a_plugin_for_review_runs_review_checks(): void
     {
         Notification::fake();
@@ -147,7 +148,7 @@ class CustomerPluginReviewChecksTest extends TestCase
         );
     }
 
-    /** @test */
+    #[Test]
     public function plugin_submitted_email_includes_failing_optional_checks(): void
     {
         Notification::fake();

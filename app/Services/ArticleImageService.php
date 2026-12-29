@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Article;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\ImageManager;
 
 class ArticleImageService
@@ -111,7 +112,7 @@ class ArticleImageService
      */
     protected function scaleDownHero(Article $article): void
     {
-        $hero = ImageManager::gd()->read(Storage::disk('public')->path($article->hero_image));
+        $hero = ImageManager::usingDriver(GdDriver::class)->decodePath(Storage::disk('public')->path($article->hero_image));
 
         if ($hero->width() > self::HERO_MAX_WIDTH) {
             $hero->scaleDown(width: self::HERO_MAX_WIDTH)->save();
@@ -132,7 +133,7 @@ class ArticleImageService
             $disk->makeDirectory($directory);
         }
 
-        $hero = ImageManager::gd()->read($disk->path($article->hero_image));
+        $hero = ImageManager::usingDriver(GdDriver::class)->decodePath($disk->path($article->hero_image));
 
         $rect = $this->resolveCropRect($crop, $hero->width(), $hero->height(), $targetWidth / $targetHeight);
 
@@ -141,7 +142,7 @@ class ArticleImageService
         $hero
             ->crop($rect['width'], $rect['height'], $rect['x'], $rect['y'])
             ->resize($targetWidth, $targetHeight)
-            ->blendTransparency('ffffff')
+            ->fillTransparentAreas('ffffff')
             ->save($disk->path($path), ...$options);
 
         return $disk->url($path);

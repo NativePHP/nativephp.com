@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class CreateAnystackLicenseJobTest extends TestCase
@@ -57,7 +58,7 @@ class CreateAnystackLicenseJobTest extends TestCase
         Notification::fake();
     }
 
-    /** @test */
+    #[Test]
     public function it_creates_a_contact_and_license_on_anystack_via_api()
     {
         $user = User::factory()->create([
@@ -97,7 +98,7 @@ class CreateAnystackLicenseJobTest extends TestCase
         });
     }
 
-    /** @test */
+    #[Test]
     public function it_does_not_create_a_contact_when_the_user_already_has_a_contact_id()
     {
         $user = User::factory()->create([
@@ -121,7 +122,7 @@ class CreateAnystackLicenseJobTest extends TestCase
         });
     }
 
-    /** @test */
+    #[Test]
     public function it_stores_the_license_key_in_database()
     {
         $user = User::factory()->create([
@@ -152,7 +153,7 @@ class CreateAnystackLicenseJobTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function the_subscription_item_id_is_filled_when_provided()
     {
         $user = User::factory()->create([
@@ -182,7 +183,7 @@ class CreateAnystackLicenseJobTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function it_sends_a_license_key_notification()
     {
         $user = User::factory()->create([
@@ -210,7 +211,7 @@ class CreateAnystackLicenseJobTest extends TestCase
         );
     }
 
-    /** @test */
+    #[Test]
     public function it_handles_missing_name_components()
     {
         $user = User::factory()->create([

@@ -3,6 +3,7 @@
 namespace App\Enums;
 
 use RuntimeException;
+use Stripe\SubscriptionItem;
 
 enum Subscription: string
 {
@@ -14,18 +15,26 @@ enum Subscription: string
 
     public static function fromStripeSubscription(\Stripe\Subscription $subscription): self
     {
-        // Iterate items, skipping extra seat prices (multi-item subscriptions)
-        foreach ($subscription->items as $item) {
-            $priceId = $item->price->id;
-
-            if (self::isExtraSeatPrice($priceId)) {
-                continue;
-            }
-
-            return self::fromStripePriceId($priceId);
+        if (! $planItem = self::planItem($subscription)) {
+            throw new RuntimeException('Could not resolve a plan price id from subscription items.');
         }
 
-        throw new RuntimeException('Could not resolve a plan price id from subscription items.');
+        return self::fromStripePriceId($planItem->price->id);
+    }
+
+    /**
+     * The item of a Stripe subscription that holds the plan itself, as opposed to any extra seats.
+     * Stripe keeps the billing period on each item, not on the subscription.
+     */
+    public static function planItem(\Stripe\Subscription $subscription): ?SubscriptionItem
+    {
+        foreach ($subscription->items as $item) {
+            if (! self::isExtraSeatPrice($item->price->id)) {
+                return $item;
+            }
+        }
+
+        return null;
     }
 
     public static function isExtraSeatPrice(string $priceId): bool
