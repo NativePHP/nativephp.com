@@ -126,6 +126,8 @@ A Blade component works in a component's view too. Its view places what you writ
 
 That makes a Blade component a good layout: put what several views share in it, and each view wraps its own content in the component. A layout may sit inside another one. Like a partial, a Blade component shares the component whose view uses it, so a `@press` in it or in its slot calls that component. [A layout for several components](../layout/split-views-and-sidebars#a-layout-for-several-components) puts a sidebar in one.
 
+You may also wrap an element in a Blade component and pass on its attributes, `native:model` and events included. [Your Design System](../edge-components/your-design-system) shows how to build one that way.
+
 ## Building elements in PHP
 
 `render()` may also return elements you build in PHP. Each tag has a class with a static `make()` method, and each attribute is a method on it:
