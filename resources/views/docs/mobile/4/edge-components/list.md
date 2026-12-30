@@ -58,7 +58,8 @@ Pair with [`<native:list-item>`](#list-item) for Material3 list rows, or use any
 - `on-scroll-end` - Component method called with `(int $first, int $last)` once a scroll comes to rest (optional,
   string). A drag, a fling and a scroll to the top each end in one call; a tap that doesn't move the list isn't a
   scroll. A list that also reports its visible range sends the range at rest here instead
-- `auto-scroll-to` - Open the list with this row at the top (optional, integer). The list scrolls when it is created
+- `auto-scroll-to` <x-docs.version-badge package="mobile-ui" since="0.9" /> - [Open the list at a row](#opening-at-a-row)
+  (optional, integer). The list scrolls when it is created
   and again when the index changes, never while it stays the same, so re-renders don't pull it away from where the
   reader scrolled. A negative index turns it off; an index past the last row waits until that row exists
 - `scroll-y` / `scroll-x` <x-docs.version-badge since="4.10.2" /> <x-docs.version-badge package="mobile-ui" since="0.12.2" /> - A
@@ -429,6 +430,24 @@ here just gives the demo enough rows to scroll before the end-reached trigger fi
 
 A buffer of `5` triggers `loadMore()` when the list is within five items of the end. When omitted, the buffer defaults to `3`.
 @endverbatim
+
+### Opening at a row
+
+Set `$openAt` to `2` to open the list at the third post. Use the post's position in the displayed order, not its
+database ID. In a vertical list, count from `0` across [sections](#list-section), skipping headers and footers.
+
+@verbatim
+```blade static
+<native:list :auto-scroll-to="$openAt">
+    @foreach ($posts as $post)
+        <native:list-item :native:key="'post-'.$post->id" :headline="$post->title" />
+    @endforeach
+</native:list>
+```
+@endverbatim
+
+To return to the same row after the reader scrolls away, render once with `$openAt` set to `-1`, then set it back
+to the row index in a later render. For a [virtual list](virtual-list#jumping-to-a-row), move the window too.
 
 ## Testing a list
 

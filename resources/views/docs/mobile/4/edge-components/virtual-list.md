@@ -40,7 +40,8 @@ scrolls, and the next render emits the new slice.
 - `estimated-row-height` - Height in points of the empty slot drawn for a row outside the window (optional, float,
   default: `56`). Set it close to your real row height so the scroll position doesn't jump as rows arrive.
   `estimatedRowHeight` is also accepted.
-- `auto-scroll-to` - Open the list with this absolute row at the top (optional, int). The list scrolls when it is
+- `auto-scroll-to` <x-docs.version-badge package="mobile-ui" since="0.9" /> - Open the list with this absolute row
+  at the top (optional, int). The list scrolls when it is
   created and again when the index changes, never while it stays the same. A negative index turns it off, and an
   index past `count` waits until that slot exists. The window has to hold the row, or native draws an empty slot
   there: use [`scrollVirtualListTo()`](#jumping-to-a-row). `autoScrollTo` is also accepted.
@@ -99,8 +100,10 @@ The row view renders one item by absolute index:
 
 - `setVirtualWindow(int $from, int $to)` - Record the window native asked for. `from` is clamped to `0` and `to` to
   at least `from`
-- `scrollVirtualListTo(int $index)` - Show absolute row `$index`: move the window so it starts a little above the
-  row, keeping its size, and set `$virtualScrollTo`
+- `scrollVirtualListTo(int $index)` <x-docs.version-badge since="4.7" /> - Show absolute row `$index`:
+  move the window so it starts a little above the row, keeping its size, and set `$virtualScrollTo`.
+  Pass a zero-based index across the whole list, not an offset within the window. A negative argument selects
+  row `0` rather than turning off scrolling.
 
 ### Jumping to a row
 
