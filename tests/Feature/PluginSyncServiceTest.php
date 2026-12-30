@@ -10,6 +10,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class PluginSyncServiceTest extends TestCase
@@ -454,5 +455,45 @@ class PluginSyncServiceTest extends TestCase
         $this->assertTrue($result);
         $this->assertNull($plugin->fresh()->mobile_min_version);
         $this->assertNull($plugin->fresh()->mobile_versions);
+    }
+
+    public function test_sync_renames_an_official_plugin_to_the_supernative_name(): void
+    {
+        $plugin = $this->syncWithComposer('nativephp/mobile-camera', [
+            'name' => 'supernative/mobile-camera',
+            'require' => ['supernative/mobile' => '^5.0'],
+        ]);
+
+        $this->assertSame('supernative/mobile-camera', $plugin->name);
+        $this->assertTrue($plugin->is_official);
+        $this->assertSame('^5.0', $plugin->mobile_min_version);
+    }
+
+    #[TestWith(['nativephp'])]
+    #[TestWith(['supernative'])]
+    public function test_sync_does_not_let_a_third_party_plugin_take_a_reserved_name(string $vendor): void
+    {
+        $plugin = $this->syncWithComposer('acme/camera', ['name' => "{$vendor}/mobile-camera"]);
+
+        $this->assertSame('acme/camera', $plugin->name);
+        $this->assertFalse($plugin->is_official);
+    }
+
+    /**
+     * @param  array<string, mixed>  $composer
+     */
+    private function syncWithComposer(string $name, array $composer): Plugin
+    {
+        Http::fake([
+            "https://api.github.com/repos/{$name}/contents/composer.json*" => Http::response(['content' => base64_encode(json_encode($composer))]),
+            "https://api.github.com/repos/{$name}/tags*" => Http::response([]),
+            '*' => Http::response([], 404),
+        ]);
+
+        $plugin = Plugin::factory()->create(['name' => $name, 'repository_url' => "https://github.com/{$name}"]);
+
+        $this->assertTrue((new PluginSyncService)->sync($plugin));
+
+        return $plugin->fresh();
     }
 }

@@ -92,7 +92,7 @@ class ReviewPluginRepository implements ShouldQueue
         }
 
         if ($composerJson) {
-            $mobileConstraint = $composerJson['require']['nativephp/mobile'] ?? null;
+            $mobileConstraint = Plugin::mobileConstraint($composerJson);
             $checks['requires_mobile_sdk'] = $mobileConstraint !== null;
             $checks['mobile_sdk_constraint'] = $mobileConstraint;
         }
