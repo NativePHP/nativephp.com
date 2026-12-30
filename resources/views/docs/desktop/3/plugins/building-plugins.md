@@ -194,6 +194,94 @@ struct AcmeChipRenderer: View {
 
 An event sent without a `surface` goes to the main window, whichever window it came from, so always pass it on.
 
+### Events with more than one value
+
+A press carries no value, and a text change carries one text. When your element has more to say, such as which item was moved and where to, send it as JSON in a text change:
+
+```swift
+NativeElementBridge.sendTextChangeEvent(
+    node.props.getInt("on_move"), nodeId: node.id, text: #"{"id": 12, "column": "done"}"#, surface: surfaceId
+)
+```
+
+In PHP, a class that implements `ReadsEventPayload` turns the JSON into the arguments of the component's method. Return `null` for a payload you don't recognize, and the method is not called:
+
+```php
+use SuperNative\Core\Edge\Contracts\ReadsEventPayload;
+
+class MovedCard implements ReadsEventPayload
+{
+    public static function arguments(string $payload): ?array
+    {
+        $move = json_decode($payload, true);
+
+        return is_array($move) && isset($move['id'], $move['column'])
+            ? [$move['id'], $move['column']]
+            : null;
+    }
+}
+```
+
+Your element names the event in `elementEvents()`, keeps the method the component gave, and registers it with that class when its props are sent:
+
+```php
+use SuperNative\Core\Edge\CallbackRegistry;
+use SuperNative\Core\Edge\Element;
+
+class Kanban extends Element
+{
+    protected string $type = 'kanban';
+
+    private ?string $moveCallback = null;
+
+    public static function elementEvents(): array
+    {
+        return ['move'];
+    }
+
+    public function onMove(string $method): static
+    {
+        $this->moveCallback = $method;
+
+        return $this;
+    }
+
+    protected function resolveProps(CallbackRegistry $registry): array
+    {
+        return $this->moveCallback === null ? [] : [
+            'on_move' => $registry->register($this->moveCallback, MovedCard::class),
+        ];
+    }
+}
+```
+
+A component now listens with `@move`, and may ask for a model in place of an id:
+
+```php
+public function move(Card $card, string $column): void
+{
+    $card->update(['column' => $column]);
+}
+```
+
+### States in classes
+
+An element with states of its own may let classes start with them, as `hover:` does. Name the states in the `register()` method of your service provider:
+
+```php
+use SuperNative\Core\Edge\TailwindParser;
+
+TailwindParser::registerStates(['full']);
+```
+
+An app may now write `<native:kanban-column class="bg-zinc-100 full:bg-rose-100">`. Every class works behind a state. When several states apply, the one registered last wins.
+
+On macOS, `node.drawn(in:)` gives you the node as it looks in the states you pass, so your view only has to know which ones apply:
+
+```swift
+RenderNode(node: column.drawn(in: isFull ? ["full"] : []))
+```
+
 ## Starting up
 
 **When you need this:** an SDK must be set up before any bridge function runs.
