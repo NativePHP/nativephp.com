@@ -41,7 +41,7 @@ class PluginAccessController extends Controller
             ], 401);
         }
 
-        $accessiblePlugins = $this->getAccessiblePlugins($user);
+        $accessiblePlugins = $this->withOtherNames($this->getAccessiblePlugins($user));
 
         return response()->json([
             'success' => true,
@@ -78,7 +78,7 @@ class PluginAccessController extends Controller
         }
 
         $packageName = "{$vendor}/{$package}";
-        $plugin = Plugin::where('name', $packageName)->first();
+        $plugin = Plugin::findByVendorPackage($vendor, $package);
 
         if (! $plugin) {
             return response()->json([
@@ -93,6 +93,26 @@ class PluginAccessController extends Controller
             'package' => $packageName,
             'has_access' => $hasAccess,
         ]);
+    }
+
+    /**
+     * List our own plugins under both of their names. The plugin repository
+     * matches a download by name, and a composer.lock keeps the name a plugin
+     * had when it was installed.
+     *
+     * @param  array<int, array{name: string, access: string}>  $plugins
+     * @return array<int, array{name: string, access: string}>
+     */
+    protected function withOtherNames(array $plugins): array
+    {
+        return collect($plugins)
+            ->concat(collect($plugins)->flatMap(fn (array $plugin): array => array_map(
+                fn (string $name): array => [...$plugin, 'name' => $name],
+                array_slice(Plugin::namesFor($plugin['name']), 1),
+            )))
+            ->unique('name')
+            ->values()
+            ->all();
     }
 
     /**

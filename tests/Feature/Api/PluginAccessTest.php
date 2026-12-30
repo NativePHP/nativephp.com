@@ -214,6 +214,50 @@ class PluginAccessTest extends TestCase
             ->assertJson(['error' => 'Plugin not found']);
     }
 
+    public function test_a_renamed_plugin_stays_accessible_under_its_old_name(): void
+    {
+        $user = User::factory()->create(['plugin_license_key' => 'test-license-key-123']);
+        $plugin = Plugin::factory()->create([
+            'name' => 'nativephp/mobile-biometrics',
+            'type' => PluginType::Paid,
+            'status' => PluginStatus::Approved,
+            'is_active' => true,
+        ]);
+        PluginLicense::factory()->create(['user_id' => $user->id, 'plugin_id' => $plugin->id, 'expires_at' => null]);
+
+        $plugin->update(['name' => 'supernative/mobile-biometrics']);
+
+        $names = $this->withApiKey()
+            ->asBasicAuth($user->email, 'test-license-key-123')
+            ->getJson('/api/plugins/access')
+            ->json('plugins.*.name');
+
+        $this->assertSame(['supernative/mobile-biometrics', 'nativephp/mobile-biometrics'], $names);
+
+        $this->getJson('/api/plugins/access/nativephp/mobile-biometrics')
+            ->assertOk()
+            ->assertJson(['package' => 'nativephp/mobile-biometrics', 'has_access' => true]);
+    }
+
+    public function test_a_third_party_plugin_is_only_listed_under_its_own_name(): void
+    {
+        $user = User::factory()->create(['plugin_license_key' => 'test-license-key-123']);
+        $plugin = Plugin::factory()->create([
+            'name' => 'acme/mobile-biometrics',
+            'type' => PluginType::Paid,
+            'status' => PluginStatus::Approved,
+            'is_active' => true,
+        ]);
+        PluginLicense::factory()->create(['user_id' => $user->id, 'plugin_id' => $plugin->id, 'expires_at' => null]);
+
+        $names = $this->withApiKey()
+            ->asBasicAuth($user->email, 'test-license-key-123')
+            ->getJson('/api/plugins/access')
+            ->json('plugins.*.name');
+
+        $this->assertSame(['acme/mobile-biometrics'], $names);
+    }
+
     protected function asBasicAuth(string $username, string $password): static
     {
         return $this->withHeaders([

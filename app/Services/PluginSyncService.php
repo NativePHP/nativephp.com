@@ -97,10 +97,10 @@ class PluginSyncService
                     ->where('id', '!=', $plugin->id)
                     ->exists();
 
-                if (! $existing) {
+                if (! $existing && $this->mayUseName($plugin, $composerData['name'])) {
                     $updateData['name'] = $composerData['name'];
                 } else {
-                    Log::warning('[PluginSync] Plugin name already taken', [
+                    Log::warning('[PluginSync] Plugin name already taken or reserved', [
                         'plugin_id' => $plugin->id,
                         'name' => $composerData['name'],
                     ]);
@@ -113,7 +113,7 @@ class PluginSyncService
         }
 
         if ($composerData) {
-            $updateData['mobile_min_version'] = $composerData['require']['nativephp/mobile'] ?? null;
+            $updateData['mobile_min_version'] = Plugin::mobileConstraint($composerData);
             $updateData['mobile_versions'] = Plugin::mobileVersionsFromComposer($composerData);
         }
 
@@ -268,5 +268,18 @@ class PluginSyncService
         }
 
         return null;
+    }
+
+    /**
+     * Whether a plugin may be renamed to what its composer.json now says. The
+     * reserved vendors mark a plugin as official and open up our own plugins'
+     * downloads, so only a plugin that is already official, or that belongs to
+     * an admin, can move into one.
+     */
+    protected function mayUseName(Plugin $plugin, string $name): bool
+    {
+        return $plugin->isOfficial()
+            || ! Plugin::isReservedNamespace(explode('/', $name)[0])
+            || ($plugin->user?->isAdmin() ?? false);
     }
 }

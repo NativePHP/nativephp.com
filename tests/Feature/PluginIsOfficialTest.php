@@ -50,4 +50,33 @@ class PluginIsOfficialTest extends TestCase
 
         $this->assertFalse($plugin->fresh()->is_official);
     }
+
+    #[Test]
+    public function plugin_with_supernative_namespace_is_official_and_reserved(): void
+    {
+        $plugin = Plugin::factory()->create(['name' => 'supernative/mobile-camera']);
+
+        $this->assertTrue($plugin->fresh()->is_official);
+        $this->assertTrue(Plugin::isReservedNamespace('supernative'));
+    }
+
+    #[Test]
+    public function a_renamed_plugin_is_still_found_by_its_old_name(): void
+    {
+        $plugin = Plugin::factory()->create(['name' => 'supernative/mobile-camera']);
+        Plugin::factory()->create(['name' => 'acme/mobile-camera']);
+
+        $this->assertTrue($plugin->is(Plugin::findByVendorPackage('nativephp', 'mobile-camera')));
+        $this->assertTrue($plugin->is(Plugin::findByVendorPackageOrFail('nativephp', 'mobile-camera')));
+        $this->assertNull(Plugin::findByVendorPackage('other', 'mobile-camera'));
+    }
+
+    #[Test]
+    public function the_exact_name_wins_when_both_names_exist(): void
+    {
+        Plugin::factory()->create(['name' => 'supernative/mobile-camera']);
+        $old = Plugin::factory()->create(['name' => 'nativephp/mobile-camera']);
+
+        $this->assertTrue($old->is(Plugin::findByVendorPackage('nativephp', 'mobile-camera')));
+    }
 }

@@ -46,11 +46,45 @@ class Plugin extends Model
     use HasFactory;
 
     /**
-     * Find a plugin by its vendor and package name.
+     * The vendors our own plugins are published under. NativePHP is becoming
+     * SuperNative, and a renamed plugin has to keep working under its old name
+     * for everyone whose composer.lock still has it.
+     */
+    public const OFFICIAL_VENDORS = [
+        'nativephp',
+        'supernative',
+    ];
+
+    /**
+     * Every name a package goes by, the given one first. Only our own packages
+     * have a second name.
+     *
+     * @return array<int, string>
+     */
+    public static function namesFor(string $name): array
+    {
+        [$vendor, $package] = array_pad(explode('/', $name, 2), 2, '');
+
+        if (! in_array($vendor, self::OFFICIAL_VENDORS, true)) {
+            return [$name];
+        }
+
+        return array_values(array_unique([
+            $name,
+            ...array_map(fn (string $official): string => "{$official}/{$package}", self::OFFICIAL_VENDORS),
+        ]));
+    }
+
+    /**
+     * Find a plugin by its vendor and package name, or by the other name it
+     * goes by when it is one of ours.
      */
     public static function findByVendorPackage(string $vendor, string $package): ?self
     {
-        return static::where('name', "{$vendor}/{$package}")->first();
+        $name = "{$vendor}/{$package}";
+        $plugins = static::whereIn('name', self::namesFor($name))->get();
+
+        return $plugins->firstWhere('name', $name) ?? $plugins->first();
     }
 
     /**
@@ -60,7 +94,8 @@ class Plugin extends Model
      */
     public static function findByVendorPackageOrFail(string $vendor, string $package): self
     {
-        return static::where('name', "{$vendor}/{$package}")->firstOrFail();
+        return static::findByVendorPackage($vendor, $package)
+            ?? throw (new ModelNotFoundException)->setModel(static::class);
     }
 
     /**
@@ -85,7 +120,7 @@ class Plugin extends Model
         static::saving(function (Plugin $plugin): void {
             if ($plugin->isDirty('name') && $plugin->name && ! $plugin->isDirty('is_official')) {
                 $vendor = explode('/', $plugin->name)[0] ?? null;
-                $plugin->is_official = $vendor === 'nativephp';
+                $plugin->is_official = in_array($vendor, self::OFFICIAL_VENDORS, true);
             }
         });
 
@@ -416,8 +451,21 @@ class Plugin extends Model
     }
 
     /**
+     * The version of the mobile package a composer.json asks for, under either
+     * of its names.
+     *
+     * @param  array<string, mixed>|null  $composerData
+     */
+    public static function mobileConstraint(?array $composerData): mixed
+    {
+        return $composerData['require']['supernative/mobile']
+            ?? $composerData['require']['nativephp/mobile']
+            ?? null;
+    }
+
+    /**
      * Work out from a composer.json which NativePHP Mobile versions a plugin supports,
-     * shaped like supportedMobileVersions(). Null if it doesn't require nativephp/mobile
+     * shaped like supportedMobileVersions(). Null if it doesn't require the mobile package
      * or allows none of the major versions in config('plugins.mobile_major_versions').
      *
      * @param  array<string, mixed>|null  $composerData
@@ -425,7 +473,7 @@ class Plugin extends Model
      */
     public static function mobileVersionsFromComposer(?array $composerData): ?array
     {
-        $constraint = $composerData['require']['nativephp/mobile'] ?? null;
+        $constraint = self::mobileConstraint($composerData);
 
         if (! is_string($constraint)) {
             return null;
@@ -815,7 +863,7 @@ class Plugin extends Model
      */
     public const RESERVED_NAMESPACES = [
         'native',
-        'nativephp',
+        ...self::OFFICIAL_VENDORS,
         'bifrost',
     ];
 
