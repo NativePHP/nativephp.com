@@ -81,6 +81,7 @@ The first-party plugins for the desktop:
 - [Network Status](core/network): tells your app whether it is online, and over what kind of connection.
 - [Filesystem Watcher](core/filesystem-watcher): tells your app when files change in the folders you choose.
 - [Node Runtime](core/node-runtime): downloads the Node runtime for your app, and runs JavaScript files from your app with it.
+- [Spreadsheet](core/spreadsheet): shows an array as a sheet of cells that the user may select, type in, fill and paste over.
 
 ## See also
 
