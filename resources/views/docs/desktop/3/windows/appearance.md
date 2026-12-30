@@ -90,7 +90,7 @@ A window gets its sidebar from the view it shows. Make a [split view](../layout/
 ```
 @endverbatim
 
-The window draws it as a native sidebar, which the user shows and hides from the View menu, with Control-Command-S or with the sidebar button in the title bar. Under a hidden title bar, the sidebar needs no `safe-area-top`.
+The window draws it as a native sidebar, which the user shows and hides from the View menu, with Control-Command-S or with the sidebar button in the title bar. Under a hidden title bar, the sidebar needs no `safe-area-top`. The pane beside it does need room for the window's buttons [when the sidebar collapses](../layout/split-views-and-sidebars#making-room-when-the-sidebar-collapses).
 
 ## Traffic lights
 
