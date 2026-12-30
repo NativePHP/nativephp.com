@@ -25,6 +25,58 @@ Your app runs your migrations as it launches: the first time, and again whenever
 
 A migration that fails is logged, the app starts without it, and it is tried again at the next launch. Keep migrations quick: one that has not finished after five minutes stops the launch.
 
+## Seeding data with migrations
+
+Your app may need some data to start with, such as a few categories. Insert it in a migration:
+
+```shell
+php artisan make:migration seed_categories
+```
+
+```php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        DB::table('categories')->insert([
+            ['name' => 'Work', 'color' => '#3B82F6'],
+            ['name' => 'Personal', 'color' => '#10B981'],
+        ]);
+    }
+};
+```
+
+Laravel runs each migration once, so your user's changes to these categories are kept. If you would like to add data in a new version of your app, ship another migration.
+
+You may keep a larger set in a file in `resources`, and insert it in chunks:
+
+```php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        $cities = File::json(resource_path('data/cities.json'));
+
+        DB::transaction(function () use ($cities) {
+            foreach (array_chunk($cities, 1000) as $chunk) {
+                DB::table('cities')->insert($chunk);
+            }
+        });
+    }
+};
+```
+
+The transaction leaves no rows behind when an insert fails, so the next launch can try the migration again.
+
+Sample data that only you need belongs in a seeder, which you run with `native:db seed`.
+
 ## Your development database
 
 `php artisan native:db` runs Laravel's database commands on the database of your development build, from your terminal:
