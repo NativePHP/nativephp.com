@@ -120,6 +120,38 @@ Each component's view then wraps its content in the layout:
 
 As the user moves between components that share a layout, the sidebar stays in place at the width the user gave it, and only the panes beside it change. If your app has several layouts, give the split view of each an `id` of its own. [Remembering the dividers](#remembering-the-dividers) keeps the width after a relaunch too.
 
+### Making room when the sidebar collapses
+
+Under a [hidden title bar](../windows/appearance#under-a-hidden-title-bar), the window's buttons are above the sidebar. When the user collapses the sidebar, the pane beside it takes that place, and its header ends up under the buttons. A class with the `sidebar-collapsed:` prefix applies only while the sidebar is collapsed, so you may use it to make room:
+
+@verbatim
+```blade
+<native:pane>
+    <native:row class="h-[52] items-center pl-3 sidebar-collapsed:pl-32"> {{-- [tl! highlight] --}}
+        <native:text class="font-semibold">Inbox</native:text>
+    </native:row>
+
+    {{-- the messages --}}
+</native:pane>
+```
+@endverbatim
+
+The header slides along with the sidebar, and a component the user opens while the sidebar is collapsed has the room from the start. Your PHP does not run for it.
+
+With `titleBarHiddenInset()`, the sidebar button stays beside the window's buttons, and `pl-32` clears them all. With `titleBarHidden()` there is no sidebar button, so `pl-20` is enough. You may also move the whole pane down, with `sidebar-collapsed:safe-area-top`.
+
+To show an element only while the sidebar is collapsed, hide it first:
+
+@verbatim
+```blade
+<native:pressable class="hidden sidebar-collapsed:flex p-2" @press="compose">
+    <native:icon name="square.and.pencil" />
+</native:pressable>
+```
+@endverbatim
+
+[Tailwind](tailwind#a-collapsed-sidebar) lists what the prefix combines with. If your component has to know that the sidebar is collapsed, use [`@change` on the pane](#responding-to-a-resize-or-a-collapse).
+
 ## Sidebar items
 
 A `<native:sidebar-item>` is a row of a Mac sidebar, with the text between its tags as its label, an `icon` and a `badge`. A click navigates the window to its `url`, as a [link](../components/navigation#navigating-from-the-view) does:

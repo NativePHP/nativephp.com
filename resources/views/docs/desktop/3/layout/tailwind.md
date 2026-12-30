@@ -445,6 +445,18 @@ A breakpoint prefix applies a class from a window width up, as on the web: a cla
 
 A breakpoint combines with `dark:` in either order: `md:dark:bg-zinc-900`. Breakpoints apply from a width up only, so write `flex md:hidden` rather than `max-md:flex`.
 
+## A collapsed sidebar
+
+A class with `sidebar-collapsed:` applies while the [sidebar](split-views-and-sidebars#making-room-when-the-sidebar-collapses) of the window is collapsed. It takes the same classes as a breakpoint, and changes without running your PHP:
+
+@verbatim
+```blade
+<native:row class="pl-3 sidebar-collapsed:pl-32">...</native:row>
+```
+@endverbatim
+
+It wins over a breakpoint, and combines with one and with `dark:` in any order: `md:sidebar-collapsed:pl-36`, `sidebar-collapsed:dark:bg-zinc-900`. It works on the panes of the split view and on everything in them, except for the size of a pane. In full screen, where the window has no buttons, it applies too.
+
 ## Platform prefixes
 
 A class with `macos:` applies on the Mac only, and one with `ios:` or `android:` on that platform only, so one view can serve all three: `p-4 macos:p-6`.
@@ -476,5 +488,5 @@ Desktop does not support these classes. They raise no error:
 | `dark:text-*` on a button | A button ignores it |
 | `leading-*` on a button or an input | macOS sets the height of a line in a control |
 | `focus:`, `group-hover:`, `group-active:` and the other state prefixes | [`hover:` and `active:`](#hover-and-pressed) work, and so do `dragging:` and `drag-over:` on [a drag](../edge-components/drag-and-drop#styling-a-drag) |
-| A breakpoint in front of `hover:`, `active:` or `cursor-*`, such as `md:hover:bg-zinc-100` | Give the class without the breakpoint |
+| A breakpoint or `sidebar-collapsed:` in front of `hover:`, `active:` or `cursor-*`, such as `md:hover:bg-zinc-100` | Give the class without that prefix |
 | `bg-theme-*`, `text-theme-*`, `border-theme-*` | Mobile's theme colors. Desktop has no theme to take them from |
