@@ -39,6 +39,22 @@ class AlertBlockQuoteRenderer implements NodeRendererInterface
         ],
     ];
 
+    /**
+     * Put the icons back into alerts that have been through an HTML filter.
+     */
+    public static function withIcons(string $html): string
+    {
+        foreach (self::ALERT_TYPES as ['label' => $label, 'icon' => $icon]) {
+            $html = str_replace(
+                "<p class=\"markdown-alert-title\"> {$label}</p>",
+                "<p class=\"markdown-alert-title\">{$icon} {$label}</p>",
+                $html
+            );
+        }
+
+        return $html;
+    }
+
     public function render(Node $node, ChildNodeRendererInterface $childRenderer): ?HtmlElement
     {
         BlockQuote::assertInstanceOf($node);

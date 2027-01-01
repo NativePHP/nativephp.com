@@ -46,7 +46,7 @@
                         </x-filament::button>
                     </div>
                 </div>
-                <div class="fi-prose ticket-reply-message" style="margin-top: 0.25rem; font-size: 0.875rem; color: #374151;">{!! App\Support\CommonMark\CommonMark::convertToHtml($pinnedNote->message) !!}</div>
+                <div class="fi-prose ticket-reply-message" style="margin-top: 0.25rem; font-size: 0.875rem; color: #374151;">{!! $pinnedNote->message_html !!}</div>
             </div>
         @endif
 
@@ -155,7 +155,7 @@
                             @endif
                         </div>
                     </div>
-                    <div class="fi-prose ticket-reply-message" style="margin-top: 0.25rem; font-size: 0.875rem; color: #374151;">{!! App\Support\CommonMark\CommonMark::convertToHtml($reply->message) !!}</div>
+                    <div class="fi-prose ticket-reply-message" style="margin-top: 0.25rem; font-size: 0.875rem; color: #374151;">{!! $reply->message_html !!}</div>
                     @if($reply->attachments)
                         <div style="margin-top: 0.5rem; border-top: 1px solid {{ $borderColor }}; padding-top: 0.5rem;">
                             @foreach($reply->attachments as $index => $attachment)

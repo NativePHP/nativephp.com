@@ -3,6 +3,8 @@
 namespace App\Support\CommonMark;
 
 use App\Extensions\TorchlightWithCopyExtension;
+use App\Extensions\UntrustedTorchlightExtension;
+use App\Support\UntrustedHtml;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
@@ -23,6 +25,10 @@ class CommonMark
 
     protected static ?HeadingRenderer $headingRenderer = null;
 
+    /**
+     * Render our own Markdown. It runs any Blade in the text, so never pass it
+     * anything a visitor, customer or plugin author wrote.
+     */
     public static function convertToHtml(string $markdown, array $data = []): string
     {
         // Pre-process to render any Blade components in the markdown
@@ -36,7 +42,8 @@ class CommonMark
     }
 
     /**
-     * Render repository-supplied Markdown as data, without Blade or remote embeds.
+     * Render Markdown we didn't write, such as a plugin's README or a customer's
+     * support message, as data: without Blade, remote embeds or files of ours.
      */
     public static function convertUntrustedToHtml(string $markdown): string
     {
@@ -48,10 +55,11 @@ class CommonMark
 
         $environment->addExtension(new CommonMarkCoreExtension);
         $environment->addExtension(new GithubFlavoredMarkdownExtension);
+        $environment->addExtension(new UntrustedTorchlightExtension);
         $environment->addRenderer(Heading::class, new HeadingRenderer);
         $environment->addRenderer(BlockQuote::class, new AlertBlockQuoteRenderer, 10);
 
-        return (new MarkdownConverter($environment))->convert($markdown)->getContent();
+        return UntrustedHtml::sanitize((new MarkdownConverter($environment))->convert($markdown)->getContent());
     }
 
     protected static function getConverter(): MarkdownConverter

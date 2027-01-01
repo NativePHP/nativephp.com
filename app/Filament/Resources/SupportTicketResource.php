@@ -182,6 +182,9 @@ class SupportTicketResource extends Resource
         return [];
     }
 
+    /**
+     * Filament prints an HtmlString as it is, so the customer's HTML is filtered here.
+     */
     public static function renderTicketMessage(string $message): string
     {
         $html = Str::markdown(self::convertAsciiTablesToHtml($message), [
@@ -190,7 +193,7 @@ class SupportTicketResource extends Resource
             ],
         ]);
 
-        return str_replace('<p>', '<p style="margin: 0 0 1rem 0;">', $html);
+        return Str::sanitizeHtml(str_replace('<p>', '<p style="margin: 0 0 1rem 0;">', $html));
     }
 
     /**
