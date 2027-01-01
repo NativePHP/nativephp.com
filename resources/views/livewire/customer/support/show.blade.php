@@ -162,7 +162,7 @@
                                     <span class="text-sm text-zinc-500 dark:text-zinc-400">(Staff)</span>
                                 @endif
                             </p>
-                            <div class="prose prose-sm mt-1 max-w-none text-zinc-800 dark:prose-invert dark:text-zinc-200">{!! App\Support\CommonMark\CommonMark::convertToHtml($reply->message) !!}</div>
+                            <div class="prose prose-sm mt-1 max-w-none text-zinc-800 dark:prose-invert dark:text-zinc-200">{!! $reply->message_html !!}</div>
 
                             @if($reply->attachments)
                                 <div class="mt-2 border-t border-zinc-200 pt-2 dark:border-zinc-600">

@@ -4,6 +4,7 @@ namespace App\Models\SupportTicket;
 
 use App\Models\SupportTicket;
 use App\Models\User;
+use App\Support\CommonMark\CommonMark;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,12 @@ class Reply extends Model
     public function isFromUser(): Attribute
     {
         return Attribute::get(fn () => $this->user_id === auth()->user()->id)
+            ->shouldCache();
+    }
+
+    public function messageHtml(): Attribute
+    {
+        return Attribute::get(fn (): string => CommonMark::convertUntrustedToHtml($this->message))
             ->shouldCache();
     }
 

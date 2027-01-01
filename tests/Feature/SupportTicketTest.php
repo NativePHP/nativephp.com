@@ -1440,6 +1440,65 @@ class SupportTicketTest extends TestCase
     }
 
     #[Test]
+    public function render_ticket_message_drops_unsafe_html_from_the_customer(): void
+    {
+        $html = SupportTicketResource::renderTicketMessage(
+            "Hello <img src=\"https://example.com/a.png\" onerror=\"alert(1)\">\n\n<div x-data=\"evil\" onclick=\"alert(1)\">Box</div>"
+        );
+
+        $this->assertStringContainsString('https://example.com/a.png', $html);
+        $this->assertStringContainsString('Box', $html);
+        $this->assertStringNotContainsString('onerror', $html);
+        $this->assertStringNotContainsString('onclick', $html);
+        $this->assertStringNotContainsString('x-data', $html);
+    }
+
+    #[Test]
+    public function replies_are_shown_as_written_and_never_run_as_code(): void
+    {
+        $user = $this->createUltraUser();
+        $admin = User::factory()->create(['email' => 'admin@test.com']);
+        config(['filament.users' => ['admin@test.com']]);
+
+        $ticket = SupportTicket::factory()->create(['user_id' => $user->id]);
+        Reply::factory()->create([
+            'support_ticket_id' => $ticket->id,
+            'user_id' => $user->id,
+            'note' => false,
+            'message' => "**Total** {{ 6 * 7 }} {!! 6 * 7 !!} @php echo 6 * 7; @endphp\n\n<img src=\"x\" onerror=\"alert(1)\">",
+        ]);
+
+        $customerPage = Livewire::actingAs($user)->test(Show::class, ['supportTicket' => $ticket])->html();
+        $adminPage = Livewire::actingAs($admin)->test(TicketRepliesWidget::class, ['record' => $ticket])->html();
+
+        foreach ([$customerPage, $adminPage] as $html) {
+            $this->assertStringContainsString('<strong>Total</strong> {{ 6 * 7 }} {!! 6 * 7 !!} @php echo 6 * 7; @endphp', html_entity_decode($html));
+            $this->assertStringNotContainsString('<img src="x"', $html);
+        }
+    }
+
+    #[Test]
+    public function pinned_notes_are_shown_as_written_and_never_run_as_code(): void
+    {
+        $admin = User::factory()->create(['email' => 'admin@test.com']);
+        config(['filament.users' => ['admin@test.com']]);
+
+        $ticket = SupportTicket::factory()->create();
+        Reply::factory()->create([
+            'support_ticket_id' => $ticket->id,
+            'user_id' => $admin->id,
+            'note' => true,
+            'pinned' => true,
+            'message' => 'Pinned {{ 6 * 7 }}',
+        ]);
+
+        $html = Livewire::actingAs($admin)->test(TicketRepliesWidget::class, ['record' => $ticket])->html();
+
+        $this->assertStringContainsString('Pinned {{ 6 * 7 }}', html_entity_decode($html));
+        $this->assertStringNotContainsString('Pinned 42', $html);
+    }
+
+    #[Test]
     public function render_ticket_message_applies_paragraph_spacing(): void
     {
         $html = SupportTicketResource::renderTicketMessage("First paragraph\n\nSecond paragraph");
